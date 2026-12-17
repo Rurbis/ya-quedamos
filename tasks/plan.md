@@ -17,7 +17,7 @@ Montar el esqueleto profesional del repo (Next.js + TypeScript, calidad, pruebas
   | `@opennextjs/cloudflare` | 1.21.x |
   | Wrangler | 4.x |
   | TypeScript | 6.0.x (no la 7: `eslint-config-next` y `typescript-eslint` piden `<6.1`) |
-  | ESLint | 9 o 10, según lo que acepten los plugins de `eslint-config-next` (se verifica al instalar) |
+  | ESLint | 9 (los plugins de `eslint-config-next` para React, import y jsx-a11y todavía no aceptan la 10) |
   | Tailwind CSS | 4 |
   | Vitest | 5 |
   | Playwright | 1.66 |

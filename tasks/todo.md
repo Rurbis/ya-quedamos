@@ -4,7 +4,7 @@
 
 ## Fase 1: Repo
 
-- [ ] **Tarea 1: Repo local con archivos base**
+- [x] **Tarea 1: Repo local con archivos base**
   - Aceptación:
     - `git init` en la rama `main`, con `user.email` local igual al correo `noreply` de GitHub;
     - existen `.gitignore`, `.gitattributes`, `.editorconfig`, `.nvmrc`, `LICENSE`, el esqueleto de `README.md`, las especificaciones y `tasks/`.
@@ -12,7 +12,7 @@
   - Archivos: archivos de configuración de la raíz, `LICENSE`, `README.md`.
   - Tamaño: S.
 
-- [ ] **Tarea 2: Repo público en GitHub** (requiere confirmación del autor)
+- [x] **Tarea 2: Repo público en GitHub** (requiere confirmación del autor)
   - Aceptación:
     - existe `Rurbis/ya-quedamos`, público, con descripción y temas;
     - `main` está subida;
@@ -23,7 +23,7 @@
 
 ## Fase 2: Esqueleto y calidad (rama `chore/project-setup`)
 
-- [ ] **Tarea 3: Next.js + TypeScript + Tailwind**
+- [x] **Tarea 3: Next.js + TypeScript + Tailwind**
   - Aceptación:
     - `npm run dev` y `npm run build` funcionan;
     - la página provisional dice "Ya Quedamos — en construcción";
@@ -33,7 +33,7 @@
   - Depende de: 1.
   - Tamaño: M.
 
-- [ ] **Tarea 4: ESLint, Prettier y hooks de commit**
+- [x] **Tarea 4: ESLint, Prettier y hooks de commit**
   - Aceptación:
     - `npm run lint` y `npm run format:check` pasan;
     - el hook de pre-commit formatea lo que se va a commitear;
@@ -43,7 +43,7 @@
   - Depende de: 3.
   - Tamaño: M.
 
-- [ ] **Tarea 5: Vitest + `allocate` con TDD**
+- [x] **Tarea 5: Vitest + `allocate` con TDD**
   - Aceptación:
     - las pruebas se escriben primero y fallan;
     - `allocate` las pasa;
@@ -54,7 +54,7 @@
   - Depende de: 3.
   - Tamaño: S.
 
-- [ ] **Tarea 6: Prueba de humo con Playwright**
+- [x] **Tarea 6: Prueba de humo con Playwright**
   - Aceptación: la página provisional carga en Chromium de escritorio y en un celular emulado.
   - Verificar: `npm run test:e2e`.
   - Archivos: `playwright.config.ts`, `e2e/smoke.spec.ts`.
