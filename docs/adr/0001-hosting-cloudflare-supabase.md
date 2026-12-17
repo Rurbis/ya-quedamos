@@ -1,6 +1,6 @@
 # ADR-0001: Hosting en Cloudflare Workers y Supabase
 
-- **Estado:** Propuesto. Falta elegir entre la opción A y la opción B.
+- **Estado:** Aceptado: opción A. Se vuelve a revisar en el módulo `launch`.
 - **Fecha:** 17 de diciembre de 2026
 - **Módulo:** `foundation`, tarea 10 (SPEC-foundation §5)
 - **Evidencia:** rama `spike/cloudflare-free-tier`, carpeta `docs/spike/2026-12-17/`
@@ -87,7 +87,7 @@ Hubo 0 errores 1102 en las 3,000 peticiones de las cinco corridas, incluso con i
 
 ## Opciones
 
-### A. Seguir gratis, con el panel armado en el navegador (recomendada por ahora)
+### A. Seguir gratis, con el panel armado en el navegador (elegida)
 
 Reglas de arquitectura:
 
@@ -121,9 +121,11 @@ No hace falta: la opción A cumple los criterios con las pantallas armadas en el
 
 ## Decisión
 
-**Pendiente.** La recomendación es la opción A ahora y volver a decidir entre A y B en el módulo `launch`, con números de las pantallas reales.
+**Opción A**, aprobada por el dueño del proyecto el 17 de diciembre de 2026. Ya Quedamos sigue en Workers Free con las cinco reglas de arquitectura de la opción A.
 
-## Consecuencias si se elige A
+La decisión entre A y B se vuelve a tomar en el módulo `launch`, con números de las pantallas reales. Pasar a la opción B cuesta dinero y requiere una nueva aprobación.
+
+## Consecuencias
 
 - **SPEC.md.** Se actualizan §7 (cómo se renderizan las pantallas y cuándo usar rutas del Worker) y la fila de Cloudflare en §8.
 - **Módulo `identity`.** No usa un `proxy.ts` global. Las rutas de servidor validan con `getClaims()`.
