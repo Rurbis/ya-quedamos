@@ -124,7 +124,7 @@ src/app/layout.tsx · src/app/page.tsx   # página provisional "en construcción
 src/lib/money/allocate.ts        # reparto de centavos (la función de SPEC.md §17)
 src/lib/money/allocate.test.ts   # unitarias + propiedades
 src/lib/supabase/                # clientes de servidor y navegador (sin usarse todavía)
-supabase/config.toml             # supabase init
+supabase/config.jsonc            # supabase init (CLI 3 usa JSONC)
 .env.example · .dev.vars.example # todas las variables documentadas, sin valores reales
 .gitignore · .gitattributes · .editorconfig · .nvmrc · .prettierrc
 eslint.config.mjs · commitlint.config.mjs · vitest.config.ts · playwright.config.ts
