@@ -2,17 +2,20 @@
 // status codes, 1102 errors and client-side latency. CPU time comes from
 // `wrangler tail` (see cpu-from-tail.mjs), not from here.
 //
-// Usage: node --env-file=.env.spike.local scripts/spike/load-test.mjs <baseUrl> [requests] [concurrency]
+// Usage: node --env-file=.env.spike.local scripts/spike/load-test.mjs <baseUrl> [requests] [concurrency] [pauseMs]
 // .env.spike.local (git-ignored) holds SPIKE_EMAIL and SPIKE_PASSWORD for the test user;
-// without them only the static page is tested.
+// without them only the static page is tested. pauseMs waits between requests of each
+// worker: `wrangler tail` samples busy Workers, so a slow rate keeps every invocation.
 
-const [baseUrl, countArg = "250", concurrencyArg = "4"] = process.argv.slice(2);
+const [baseUrl, countArg = "250", concurrencyArg = "4", pauseArg = "0"] = process.argv.slice(2);
 if (!baseUrl) {
-  console.error("usage: load-test.mjs <baseUrl> [requests] [concurrency]");
+  console.error("usage: load-test.mjs <baseUrl> [requests] [concurrency] [pauseMs]");
   process.exit(1);
 }
 const count = Number(countArg);
 const concurrency = Number(concurrencyArg);
+const pauseMs = Number(pauseArg);
+const pause = () => new Promise((resolve) => setTimeout(resolve, pauseMs));
 
 async function login() {
   const { SPIKE_EMAIL: email, SPIKE_PASSWORD: password } = process.env;
@@ -52,6 +55,7 @@ async function run(target) {
         ok: response.ok && target.check(body),
         exceeded: response.status >= 500 && /1102|exceeded/i.test(body),
       });
+      if (pauseMs > 0) await pause();
     }
   }
   await Promise.all(Array.from({ length: concurrency }, worker));
@@ -72,7 +76,11 @@ async function run(target) {
 }
 
 const cookie = await login();
-const targets = [{ path: "/spike/static", check: (body) => body.includes("Las cuentas claras") }];
+const targets = [
+  { path: "/spike/static", check: (body) => body.includes("Las cuentas claras") },
+  // Prerendered shell: the browser fetches the data later, so only the shell is checked.
+  { path: "/spike/panel-client", check: (body) => body.includes("Cargando") },
+];
 if (cookie) {
   targets.push(
     {

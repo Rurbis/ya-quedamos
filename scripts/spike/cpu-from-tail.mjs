@@ -1,6 +1,7 @@
 // Spike only (SPEC-foundation §5): reads the output of
 // `npx wrangler tail ya-quedamos-dev --format json` and reports CPU time per path
-// (p50 / p99 / max, in ms) plus each invocation outcome (ok, exceededCpu, ...).
+// (p50 / p99 / max, in ms), how many invocations went over 8 ms (the spike target) and
+// over 10 ms (the Free plan limit), plus each invocation outcome (ok, exceededCpu, ...).
 //
 // Usage: node scripts/spike/cpu-from-tail.mjs <tail-output-file>
 
@@ -71,6 +72,8 @@ const report = [...byPath.entries()].map(([path, { cpu, wall, outcomes }]) => {
       p50: percentile(sortedCpu, 50),
       p99: percentile(sortedCpu, 99),
       max: sortedCpu.at(-1),
+      over8: cpu.filter((ms) => ms > 8).length,
+      over10: cpu.filter((ms) => ms > 10).length,
     },
     wallMs: { p50: percentile(sortedWall, 50), p99: percentile(sortedWall, 99) },
     outcomes,
