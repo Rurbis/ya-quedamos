@@ -1,0 +1,28 @@
+// Cloudflare Workers config for the OpenNext adapter.
+// Based on https://opennext.js.org/cloudflare/get-started (step 3).
+// Not enabled yet on purpose: R2 incremental cache and the Images binding
+// (SPEC-foundation §4; they are added when a module needs them).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "ya-quedamos-dev",
+  // Latest date supported by the bundled workerd runtime when this was set up.
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": [
+    // Node.js APIs, required by OpenNext (needs compatibility_date >= 2024-09-23).
+    "nodejs_compat",
+    // fetch() always goes to the public internet, never back into this zone.
+    "global_fetch_strictly_public",
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      // Must match "name" above.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "ya-quedamos-dev",
+    },
+  ],
+}
