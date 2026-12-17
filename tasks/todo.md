@@ -109,7 +109,7 @@
   - Depende de: 8, 9.
   - Tamaño: M.
 
-- [ ] **Tarea 11: Despliegue automático**
+- [x] **Tarea 11: Despliegue automático**
   - Aceptación: cada merge a `main` despliega a `workers.dev` y la página responde.
   - Verificar: la ejecución de `deploy.yml` en Actions y un `curl` a la URL.
   - Archivos: `.github/workflows/deploy.yml`.
@@ -117,7 +117,7 @@
   - Tamaño: S.
 
 ### Checkpoint B
-- [ ] La decisión de hosting está documentada y el despliegue automático funciona.
+- [x] La decisión de hosting está documentada y el despliegue automático funciona.
 - [ ] Revisión con el autor.
 
 ## Fase 5: Documentación
@@ -130,4 +130,4 @@
   - Tamaño: S.
 
 ### Checkpoint final
-- [ ] Se cumplen los 11 criterios de aceptación de SPEC-foundation §9.
+- [x] Se cumplen los 11 criterios de aceptación de SPEC-foundation §9 (revisados el 17 de diciembre de 2026).
