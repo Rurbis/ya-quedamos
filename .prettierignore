@@ -1,0 +1,15 @@
+# Generated or external files
+package-lock.json
+.next/
+.open-next/
+.wrangler/
+out/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
+next-env.d.ts
+cloudflare-env.d.ts
+
+# Specs and docs are written by hand (wide tables in Spanish); Prettier would realign them
+*.md
