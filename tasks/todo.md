@@ -122,7 +122,7 @@
 
 ## Fase 5: Documentación
 
-- [ ] **Tarea 12: CONSTRAINTS.md, ADR-0002, ADR-0003 y README**
+- [x] **Tarea 12: CONSTRAINTS.md, ADR-0002, ADR-0003 y README**
   - Aceptación: los umbrales de calidad están escritos y el README bilingüe explica el estado, el stack y cómo correr el proyecto.
   - Verificar: revisión del autor en GitHub.
   - Archivos: `CONSTRAINTS.md`, `docs/adr/0002-*.md`, `docs/adr/0003-*.md`, `README.md`.
