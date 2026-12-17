@@ -1,0 +1,628 @@
+# Especificación: Ya Quedamos
+
+> **Estado:** aprobada, v1.0 · **Fecha:** 17 de diciembre de 2026
+> Es un documento vivo: si una decisión cambia, se actualiza aquí primero. Cada módulo tiene además su propia especificación (`SPEC-<id>.md`), que se aprueba antes de programarlo.
+
+## 0. Resumen
+
+**Ya Quedamos** es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Un usuario crea un **Plan** (un viaje, la casa de roomies, una fiesta) e invita a sus amigos con un link que el admin debe aprobar. Ahí se registran gastos, a mano o escaneando el ticket con IA, y la app calcula quién le debe a quién con el menor número de transferencias. Además es un proyecto de portafolio: el repositorio es público en GitHub desde el primer commit.
+
+## 1. Objetivo
+
+- **Problema:** dividir gastos en grupo genera cuentas confusas, olvidos y desconfianza ("¿ya te pagué?").
+- **Para quién:** grupos de amigos (viajes, salidas), roomies (gastos recurrentes), parejas y cualquier grupo en México y Latinoamérica.
+- **Qué lo distingue:** es gratis y está en español. Escanea tickets con IA y permite dividir por artículo. Las invitaciones son seguras y cada pago lo confirma quien lo recibe.
+- **Para el autor:** un proyecto de portafolio con historial de commits real y código profesional y documentado.
+- **Éxito:** ver la sección 20.
+
+## 2. Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Uso | Por igual para eventos que terminan y para gastos continuos |
+| Plataforma | PWA mobile-first: se puede instalar y usa la cámara |
+| Idioma y moneda | Interfaz en español neutro latinoamericano. Cada Plan elige su moneda al crearse (MXN por defecto), sin conversión entre monedas |
+| Nombre de la "cuenta compartida" | **Plan** |
+| Formas de dividir | Partes iguales, montos exactos, porcentajes, porciones y por artículo del ticket |
+| Pagadores | Un gasto puede tener uno o varios pagadores |
+| Límites del plan gratis | 30 escaneos con IA por usuario al mes y 50 miembros por Plan. Más miembros (eventos grandes) será función premium |
+| Pagos entre miembros | Se registran a mano y los confirma quien recibe. La app nunca mueve dinero |
+| Deudas | Simplificadas por defecto, con vista de detalle |
+| Extras | Historial de actividad, categorías y gráficas, gastos recurrentes, exportar a Excel/PDF |
+| Login | Google, código o enlace por correo, y correo + contraseña. **No hay login por WhatsApp** |
+| Participantes sin usuario | Sí, como "miembros pendientes" que la persona puede reclamar después |
+| Invitaciones | Link con expiración y aprobación del admin. Se puede compartir por WhatsApp |
+| Permisos | Cada quien edita o borra lo que registró; el admin puede todo |
+| IA de tickets | API de Gemini con facturación activada, pagada con los créditos mensuales de Google Cloud que trae el plan Google AI Pro del autor. El código queda listo para cambiar de proveedor |
+| Datos que extrae la IA | Total, tienda, fecha y hora, artículos (cantidad y precio), impuestos, propina y descuentos, y una categoría sugerida |
+| Foto del ticket | Se guarda comprimida como comprobante |
+| Límite de IA | 30 escaneos gratis por usuario al mes; más en premium (a futuro) |
+| Alerta de cuota | Si se acaba la cuota o el crédito de Gemini, llega un correo al autor y aparece un aviso en su panel de administrador |
+| Hosting | Cloudflare para la app y Supabase para base de datos, login y archivos |
+| Framework | Next.js + TypeScript |
+| Alcance | Todo sale junto en el lanzamiento. Se construye módulo por módulo, en orden y sin fechas límite |
+| Cobro futuro | Freemium: lo esencial gratis para siempre y un premium barato |
+| Dominio | Dirección gratuita mientras se desarrolla y dominio propio antes de abrir a otras personas |
+| Diseño | "Premium accesible": tema claro y oscuro (automático), entre elegante y juvenil colorido, sin irse a lo muy tech ni a lo muy corporativo |
+| Imágenes de la landing | Capturas y videos reales de la app con Planes de prueba (datos ficticios), grabados cuando el panel esté terminado. Sin ilustraciones |
+| Tono | Neutro latinoamericano |
+| Notificaciones | Campanita en la app, correo, push (PWA) y recordatorios de deuda |
+| Repositorio | `Rurbis/ya-quedamos`, público desde el inicio, con licencia "todos los derechos reservados". Código y commits en inglés, README bilingüe |
+| Pruebas locales | Docker Desktop (ya instalado) para correr Supabase en la computadora y las pruebas de RLS |
+| Desarrollo | Claude escribe todo el código; el autor prueba, revisa y decide |
+
+## 3. Glosario y roles
+
+- **Usuario:** persona que inició sesión en Ya Quedamos.
+- **Plan:** un grupo de gastos compartidos (lo que al principio llamamos "cuenta"). Tiene nombre, emoji, moneda y miembros.
+- **Miembro:** participante de un Plan. Hay dos tipos:
+  - **Con usuario:** una persona registrada.
+  - **Pendiente:** solo un nombre ("Tío Juan") que agregó un admin para repartir gastos. Si después se registra, reclama ese lugar y se queda con sus gastos.
+- **Admin del Plan:** quien lo creó y a quien este promueva. Siempre hay al menos uno.
+- **Gasto:** algo que pagó un miembro y que se reparte entre varios.
+- **Pago (liquidación):** el registro de que un miembro le pagó a otro para saldar una deuda.
+- **Saldo:** lo que un miembro pagó menos lo que le toca pagar. Si es positivo, le deben; si es negativo, debe.
+- **Admin de la plataforma:** el autor. Ve el uso de la IA y las alertas.
+
+## 4. Funcionalidades
+
+Antes de programar cada módulo se escribe su propia especificación (`SPEC-<módulo>.md`). Esta sección dice lo que cada uno debe cumplir.
+
+### 4.1 Login y perfil (`identity`)
+- Se entra con Google, con un código o enlace por correo, o con correo y contraseña (con opción de "olvidé mi contraseña").
+- Cloudflare Turnstile, un anti-bots gratuito, protege el registro y el inicio de sesión.
+- El perfil tiene nombre visible, foto opcional, tema (automático, claro u oscuro) y preferencias de notificaciones.
+- **Eliminar cuenta** borra los datos personales. En los Planes la persona aparece como "Usuario eliminado" para no romper las cuentas de los demás.
+
+### 4.2 Planes y miembros (`plans`)
+- Al crear un Plan se elige nombre, emoji y moneda. La moneda ya no se puede cambiar después del primer gasto.
+- "Mis Planes" muestra cada Plan con el saldo del usuario en él.
+- En el plan gratis un Plan tiene como máximo **50 miembros**, contando a los pendientes. Los Planes más grandes, para eventos, serán una función premium.
+- El admin puede editar el Plan, agregar miembros pendientes, promover a otro admin, sacar a miembros con saldo en $0, y archivar o reabrir el Plan.
+- Un **Plan archivado** queda en solo lectura. La app sugiere archivar cuando todos los saldos están en $0 ("¡Ya quedaron!").
+- Un miembro solo puede salirse si su saldo está en $0. El último admin tiene que ceder el rol antes de salir.
+
+### 4.3 Invitaciones (`invitations`)
+- El admin crea un link que expira en 1, 7 o 30 días (7 por defecto) y lo puede revocar.
+- El link se puede copiar, **compartir por WhatsApp** con un mensaje ya escrito o compartir con el menú nativo del celular.
+- Quien abre el link inicia sesión y solo ve el nombre del Plan y quién lo invita, nunca montos. Toca "Solicitar unirme" y queda en espera.
+- El admin aprueba o rechaza. Al aprobar puede vincular a la persona con un miembro pendiente ("es Tío Juan"), y esa persona se queda con sus gastos.
+- Si el link es inválido, ya venció o fue revocado, se muestra siempre el mismo mensaje genérico, sin revelar si el Plan existe.
+
+### 4.4 Gastos (`ledger`)
+- Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría, nota y una foto del ticket opcional.
+- **Varios pagadores:** un gasto lo puede pagar una persona o varias (Ana puso $500 y Luis $300 de la misma cuenta de $800). Lo que puso cada pagador debe sumar exactamente el total; la app muestra cuánto falta.
+- Formas de dividir:
+  - **Iguales.**
+  - **Montos exactos:** la app muestra cuánto falta por asignar.
+  - **Porcentajes:** deben sumar 100 %.
+  - **Porciones:** por ejemplo, Luis cuenta 2 y los demás 1.
+  - La división **por artículo** llega con el módulo de tickets.
+- **Redondeo:** las partes siempre suman exactamente el total. Los centavos que sobran se reparten con el método del residuo mayor, siempre en el mismo orden.
+- **Permisos:** edita o borra quien registró el gasto o un admin. Lo que se borra va a una papelera dentro del historial y un admin lo puede restaurar.
+- **Historial de actividad:** todos los miembros lo ven. Registra quién creó, editó (con el cambio, por ejemplo "$300 → $350"), borró o restauró cada gasto, además de los pagos y los cambios de miembros. Nadie lo puede editar ni borrar.
+- **Categorías fijas:** Comida y restaurantes, Súper, Transporte, Gasolina, Hospedaje, Entretenimiento, Servicios (luz, internet…), Renta, Compras, Salud y Otros.
+
+### 4.5 Saldos y pagos (`balances`)
+- **Saldo de cada miembro** = lo que pagó − lo que le toca + los pagos que hizo − los pagos que recibió. Solo cuentan los pagos confirmados.
+- **Regla que siempre se cumple:** la suma de todos los saldos de un Plan es 0.
+- **Vista simplificada (la que sale por defecto):** muestra pocas transferencias. El algoritmo hace que el que más debe le pague al que más le deben, y así sucesivamente; con n personas salen como máximo n−1 transferencias.
+- **Vista detallada:** muestra de dónde sale cada deuda, gasto por gasto.
+- **Pagos:**
+  - Si quien paga registra "Le pagué $X a Ana", el pago queda *por confirmar* hasta que Ana lo confirma o lo rechaza.
+  - Si quien recibe registra "Ana me pagó $X", queda confirmado de inmediato, porque quien recibe es el que arriesga.
+  - Si en el pago participa un miembro pendiente, lo confirma un admin.
+  - Solo los pagos confirmados cambian los saldos.
+
+### 4.6 Tickets con IA (`receipts`)
+Se describe en la sección 6.
+
+### 4.7 Estadísticas y exportar (`insights`)
+- Gráficas del Plan: cuánto se gastó por categoría, por persona y a lo largo del tiempo.
+- Exportar el Plan a Excel (.xlsx) y a PDF, con gastos, división, saldos y pagos. El archivo se genera en el navegador para no gastar CPU del servidor.
+
+### 4.8 Gastos recurrentes (`recurring`)
+- Son plantillas de gasto que se repiten cada semana, cada quincena o cada mes en un día fijo.
+- Se crean solas a las 06:00 (hora del centro de México) con una tarea programada (Cron Trigger de Cloudflare), y se avisa a los miembros.
+- Quien la creó o un admin la puede pausar, editar o eliminar.
+- Esa misma tarea diaria evita que Supabase pause el proyecto por inactividad.
+
+### 4.9 Notificaciones (`notifications`)
+- **Campanita en la app**, en tiempo real con Supabase Realtime. Avisa de:
+  - un nuevo gasto;
+  - una solicitud para unirse (solo a los admins);
+  - un pago por confirmar;
+  - un pago confirmado o rechazado;
+  - un gasto recurrente creado.
+- **Push (PWA):** las mismas notificaciones llegan al celular si el usuario da permiso. En iPhone hay que instalar la PWA en la pantalla de inicio.
+- **Correo (Resend):** el plan gratis da **100 correos al día** y 3,000 al mes, y ese cupo también lo usan los códigos de login. Por eso el correo se usa para el login y los avisos importantes. El resumen diario es opcional y viene desactivado.
+- **Recordatorio de deuda:**
+  - Botón "Recordar": manda campanita y push al deudor, máximo una vez cada 24 h por persona.
+  - Botón "Recordar por WhatsApp": abre WhatsApp con un mensaje ya escrito y el link al Plan.
+- Cada usuario elige qué avisos recibe por cada canal.
+
+### 4.10 Panel de la plataforma (`platform-admin`)
+- Solo lo ve el autor. Muestra los escaneos de IA por día y por mes, los errores, los usuarios y Planes activos, y las alertas abiertas.
+- **Alerta de cuota de IA:** si Gemini responde que se acabó la cuota o el crédito:
+  - le llega un correo al autor (máximo uno cada 24 h);
+  - aparece un aviso en este panel;
+  - el escaneo se apaga con un mensaje amable para los usuarios, y registrar gastos a mano sigue funcionando.
+
+### 4.11 Página principal y legales (`landing`)
+- **Secciones:**
+  - un hero con el mockup del celular y el botón "Crear mi primer plan";
+  - cómo funciona, en 3 pasos;
+  - las funciones (tickets con IA, cinco formas de dividir, saldos simplificados, pagos confirmados, historial);
+  - para quién es (viajes, roomies, parejas, fiestas);
+  - seguridad y privacidad;
+  - preguntas frecuentes;
+  - un último llamado a la acción;
+  - un pie de página con el aviso de privacidad, los términos y el link al repo de GitHub.
+- Aviso de privacidad conforme a la ley mexicana de datos personales (LFPDPPP) y Términos de uso. Conviene que alguien con conocimiento legal los revise antes del lanzamiento.
+- SEO: metadatos, imagen para compartir en redes (Open Graph) y sitemap. La landing se genera como página estática.
+- PWA: manifest, íconos y un botón "Instalar app".
+
+### 4.12 Pantallas (las URLs en español, el código en inglés)
+
+| Ruta | Pantalla |
+|---|---|
+| `/` | Página principal |
+| `/privacidad`, `/terminos` | Legales |
+| `/entrar` | Login y registro |
+| `/planes` | Mis Planes |
+| `/planes/nuevo` | Crear un Plan |
+| `/planes/[id]` | El Plan, con pestañas: Gastos · Saldos · Actividad · Estadísticas |
+| `/planes/[id]/gastos/nuevo` | Agregar gasto (en celular es una hoja que sube desde abajo) |
+| `/planes/[id]/escanear` | Tomar o subir la foto y revisar lo que leyó la IA |
+| `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
+| `/unirse/[token]` | Aceptar una invitación |
+| `/notificaciones` | Centro de notificaciones |
+| `/ajustes` | Perfil, tema, notificaciones, eliminar cuenta |
+| `/admin` | Panel de la plataforma (solo el autor) |
+
+## 5. Seguridad y privacidad
+
+**La regla base:** los permisos los impone la base de datos, no solo la interfaz. Aunque alguien manipule la página, no puede ver ni tocar un Plan que no es suyo.
+
+- **Row Level Security (RLS) en todas las tablas.** Por ejemplo:
+  - solo los miembros activos de un Plan leen sus datos;
+  - solo quien creó el gasto o un admin lo pueden editar;
+  - solo quien recibe un pago lo puede confirmar;
+  - el historial no se puede editar ni borrar;
+  - nadie puede cambiar su propio rol (`role`, `is_platform_admin`).
+- **Las operaciones de varios pasos van en una sola transacción** (funciones de Postgres): crear un gasto con su división, aprobar una solicitud o reclamar un lugar. La base de datos verifica que la división sume el total.
+- **Tokens de invitación:** 32 bytes aleatorios, y en la base de datos solo se guarda su hash SHA-256. Vencen, se pueden revocar y cada usuario tiene un límite de intentos por hora.
+- **Fotos de tickets:**
+  - Se guardan en un bucket privado bajo `plans/{planId}/…`.
+  - Solo los miembros las ven, y siempre con URLs firmadas de corta duración.
+  - Antes de subirlas se borran los metadatos EXIF, que pueden traer la ubicación GPS.
+  - El servidor valida el tipo real del archivo y su tamaño.
+- **Secretos:**
+  - Viven en las variables de entorno de Cloudflare y Supabase, nunca en el repo.
+  - En el repo va `.env.example`, nunca `.env`.
+  - Se activan el escaneo de secretos de GitHub y la protección al hacer push.
+  - La llave secreta de Supabase (`service_role`, o la nueva `sb_secret_…`) solo se usa en el servidor y para lo indispensable (cron y alertas).
+- **Sesiones:** Supabase Auth con PKCE y cookies seguras (`@supabase/ssr`).
+- **Encabezados HTTP:** CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy` (la cámara solo se permite dentro de la app).
+- **Límites contra abusos:** en escaneos (por usuario y un tope global diario), recordatorios, intentos de invitación y creación de Planes.
+- **Dinero:** siempre se guarda como entero en la unidad mínima (centavos), nunca como decimal de punto flotante.
+- **Privacidad:**
+  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini y Resend.
+  - A Gemini solo se le manda la foto sin metadatos, nunca nombres ni correos.
+  - Al eliminar la cuenta se borran los datos personales.
+- **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Habrá uno semanal y cifrado (GitHub Action + Supabase CLI) que se guarda en un almacenamiento privado, **nunca** en el repo público.
+
+## 6. Escaneo de tickets con IA
+
+**Cómo funciona:**
+
+1. **Capturar:** el botón "Escanear ticket" abre la cámara trasera en el celular; en computadora se sube un archivo. Acepta JPG, PNG, WebP y HEIC (los HEIC se convierten en el navegador).
+2. **Preparar, en el navegador:** se reduce la imagen a ~1600 px en su lado mayor, se comprime a ~150–250 KB y se le quitan los metadatos EXIF.
+3. **Subir** la foto al bucket privado del Plan.
+4. **Analizar, en el servidor:** una ruta del servidor manda la imagen a Gemini y le pide la respuesta en un formato JSON estricto. La llave de la API nunca llega al navegador.
+5. **Validar:** la respuesta se revisa contra el esquema (con Zod) y se comprueba que cuadre:
+   - artículos + impuestos + propina − descuentos ≈ total (±$1);
+   - la fecha no está en el futuro;
+   - la moneda coincide con la del Plan.
+
+   Los campos dudosos o que no cuadran se marcan en amarillo.
+6. **Revisar:** aparece un formulario ya lleno que se puede editar, con este aviso: *"Esta información fue leída por inteligencia artificial y puede contener errores, sobre todo en precios y cantidades. Revísala antes de guardar."* **Nada se guarda sin que el usuario confirme.**
+7. **Dividir:** se puede usar cualquiera de las formas (iguales, montos, porcentajes, porciones) o **por artículo**:
+   - cada miembro marca lo que consumió;
+   - un artículo compartido se divide entre quienes lo marcaron;
+   - impuestos, propina y descuentos se reparten según el subtotal de cada quien;
+   - no se puede guardar con artículos sin asignar; se asignan a alguien o a "todos".
+
+**Datos que se extraen:** tienda, fecha, hora, moneda, artículos (nombre, cantidad, precio unitario, importe), subtotal, impuestos, propina, descuentos, total y categoría sugerida.
+
+**Proveedor y costos:**
+- Se usa la API de Gemini en un proyecto de Google Cloud con facturación activada. Así cuenta como servicio de pago y Google no usa las fotos para entrenar. Los créditos mensuales del plan Google AI Pro del autor cubren el consumo.
+- El modelo exacto (de la familia "Flash" o el que convenga) se elige al implementar, comparando precio y precisión con la documentación vigente.
+- **Protecciones contra cobros sorpresa:**
+  1. un límite de 30 escaneos por usuario al mes;
+  2. un tope diario global dentro de la app;
+  3. un tope de cuota de la API en Google Cloud;
+  4. una alerta de presupuesto en la facturación de Google Cloud;
+  5. un interruptor en `/admin` para apagar el escaneo.
+- **Cambiar de proveedor:** el código usa una interfaz `ReceiptParser` con un adaptador por proveedor (Gemini ahora; Claude u otro después), y cuál se usa lo decide una variable de entorno. Cambiar de modelo no obliga a tocar el resto de la app.
+- **Seguridad:** el texto del ticket se trata como dato, nunca como instrucción. La IA no tiene herramientas ni acceso a nada más, y su respuesta siempre se valida contra el esquema.
+- **Medir la precisión:** el autor juntará 20–30 fotos de tickets reales con sus valores correctos. Con ellas se comparan modelos y prompts antes del lanzamiento.
+
+## 7. Arquitectura y stack
+
+```
+Navegador / PWA ──► Cloudflare Workers (Next.js con OpenNext)
+                         │  ├─ páginas (landing estática, panel)
+                         │  ├─ rutas de servidor: escaneo IA, push, cron, alertas
+                         │  └─ Cron Trigger diario (recurrentes + mantener Supabase activo)
+                         ├──► Supabase: Postgres + RLS, Auth, Storage, Realtime
+                         ├──► API de Gemini (Google Cloud, pagada con créditos)
+                         └──► Resend (correos de login y avisos)
+```
+
+| Capa | Elección | Nota |
+|---|---|---|
+| Framework | Next.js (App Router) + TypeScript estricto | La versión estable vigente al empezar |
+| Despliegue | Cloudflare Workers con `@opennextjs/cloudflare` | Ver los riesgos en la sección 8 |
+| Interfaz | Tailwind CSS + componentes accesibles (Radix / shadcn/ui) muy personalizados | Para que no parezca plantilla |
+| Formularios y validación | React Hook Form + Zod, con el mismo esquema en cliente y servidor | |
+| Base de datos y login | Supabase (Postgres, Auth, Storage, Realtime) | Migraciones SQL versionadas con la CLI de Supabase |
+| IA | SDK oficial de Google Gen AI, detrás de la interfaz `ReceiptParser` | |
+| Correo | Resend + React Email; también como SMTP de Supabase Auth | |
+| Push | Web Push (VAPID) + service worker | Hay que verificar que funcione en Workers |
+| Gráficas | Una librería de gráficas para React | Se elige en el módulo `insights` |
+| Avisos en pantalla | Sonner | |
+| Animación | Motion | Respetando `prefers-reduced-motion` |
+| Excel/PDF | Se generan en el navegador | |
+| Pruebas | Vitest, Playwright, pgTAP | |
+| CI | GitHub Actions | |
+
+**Entornos:**
+- **Local:** Supabase corriendo en Docker y Next.js en la computadora.
+- **Desarrollo:** un proyecto gratuito de Supabase y un Worker de Cloudflare en la dirección gratuita `workers.dev`.
+- **Producción:** un segundo proyecto de Supabase y el Worker final con el dominio propio. Se crean en el módulo `launch`, cuando ya existe el cron diario que evita que el proyecto se pause.
+
+## 8. Hosting gratuito: límites y riesgos
+
+| Servicio | Límite gratuito que importa | Riesgo | Plan |
+|---|---|---|---|
+| Cloudflare Workers | 100,000 peticiones al día y **10 ms de CPU por petición** (el tiempo esperando a la base de datos o a la IA no cuenta). Sobre el tamaño, la documentación de OpenNext indica 64 MiB sin comprimir en los planes gratis y de pago; una página de Cloudflare menciona 3 MB comprimido, así que se mide | Sobre todo, que el render de Next.js pase de 10 ms | **La primera tarea del proyecto es una prueba de despliegue**: Next.js con login y una página del panel, para medir CPU y tamaño. Si no cabe: (1) optimizar y pasar trabajo al navegador; (2) pagar Workers Paid (~$5 USD al mes, por verificar); (3) alojar en otro servicio mientras no se cobre |
+| Supabase | 500 MB de base de datos por proyecto, 1 GB de archivos, 50,000 usuarios activos al mes y 2 proyectos activos. **Se pausa tras 7 días sin actividad** y **no hace respaldos automáticos** | Que se pause, que se llene el espacio de fotos o perder datos | El cron diario lo mantiene activo y hay un respaldo semanal propio. Al llegar al 80 % de fotos (~4,000–6,000 tickets) se mueven a Cloudflare R2 o se borran las más viejas |
+| Resend | 100 correos al día y 3,000 al mes | Que un día con muchos logins acabe el cupo | Google como forma principal de entrar y los avisos sobre todo por campanita y push. Si la app crece, un plan de pago de correo. **Para mandar correos a otras personas hace falta un dominio propio verificado**, así que el dominio se compra antes de abrir a otros usuarios, no al lanzar |
+| API de Gemini | Se paga por uso con los créditos de AI Pro | Que se acaben los créditos | Los topes y alertas de la sección 6 |
+| Dominio | — | — | Comprarlo antes de la beta con otras personas (por los correos) |
+
+Las cifras vienen de la documentación pública a diciembre de 2026 y se vuelven a revisar al configurar cada servicio.
+
+## 9. Modelo de datos (borrador)
+
+Las tablas van en inglés, igual que el código. Los montos se guardan como `bigint` en centavos.
+
+| Tabla | Campos principales |
+|---|---|
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_url`, `theme`, `is_platform_admin` |
+| `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `deleted_at` |
+| `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `role` (admin/member), `status` (active/left/removed) |
+| `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by`, `expires_at`, `revoked_at` |
+| `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected), `claimed_member_id`, `decided_by` |
+| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_at`, `category`, `split_method`, `notes`, `receipt_id`, `recurring_id`, `created_by_member_id`, `deleted_at` |
+| `expense_payers` | `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
+| `expense_splits` | `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
+| `receipts` | `id`, `plan_id`, `storage_path`, `uploaded_by`, `provider`, `model`, `raw_result` (jsonb), `status` |
+| `receipt_items` | `id`, `receipt_id`, `name`, `quantity`, `unit_price_minor`, `total_minor` |
+| `receipt_item_assignments` | `item_id`, `member_id` |
+| `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected), `created_by`, `decided_by` |
+| `recurring_expenses` | `id`, `plan_id`, `template` (jsonb), `frequency`, `next_run_at`, `paused` |
+| `activity_log` | `id`, `plan_id`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
+| `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
+| `notification_preferences` | `user_id` y las preferencias por canal y tipo |
+| `push_subscriptions` | `id`, `user_id`, `endpoint`, `keys` |
+| `ai_usage` | `user_id`, `month`, `scans_used` |
+| `entitlements` | `user_id`, `tier` (free/premium), `valid_until`; queda listo para el cobro futuro |
+| `platform_alerts` | `id`, `kind`, `message`, `created_at`, `resolved_at` |
+
+Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos confirmados.
+
+## 10. Dirección de diseño
+
+**Concepto: "premium accesible".** Se siente elegante y confiable como una app de finanzas, y cálido y con color como una app social. Sin irse a lo muy tech, a lo muy corporativo ni a lo muy juvenil.
+
+- **Claro y oscuro con el mismo cuidado.** Se ajusta solo al tema del celular y también hay selector manual.
+  - Claro: fondo blanco cálido y texto color tinta.
+  - Oscuro: azul muy profundo (no negro puro) con superficies suaves.
+- **Color con orden:**
+  - un color de marca protagonista;
+  - una paleta secundaria viva de 5 o 6 colores para los avatares de los miembros, las categorías y las gráficas. Ahí está lo "juvenil colorido", pero controlado.
+- **Tipografía:**
+  - títulos con personalidad en la landing;
+  - texto muy fácil de leer en la app;
+  - **números tabulares** en los montos, para que las cifras queden alineadas.
+- **Formas:** esquinas medianas (12–16 px), sombras suaves en el tema claro y bordes sutiles en el oscuro. Nada de vidrio esmerilado pesado ni gradientes exagerados.
+- **Movimiento con propósito:** micro-animaciones al agregar un gasto o confirmar un pago, y una pequeña celebración cuando se salda un Plan ("¡Ya quedaron!").
+- **App pensada primero para celular:**
+  - navegación en la parte de abajo;
+  - un botón "+" con dos acciones: gasto manual o escanear ticket;
+  - los formularios son hojas que suben desde abajo.
+- **Accesibilidad WCAG 2.2 AA** en los dos temas: contraste, foco visible, lectores de pantalla y botones de al menos 44 px.
+- **Imágenes de la landing:** capturas y videos cortos de la app real dentro de un marco de celular, usando Planes de prueba con datos ficticios. Se graban cuando el panel esté terminado; Playwright permite grabarlos siempre igual, en claro y en oscuro. No habrá ilustraciones.
+
+**Proceso:**
+1. Explorar **3 direcciones visuales** para la landing (paleta, tipografía, composición) y elegir una.
+2. Formalizar el sistema de diseño en `DESIGN.md` con sus tokens (colores, tipografía, espaciado, radios, sombras) para claro y oscuro.
+3. Aplicarlo al panel, pantalla por pantalla.
+4. Al final, construir la landing con capturas reales de la app.
+
+## 11. Monetización (diseñada, sin implementar)
+
+- **Gratis para siempre:** Planes de hasta 50 miembros, gastos, todas las formas de dividir, saldos, pagos, historial, notificaciones y 30 escaneos de IA al mes.
+- **Premium** (precio de ejemplo por validar: $29–49 MXN al mes, o anual con descuento):
+  - más escaneos de IA;
+  - Planes de más de 50 miembros, para eventos grandes;
+  - exportar a Excel/PDF;
+  - estadísticas avanzadas;
+  - temas o personalización.
+- En el lanzamiento todo es gratis, salvo los límites de 30 escaneos al mes y 50 miembros por Plan. La tabla `entitlements` y una función `hasFeature(user, feature)` permiten pasar funciones a premium sin reescribir nada.
+- El proveedor de pagos (Stripe, Mercado Pago u otro) se decide cuando llegue el momento.
+
+## 12. Repositorio y portafolio
+
+- **GitHub público desde el primer commit:** `Rurbis/ya-quedamos`.
+- **Licencia "All rights reserved"** (archivo `LICENSE` propietario): el código se puede ver, pero no reutilizar. Por ser público, GitHub permite verlo y hacer fork dentro de su plataforma; la licencia prohíbe usarlo fuera de eso.
+- **Commits:**
+  - en inglés y con [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`…);
+  - pequeños y atómicos;
+  - salen con tu nombre como autor y la línea `Co-Authored-By: Claude`, que indica que se escribieron con IA;
+  - usan tu correo privado de GitHub (`…@users.noreply.github.com`), que sigue contando en tu gráfica de contribuciones sin publicar tu correo personal en el historial.
+- **Flujo:** una rama por módulo o funcionalidad, luego un Pull Request con descripción, luego el CI en verde, y entonces el merge. Así el historial muestra un proceso profesional.
+- **README bilingüe** (primero inglés, luego español): captura o GIF, demo en vivo, funciones, stack, diagrama de arquitectura, cómo correrlo, decisiones y roadmap.
+- **Decisiones documentadas** en `docs/adr/` (ADR):
+  - el hosting;
+  - el proveedor de IA y la interfaz intercambiable;
+  - el dinero en centavos;
+  - las invitaciones con aprobación;
+  - RLS como frontera de seguridad.
+- GitHub Actions con badges, Dependabot y escaneo de secretos.
+
+## 13. Mapa de módulos y orden de construcción
+
+| # | Módulo (`id`) | Qué incluye | Depende de |
+|---|---|---|---|
+| 1 | `foundation` | Repo público, Next.js + TS, lint y formato, CI, Supabase dev/prod, **prueba de despliegue en Cloudflare**, manejo de secretos | — |
+| 2 | `design-system` | 3 direcciones visuales y la elegida, `DESIGN.md`, tokens claro/oscuro, componentes base, layout mobile-first | foundation |
+| 3 | `identity` | Login (Google, código por correo, contraseña), Turnstile, SMTP con Resend, perfil, eliminar cuenta | foundation, design-system |
+| 4 | `plans` | Planes, miembros, roles, miembros pendientes, archivar | identity |
+| 5 | `invitations` | Links, solicitudes, aprobación, reclamar lugar, compartir por WhatsApp | plans |
+| 6 | `ledger` | Gastos, 4 formas de dividir, categorías, papelera, historial de actividad | plans |
+| 7 | `balances` | Saldos, simplificación, detalle, pagos con confirmación | ledger |
+| 8 | `receipts` | Cámara y subida, compresión, almacenamiento, Gemini, revisión, división por artículo, cuota, alertas | ledger |
+| 9 | `insights` | Gráficas, exportar Excel/PDF | ledger, balances |
+| 10 | `recurring` | Gastos recurrentes, Cron Trigger | ledger |
+| 11 | `notifications` | Campanita, push, correo, recordatorios | balances, invitations |
+| 12 | `platform-admin` | Panel del autor, alertas de IA | receipts, notifications |
+| 13 | `landing` | Página principal, legales, SEO, instalar la PWA | design-system y capturas reales |
+| 14 | `launch` | Dominio, auditoría de seguridad, rendimiento, README final, publicación | todos |
+
+**Orden:** se construye en el orden de la tabla y todo se publica junto al terminar `launch`.
+
+**Antes de cada módulo:**
+1. Se escribe su `SPEC-<id>.md`.
+2. Se aprueba.
+3. Se divide en tareas (`tasks/plan.md`, `tasks/todo.md`).
+
+## 14. Skills por etapa
+
+| Etapa | Skills | Para qué |
+|---|---|---|
+| Definición (ahora) | `spec-driven-development` | Este documento y la especificación de cada módulo |
+| | `interview-me`, `idea-refine` | Si surge una duda de fondo sobre el producto |
+| | `documentation-and-adrs` | Registrar las decisiones de arquitectura (ADRs) |
+| Plan y tareas | `planning-and-task-breakdown` | Dividir cada módulo en tareas que se puedan verificar |
+| Reglas de calidad | `constraint-driven-development` | `CONSTRAINTS.md` con cobertura, accesibilidad y rendimiento, para que nadie baje la barra |
+| Git y portafolio | `git-workflow-and-versioning` | Commits atómicos, ramas, PRs, versiones y changelog |
+| CI/CD | `ci-cd-and-automation` | GitHub Actions y despliegue a Cloudflare |
+| Documentación oficial | `source-driven-development` | Revisar Next.js, OpenNext, Supabase y Gemini contra su documentación vigente, porque cambian rápido |
+| Base de datos y seguridad | `security-and-hardening` | RLS, tokens de invitación, OWASP, privacidad |
+| | `api-and-interface-design` | Funciones de Postgres, rutas del servidor, interfaz `ReceiptParser` |
+| Lógica de dinero | `test-driven-development` | División, redondeo, saldos y simplificación: primero la prueba, luego el código |
+| | `doubt-driven-development` | Revisión crítica del algoritmo de saldos y del modelo de permisos |
+| Implementación | `incremental-implementation`, `context-engineering` | Avanzar en pasos pequeños y verificables |
+| | `frontend-ui-engineering` | Componentes accesibles y responsivos |
+| Diseño de la landing | `taste-skill` | Direcciones de arte para páginas públicas (no sirve para el panel) |
+| | `frontend-design`, `ui-ux-pro-max` | Paletas, tipografías y composición |
+| | Playwright | Grabar capturas y videos de la app con Planes de prueba |
+| Diseño del panel | `impeccable` | Sistema de diseño (`DESIGN.md`, tokens, claro/oscuro) y la interfaz del producto |
+| | `emil-design-eng`, `apple-design` | Pulido, hojas que suben desde abajo, gestos en celular |
+| | `ask-sonner` | Avisos en pantalla (toasts) |
+| | `dataviz` | Gráficas por categoría y por persona |
+| Animación | `animate`, `animation-performance`, `find-animation-opportunities` | Micro-animaciones fluidas y ligeras |
+| Revisión | `code-review-and-quality` | Revisar cada PR |
+| | `break-ui` | Probar con datos extremos: nombres larguísimos, montos enormes, 50 miembros |
+| | `web-design-guidelines` | Accesibilidad y buenas prácticas de interfaz |
+| | `browser-testing-with-devtools`, Playwright | Probar en un navegador real |
+| Lanzamiento | `security-audit` | Auditoría completa antes de abrir al público |
+| | `performance-optimization` | Core Web Vitals y los límites de CPU del Worker |
+| | `observability-and-instrumentation` | Errores y métricas en producción |
+| | `shipping-and-launch` | Checklist de lanzamiento |
+
+(`claude-api` solo se usaría si algún día el escaneo se cambia a un modelo de Claude.)
+
+## 15. Comandos (propuestos; se confirman al crear el proyecto)
+
+```bash
+npm install                         # instalar dependencias
+npm run dev                         # servidor local de desarrollo
+npm run build                       # build de producción
+npm run preview                     # build + correrlo local en el runtime de Cloudflare
+npm run deploy                      # desplegar a Cloudflare Workers
+npm run lint                        # ESLint
+npm run format                      # Prettier
+npm run typecheck                   # tsc --noEmit
+npm test                            # pruebas unitarias (Vitest)
+npm run test:coverage               # pruebas con cobertura
+npm run test:e2e                    # pruebas de punta a punta (Playwright)
+npx supabase migration new <nombre> # nueva migración SQL
+npx supabase db push                # aplicar migraciones al proyecto enlazado
+npx supabase test db                # pruebas de RLS (pgTAP, requiere Docker)
+```
+
+## 16. Estructura del proyecto (propuesta)
+
+```
+ya-quedamos/
+├─ src/
+│  ├─ app/
+│  │  ├─ (marketing)/            # landing, privacidad, términos
+│  │  ├─ (auth)/entrar/          # login y registro
+│  │  ├─ (app)/planes/           # panel: planes, gastos, saldos, ajustes
+│  │  ├─ (app)/admin/            # panel de la plataforma
+│  │  ├─ unirse/[token]/         # aceptar invitación
+│  │  └─ api/                    # escaneo IA, push, cron, alertas
+│  ├─ components/
+│  │  ├─ ui/                     # botones, inputs, hojas, diálogos
+│  │  └─ <dominio>/              # plan/, expense/, balance/, receipt/...
+│  ├─ lib/
+│  │  ├─ money/                  # división, redondeo, saldos, simplificación (funciones puras y probadas)
+│  │  ├─ ai/                     # ReceiptParser + adaptadores (gemini.ts)
+│  │  ├─ supabase/               # clientes de servidor y de navegador
+│  │  ├─ notifications/          # in-app, push, correo
+│  │  └─ validation/             # esquemas Zod compartidos
+│  └─ styles/                    # tokens y estilos globales
+├─ supabase/
+│  ├─ migrations/                # SQL: tablas, RLS, funciones
+│  ├─ seed.sql                   # datos de prueba (nunca reales)
+│  └─ tests/                     # pruebas pgTAP de RLS
+├─ tests/                        # pruebas unitarias y de integración
+├─ e2e/                          # Playwright
+├─ docs/adr/                     # decisiones de arquitectura
+├─ public/                       # manifest, íconos, imágenes
+├─ .github/workflows/            # CI
+└─ SPEC.md · DESIGN.md · CONSTRAINTS.md · README.md · LICENSE
+```
+
+## 17. Estilo de código
+
+- TypeScript estricto y sin `any`. ESLint + Prettier.
+- Código, nombres, comentarios y commits en inglés; los textos de la interfaz en español.
+- Archivos en `kebab-case`, componentes en `PascalCase`, funciones y variables en `camelCase`, tablas y columnas en `snake_case`.
+- Los montos siempre son enteros en centavos con el sufijo `Minor` (`amountMinor`). Solo se les da formato al mostrarlos (`Intl.NumberFormat("es-MX", { style: "currency", currency })`).
+- La lógica de negocio vive en funciones puras dentro de `src/lib/`; los componentes solo muestran datos y llaman a esas funciones.
+
+Así se ve el estilo esperado, con la función central de reparto:
+
+```ts
+// src/lib/money/allocate.ts
+
+/**
+ * Splits `totalMinor` (an amount in centavos) in proportion to `weights`
+ * using the largest-remainder method, so the parts always add up to the total.
+ * Ties go to the lower index, so the same input always gives the same result.
+ *
+ * allocate(10_000, [1, 1, 1]) → [3334, 3333, 3333]
+ */
+export function allocate(totalMinor: number, weights: readonly number[]): number[] {
+  if (!Number.isSafeInteger(totalMinor) || totalMinor < 0) {
+    throw new RangeError("totalMinor must be a non-negative safe integer");
+  }
+  if (weights.length === 0 || weights.some((w) => !Number.isSafeInteger(w) || w < 0)) {
+    throw new RangeError("weights must be a non-empty list of non-negative integers");
+  }
+  const weightSum = weights.reduce((sum, w) => sum + w, 0);
+  if (weightSum === 0) {
+    throw new RangeError("at least one weight must be positive");
+  }
+
+  // Integer math only: money never goes through floating point.
+  const shares = weights.map((weight, index) => {
+    const product = totalMinor * weight;
+    if (!Number.isSafeInteger(product)) {
+      throw new RangeError("amount too large to split safely");
+    }
+    const rest = product % weightSum;
+    return { index, part: (product - rest) / weightSum, rest };
+  });
+
+  const parts = shares.map((share) => share.part);
+  let leftover = totalMinor - parts.reduce((sum, part) => sum + part, 0);
+
+  const byLargestRest = [...shares].sort((a, b) => b.rest - a.rest || a.index - b.index);
+  for (const { index } of byLargestRest) {
+    if (leftover === 0) break;
+    parts[index] += 1;
+    leftover -= 1;
+  }
+  return parts;
+}
+```
+
+## 18. Estrategia de pruebas
+
+| Nivel | Herramienta | Qué cubre | Meta |
+|---|---|---|---|
+| Unitarias | Vitest | `lib/money` (división, redondeo, saldos, simplificación), validaciones y el parser de IA con respuestas simuladas | Cobertura ≥ 95 % en `lib/money` y ≥ 80 % en `lib/` |
+| Propiedades | Vitest + fast-check | Reglas que siempre deben cumplirse: las partes suman el total, los saldos de un Plan suman 0 y la simplificación no cambia lo que debe cada quien | Siempre en CI |
+| Seguridad de datos | pgTAP (`supabase test db`) | Cada política RLS: un no-miembro no lee nada, un miembro no edita gastos ajenos y solo quien recibe confirma un pago | Todas las tablas |
+| Punta a punta | Playwright | Registro → crear Plan → invitar → aprobar → gasto → escanear (con IA simulada) → pagar → confirmar → saldos en 0 | Los flujos críticos, en celular y en escritorio |
+| Precisión de la IA | Script manual con 20–30 tickets reales | Precisión por campo y comparación entre modelos | Se corre a mano porque consume créditos |
+| Accesibilidad y rendimiento | Lighthouse CI + axe | La landing y las pantallas principales | Ver la sección 20 |
+
+En cada PR el CI corre lint, typecheck, pruebas unitarias y build. Las pruebas de punta a punta y Lighthouse corren al integrar a `main`.
+
+## 19. Límites para Claude
+
+- **Siempre:**
+  - escribir las pruebas antes de la lógica de dinero;
+  - activar RLS en cada tabla nueva;
+  - validar en el servidor con Zod todo lo que llega;
+  - manejar los montos en centavos;
+  - hacer commits pequeños con Conventional Commits;
+  - actualizar esta especificación cuando cambie una decisión;
+  - revisar la documentación oficial antes de usar una API.
+- **Preguntar primero antes de:**
+  - agregar dependencias importantes;
+  - cambiar el hosting, el proveedor de IA o el modelo de datos ya aprobado;
+  - hacer cualquier cosa que cueste dinero (activar facturación, comprar el dominio, contratar un plan de pago);
+  - borrar datos en producción;
+  - reescribir el historial de Git;
+  - cambiar la licencia o la visibilidad del repo.
+- **Nunca:**
+  - subir secretos o el archivo `.env` al repo;
+  - usar la llave secreta de Supabase en el navegador;
+  - desactivar RLS;
+  - guardar dinero como decimales de punto flotante;
+  - mover dinero real;
+  - guardar un gasto leído por la IA sin que el usuario lo confirme;
+  - mandar datos de usuarios a servicios que no estén en el aviso de privacidad;
+  - borrar o saltarse pruebas que fallan para que pase el CI;
+  - subir respaldos de la base de datos al repo.
+
+## 20. Criterios de éxito (para lanzar)
+
+1. Un usuario nuevo puede registrarse, crear un Plan, invitar por WhatsApp, aprobar a un amigo y registrar un gasto en menos de 2 minutos.
+2. Registrar un gasto a mano toma menos de 30 segundos en el celular.
+3. Con el set de tickets de prueba, la IA acierta total, tienda y fecha en al menos el 90 % de los tickets legibles, y los artículos en al menos el 80 %.
+4. Las pruebas de RLS demuestran que un no-miembro no puede leer ni modificar nada de un Plan, y que un miembro no puede editar gastos ajenos ni confirmar pagos que no recibió.
+5. Pasan las pruebas de propiedades: las divisiones suman el total y los saldos de cada Plan suman 0.
+6. La landing en celular saca en Lighthouse al menos 90 en Rendimiento, 95 en Accesibilidad, 95 en Buenas prácticas y 95 en SEO, con LCP menor a 2.5 s y CLS menor a 0.1.
+7. La PWA se puede instalar en Android y en iPhone, y la cámara funciona en los dos.
+8. Los dos temas (claro y oscuro) cumplen WCAG 2.2 AA.
+9. El costo mensual es de $0 (sin contar el dominio) con hasta ~1,000 usuarios activos al mes, y el sistema avisa antes de llegar a cualquier límite.
+10. El repo es público y tiene README bilingüe, capturas, demo en vivo, ADRs, CI en verde y licencia.
+
+## 21. Preguntas resueltas (17 de diciembre de 2026)
+
+1. **Varios pagadores:** sí. Un gasto puede tener uno o varios pagadores.
+2. **Escaneos gratis:** 30 por usuario al mes.
+3. **Miembros por Plan:** 50 en el plan gratis. Más miembros, para eventos grandes, será función premium.
+4. **Quién agrega miembros pendientes:** solo los admins.
+5. **Imágenes de la landing:** no habrá ilustraciones. Se usarán capturas y videos de la app con Planes de prueba cuando el panel esté terminado.
+6. **Docker Desktop:** ya está instalado. Se usará para Supabase local y las pruebas de RLS.
+7. **GitHub:** usuario `Rurbis`, repositorio `ya-quedamos`.
+8. **Autoría de los commits:** tu nombre como autor, tu correo privado de GitHub y la línea `Co-Authored-By: Claude`.
+9. **Metas de precisión de la IA:** 90 % en total, tienda y fecha, y 80 % en artículos.
+
+## 22. Fuentes consultadas (diciembre de 2026)
+
+- Gemini y Google AI Pro: [Google AI plans y la API](https://ai.google.dev/gemini-api/docs/google-ai-plans) · [Créditos de Google Cloud en AI Studio](https://blog.google/innovation-and-ai/technology/developers-tools/google-cloud-credits-gdp-ai-studio/) · [Términos adicionales de la API de Gemini](https://ai.google.dev/gemini/terms) · [Política de registro de datos](https://ai.google.dev/gemini-api/docs/logs-policy)
+- Cloudflare: [Límites de Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Precios de Workers](https://developers.cloudflare.com/workers/platform/pricing/)
+- Supabase: [Precios y límites](https://supabase.com/pricing) · [Facturación](https://supabase.com/docs/guides/platform/billing-on-supabase)
+- Resend: [Límites de cuenta](https://resend.com/docs/knowledge-base/account-quotas-and-limits) · [Precios](https://resend.com/pricing)
