@@ -1,0 +1,19 @@
+{
+  "baseUrl": "https://ya-quedamos-dev.rurbis.workers.dev",
+  "at": "2026-12-17T20:30:10.285Z",
+  "report": [
+    {
+      "path": "/spike/static",
+      "requests": 250,
+      "statuses": {
+        "200": 250
+      },
+      "checksPassed": 250,
+      "errors1102": 0,
+      "latencyMs": {
+        "p50": 55,
+        "p99": 446
+      }
+    }
+  ]
+}

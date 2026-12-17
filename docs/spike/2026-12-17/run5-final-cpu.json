@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/spike/login",
+    "invocations": 1,
+    "cpuMs": {
+      "p50": 111,
+      "p99": 111,
+      "max": 111,
+      "over8": 1,
+      "over10": 1
+    },
+    "wallMs": {
+      "p50": 435,
+      "p99": 435
+    },
+    "outcomes": {
+      "ok": 1
+    }
+  },
+  {
+    "path": "/spike/static",
+    "invocations": 95,
+    "cpuMs": {
+      "p50": 2,
+      "p99": 14,
+      "max": 14,
+      "over8": 7,
+      "over10": 5
+    },
+    "wallMs": {
+      "p50": 8,
+      "p99": 121
+    },
+    "outcomes": {
+      "ok": 95
+    }
+  },
+  {
+    "path": "/spike/panel-client",
+    "invocations": 87,
+    "cpuMs": {
+      "p50": 1,
+      "p99": 6,
+      "max": 6,
+      "over8": 0,
+      "over10": 0
+    },
+    "wallMs": {
+      "p50": 10,
+      "p99": 21
+    },
+    "outcomes": {
+      "ok": 87
+    }
+  },
+  {
+    "path": "/spike/panel",
+    "invocations": 88,
+    "cpuMs": {
+      "p50": 22,
+      "p99": 313,
+      "max": 313,
+      "over8": 88,
+      "over10": 88
+    },
+    "wallMs": {
+      "p50": 24,
+      "p99": 336
+    },
+    "outcomes": {
+      "ok": 88
+    }
+  },
+  {
+    "path": "/api/spike/expenses",
+    "invocations": 110,
+    "cpuMs": {
+      "p50": 9,
+      "p99": 88,
+      "max": 143,
+      "over8": 57,
+      "over10": 36
+    },
+    "wallMs": {
+      "p50": 75,
+      "p99": 255
+    },
+    "outcomes": {
+      "ok": 110
+    }
+  }
+]

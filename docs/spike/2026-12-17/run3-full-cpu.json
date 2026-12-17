@@ -1,0 +1,74 @@
+[
+  {
+    "path": "/spike/login",
+    "invocations": 1,
+    "cpuMs": {
+      "p50": 87,
+      "p99": 87,
+      "max": 87,
+      "over8": 1,
+      "over10": 1
+    },
+    "wallMs": {
+      "p50": 350,
+      "p99": 350
+    },
+    "outcomes": {
+      "ok": 1
+    }
+  },
+  {
+    "path": "/spike/static",
+    "invocations": 22,
+    "cpuMs": {
+      "p50": 1,
+      "p99": 17,
+      "max": 17,
+      "over8": 1,
+      "over10": 1
+    },
+    "wallMs": {
+      "p50": 7,
+      "p99": 30
+    },
+    "outcomes": {
+      "ok": 22
+    }
+  },
+  {
+    "path": "/spike/panel",
+    "invocations": 9,
+    "cpuMs": {
+      "p50": 14,
+      "p99": 151,
+      "max": 151,
+      "over8": 8,
+      "over10": 6
+    },
+    "wallMs": {
+      "p50": 17,
+      "p99": 163
+    },
+    "outcomes": {
+      "ok": 9
+    }
+  },
+  {
+    "path": "/api/spike/expenses",
+    "invocations": 23,
+    "cpuMs": {
+      "p50": 5,
+      "p99": 38,
+      "max": 38,
+      "over8": 4,
+      "over10": 2
+    },
+    "wallMs": {
+      "p50": 53,
+      "p99": 205
+    },
+    "outcomes": {
+      "ok": 23
+    }
+  }
+]

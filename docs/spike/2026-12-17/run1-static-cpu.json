@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/spike/static",
+    "invocations": 45,
+    "cpuMs": {
+      "p50": 20,
+      "p99": 208,
+      "max": 208,
+      "over8": 42,
+      "over10": 41
+    },
+    "wallMs": {
+      "p50": 23,
+      "p99": 218
+    },
+    "outcomes": {
+      "ok": 45
+    }
+  }
+]

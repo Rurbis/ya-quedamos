@@ -1,0 +1,45 @@
+{
+  "baseUrl": "https://ya-quedamos-dev.rurbis.workers.dev",
+  "at": "2026-12-17T20:36:44.232Z",
+  "report": [
+    {
+      "path": "/spike/static",
+      "requests": 250,
+      "statuses": {
+        "200": 250
+      },
+      "checksPassed": 250,
+      "errors1102": 0,
+      "latencyMs": {
+        "p50": 45,
+        "p99": 110
+      }
+    },
+    {
+      "path": "/spike/panel",
+      "requests": 250,
+      "statuses": {
+        "200": 250
+      },
+      "checksPassed": 250,
+      "errors1102": 0,
+      "latencyMs": {
+        "p50": 54,
+        "p99": 143
+      }
+    },
+    {
+      "path": "/api/spike/expenses",
+      "requests": 250,
+      "statuses": {
+        "200": 250
+      },
+      "checksPassed": 250,
+      "errors1102": 0,
+      "latencyMs": {
+        "p50": 88,
+        "p99": 246
+      }
+    }
+  ]
+}
