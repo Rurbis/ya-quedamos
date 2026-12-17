@@ -251,21 +251,32 @@ Se describe en la sección 6.
 ## 7. Arquitectura y stack
 
 ```
-Navegador / PWA ──► Cloudflare Workers (Next.js con OpenNext)
-                         │  ├─ páginas (landing estática, panel)
-                         │  ├─ rutas de servidor: escaneo IA, push, cron, alertas
-                         │  └─ Cron Trigger diario (recurrentes + mantener Supabase activo)
-                         ├──► Supabase: Postgres + RLS, Auth, Storage, Realtime
-                         ├──► API de Gemini (Google Cloud, pagada con créditos)
-                         └──► Resend (correos de login y avisos)
+Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
+                 │     ├─ pantallas prerenderizadas, servidas desde la caché de assets estáticos
+                 │     ├─ rutas de servidor solo para lo que usa llaves secretas: escaneo IA, push, alertas
+                 │     ├─ Cron Trigger diario (recurrentes + mantener Supabase activo)
+                 │     ├──► Supabase con la llave secreta (solo cron y alertas)
+                 │     ├──► API de Gemini (Google Cloud, pagada con créditos)
+                 │     └──► Resend (correos de login y avisos)
+                 │
+                 └─► Supabase con la sesión del usuario: Postgres + RLS, Auth, Storage, Realtime
+                       (lecturas directas y funciones de Postgres por RPC)
 ```
+
+**Cómo se arman las pantallas** ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)). En el plan gratis de Workers cada petición tiene 10 ms de CPU, y renderizar el panel en el servidor con Supabase pasa de ese límite. Por eso:
+
+1. **Pantallas.** Toda pantalla se prerenderiza (`force-static`) y el Worker la entrega desde la caché de assets estáticos sin arrancar Next.js. Los datos se leen en el navegador directamente de Supabase, y RLS es la frontera de seguridad.
+2. **Escrituras con reglas.** Las acciones de varios pasos o con reglas (crear un gasto con su división, aceptar una invitación, confirmar un pago) son funciones de Postgres que el navegador llama por RPC, no rutas del Worker.
+3. **Rutas del Worker.** Solo para lo que usa llaves secretas: escaneo con IA, push, cron y alertas. Validan la sesión con `getClaims()`.
+4. **Sin `proxy.ts` global.** El cliente de Supabase del navegador renueva la sesión.
+5. **Volver a medir.** En el módulo `launch` se mide de nuevo con las pantallas reales. Si aparecen errores 1102, se propone Workers Paid.
 
 | Capa | Elección | Nota |
 |---|---|---|
 | Framework | Next.js (App Router) + TypeScript estricto | La versión estable vigente al empezar |
-| Despliegue | Cloudflare Workers con `@opennextjs/cloudflare` | Ver los riesgos en la sección 8 |
+| Despliegue | Cloudflare Workers con `@opennextjs/cloudflare` | Ver la sección 8 y ADR-0001 |
 | Interfaz | Tailwind CSS + componentes accesibles (Radix / shadcn/ui) muy personalizados | Para que no parezca plantilla |
-| Formularios y validación | React Hook Form + Zod, con el mismo esquema en cliente y servidor | |
+| Formularios y validación | React Hook Form + Zod, con el mismo esquema en el navegador y en las rutas del Worker | Lo que llega a la base de datos lo validan además las restricciones y funciones de Postgres |
 | Base de datos y login | Supabase (Postgres, Auth, Storage, Realtime) | Migraciones SQL versionadas con la CLI de Supabase |
 | IA | SDK oficial de Google Gen AI, detrás de la interfaz `ReceiptParser` | |
 | Correo | Resend + React Email; también como SMTP de Supabase Auth | |
@@ -286,7 +297,7 @@ Navegador / PWA ──► Cloudflare Workers (Next.js con OpenNext)
 
 | Servicio | Límite gratuito que importa | Riesgo | Plan |
 |---|---|---|---|
-| Cloudflare Workers | 100,000 peticiones al día y **10 ms de CPU por petición** (el tiempo esperando a la base de datos o a la IA no cuenta). Sobre el tamaño, la documentación de OpenNext indica 64 MiB sin comprimir en los planes gratis y de pago; una página de Cloudflare menciona 3 MB comprimido, así que se mide | Sobre todo, que el render de Next.js pase de 10 ms | **La primera tarea del proyecto es una prueba de despliegue**: Next.js con login y una página del panel, para medir CPU y tamaño. Si no cabe: (1) optimizar y pasar trabajo al navegador; (2) pagar Workers Paid (~$5 USD al mes, por verificar); (3) alojar en otro servicio mientras no se cobre |
+| Cloudflare Workers | 100,000 peticiones al día y **10 ms de CPU por petición** (el tiempo esperando a la base de datos o a la IA no cuenta). Tamaño: 64 MiB sin comprimir; desde el 4 de septiembre de 2026 ya no hay límite comprimido | Que el render de Next.js pase de 10 ms. **Medido:** renderizar el panel en el servidor usa 13–22 ms de mediana; las pantallas prerenderizadas, 1–2 ms. El Worker pesa el 8.2 % del límite | Pantallas armadas en el navegador y rutas del Worker solo para secretos (sección 7 y [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)). Se vuelve a medir en `launch`; si aparecen errores 1102, Workers Paid ($5 USD al mes, requiere aprobación) |
 | Supabase | 500 MB de base de datos por proyecto, 1 GB de archivos, 50,000 usuarios activos al mes y 2 proyectos activos. **Se pausa tras 7 días sin actividad** y **no hace respaldos automáticos** | Que se pause, que se llene el espacio de fotos o perder datos | El cron diario lo mantiene activo y hay un respaldo semanal propio. Al llegar al 80 % de fotos (~4,000–6,000 tickets) se mueven a Cloudflare R2 o se borran las más viejas |
 | Resend | 100 correos al día y 3,000 al mes | Que un día con muchos logins acabe el cupo | Google como forma principal de entrar y los avisos sobre todo por campanita y push. Si la app crece, un plan de pago de correo. **Para mandar correos a otras personas hace falta un dominio propio verificado**, así que el dominio se compra antes de abrir a otros usuarios, no al lanzar |
 | API de Gemini | Se paga por uso con los créditos de AI Pro | Que se acaben los créditos | Los topes y alertas de la sección 6 |
@@ -572,7 +583,7 @@ En cada PR el CI corre lint, typecheck, pruebas unitarias y build. Las pruebas d
 - **Siempre:**
   - escribir las pruebas antes de la lógica de dinero;
   - activar RLS en cada tabla nueva;
-  - validar en el servidor con Zod todo lo que llega;
+  - validar con Zod todo lo que llega a las rutas del Worker, y con restricciones y funciones de Postgres todo lo que llega a la base de datos;
   - manejar los montos en centavos;
   - hacer commits pequeños con Conventional Commits;
   - actualizar esta especificación cuando cambie una decisión;

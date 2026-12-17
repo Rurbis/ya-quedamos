@@ -99,7 +99,7 @@
 
 ## Fase 4: Prueba de despliegue
 
-- [ ] **Tarea 10: Spike en `spike/cloudflare-free-tier`**
+- [x] **Tarea 10: Spike en `spike/cloudflare-free-tier`** (ADR-0001: opción A, seguir en Workers Free)
   - Aceptación: se despliegan y se miden 3 páginas (estática, protegida con 100 gastos y API) según SPEC-foundation §5.
   - Verificar:
     - el tamaño reportado por `wrangler`;
