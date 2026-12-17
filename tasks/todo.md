@@ -61,7 +61,7 @@
   - Depende de: 3.
   - Tamaño: S.
 
-- [ ] **Tarea 7: CI, plantilla de PR y Dependabot; después, proteger `main`**
+- [x] **Tarea 7: CI, plantilla de PR y Dependabot; después, proteger `main`**
   - Aceptación:
     - `ci.yml` corre lint, formato, typecheck, pruebas unitarias con cobertura, build y e2e;
     - el PR de `chore/project-setup` sale en verde;
@@ -72,12 +72,12 @@
   - Tamaño: S.
 
 ### Checkpoint A
-- [ ] CI en verde, PR integrado con "Rebase and merge" y `main` protegida.
-- [ ] Revisión con el autor.
+- [x] CI en verde, PR integrado con "Rebase and merge" y `main` protegida.
+- [x] Revisión con el autor.
 
 ## Fase 3: Cloudflare y Supabase
 
-- [ ] **Tarea 8: OpenNext + Wrangler**
+- [x] **Tarea 8: OpenNext + Wrangler**
   - Aceptación:
     - `npm run preview` sirve la app en el runtime de Workers (en local o en CI);
     - `public/_headers` cachea `/_next/static/*`.
@@ -86,14 +86,14 @@
   - Depende de: Checkpoint A. Necesita `npx wrangler login`.
   - Tamaño: M.
 
-- [ ] **Tarea 9: Supabase local y proyecto de desarrollo**
+- [x] **Tarea 9: Supabase local y proyecto de desarrollo**
   - Aceptación:
     - `npx supabase start` levanta el stack en Docker;
     - `ya-quedamos-dev` está enlazado;
     - existen los clientes de servidor y de navegador;
     - `.env.example` está completo.
   - Verificar: `npx supabase status` y `npm run typecheck`.
-  - Archivos: `supabase/config.toml`, `src/lib/supabase/{server,client}.ts`, `.env.example`.
+  - Archivos: `supabase/config.jsonc`, `src/lib/supabase/{server,client}.ts`, `.env.example`.
   - Depende de: Checkpoint A. Necesita `npx supabase login` y que el autor cree el proyecto.
   - Tamaño: M.
 
