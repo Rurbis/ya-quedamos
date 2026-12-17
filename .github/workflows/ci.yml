@@ -36,7 +36,16 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:coverage
-      - run: npm run build
+
+      # Runs `next build` and then bundles the app for the Workers runtime, so anything
+      # that does not work on Cloudflare fails here instead of at deploy time.
+      - name: Build for Cloudflare Workers (OpenNext)
+        run: npx opennextjs-cloudflare build
+
+      - name: Report Worker size (dry run, nothing is deployed)
+        run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
 
   e2e:
     name: End-to-end smoke tests
