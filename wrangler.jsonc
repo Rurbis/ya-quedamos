@@ -14,6 +14,10 @@
     // fetch() always goes to the public internet, never back into this zone.
     "global_fetch_strictly_public",
   ],
+  // Spike: Workers Logs keep each invocation's CPU time, to read the numbers in the dashboard.
+  "observability": {
+    "enabled": true,
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
