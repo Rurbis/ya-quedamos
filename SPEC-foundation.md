@@ -53,7 +53,7 @@ Son cosas que solo tú puedes hacer: tus cuentas, contraseñas y permisos.
 | Calidad | ESLint (configuración de Next.js) y Prettier (con el plugin de Tailwind) |
 | Commits | Husky + lint-staged (formatea y revisa lo que vas a commitear) + commitlint (rechaza mensajes que no sigan Conventional Commits) |
 | Pruebas | Vitest + cobertura v8 + fast-check para pruebas de propiedades. Playwright con Chromium en escritorio y en celular emulado |
-| Cloudflare | Wrangler + `@opennextjs/cloudflare`. Worker `ya-quedamos` en la dirección gratuita `workers.dev` |
+| Cloudflare | Wrangler + `@opennextjs/cloudflare`. Worker `ya-quedamos-dev` en la dirección gratuita `workers.dev`. El Worker de producción se crea en `launch` |
 | Supabase | CLI como dependencia de desarrollo (`npx supabase`), `@supabase/supabase-js` y `@supabase/ssr`. Local en Docker + proyecto `ya-quedamos-dev`. Producción se crea en `launch` |
 | Saltos de línea | `.gitattributes` con `* text=auto eol=lf`, para que Windows no mezcle formatos |
 | Identidad de git en este repo | Tu nombre, como ya lo tienes configurado, con tu correo privado de GitHub (`<id>+Rurbis@users.noreply.github.com`), configurado solo para este repo |
@@ -99,7 +99,7 @@ Son cosas que solo tú puedes hacer: tus cuentas, contraseñas y permisos.
   - `next build` y el build de OpenNext, para detectar a tiempo lo que no funcione en Workers;
   - reporte del tamaño del Worker;
   - prueba de humo con Playwright.
-- **`deploy.yml`**, en cada push a `main` y solo si el CI pasó: build y despliegue a `ya-quedamos.<tu-subdominio>.workers.dev`, usando los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+- **`deploy.yml`**, en cada push a `main` y solo si el CI pasó: build y despliegue a `ya-quedamos-dev.rurbis.workers.dev`, usando los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, y al final revisa que la página responda.
 - **Dependabot** cada semana, con las actualizaciones de npm agrupadas, más las de GitHub Actions.
 - **Protección de `main`:**
   - Pull Request obligatorio;
