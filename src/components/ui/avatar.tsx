@@ -16,6 +16,7 @@ const SIZES = {
   sm: { box: "size-8 text-caption", px: 32 },
   md: { box: "size-10 text-label", px: 40 },
   lg: { box: "size-14 text-heading", px: 56 },
+  xl: { box: "size-24 text-display", px: 96 },
 } as const;
 
 export type AvatarMember = {
