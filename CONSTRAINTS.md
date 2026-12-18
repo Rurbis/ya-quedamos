@@ -41,7 +41,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Cobertura de `src/lib` | 79.5 % sentencias, 76.3 % líneas | no baja; meta ≥ 80 % (SPEC §18) | Lo que falta son los clientes de Supabase, que se prueban de verdad en `identity` |
+| Cobertura de `src/lib` | 91.8 % sentencias, 91.9 % líneas | no baja; meta ≥ 80 % (SPEC §18) | Lo que falta son los clientes de Supabase, que se prueban de verdad en `identity` |
 | Tamaño del Worker | 5,400.6 KiB sin comprimir (8.2 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 

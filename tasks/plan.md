@@ -4,7 +4,7 @@
 
 ## Resumen
 
-Convertir la dirección elegida (Estándar en índigo) en un sistema que se pueda usar: `DESIGN.md`, tokens para claro y oscuro, componentes base accesibles, el esqueleto de la app y una página de catálogo (`/diseno`) con pruebas de accesibilidad.
+Convertir la dirección elegida (Violeta y crema; antes, Estándar en índigo) en un sistema que se pueda usar: `DESIGN.md`, tokens para claro y oscuro, componentes base accesibles, el esqueleto de la app y una página de catálogo (`/diseno`) con pruebas de accesibilidad.
 
 ## Decisiones de arquitectura
 
@@ -17,8 +17,10 @@ Revisadas en la documentación oficial el 17 de diciembre de 2026:
   - Los componentes no usan la variante `dark:`; todo cambia a través de los tokens.
   - Fuente: guía local de Next.js 16, `node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`, secciones "Themes" y "Re-applying attributes in development".
   - En `launch`, la política de seguridad de contenido (CSP) tendrá que permitir ese script por su hash.
-- **Fuente:** Inter variable con `next/font/google`, solo el subconjunto latino. Next la sirve desde nuestro dominio, así que el navegador no le pide nada a Google. Una sola familia para la app; la landing podrá sumar una para títulos. Fuente: `node_modules/next/dist/docs/app/getting-started/fonts.md` ("Google Fonts").
+- **Fuentes:** Figtree variable para la app y Quicksand 700 para el nombre, con `next/font/google`, solo el subconjunto latino. Next las sirve desde nuestro dominio, así que el navegador no le pide nada a Google. Fuente: `node_modules/next/dist/docs/app/getting-started/fonts.md` ("Google Fonts").
 - **Hojas y diálogos:** el elemento `<dialog>` con `showModal()`. Ya trae el foco atrapado, Escape y el fondo inerte. La animación de entrada usa `@starting-style`; si un navegador no la soporta, la hoja aparece sin animación.
+- **Movimiento:** resortes con la función `linear()` de CSS, sin librería. Las cifras que ruedan son columnas de dígitos que cambian con `transform`. De la tarjeta al Plan se usa `<ViewTransition>`, que React 19.3 ya trae; si el navegador no lo soporta, la pantalla cambia sin animación. Fuente: guía local de Next.js 16, `node_modules/next/dist/docs/app/guides/view-transitions.md`.
+- **El ticket y el logo** son SVG dentro de componentes de React: se pintan con los tokens, cambian de tema solos y no hay imágenes que descargar.
 - **Íconos:** `lucide-react`, importando cada ícono por nombre. **Avisos:** `sonner`, con `<Toaster />` en el layout.
 - **Pruebas:**
   - Vitest para lo puro: `formatMoney`, la resolución del tema y el contraste de los tokens. Esta última prueba lee `tokens.css` y calcula la fórmula de WCAG.
@@ -28,7 +30,8 @@ Revisadas en la documentación oficial el 17 de diciembre de 2026:
   1. `feat/design-foundations` (tareas 1 a 3)
   2. `feat/ui-components` (4 a 6)
   3. `feat/app-shell` (7 y 8)
-  4. `test/design-catalog` (9 y 10)
+  4. `feat/violet-redesign` (11 a 14, el estilo nuevo)
+  5. `test/design-catalog` (9 y 10)
 
 ## Orden y dependencias
 
@@ -41,6 +44,7 @@ Revisadas en la documentación oficial el 17 de diciembre de 2026:
 
 - **A (después de la 3):** los tokens pasan la prueba de contraste, el tema no parpadea y `formatMoney` está cubierta.
 - **B (después de la 8):** el esqueleto funciona en 360 px y en escritorio; el CI está en verde.
+- **C (después de la 14):** el estilo nuevo está en toda la app, en los dos temas, y las pruebas de contraste, teclado y movimiento reducido pasan.
 - **Final:** se cumplen los 13 criterios de SPEC-design-system §7, incluida tu revisión de `/diseno` en el celular.
 
 ## Riesgos

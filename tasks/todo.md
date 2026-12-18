@@ -56,7 +56,31 @@
   - Depende de: 7. Tamaño: S.
 
 ### Checkpoint B
-- [ ] El esqueleto funciona en 360 px y en escritorio; CI en verde.
+- [x] El esqueleto funciona en 360 px y en escritorio; CI en verde (PR #11).
+
+## Fase 3 bis: estilo nuevo, Violeta y crema (rama `feat/violet-redesign`)
+
+El autor aprobó el boceto interactivo el 18 de diciembre de 2026.
+
+- [x] **Tarea 11: reglas y base**
+  - Aceptación: SPEC, PRODUCT y DESIGN describen el estilo nuevo; tokens, fuentes, esquinas y resortes en código; la prueba de contraste pasa en los dos temas.
+  - Verificar: `npm test` y `npm run build`.
+  - Archivos: `*.md`, `src/styles/*`, `src/app/globals.css`, `src/app/layout.tsx`.
+- [x] **Tarea 12: marca y cifras**
+  - Aceptación: logo, nombre, ticket con cuatro ánimos y montos que ruedan; los lectores de pantalla leen el monto completo una sola vez.
+  - Verificar: `npm test`, `npm run typecheck` y revisión en `/diseno`.
+  - Archivos: `src/components/brand/*`, `src/components/ui/amount.tsx`.
+- [x] **Tarea 13: componentes, navegación y pantallas**
+  - Aceptación: todas las piezas de SPEC-design-system §5 con el estilo nuevo; barra flotante, barra de acciones del Plan y accesos; `/diseno/planes` y `/diseno/plan` comparten cuentas que cuadran.
+  - Verificar: Playwright en celular y escritorio; nada se desborda a 360 px.
+  - Archivos: `src/components/*`, `src/app/*`, `e2e/*`.
+- [x] **Tarea 14: entrada, transición y celebración**
+  - Aceptación: entrada una vez por sesión que se salta con un toque; el ticket y el saldo viajan de la tarjeta al Plan; celebración a pantalla completa con foco atrapado; nada de esto se mueve con movimiento reducido.
+  - Verificar: Playwright con `reducedMotion: "reduce"` y sin él.
+  - Archivos: `src/components/brand/*`, `src/components/ui/celebration.tsx`, `src/app/globals.css`.
+
+### Checkpoint C
+- [ ] El estilo nuevo está publicado, los dos temas pasan contraste y el CI está en verde.
 
 ## Fase 4: Catálogo y cierre (rama `test/design-catalog`)
 
