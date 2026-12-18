@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, RotateCw } from "lucide-react";
+import { Check, Plus, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { MoneyField } from "@/components/ui/field";
+import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
+import { MoneyField, SelectField, TextField } from "@/components/ui/field";
 import { ErrorState } from "@/components/ui/screen-states";
+import { toast } from "@/components/ui/toaster";
 import { formatMoney } from "@/lib/money/format-money";
 import { parseMoney } from "@/lib/money/parse-money";
 
@@ -87,5 +89,95 @@ export function RetryDemo() {
         </Button>
       }
     />
+  );
+}
+
+export function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button icon={<Plus aria-hidden />} onClick={() => setOpen(true)}>
+        Agregar gasto
+      </Button>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Nuevo gasto"
+        description="Se divide entre los miembros que elijas."
+        footer={
+          <Button block onClick={() => setOpen(false)}>
+            Guardar gasto
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <TextField label="Descripción" placeholder="Tacos al pastor" />
+          <MoneyField label="Monto" currency="MXN" placeholder="0.00" />
+          <SelectField label="Pagó" defaultValue="me">
+            <option value="me">Tú</option>
+            <option value="ana">Ana García</option>
+            <option value="luis">Luis Pérez</option>
+          </SelectField>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
+export function ConfirmDemo() {
+  const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  function remove() {
+    setDeleting(true);
+    window.setTimeout(() => {
+      setDeleting(false);
+      setOpen(false);
+      toast("Gasto eliminado");
+    }, 1000);
+  }
+
+  return (
+    <>
+      <Button variant="danger" icon={<Trash2 aria-hidden />} onClick={() => setOpen(true)}>
+        Eliminar gasto
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="¿Eliminar este gasto?"
+        description="Se quitará de los saldos de todos los miembros. No se puede deshacer."
+        confirmLabel="Eliminar gasto"
+        destructive
+        loading={deleting}
+        onConfirm={remove}
+      />
+    </>
+  );
+}
+
+export function ToastDemo() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast("Gasto guardado", {
+            description: "Tacos al pastor · $480.00",
+            action: { label: "Deshacer", onClick: () => toast("Se deshizo el gasto") },
+          })
+        }
+      >
+        Mostrar aviso
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast("No se pudo guardar", { description: "Revisa tu conexión e inténtalo de nuevo." })
+        }
+      >
+        Mostrar error
+      </Button>
+    </div>
   );
 }

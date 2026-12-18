@@ -36,7 +36,7 @@
   - Verificar: igual que la tarea 4.
   - Archivos: `src/components/ui/*`.
   - Depende de: 2 y 3. Tamaño: M.
-- [ ] **Tarea 6: pestañas, hoja, diálogo y avisos**
+- [x] **Tarea 6: pestañas, hoja, diálogo y avisos**
   - Aceptación: pestañas con flechas del teclado; hoja y diálogo con foco atrapado, Escape y regreso del foco; avisos con `sonner`.
   - Verificar: pruebas de Playwright de teclado y foco.
   - Archivos: `src/components/ui/*`, `e2e/*`.
