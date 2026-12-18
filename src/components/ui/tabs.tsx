@@ -10,6 +10,9 @@ type TabsProps = {
   label: string;
   tabs: readonly TabItem[];
   defaultTab?: string;
+  /** Controlled use, e.g. a "Ver saldos" button elsewhere that opens the Saldos tab. */
+  value?: string;
+  onValueChange?: (id: string) => void;
   className?: string;
 };
 
@@ -18,8 +21,14 @@ type TabsProps = {
  * and only the selected tab is in the Tab order.
  * https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
  */
-export function Tabs({ label, tabs, defaultTab, className }: TabsProps) {
-  const [selected, setSelected] = useState(defaultTab ?? tabs[0]?.id);
+export function Tabs({ label, tabs, defaultTab, value, onValueChange, className }: TabsProps) {
+  const [uncontrolled, setUncontrolled] = useState(defaultTab ?? tabs[0]?.id);
+  const selected = value ?? uncontrolled;
+
+  function setSelected(id: string) {
+    setUncontrolled(id);
+    onValueChange?.(id);
+  }
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const baseId = useId();
 

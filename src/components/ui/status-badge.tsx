@@ -27,13 +27,20 @@ const STATUSES: Record<Status, { label: string; icon: ReactNode; className: stri
 /** Short state label with an icon, so the state never depends on color alone. */
 export function StatusBadge({
   status,
+  animate = false,
   children,
-}: Readonly<{ status: Status; children?: ReactNode }>) {
+}: Readonly<{
+  status: Status;
+  /** Plays a short pop when the state has just changed, e.g. a payment that was just confirmed. */
+  animate?: boolean;
+  children?: ReactNode;
+}>) {
   const { label, icon, className } = STATUSES[status];
   return (
     <span
       className={cx(
         "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-caption whitespace-nowrap [&_svg]:size-3.5",
+        animate && "yq-pop-in",
         className,
       )}
     >

@@ -3,6 +3,7 @@
 import { Check, Plus, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Celebration } from "@/components/ui/celebration";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
 import { MoneyField, SelectField, TextField } from "@/components/ui/field";
 import { ErrorState } from "@/components/ui/screen-states";
@@ -177,6 +178,21 @@ export function ToastDemo() {
         }
       >
         Mostrar error
+      </Button>
+    </div>
+  );
+}
+
+/** Replays "¡Ya quedaron!": a new key mounts the celebration again, so its animation runs again. */
+export function CelebrationDemo() {
+  const [round, setRound] = useState(0);
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div aria-live="polite" className="w-full">
+        <Celebration key={round} />
+      </div>
+      <Button variant="secondary" onClick={() => setRound((current) => current + 1)}>
+        Ver otra vez
       </Button>
     </div>
   );

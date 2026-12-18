@@ -26,9 +26,18 @@ type ListRowProps = {
   trailing?: ReactNode;
   /** Makes the whole row a link to the detail. */
   href?: string;
+  /** Just added: the row slides in and its background fades from the brand tint. */
+  fresh?: boolean;
 };
 
-export function ListRow({ leading, title, description, trailing, href }: ListRowProps) {
+export function ListRow({
+  leading,
+  title,
+  description,
+  trailing,
+  href,
+  fresh = false,
+}: ListRowProps) {
   const content = (
     <>
       {leading}
@@ -44,7 +53,7 @@ export function ListRow({ leading, title, description, trailing, href }: ListRow
   const row = "flex min-h-16 items-center gap-3 px-4 py-3";
 
   return (
-    <li>
+    <li className={fresh ? "yq-enter" : undefined}>
       {href ? (
         <Link
           href={href}

@@ -44,12 +44,12 @@
 
 ## Fase 3: Esqueleto (rama `feat/app-shell`)
 
-- [ ] **Tarea 7: esqueleto de la app**
+- [x] **Tarea 7: esqueleto de la app**
   - Aceptación: barra superior, barra de abajo (Planes · Avisos · Ajustes), botón "+" con sus dos acciones y riel lateral desde 768 px. Funciona desde 360 px.
   - Verificar: Playwright en celular y escritorio.
   - Archivos: `src/app/(app)/layout.tsx`, `src/components/shell/*`.
   - Depende de: 6. Tamaño: M.
-- [ ] **Tarea 8: movimiento y celebración**
+- [x] **Tarea 8: movimiento y celebración**
   - Aceptación: micro-animaciones al agregar y confirmar, y la celebración "¡Ya quedaron!"; con movimiento reducido no hay desplazamientos ni rebotes.
   - Verificar: Playwright con `reducedMotion: "reduce"`.
   - Archivos: `src/components/ui/*`, `src/styles/*`.

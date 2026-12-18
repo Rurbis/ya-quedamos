@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
@@ -96,5 +97,24 @@ export function IconButton({
     >
       {icon}
     </button>
+  );
+}
+
+type IconLinkProps = Omit<ComponentProps<typeof Link>, "children" | "aria-label"> & {
+  /** Spoken name of the destination, e.g. "Regresar a Planes". */
+  label: string;
+  icon: ReactNode;
+};
+
+/** An icon-only link that looks like the plain IconButton, e.g. the back arrow of the top bar. */
+export function IconLink({ label, icon, className, ...props }: IconLinkProps) {
+  return (
+    <Link
+      aria-label={label}
+      className={cx(BASE, "size-11 text-ink hover:bg-brand-tint", className)}
+      {...props}
+    >
+      {icon}
+    </Link>
   );
 }

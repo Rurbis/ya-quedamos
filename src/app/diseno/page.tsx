@@ -13,8 +13,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
 import { Tabs } from "@/components/ui/tabs";
-import { Toaster } from "@/components/ui/toaster";
 import {
+  CelebrationDemo,
   ConfirmDemo,
   LoadingButtonDemo,
   MoneyFieldDemo,
@@ -72,6 +72,10 @@ export default function DesignCatalogPage() {
           <h1 className="text-title text-ink">Sistema de diseño</h1>
           <p className="text-body text-ink-muted">
             Cada pieza de Ya Quedamos, en claro y en oscuro. Esta página no aparece en buscadores.
+          </p>
+          <p className="text-body text-ink-muted">
+            <TextLink href="/diseno/plan">Ver la pantalla de un Plan</TextLink> con la barra de
+            abajo, el botón “+” y la celebración.
           </p>
         </div>
         <ThemeSwitcher />
@@ -259,6 +263,10 @@ export default function DesignCatalogPage() {
         />
       </Section>
 
+      <Section title="Celebración">
+        <CelebrationDemo />
+      </Section>
+
       <Section title="Capas">
         <Row>
           <SheetDemo />
@@ -279,7 +287,6 @@ export default function DesignCatalogPage() {
           ]}
         />
       </Section>
-      <Toaster />
     </main>
   );
 }
