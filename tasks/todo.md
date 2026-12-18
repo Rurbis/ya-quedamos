@@ -25,7 +25,8 @@
 
 ## Fase 2: Componentes (rama `feat/ui-components`)
 
-- [ ] **Tarea 4: acciones y formularios**
+- [x] **Tarea 4: acciones y formularios**
+  - Hecho además: `parseMoney` (lee lo que la persona escribe en el campo de monto, con pruebas) y una primera versión de `/diseno` para revisar cada componente; la tarea 9 la completa con las pruebas de accesibilidad.
   - Aceptación: botón (4 variantes, cargando, solo ícono), enlace, campo de texto, campo de monto, área de texto, selector, casilla, interruptor, opciones segmentadas y contenedor con etiqueta, ayuda y error. Áreas táctiles ≥ 44 px y foco visible.
   - Verificar: `npm run typecheck`, `npm run lint` y revisión en `/diseno`.
   - Archivos: `src/components/ui/*`.
