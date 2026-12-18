@@ -1,100 +1,49 @@
-# Tareas: módulo `design-system`
+# Tareas: módulo `identity`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-design-system.md](../SPEC-design-system.md) · Módulo anterior: [archive/foundation-todo.md](archive/foundation-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-identity.md](../SPEC-identity.md) · Módulo anterior: [archive/design-system-todo.md](archive/design-system-todo.md)
 
-## Fase 1: Fundamentos (rama `feat/design-foundations`)
+## Fase 1: Base de datos (rama `feat/identity-database`)
 
-- [x] **Tarea 1: DESIGN.md**
-  - Aceptación: describe el estilo Estándar en índigo y todos los tokens de claro y oscuro (colores con su uso, tipografía, espaciado, esquinas, sombras, bordes y movimiento), y las reglas de uso del color.
-  - Verificar: lectura contra SPEC-design-system §4 y §7.1.
-  - Archivos: `DESIGN.md`.
-  - Depende de: nada. Tamaño: S.
-- [x] **Tarea 2: tokens, fuente y tema**
-  - Aceptación: `tokens.css` con los dos temas; Tailwind solo expone colores del sistema; Inter servida desde nuestro dominio; tema automático y manual sin parpadeo; la prueba de contraste pasa.
-  - Verificar: `npm test` (contraste y resolución del tema), `npm run build`, revisión en el navegador en claro y oscuro.
-  - Archivos: `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/lib/theme/*`, `src/styles/tokens.test.ts`.
-  - Depende de: 1. Tamaño: M.
-- [x] **Tarea 3: `formatMoney` con TDD**
-  - Aceptación: da formato a centavos con `Intl.NumberFormat("es-MX")`; probada con cero, negativos, millones y tres monedas.
-  - Verificar: `npm run test:coverage` (cobertura de `src/lib/money` ≥ 95 %).
-  - Archivos: `src/lib/money/format-money.ts`, `src/lib/money/format-money.test.ts`.
-  - Depende de: nada. Tamaño: S.
+- [x] **Tarea 1: perfiles, fotos y eliminar cuenta**
+  - Aceptación: tabla `profiles`, espacio privado `avatars` y función `delete_my_account`, con sus reglas; nada se puede alcanzar sin sesión.
+  - Verificar: `npx supabase test db`; al romper una regla a propósito, alguna prueba falla.
+  - Archivos: `supabase/migrations/`, `supabase/tests/`, `.github/workflows/ci.yml`.
+
+## Fase 2: Pantallas (rama `feat/identity-screens`)
+
+- [ ] **Tarea 2: piezas de sesión**
+  - Aceptación: validaciones, mensajes de error, rutas de regreso seguras, proveedor de cuenta y Turnstile.
+  - Verificar: `npm test` (pruebas primero).
+  - Archivos: `src/lib/auth/`, `src/lib/profile/`, `src/components/auth/`.
+- [ ] **Tarea 3: entrar y registrarse**
+  - Aceptación: criterios 1, 2, 4, 5, 6 y 11 de la especificación.
+  - Verificar: `npx playwright test identity`.
+  - Archivos: `src/app/(auth)/entrar/`.
+- [ ] **Tarea 4: contraseña**
+  - Aceptación: criterio 3; el mismo flujo sirve para recuperar, crear y cambiar.
+  - Verificar: `npx playwright test identity`.
+  - Archivos: `src/app/(auth)/contrasena/`.
+- [ ] **Tarea 5: bienvenida y perfil**
+  - Aceptación: criterios 9 y 10; editar nombre y foto desde Ajustes.
+  - Verificar: `npx playwright test identity`.
+  - Archivos: `src/app/(auth)/bienvenida/`, `src/app/(app)/ajustes/`.
+- [ ] **Tarea 6: cerrar sesión y eliminar cuenta**
+  - Aceptación: criterio 8.
+  - Verificar: `npx playwright test identity`.
+- [ ] **Tarea 7: correos y encabezados de seguridad**
+  - Aceptación: criterio 13; encabezados en todas las páginas.
+  - Archivos: `supabase/templates/`, `next.config.ts`.
 
 ### Checkpoint A
-- [x] Contraste, tema y `formatMoney` en verde; CI en verde (PR #9).
+- [ ] Todos los flujos pasan en Chrome, Android y iPhone, con accesibilidad y letra grande.
 
-## Fase 2: Componentes (rama `feat/ui-components`)
+## Fase 3: Servicios y cierre (rama `docs/identity-close`)
 
-- [x] **Tarea 4: acciones y formularios**
-  - Hecho además: `parseMoney` (lee lo que la persona escribe en el campo de monto, con pruebas) y una primera versión de `/diseno` para revisar cada componente; la tarea 9 la completa con las pruebas de accesibilidad.
-  - Aceptación: botón (4 variantes, cargando, solo ícono), enlace, campo de texto, campo de monto, área de texto, selector, casilla, interruptor, opciones segmentadas y contenedor con etiqueta, ayuda y error. Áreas táctiles ≥ 44 px y foco visible.
-  - Verificar: `npm run typecheck`, `npm run lint` y revisión en `/diseno`.
-  - Archivos: `src/components/ui/*`.
-  - Depende de: 2. Tamaño: M.
-- [x] **Tarea 5: datos y estados de pantalla**
-  - Aceptación: avatar (iniciales, foto, pendiente), monto (positivo, negativo, cero, cifras largas), fila de lista, encabezado de sección, etiqueta de estado, y los estados vacío, cargando y error.
-  - Verificar: igual que la tarea 4.
-  - Archivos: `src/components/ui/*`.
-  - Depende de: 2 y 3. Tamaño: M.
-- [x] **Tarea 6: pestañas, hoja, diálogo y avisos**
-  - Aceptación: pestañas con flechas del teclado; hoja y diálogo con foco atrapado, Escape y regreso del foco; avisos con `sonner`.
-  - Verificar: pruebas de Playwright de teclado y foco.
-  - Archivos: `src/components/ui/*`, `e2e/*`.
-  - Depende de: 4. Tamaño: M.
-
-## Fase 3: Esqueleto (rama `feat/app-shell`)
-
-- [x] **Tarea 7: esqueleto de la app**
-  - Aceptación: barra superior, barra de abajo (Planes · Avisos · Ajustes), botón "+" con sus dos acciones y riel lateral desde 768 px. Funciona desde 360 px.
-  - Verificar: Playwright en celular y escritorio.
-  - Archivos: `src/app/(app)/layout.tsx`, `src/components/shell/*`.
-  - Depende de: 6. Tamaño: M.
-- [x] **Tarea 8: movimiento y celebración**
-  - Aceptación: micro-animaciones al agregar y confirmar, y la celebración "¡Ya quedaron!"; con movimiento reducido no hay desplazamientos ni rebotes.
-  - Verificar: Playwright con `reducedMotion: "reduce"`.
-  - Archivos: `src/components/ui/*`, `src/styles/*`.
-  - Depende de: 7. Tamaño: S.
-
-### Checkpoint B
-- [x] El esqueleto funciona en 360 px y en escritorio; CI en verde (PR #11).
-
-## Fase 3 bis: estilo nuevo, Violeta y crema (rama `feat/violet-redesign`)
-
-El autor aprobó el boceto interactivo el 18 de diciembre de 2026.
-
-- [x] **Tarea 11: reglas y base**
-  - Aceptación: SPEC, PRODUCT y DESIGN describen el estilo nuevo; tokens, fuentes, esquinas y resortes en código; la prueba de contraste pasa en los dos temas.
-  - Verificar: `npm test` y `npm run build`.
-  - Archivos: `*.md`, `src/styles/*`, `src/app/globals.css`, `src/app/layout.tsx`.
-- [x] **Tarea 12: marca y cifras**
-  - Aceptación: logo, nombre, ticket con cuatro ánimos y montos que ruedan; los lectores de pantalla leen el monto completo una sola vez.
-  - Verificar: `npm test`, `npm run typecheck` y revisión en `/diseno`.
-  - Archivos: `src/components/brand/*`, `src/components/ui/amount.tsx`.
-- [x] **Tarea 13: componentes, navegación y pantallas**
-  - Aceptación: todas las piezas de SPEC-design-system §5 con el estilo nuevo; barra flotante, barra de acciones del Plan y accesos; `/diseno/planes` y `/diseno/plan` comparten cuentas que cuadran.
-  - Verificar: Playwright en celular y escritorio; nada se desborda a 360 px.
-  - Archivos: `src/components/*`, `src/app/*`, `e2e/*`.
-- [x] **Tarea 14: entrada, transición y celebración**
-  - Aceptación: entrada una vez por sesión que se salta con un toque; el ticket y el saldo viajan de la tarjeta al Plan; celebración a pantalla completa con foco atrapado; nada de esto se mueve con movimiento reducido.
-  - Verificar: Playwright con `reducedMotion: "reduce"` y sin él.
-  - Archivos: `src/components/brand/*`, `src/components/ui/celebration.tsx`, `src/app/globals.css`.
-
-### Checkpoint C
-- [x] El estilo nuevo está publicado, los dos temas pasan contraste y el CI está en verde (PR #12).
-
-## Fase 4: Catálogo y cierre (rama `test/design-catalog`)
-
-- [x] **Tarea 9: `/diseno` y pruebas de accesibilidad**
-  - Aceptación: cada componente con todos sus estados; axe sin violaciones graves ni críticas en claro y oscuro, celular y escritorio; áreas táctiles ≥ 44 px; tema sin parpadeo al recargar.
-  - Verificar: `npm run test:e2e`.
-  - Archivos: `src/app/diseno/*`, `e2e/accessibility.spec.ts`, `e2e/theme.spec.ts`, `package.json`.
-  - Depende de: 8. Tamaño: M.
-- [x] **Tarea 10: cierre**
-  - Aceptación: `CONSTRAINTS.md` con axe y contraste como reglas que bloquean; README actualizado; tamaño del Worker medido.
-  - Verificar: CI en verde y despliegue correcto.
-  - Archivos: `CONSTRAINTS.md`, `README.md`.
-  - Depende de: 9. Tamaño: S.
+- [ ] **Tarea 8: Google, Turnstile y Resend en el proyecto de desarrollo**
+  - Aceptación: criterio 14; se puede entrar en la versión publicada.
+- [ ] **Tarea 9: cierre**
+  - Aceptación: `CONSTRAINTS.md`, README, SPEC y guía de pruebas al día.
 
 ### Checkpoint final
-- [ ] Se cumplen los 13 criterios de SPEC-design-system §7.
-- [x] El autor revisó el estilo publicado y lo aprobó (18 de diciembre de 2026).
+- [ ] Se cumplen los 16 criterios de SPEC-identity §8.
+- [ ] El autor siguió la guía de pruebas y lo aprobó.
