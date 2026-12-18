@@ -7,7 +7,7 @@ type AppShellProps = Readonly<{ children: ReactNode }> & ComponentProps<typeof A
 /**
  * Frame of every logged-in screen: the entrance (once per visit), skip link, main navigation and the
  * content column, centered at 640 px on wide screens. The bottom padding on phones clears the floating
- * bar or the Plan's dock.
+ * bar or the Plan's dock, which are taller when their buttons stack.
  */
 export function AppShell({ children, ...nav }: AppShellProps) {
   return (
@@ -23,7 +23,7 @@ export function AppShell({ children, ...nav }: AppShellProps) {
       <main
         id="contenido"
         tabIndex={-1}
-        className="pb-[calc(8.5rem+env(safe-area-inset-bottom))] outline-none md:pb-12 md:pl-22"
+        className="pb-[calc(8.5rem+env(safe-area-inset-bottom))] outline-none max-xs:pb-[calc(12rem+env(safe-area-inset-bottom))] md:pb-12 md:pl-22"
       >
         <div className="mx-auto w-full max-w-160">{children}</div>
       </main>

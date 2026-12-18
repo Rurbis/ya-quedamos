@@ -115,10 +115,10 @@ function PaymentNotice({
     <div
       ref={ref}
       tabIndex={-1}
-      className="flex min-h-17 items-center gap-3 rounded-[1.5rem] bg-brand-tint py-3 pr-3 pl-3.5 inset-ring-[1.5px] inset-ring-brand-ink/25"
+      className="flex min-h-17 flex-wrap items-center gap-3 rounded-[1.5rem] bg-brand-tint py-3 pr-3 pl-3.5 inset-ring-[1.5px] inset-ring-brand-ink/25"
     >
       <Avatar name="Luis Pérez" colorIndex={1} />
-      <p className="min-w-0 flex-1 text-body-sm leading-snug text-ink">
+      <p className="min-w-0 flex-1 basis-16 text-body-sm leading-snug text-ink">
         {confirmed ? "Recibiste " : "Luis dice que te pagó "}
         <b className="font-semibold whitespace-nowrap tabular-nums">{money(LUIS_PAYMENT)}</b>
         {confirmed ? " de Luis" : null}
@@ -203,7 +203,7 @@ export function PlanScreen() {
         />
       </PlanTravel>
 
-      <div className="relative -mt-11 grid gap-3.5 px-4">
+      <div className="relative -mt-11 grid grid-cols-[minmax(0,1fr)] gap-3.5 px-4">
         <BalanceCard
           planId="playa"
           amountMinor={balance}

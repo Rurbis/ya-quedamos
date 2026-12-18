@@ -14,12 +14,12 @@ type TopBarProps = {
 
 /**
  * Two shapes. With `back`, a compact bar that sticks to the top: back, the name in the middle and the
- * actions. Without it, a main section: the logo, and the name as a large title under it.
+ * actions (the name goes under them when there is no room). Without it, a main section: the logo, and the name as a large title under it.
  */
 export function TopBar({ title, back, actions }: TopBarProps) {
   if (back) {
     return (
-      <header className="sticky top-0 z-20 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 bg-surface px-2 pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-20 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 bg-surface px-2 pt-[env(safe-area-inset-top)] max-xs:grid-cols-2">
         <IconLink
           href={back.href}
           label={`Regresar a ${back.label}`}
@@ -27,7 +27,9 @@ export function TopBar({ title, back, actions }: TopBarProps) {
           className="my-2 justify-self-start"
         />
         {title ? (
-          <h1 className="truncate text-heading font-bold text-brand-ink">{title}</h1>
+          <h1 className="truncate text-heading font-bold text-brand-ink max-xs:order-last max-xs:col-span-2 max-xs:px-2 max-xs:pb-3 max-xs:whitespace-normal">
+            {title}
+          </h1>
         ) : (
           <span />
         )}

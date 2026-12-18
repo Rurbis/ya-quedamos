@@ -81,15 +81,15 @@ function Choice({
 
 /**
  * Two to four mutually exclusive choices side by side, with a thumb that slides to the chosen one.
- * Equal columns keep the thumb simple; labels truncate below about 290 px. The control is a size
- * container: icons show only when they fit with room to spare.
+ * Equal columns keep the thumb simple. The control is a size container: icons show only when they fit
+ * with room to spare, and the options stack when their words no longer fit.
  */
 export function SegmentedControl({ legend, hideLegend, className, ...list }: ChoiceProps) {
   return (
     <Choice legend={legend} hideLegend={hideLegend} className={className}>
       <div className="@container">
         <div
-          className="yq-slide auto-cols-[minmax(0,1fr)] inset-ring-[1.5px] inset-ring-line"
+          className="yq-slide yq-slide-stack auto-cols-[minmax(0,1fr)] inset-ring-[1.5px] inset-ring-line"
           style={{ "--count": list.options.length } as CSSProperties}
         >
           <RadioLabels

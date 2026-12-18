@@ -120,9 +120,9 @@ export default function DesignCatalogPage() {
       <Section title="Marca" bare>
         <div className="flex flex-wrap items-center justify-center gap-4 rounded-lg bg-brand px-4 py-9 text-cream">
           <LogoMark className="size-16" />
-          <Wordmark className="text-[2.375rem] leading-tight" />
+          <Wordmark className="text-[min(2.375rem,14vw)] leading-tight" />
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ul className="grid gap-3 xs:grid-cols-2 sm:grid-cols-4">
           {MOODS.map(({ mood, label }) => (
             <li key={mood} className="rounded-lg bg-surface p-1.5 text-center">
               <TicketPanel mood={mood} className="h-32 rounded-[1.4375rem]" />
@@ -137,8 +137,8 @@ export default function DesignCatalogPage() {
       </Section>
 
       <Section title="Tarjetas de un Plan" bare>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2">
+        <div className="grid gap-3 xs:grid-cols-2">
+          <div className="xs:col-span-2">
             <PlanCard
               id="catalogo"
               href="/diseno/planes"

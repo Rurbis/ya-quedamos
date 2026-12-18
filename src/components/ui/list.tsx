@@ -49,19 +49,25 @@ export function ListRow({
 }: ListRowProps) {
   const content = (
     <>
-      {leading ? <span className="yq-enter-icon flex shrink-0">{leading}</span> : null}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body leading-tight font-semibold text-ink">{title}</span>
+      {leading ? (
+        <span className="yq-enter-icon flex shrink-0 max-xs:hidden">{leading}</span>
+      ) : null}
+      <span className="flex min-w-0 flex-1 flex-col max-xs:basis-full">
+        <span className="truncate text-body leading-tight font-semibold text-ink max-xs:whitespace-normal">
+          {title}
+        </span>
         {description ? (
-          <span className="truncate text-caption font-normal text-ink-muted tabular-nums">
+          <span className="truncate text-caption font-normal text-ink-muted tabular-nums max-xs:whitespace-normal">
             {description}
           </span>
         ) : null}
       </span>
-      {trailing ? <span className="shrink-0 text-right">{trailing}</span> : null}
+      {trailing ? <span className="shrink-0 text-right max-xs:shrink">{trailing}</span> : null}
     </>
   );
-  const row = "flex min-h-16.5 w-full items-center gap-3 py-2.5 text-left";
+  // With no room side by side, the amount goes under the text and the icon, which repeats it, leaves.
+  const row =
+    "flex min-h-16.5 w-full items-center gap-3 py-2.5 text-left max-xs:flex-wrap max-xs:gap-y-1";
   // The highlight reaches a little past the text so it reads as a shape, not as a stripe.
   const pressable =
     "relative isolate before:absolute before:inset-x-[-0.625rem] before:inset-y-1 before:-z-1 before:rounded-md " +
