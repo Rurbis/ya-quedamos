@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <head>
         <InlineScript html={THEME_SCRIPT} />
       </head>
-      <body className="bg-canvas text-body text-ink font-sans antialiased">
+      <body className="bg-canvas font-sans text-body text-ink antialiased">
         <ThemeKeeper />
         {children}
       </body>

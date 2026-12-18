@@ -82,6 +82,21 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Browser-drawn parts carry the palette too: caret, native checkboxes and scrollbars. */
+    accent-color: var(--yq-brand);
+    caret-color: var(--yq-brand);
+    scrollbar-color: var(--yq-line-strong) transparent;
+  }
+
+  .yq-theme-switching *,
+  .yq-theme-switching *::before,
+  .yq-theme-switching *::after {
+    transition: none !important;
+  }
+
+  ::selection {
+    background-color: var(--yq-brand-tint);
+    color: var(--yq-ink);
   }
 
   body {
