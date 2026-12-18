@@ -35,7 +35,7 @@ Al terminar, `identity` arma el login usando estas piezas, sin inventar estilos.
 
 | Cuándo | Qué |
 |---|---|
-| Ahora | Elegir una de las tres direcciones (o pedir otras) |
+| Listo | Elegir la dirección: **Estándar en índigo** (17 de diciembre de 2026) |
 | Ahora | Aprobar esta especificación, incluidas las 3 dependencias nuevas de la sección 4 |
 | Al final | Abrir `/diseno` en tu celular, en claro y en oscuro, y decirme qué no te convence |
 
@@ -43,7 +43,7 @@ Al terminar, `identity` arma el login usando estas piezas, sin inventar estilos.
 
 | Tema | Decisión |
 |---|---|
-| Dirección visual | La que elijas. Las tres se dibujaron sobre la pantalla del Plan, porque la app es lo que más se usa; la landing usa el mismo estilo con más expresión en su módulo |
+| Dirección visual | **Estándar en índigo.** El estilo de la categoría (como Splitwise o Tricount) bien hecho: estructura conocida, lista limpia y avatares con iniciales. El color de marca es índigo (`#4C4FD6` en claro, `#8F93FF` en oscuro) y el tema oscuro es azul muy profundo (`#0F1330`). El verde de "te deben" y el naranja de "debes" no cambian. Se eligió entre tres direcciones (Talavera, La cuenta y Estándar) y luego entre tres colores (esmeralda, índigo y rosa mexicano), dibujadas sobre la pantalla del Plan; la landing usa el mismo estilo con más expresión en su módulo |
 | Tokens | Variables CSS en la configuración de Tailwind 4 (`@theme`), en `src/styles/`. Los componentes usan los tokens, nunca colores sueltos |
 | Tema | Automático según el celular, con selector Automático / Claro / Oscuro guardado en el dispositivo. Sin parpadeo del tema equivocado al cargar. En `identity` se guarda también en el perfil |
 | Color | Un color de marca que marca solo lo que se puede tocar. Seis colores vivos para miembros, categorías y gráficas, cada uno con una versión más oscura para texto y líneas. Colores de estado (éxito, aviso, error) solo donde significan algo. El color nunca es la única señal: deber o que te deban también se dice con texto |
@@ -75,7 +75,7 @@ En pantallas anchas (desde 768 px) la barra de abajo pasa a un riel lateral y el
 
 Al aprobar esta especificación se detalla en `tasks/plan.md` y `tasks/todo.md`.
 
-1. Elegir la dirección y escribir `DESIGN.md` con el contrato del estilo.
+1. Escribir `DESIGN.md` con el contrato del estilo Estándar en índigo.
 2. Tokens claro/oscuro, fuentes y tema sin parpadeo, con la prueba de contraste.
 3. `formatMoney` con pruebas primero (TDD).
 4. Acciones y formularios.
@@ -112,6 +112,6 @@ Al aprobar esta especificación se detalla en `tasks/plan.md` y `tasks/todo.md`.
 | La animación de la hoja nativa no funciona igual en Safari de iPhone | Se prueba en WebKit con Playwright; si falla, la hoja aparece sin animación, pero funciona |
 | Construir componentes que nadie usa | Solo los de la sección 5; los de cada dominio se hacen en su módulo |
 
-## 9. Preguntas abiertas
+## 9. Preguntas resueltas
 
-1. **¿Cuál de las tres direcciones?** Talavera, La cuenta o Estándar (o pedir otras tres).
+1. **Dirección visual:** Estándar en índigo (17 de diciembre de 2026).
