@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { currencyFractionDigits, formatMoney } from "./format-money";
+import { currencyFractionDigits, currencySymbol, formatMoney } from "./format-money";
 
 // es-MX separates a currency code from the number with a no-break space, so it never wraps alone.
-const NBSP = " ";
+const NBSP = String.fromCodePoint(0xa0);
 
 describe("formatMoney", () => {
   it("formats pesos from centavos", () => {
@@ -59,6 +59,13 @@ describe("formatMoney", () => {
 
   it("rejects a malformed currency code", () => {
     expect(() => formatMoney(100, "PESOS")).toThrow(RangeError);
+  });
+});
+
+describe("currencySymbol", () => {
+  it("uses the symbol for pesos and the code for other currencies, as es-MX does", () => {
+    expect(currencySymbol("MXN")).toBe("$");
+    expect(currencySymbol("USD")).toBe("USD");
   });
 });
 
