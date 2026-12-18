@@ -6,14 +6,14 @@ import { Ticket } from "@/components/brand/ticket";
 import { useModalDialog, type LayerState } from "@/components/ui/use-modal-dialog";
 import { cx } from "@/lib/cx";
 
-// The party is the same in both themes, so its greens and oranges are fixed too.
+// The party looks the same in both themes, so it uses the colors that do not change with them.
 const COLORS = [
   "var(--yq-gold)",
   "var(--yq-orchid)",
   "var(--yq-cream)",
-  "#5fd9a8",
-  "#ffa270",
-  "#cdb0f4",
+  "var(--yq-mint)",
+  "var(--yq-peach)",
+  "var(--yq-lilac)",
 ] as const;
 
 const PIECES = 36;

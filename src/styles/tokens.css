@@ -41,6 +41,11 @@
   --yq-orchid: #e58deb;
   --yq-cream: #fff8ec;
   --yq-gold: #f5b82e;
+  --yq-gold-deep: #b97a08;
+  --yq-lilac: #cdb0f4;
+  --yq-rose: #d06ae2;
+  --yq-mint: #5fd9a8;
+  --yq-peach: #ffa270;
   --yq-member-orange: #c4470a;
   --yq-member-green: #087a56;
   --yq-member-pink: #c2255c;
@@ -55,6 +60,9 @@
 
   --yq-shadow-raised: 0 10px 24px -6px rgb(24 20 28 / 18%);
   --yq-shadow-dock: 0 -12px 30px -14px rgb(24 20 28 / 18%);
+
+  /* What covers the page behind a sheet or a dialog. */
+  --yq-scrim: rgb(29 6 62 / 50%);
 
   /* The three places where the gradient lives (DESIGN.md → Colors), and the ticket pattern over it. */
   --yq-hero: linear-gradient(118deg, #b04bd2 -6%, #6a1fc9 42%, #6f27ce 60%, #b94bd3 112%);

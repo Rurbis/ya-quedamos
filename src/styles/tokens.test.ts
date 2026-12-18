@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /*
  * Guards the design tokens:
  *   1. src/styles/tokens.css and the DESIGN.md frontmatter hold the same colors.
  *   2. Both dark blocks in tokens.css (automatic and manual) are identical.
- *   3. Every text/background pair meets WCAG 2.2 AA in both themes (DESIGN.md → "Contraste medido").
+ *   3. No other file writes a color by hand (SPEC-design-system §7, criterion 2).
+ *   4. Every text/background pair meets WCAG 2.2 AA in both themes (DESIGN.md → "Contraste medido").
  */
 
 const tokensCss = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
@@ -118,6 +120,23 @@ describe("tokens.css matches DESIGN.md", () => {
 
   it("has the same dark colors", () => {
     expect(Object.fromEntries(colorsOnly(manualDark))).toEqual(Object.fromEntries(design.dark));
+  });
+});
+
+describe("components", () => {
+  it("only use colors from the tokens", () => {
+    const src = fileURLToPath(new URL("..", import.meta.url));
+    const loose = globSync("**/*.{ts,tsx,css}", { cwd: src })
+      .filter((file) => !/tokens\.(css|test\.ts)$/.test(file))
+      .flatMap((file) =>
+        readFileSync(`${src}/${file}`, "utf8")
+          .split("\n")
+          .filter((line) => /["'[ :(]#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i.test(line))
+          // A <meta> tag cannot read CSS variables: those two must repeat the canvas of each theme.
+          .filter((line) => ![light, dark].some((theme) => line.includes(color(theme, "canvas"))))
+          .map((line) => `${file}: ${line.trim()}`),
+      );
+    expect(loose).toEqual([]);
   });
 });
 

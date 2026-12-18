@@ -30,9 +30,9 @@ const limb = {
 function Eyes({ dx, dy }: Readonly<{ dx: number; dy: number }>) {
   return [54, 76].map((x) => (
     <g key={x} className="yq-ticket-eye">
-      <ellipse cx={x} cy={46} rx={8.5} ry={10} fill="#fff" />
+      <ellipse cx={x} cy={46} rx={8.5} ry={10} fill="white" />
       <circle cx={x + dx} cy={46 + dy} r={4.6} fill="var(--yq-ticket-ink)" />
-      <circle cx={x + dx + 1.5} cy={44.4 + dy} r={1.4} fill="#fff" />
+      <circle cx={x + dx + 1.5} cy={44.4 + dy} r={1.4} fill="white" />
     </g>
   ));
 }
@@ -83,8 +83,8 @@ const MOODS: Record<TicketMood, { arms: string; face: ReactNode }> = {
 /** The coin still lying on the floor: it is gone once everyone is even. */
 function Coin() {
   return (
-    <g fill="none" stroke="#b97a08">
-      <ellipse cx={107} cy={122} rx={9.5} ry={5.6} fill="#b97a08" stroke="none" />
+    <g fill="none" stroke="var(--yq-gold-deep)">
+      <ellipse cx={107} cy={122} rx={9.5} ry={5.6} fill="var(--yq-gold-deep)" stroke="none" />
       <ellipse cx={107} cy={119.6} rx={9.5} ry={5.6} fill="var(--yq-gold)" stroke="none" />
       <ellipse cx={107} cy={119.6} rx={5.4} ry={2.9} strokeWidth={1.4} />
     </g>
