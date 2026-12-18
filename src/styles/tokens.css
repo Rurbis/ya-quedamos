@@ -1,0 +1,95 @@
+/*
+ * Design tokens for Ya Quedamos. DESIGN.md is the source of truth: change both in the same commit.
+ * tokens.test.ts checks that they match and that every text pair meets WCAG 2.2 AA.
+ *
+ * Theme resolution (no JavaScript needed for "automatic"):
+ *   - :root holds the light theme and the tokens shared by both themes.
+ *   - Without data-theme, the dark theme follows the operating system.
+ *   - data-theme="light" or "dark" on <html> is the person's manual choice (see src/lib/theme).
+ * The two dark blocks must stay identical; the test enforces it.
+ */
+
+:root {
+  color-scheme: light;
+
+  --yq-canvas: #fafaf8;
+  --yq-surface: #ffffff;
+  --yq-surface-raised: #ffffff;
+  --yq-ink: #1c1f2e;
+  --yq-ink-muted: #5d6175;
+  --yq-line: #e4e4ea;
+  --yq-line-strong: #8a8ea3;
+  --yq-brand: #4c4fd6;
+  --yq-brand-ink: #3f42c4;
+  --yq-on-brand: #ffffff;
+  --yq-brand-tint: #ecedfd;
+  --yq-positive: #0a6f50;
+  --yq-negative: #b93d0b;
+  --yq-danger: #c92a2a;
+  --yq-on-danger: #ffffff;
+  --yq-warning: #8f5b00;
+
+  /* Member colors are the same in both themes. */
+  --yq-member-orange: #c4470a;
+  --yq-member-green: #087a56;
+  --yq-member-pink: #c2255c;
+  --yq-member-blue: #1971c2;
+  --yq-member-yellow: #f2b01e;
+  --yq-member-purple: #9c36b5;
+  --yq-on-member: #ffffff;
+  --yq-on-member-yellow: #1c1f2e;
+
+  --yq-shadow-card: 0 1px 3px rgb(16 18 40 / 6%), 0 1px 2px rgb(16 18 40 / 4%);
+  --yq-shadow-raised: 0 8px 24px rgb(16 18 40 / 12%), 0 2px 6px rgb(16 18 40 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --yq-canvas: #0f1330;
+    --yq-surface: #191e42;
+    --yq-surface-raised: #20264f;
+    --yq-ink: #eef0fa;
+    --yq-ink-muted: #a9adcb;
+    --yq-line: #2b3160;
+    --yq-line-strong: #6b71a3;
+    --yq-brand: #8f93ff;
+    --yq-brand-ink: #aeb1ff;
+    --yq-on-brand: #0f1330;
+    --yq-brand-tint: #252b63;
+    --yq-positive: #5fd9a8;
+    --yq-negative: #ffa270;
+    --yq-danger: #ff8a8a;
+    --yq-on-danger: #0f1330;
+    --yq-warning: #f5c04a;
+
+    /* No shadows in dark: depth comes from surface tone and borders. "none" would break Tailwind's shadow stack. */
+    --yq-shadow-card: 0 0 #0000;
+    --yq-shadow-raised: 0 0 #0000;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --yq-canvas: #0f1330;
+  --yq-surface: #191e42;
+  --yq-surface-raised: #20264f;
+  --yq-ink: #eef0fa;
+  --yq-ink-muted: #a9adcb;
+  --yq-line: #2b3160;
+  --yq-line-strong: #6b71a3;
+  --yq-brand: #8f93ff;
+  --yq-brand-ink: #aeb1ff;
+  --yq-on-brand: #0f1330;
+  --yq-brand-tint: #252b63;
+  --yq-positive: #5fd9a8;
+  --yq-negative: #ffa270;
+  --yq-danger: #ff8a8a;
+  --yq-on-danger: #0f1330;
+  --yq-warning: #f5c04a;
+
+  --yq-shadow-card: 0 0 #0000;
+  --yq-shadow-raised: 0 0 #0000;
+}

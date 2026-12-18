@@ -1,16 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { InlineScript } from "@/components/inline-script";
+import { ThemeKeeper } from "@/components/theme/theme-keeper";
+import { THEME_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
+
+// Self-hosted at build time: the browser never contacts Google.
+// Source: node_modules/next/dist/docs/app/api-reference/components/font.md → With Tailwind CSS
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Ya Quedamos",
   description: "Divide gastos con tus amigos, gratis.",
 };
 
+// Browser chrome matches the canvas token of each theme (DESIGN.md).
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1330" },
+  ],
+};
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="es-MX">
-      <body className="bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    // The inline theme script may add data-theme before React hydrates.
+    <html lang="es-MX" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <InlineScript html={THEME_SCRIPT} />
+      </head>
+      <body className="bg-canvas text-body text-ink font-sans antialiased">
+        <ThemeKeeper />
         {children}
       </body>
     </html>

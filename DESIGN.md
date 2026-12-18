@@ -24,6 +24,8 @@ colors:
   member-blue: "#1971C2"
   member-yellow: "#F2B01E"
   member-purple: "#9C36B5"
+  on-member: "#FFFFFF"
+  on-member-yellow: "#1C1F2E"
   canvas-dark: "#0F1330"
   surface-dark: "#191E42"
   surface-raised-dark: "#20264F"
@@ -155,7 +157,7 @@ Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`
 - El color nunca va solo: siempre lo acompaña "te deben", "debes" o "prestaste".
 
 ### Member palette
-Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul, amarillo y morado. Las iniciales van en blanco, salvo sobre el amarillo, que lleva tinta. A cada miembro se le asigna un color según su orden de llegada al Plan.
+Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul, amarillo y morado. Las iniciales van en blanco (`on-member`), salvo sobre el amarillo, que lleva tinta (`on-member-yellow`). A cada miembro se le asigna un color según su orden de llegada al Plan.
 
 ### Neutral
 - `canvas` es el fondo de la pantalla; `surface`, el de las tarjetas, filas y la barra de abajo; `surface-raised`, el de las hojas y los diálogos.
