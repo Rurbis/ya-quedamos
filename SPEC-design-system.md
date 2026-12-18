@@ -1,6 +1,6 @@
 # SPEC-design-system: Sistema de diseño
 
-> **Estado:** borrador, falta tu aprobación · **Módulo:** 2 de 14 (`design-system`) · **Depende de:** `foundation`
+> **Estado:** aprobada el 17 de diciembre de 2026 · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 2 de 14 (`design-system`) · **Depende de:** `foundation`
 > Especificación general: [SPEC.md](SPEC.md) · Verdad del producto para diseño: [PRODUCT.md](PRODUCT.md)
 
 ## 1. Objetivo
@@ -36,7 +36,7 @@ Al terminar, `identity` arma el login usando estas piezas, sin inventar estilos.
 | Cuándo | Qué |
 |---|---|
 | Listo | Elegir la dirección: **Estándar en índigo** (17 de diciembre de 2026) |
-| Ahora | Aprobar esta especificación, incluidas las 3 dependencias nuevas de la sección 4 |
+| Listo | Aprobar esta especificación, incluidas las 3 dependencias nuevas de la sección 4 (17 de diciembre de 2026) |
 | Al final | Abrir `/diseno` en tu celular, en claro y en oscuro, y decirme qué no te convence |
 
 ## 4. Decisiones del módulo
