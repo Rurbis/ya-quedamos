@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { skipEntrance } from "./entrance";
+import { skipEntrance } from "./helpers";
 
 const animationNames = (locator: Locator) =>
   locator.evaluate((node) => getComputedStyle(node).animationName);

@@ -17,6 +17,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Safari's engine: every browser on an iPhone uses it.
+    { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
   webServer: {
     // In CI the build already ran in an earlier step; locally build first so tests hit production output.
