@@ -12,7 +12,16 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
-import { LoadingButtonDemo, MoneyFieldDemo, RetryDemo } from "./demos";
+import { Tabs } from "@/components/ui/tabs";
+import { Toaster } from "@/components/ui/toaster";
+import {
+  ConfirmDemo,
+  LoadingButtonDemo,
+  MoneyFieldDemo,
+  RetryDemo,
+  SheetDemo,
+  ToastDemo,
+} from "./demos";
 
 // Internal catalog of the design system (SPEC-design-system §5). Kept out of search engines.
 export const metadata: Metadata = {
@@ -220,6 +229,44 @@ export default function DesignCatalogPage() {
         <RetryDemo />
       </Section>
 
+      <Section title="Pestañas">
+        <Tabs
+          label="Secciones del Plan"
+          tabs={[
+            {
+              id: "expenses",
+              label: "Gastos",
+              content: <p className="pt-4 text-body text-ink-muted">La lista de gastos va aquí.</p>,
+            },
+            {
+              id: "balances",
+              label: "Saldos",
+              content: <p className="pt-4 text-body text-ink-muted">Quién le debe a quién.</p>,
+            },
+            {
+              id: "activity",
+              label: "Actividad",
+              content: (
+                <p className="pt-4 text-body text-ink-muted">Lo último que pasó en el Plan.</p>
+              ),
+            },
+            {
+              id: "stats",
+              label: "Estadísticas",
+              content: <p className="pt-4 text-body text-ink-muted">En qué se fue el dinero.</p>,
+            },
+          ]}
+        />
+      </Section>
+
+      <Section title="Capas">
+        <Row>
+          <SheetDemo />
+          <ConfirmDemo />
+        </Row>
+        <ToastDemo />
+      </Section>
+
       <Section title="Opciones">
         <SegmentedControl
           legend="Cómo dividir"
@@ -232,6 +279,7 @@ export default function DesignCatalogPage() {
           ]}
         />
       </Section>
+      <Toaster />
     </main>
   );
 }

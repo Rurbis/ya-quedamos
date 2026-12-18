@@ -109,3 +109,109 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Sheets and dialogs on native <dialog> + showModal(): focus trap, Escape and the inert page come
+ * from the browser. Entry uses @starting-style; browsers without it show the layer without motion.
+ * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
+ */
+@layer components {
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+
+  .yq-layer {
+    margin: auto;
+    max-height: min(90dvh, 48rem);
+    width: 100%;
+    max-width: 28rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--yq-line);
+    background-color: var(--yq-surface-raised);
+    color: var(--yq-ink);
+    box-shadow: var(--yq-shadow-raised);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 280ms var(--ease-out),
+      overlay 280ms allow-discrete,
+      display 280ms allow-discrete;
+  }
+
+  .yq-layer:not([open]) {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+
+  @starting-style {
+    .yq-layer[open] {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  /* On phones a sheet rises from the bottom edge, full width. */
+  @media (width < 48rem) {
+    .yq-layer.yq-sheet {
+      margin: auto 0 0;
+      max-width: 100%;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-bottom: 0;
+    }
+
+    .yq-layer.yq-sheet:not([open]) {
+      opacity: 1;
+      translate: 0 100%;
+    }
+
+    @starting-style {
+      .yq-layer.yq-sheet[open] {
+        opacity: 1;
+        translate: 0 100%;
+      }
+    }
+  }
+
+  .yq-layer::backdrop {
+    background-color: rgb(10 12 30 / 0);
+    transition:
+      background-color 280ms var(--ease-out),
+      overlay 280ms allow-discrete,
+      display 280ms allow-discrete;
+  }
+
+  .yq-layer[open]::backdrop {
+    background-color: rgb(10 12 30 / 45%);
+  }
+
+  @starting-style {
+    .yq-layer[open]::backdrop {
+      background-color: rgb(10 12 30 / 0);
+    }
+  }
+
+  /* Reduced motion: layers fade, nothing slides. */
+  @media (prefers-reduced-motion: reduce) {
+    .yq-layer,
+    .yq-layer.yq-sheet,
+    .yq-layer:not([open]),
+    .yq-layer.yq-sheet:not([open]) {
+      translate: none;
+    }
+
+    .yq-layer.yq-sheet:not([open]) {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .yq-layer[open],
+      .yq-layer.yq-sheet[open] {
+        opacity: 0;
+        translate: none;
+      }
+    }
+  }
+}
