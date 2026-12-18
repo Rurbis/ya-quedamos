@@ -9,7 +9,7 @@
   - Verificar: lectura contra SPEC-design-system §4 y §7.1.
   - Archivos: `DESIGN.md`.
   - Depende de: nada. Tamaño: S.
-- [ ] **Tarea 2: tokens, fuente y tema**
+- [x] **Tarea 2: tokens, fuente y tema**
   - Aceptación: `tokens.css` con los dos temas; Tailwind solo expone colores del sistema; Inter servida desde nuestro dominio; tema automático y manual sin parpadeo; la prueba de contraste pasa.
   - Verificar: `npm test` (contraste y resolución del tema), `npm run build`, revisión en el navegador en claro y oscuro.
   - Archivos: `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/lib/theme/*`, `src/styles/tokens.test.ts`.
