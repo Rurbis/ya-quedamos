@@ -54,6 +54,7 @@ El autor aprobó esta dirección en SPEC.md §10. Es obligatoria:
 - **Movimiento con propósito:** micro-animaciones al agregar un gasto o confirmar un pago, y una pequeña celebración cuando se salda un Plan ("¡Ya quedaron!").
 - **Tono:** español neutro latinoamericano, cercano y claro.
 - **Sin ilustraciones.** La landing usa capturas y videos reales de la app.
+- **Estilo elegido (17 de diciembre de 2026): el estándar de la categoría, bien hecho.** El autor prefirió una estructura conocida, como la de Splitwise o Tricount, sobre direcciones más arriesgadas. El acabado debe estar al nivel de las mejores apps de la categoría. El color de marca es índigo.
 
 ## Evidence on Hand
 
