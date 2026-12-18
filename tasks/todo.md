@@ -4,7 +4,7 @@
 
 ## Fase 1: Fundamentos (rama `feat/design-foundations`)
 
-- [ ] **Tarea 1: DESIGN.md**
+- [x] **Tarea 1: DESIGN.md**
   - Aceptación: describe el estilo Estándar en índigo y todos los tokens de claro y oscuro (colores con su uso, tipografía, espaciado, esquinas, sombras, bordes y movimiento), y las reglas de uso del color.
   - Verificar: lectura contra SPEC-design-system §4 y §7.1.
   - Archivos: `DESIGN.md`.
