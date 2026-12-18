@@ -69,19 +69,39 @@ function FieldShell({
   );
 }
 
-type TextFieldProps = FieldText & Omit<ComponentProps<"input">, "id"> & { id?: string };
+type TextFieldProps = FieldText &
+  Omit<ComponentProps<"input">, "id"> & {
+    id?: string;
+    /** A 44 px button inside the right end of the field, e.g. to show a password. */
+    action?: ReactNode;
+    inputClassName?: string;
+  };
 
-export function TextField({ id, label, help, error, className, ...props }: TextFieldProps) {
+export function TextField({
+  id,
+  label,
+  help,
+  error,
+  action,
+  className,
+  inputClassName,
+  ...props
+}: TextFieldProps) {
   const ids = useFieldIds(id);
   return (
     <FieldShell ids={ids} label={label} help={help} error={error} className={className}>
-      <input
-        {...props}
-        id={ids.controlId}
-        aria-describedby={describedBy(ids, { label, help, error })}
-        aria-invalid={error ? true : undefined}
-        className={cx(CONTROL, "h-13.5")}
-      />
+      <div className="relative">
+        <input
+          {...props}
+          id={ids.controlId}
+          aria-describedby={describedBy(ids, { label, help, error })}
+          aria-invalid={error ? true : undefined}
+          className={cx(CONTROL, "h-13.5", action ? "pr-14" : undefined, inputClassName)}
+        />
+        {action ? (
+          <div className="absolute inset-y-0 right-1 flex items-center">{action}</div>
+        ) : null}
+      </div>
     </FieldShell>
   );
 }
