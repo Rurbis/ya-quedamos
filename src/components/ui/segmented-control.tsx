@@ -37,11 +37,12 @@ export function SegmentedControl({
       <legend className={cx("mb-1.5 text-label text-ink", hideLegend && "sr-only")}>
         {legend}
       </legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-line-strong bg-surface p-0.5">
+      {/* A size container: icons show only when every option fits with its icon (about 368 px). */}
+      <div className="@container grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-line-strong bg-surface p-0.5">
         {options.map((option) => {
           const id = `${baseId}-${option.value}`;
           return (
-            <div key={option.value} className="flex">
+            <div key={option.value} className="flex min-w-0">
               <input
                 type="radio"
                 id={id}
@@ -58,14 +59,14 @@ export function SegmentedControl({
               <label
                 htmlFor={id}
                 className={cx(
-                  "flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 text-label text-ink",
-                  "transition-colors duration-120 ease-out hover:bg-brand-tint [&_svg]:size-4 [&_svg]:shrink-0",
+                  "flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 text-label text-ink",
+                  "transition-colors duration-120 ease-out hover:bg-brand-tint [&_svg]:hidden [&_svg]:size-4 [&_svg]:shrink-0 @min-[23rem]:[&_svg]:block",
                   "peer-checked:bg-brand peer-checked:text-on-brand",
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand",
                 )}
               >
                 {option.icon}
-                {option.label}
+                <span className="truncate">{option.label}</span>
               </label>
             </div>
           );
