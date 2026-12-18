@@ -118,7 +118,7 @@
 
 ### Checkpoint B
 - [x] La decisión de hosting está documentada y el despliegue automático funciona.
-- [ ] Revisión con el autor.
+- [x] Revisión con el autor (aprobada el 17 de diciembre de 2026).
 
 ## Fase 5: Documentación
 
