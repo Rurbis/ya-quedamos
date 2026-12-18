@@ -44,7 +44,7 @@
 | Cobro futuro | Freemium: lo esencial gratis para siempre y un premium barato |
 | Dominio | Dirección gratuita mientras se desarrolla y dominio propio antes de abrir a otras personas |
 | Diseño | "Premium accesible": tema claro y oscuro (automático), entre elegante y juvenil colorido, sin irse a lo muy tech ni a lo muy corporativo |
-| Imágenes de la landing | Capturas y videos reales de la app con Planes de prueba (datos ficticios), grabados cuando el panel esté terminado. Sin ilustraciones |
+| Imágenes de la landing | Capturas y videos reales de la app con Planes de prueba (datos ficticios), grabados cuando el panel esté terminado. Sin más ilustración que el ticket |
 | Tono | Neutro latinoamericano |
 | Notificaciones | Campanita en la app, correo, push (PWA) y recordatorios de deuda |
 | Repositorio | `Rurbis/ya-quedamos`, público desde el inicio, con licencia "todos los derechos reservados". Código y commits en inglés, README bilingüe |
@@ -171,7 +171,7 @@ Se describe en la sección 6.
 | `/entrar` | Login y registro |
 | `/planes` | Mis Planes |
 | `/planes/nuevo` | Crear un Plan |
-| `/planes/[id]` | El Plan, con pestañas: Gastos · Saldos · Actividad · Estadísticas |
+| `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad |
 | `/planes/[id]/gastos/nuevo` | Agregar gasto (en celular es una hoja que sube desde abajo) |
 | `/planes/[id]/escanear` | Tomar o subir la foto y revisar lo que leyó la IA |
 | `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
@@ -339,26 +339,27 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 **Concepto: "premium accesible".** Se siente elegante y confiable como una app de finanzas, y cálido y con color como una app social. Sin irse a lo muy tech, a lo muy corporativo ni a lo muy juvenil.
 
 - **Claro y oscuro con el mismo cuidado.** Se ajusta solo al tema del celular y también hay selector manual.
-  - Claro: fondo blanco cálido y texto color tinta.
-  - Oscuro: azul muy profundo (no negro puro) con superficies suaves.
+  - Claro: fondo lila, tarjetas crema y texto color tinta.
+  - Oscuro: violeta muy profundo (no negro puro) con superficies suaves.
 - **Color con orden:**
-  - un color de marca protagonista;
+  - un color de marca protagonista, el violeta;
   - una paleta secundaria viva de 5 o 6 colores para los avatares de los miembros, las categorías y las gráficas. Ahí está lo "juvenil colorido", pero controlado.
 - **Tipografía:**
   - títulos con personalidad en la landing;
   - texto muy fácil de leer en la app;
   - **números tabulares** en los montos, para que las cifras queden alineadas.
-- **Formas:** esquinas medianas (12–16 px), sombras suaves en el tema claro y bordes sutiles en el oscuro. Nada de vidrio esmerilado pesado ni gradientes exagerados.
-- **Movimiento con propósito:** micro-animaciones al agregar un gasto o confirmar un pago, y una pequeña celebración cuando se salda un Plan ("¡Ya quedaron!").
+- **Formas:** esquinas muy redondas (18 a 32 px) y botones en forma de pastilla. Solo lo que flota lleva sombra, y solo en el tema claro. Nada de vidrio esmerilado. El degradado violeta a magenta se usa en tres lugares: la tarjeta principal, la entrada y la celebración.
+- **Un personaje propio:** un ticket con cara que cambia de ánimo según lo que falta por pagar. El nombre se escribe siempre "Ya Quedamos", con mayúsculas, también en el logo.
+- **Movimiento con propósito:** rebotes cortos, cifras que ruedan cuando cambia un saldo, una entrada breve al abrir la app y una celebración a pantalla completa cuando se salda un Plan ("¡Ya quedaron!"). Si el celular pide menos movimiento, solo hay desvanecidos.
 - **App pensada primero para celular:**
   - navegación en la parte de abajo;
   - un botón "+" con dos acciones: gasto manual o escanear ticket;
   - los formularios son hojas que suben desde abajo.
 - **Accesibilidad WCAG 2.2 AA** en los dos temas: contraste, foco visible, lectores de pantalla y botones de al menos 44 px.
-- **Imágenes de la landing:** capturas y videos cortos de la app real dentro de un marco de celular, usando Planes de prueba con datos ficticios. Se graban cuando el panel esté terminado; Playwright permite grabarlos siempre igual, en claro y en oscuro. No habrá ilustraciones.
+- **Imágenes de la landing:** capturas y videos cortos de la app real dentro de un marco de celular, usando Planes de prueba con datos ficticios. Se graban cuando el panel esté terminado; Playwright permite grabarlos siempre igual, en claro y en oscuro. La única ilustración es el ticket.
 
 **Proceso:**
-1. Explorar **3 direcciones visuales** sobre la pantalla principal de la app (paleta, tipografía, composición) y elegir una. La app es lo que más se usa; la landing toma el mismo estilo con más expresión.
+1. Explorar **3 direcciones visuales** sobre la pantalla principal de la app (paleta, tipografía, composición) y elegir una. La app es lo que más se usa; la landing toma el mismo estilo con más expresión. Elegida el 18 de diciembre de 2026: **violeta y crema**, inspirada en la app Buckme de GTA VI y en Nu, sin usar sus logos, personajes ni letras. Reemplaza al estándar en índigo.
 2. Formalizar el sistema de diseño en `DESIGN.md` con sus tokens (colores, tipografía, espaciado, radios, sombras) para claro y oscuro.
 3. Aplicarlo al panel, pantalla por pantalla.
 4. Al final, construir la landing con capturas reales de la app.

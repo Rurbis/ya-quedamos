@@ -30,7 +30,7 @@ web
 
 - PWA instalable, pensada primero para celular; también se usa en escritorio.
 - Navegación en la parte de abajo, un botón "+" con dos acciones (gasto manual o escanear ticket) y formularios en hojas que suben desde abajo.
-- Pantallas: Mis Planes, el Plan con pestañas (Gastos · Saldos · Actividad · Estadísticas), agregar gasto, escanear ticket, ajustes del Plan, unirse por invitación, notificaciones, ajustes y el panel del autor. Las rutas están en SPEC.md §4.12.
+- Pantallas: Mis Planes, el Plan con pestañas (Gastos · Saldos) y accesos (Escanear · Invitar · Gráficas · Actividad), agregar gasto, escanear ticket, ajustes del Plan, unirse por invitación, notificaciones, ajustes y el panel del autor. Las rutas están en SPEC.md §4.12.
 - Las invitaciones se comparten por WhatsApp.
 
 ## Capabilities and Constraints
@@ -44,23 +44,24 @@ web
 
 ## Brand Commitments
 
-El autor aprobó esta dirección en SPEC.md §10. Es obligatoria:
+El autor aprobó esta dirección en SPEC.md §10 y la cambió el 18 de diciembre de 2026. Es obligatoria:
 
-- **"Premium accesible":** se siente elegante y confiable como una app de finanzas, y cálida y con color como una app social. Ni muy tech, ni muy corporativa, ni muy juvenil.
-- **Claro y oscuro con el mismo cuidado**, automático según el celular y con selector manual. Claro: fondo blanco cálido y texto color tinta. Oscuro: azul muy profundo (no negro puro) con superficies suaves.
-- **Color con orden:** un color de marca protagonista y una paleta secundaria viva de 5 o 6 colores para avatares de miembros, categorías y gráficas.
+- **"Premium accesible":** se siente elegante y confiable como una app de finanzas, y cálida y con color como una app social. Ni muy tech, ni muy corporativa, ni infantil.
+- **Claro y oscuro con el mismo cuidado**, automático según el celular y con selector manual. Claro: fondo lila, tarjetas crema y texto color tinta. Oscuro: violeta muy profundo (no negro puro) con superficies suaves.
+- **Color con orden:** el violeta como color de marca protagonista y una paleta secundaria viva de 5 o 6 colores para avatares de miembros, categorías y gráficas.
 - **Tipografía:** títulos con personalidad en la landing, texto muy fácil de leer en la app y números tabulares en los montos.
-- **Formas:** esquinas de 12–16 px, sombras suaves en claro y bordes sutiles en oscuro. Nada de vidrio esmerilado pesado ni gradientes exagerados.
-- **Movimiento con propósito:** micro-animaciones al agregar un gasto o confirmar un pago, y una pequeña celebración cuando se salda un Plan ("¡Ya quedaron!").
+- **Formas:** esquinas muy redondas (18 a 32 px) y pastillas. Solo lo que flota lleva sombra, y solo en claro. Nada de vidrio esmerilado. El degradado violeta a magenta vive en tres lugares: la tarjeta principal, la entrada y la celebración.
+- **Movimiento con propósito:** rebotes cortos, cifras que ruedan cuando cambia un saldo, una entrada breve al abrir la app y una celebración a pantalla completa cuando se salda un Plan ("¡Ya quedaron!").
 - **Tono:** español neutro latinoamericano, cercano y claro.
-- **Sin ilustraciones.** La landing usa capturas y videos reales de la app.
-- **Estilo elegido (17 de diciembre de 2026): el estándar de la categoría, bien hecho.** El autor prefirió una estructura conocida, como la de Splitwise o Tricount, sobre direcciones más arriesgadas. El acabado debe estar al nivel de las mejores apps de la categoría. El color de marca es índigo.
+- **Una sola ilustración:** el ticket con cara, que cambia de ánimo según lo que falta por pagar. La landing usa capturas y videos reales de la app.
+- **El nombre** se escribe siempre "Ya Quedamos", con mayúsculas, también en el logo.
+- **Estilo elegido (18 de diciembre de 2026): violeta y crema.** Se inspira en la app ficticia Buckme, de Grand Theft Auto VI, y en Nu. Nunca usa sus logos, personajes ni letras. La estructura sigue siendo la conocida de la categoría, como Splitwise o Tricount.
 
 ## Evidence on Hand
 
 - Todavía no hay usuarios, testimonios, cifras de uso ni capturas. No se deben inventar.
 - Las capturas y videos de la landing se graban al final, con Planes de prueba y datos ficticios marcados como tales.
-- No existe logotipo todavía.
+- El logo es un ticket con una palomita recortada, junto al nombre en Quicksand. Los dos viven en `src/components/brand/`.
 
 ## Product Principles
 
