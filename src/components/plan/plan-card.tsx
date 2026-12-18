@@ -106,7 +106,9 @@ function CompactContent({ id, name, mood, amountMinor, currency }: PlanSummary) 
     <>
       <Panel id={id} mood={mood} className="h-26" />
       <span className="flex flex-col items-center gap-0.5 px-1 pt-3 pb-2.5">
-        <span className="line-clamp-2 text-body leading-tight font-semibold">{name}</span>
+        <span className="line-clamp-2 text-body leading-tight font-semibold max-xs:line-clamp-none">
+          {name}
+        </span>
         <CompactStatus mood={mood} amountMinor={amountMinor} currency={currency} />
       </span>
     </>

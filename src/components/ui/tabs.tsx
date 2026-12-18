@@ -96,7 +96,7 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
                   event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
                 }}
                 className={cx(
-                  "relative min-h-11 rounded-full px-4 text-label whitespace-nowrap transition-colors duration-200 ease-out focus-visible:-outline-offset-3",
+                  "relative min-h-11 rounded-full px-4 text-label whitespace-nowrap transition-colors duration-200 ease-out focus-visible:-outline-offset-3 max-xs:px-2",
                   isSelected
                     ? "text-on-brand focus-visible:outline-on-brand"
                     : "text-ink-muted hover:text-ink",

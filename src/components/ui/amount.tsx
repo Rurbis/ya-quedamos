@@ -47,7 +47,7 @@ type RowAmountProps = Omit<AmountProps, "signed"> & {
 /** The right side of an expense row: a word and the amount, in the same tone. */
 export function RowAmount({ label, tone = "default", ...amount }: RowAmountProps) {
   return (
-    <span className="flex flex-col items-end">
+    <span className="flex flex-col items-end max-xs:flex-row max-xs:flex-wrap max-xs:items-baseline max-xs:gap-x-1.5">
       <span className={cx("text-caption", TONES[tone])}>{label}</span>
       <Amount {...amount} tone={tone} />
     </span>

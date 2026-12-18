@@ -14,6 +14,10 @@
   --text-*: initial;
   --ease-*: initial;
 
+  /* Below this width (a phone with its text at 200 %) things stack and text wraps instead of cutting:
+     use it as max-xs. In rem, so it follows the text size the person chose in the browser. */
+  --breakpoint-xs: 20rem;
+
   --radius-sm: 0.75rem;
   --radius-md: 1.125rem;
   --radius-lg: 1.75rem;
@@ -231,6 +235,21 @@
     --at: 3;
   }
 
+  /* Options that no longer fit side by side go one under the other, and the thumb slides down. */
+  @container (width < 15rem) {
+    .yq-slide-stack {
+      grid-auto-flow: row;
+      border-radius: 1.625rem;
+    }
+
+    .yq-slide-stack::before {
+      inset: 0.25rem 0.25rem auto;
+      width: auto;
+      height: calc((100% - 0.5rem) / var(--count));
+      transform: translateY(calc(var(--at, 0) * 100%));
+    }
+  }
+
   /* High contrast removes backgrounds: paint the thumb with the system's selection color. */
   @media (forced-colors: active) {
     .yq-slide::before {
@@ -323,9 +342,28 @@
       inset: auto var(--yq-edge) var(--yq-bottom);
     }
 
+    .yq-add {
+      inset: auto var(--yq-edge) var(--yq-bottom) auto;
+    }
+
     /* Make room for the "+" when the screen has one. */
     body:has(.yq-add) .yq-nav {
       right: calc(var(--yq-edge) + 4.5rem);
+    }
+
+    /* No room side by side: the "+" goes above the bar. */
+    @media (width < 20rem) {
+      body:has(.yq-add) .yq-nav {
+        right: var(--yq-edge);
+      }
+
+      .yq-add {
+        bottom: calc(var(--yq-bottom) + 4.375rem);
+      }
+
+      .yq-add-menu {
+        bottom: calc(var(--yq-bottom) + 8.75rem);
+      }
     }
 
     /* Inside a Plan the dock takes the place of the bar. */

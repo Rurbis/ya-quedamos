@@ -23,7 +23,7 @@ export function Pill({
   return (
     <span
       className={cx(
-        "inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border-[1.5px] px-3.5 text-body-sm [&_svg]:size-4.5",
+        "inline-flex min-h-9 max-w-full items-center gap-2 rounded-md border-[1.5px] px-3.5 py-1 text-left text-body-sm leading-tight max-xs:gap-1.5 max-xs:px-2.5 [&_svg]:size-4.5",
         TONES[tone],
         className,
       )}
@@ -33,7 +33,7 @@ export function Pill({
           {icon}
         </span>
       ) : null}
-      <span className="truncate">{children}</span>
+      <span className="min-w-0 wrap-break-word">{children}</span>
     </span>
   );
 }

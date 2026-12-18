@@ -199,7 +199,7 @@ export function RollingAmountDemo() {
   const [index, setIndex] = useState(0);
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="@container flex min-w-60 flex-1 flex-col gap-1">
+      <div className="@container flex min-w-[min(100%,15rem)] flex-1 flex-col gap-1">
         <span className="text-body-sm text-ink-muted">Te deben</span>
         <RollingAmount amountMinor={ROLLING[index] ?? 0} currency="MXN" />
       </div>

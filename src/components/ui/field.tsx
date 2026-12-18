@@ -62,7 +62,7 @@ function FieldShell({
       {error ? (
         <p id={ids.errorId} className="flex items-start gap-1.5 text-body-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{error}</span>
+          <span className="min-w-0 wrap-break-word">{error}</span>
         </p>
       ) : null}
     </div>
@@ -194,7 +194,7 @@ export function AmountEntry({
       {error ? (
         <p id={ids.errorId} className="mt-2.5 flex items-start gap-1.5 text-body-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{error}</span>
+          <span className="min-w-0 wrap-break-word">{error}</span>
         </p>
       ) : null}
     </div>

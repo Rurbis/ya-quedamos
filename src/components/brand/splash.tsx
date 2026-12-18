@@ -142,7 +142,7 @@ export function Splash({ once = false, onDone }: Readonly<SplashProps>) {
     >
       <div className="relative flex flex-col items-center gap-3.5">
         <LogoMark className="yq-splash-mark size-33" />
-        <div className="flex font-wordmark text-[2.625rem] leading-tight font-bold tracking-[-0.02em]">
+        <div className="flex font-wordmark text-[min(2.625rem,12vw)] leading-tight font-bold tracking-[-0.02em]">
           {Array.from(APP_NAME).map((letter, index) => (
             <span
               key={index}

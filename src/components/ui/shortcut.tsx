@@ -3,7 +3,7 @@ import { cx } from "@/lib/cx";
 
 /** A row of up to four round actions, e.g. Escanear, Invitar, Gráficas and Actividad in a Plan. */
 export function ShortcutRow({ children }: Readonly<{ children: ReactNode }>) {
-  return <ul className="grid grid-cols-4 gap-1">{children}</ul>;
+  return <ul className="grid grid-cols-2 gap-x-1 gap-y-3 xs:grid-cols-4">{children}</ul>;
 }
 
 type ShortcutProps = Omit<ComponentProps<"button">, "children"> & {

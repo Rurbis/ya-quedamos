@@ -17,7 +17,7 @@ export function AddMenu({ children }: Readonly<{ children: ReactNode }>) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="yq-add fixed right-(--yq-edge) bottom-(--yq-bottom) z-40 md:top-4 md:right-auto md:bottom-auto md:left-3.25">
+    <div className="yq-add fixed z-40 md:top-4 md:left-3.25">
       <button
         type="button"
         popoverTarget={menuId}
