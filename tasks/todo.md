@@ -21,7 +21,7 @@
   - Depende de: nada. Tamaño: S.
 
 ### Checkpoint A
-- [ ] Contraste, tema y `formatMoney` en verde; CI en verde.
+- [x] Contraste, tema y `formatMoney` en verde; CI en verde (PR #9).
 
 ## Fase 2: Componentes (rama `feat/ui-components`)
 
@@ -31,7 +31,7 @@
   - Verificar: `npm run typecheck`, `npm run lint` y revisión en `/diseno`.
   - Archivos: `src/components/ui/*`.
   - Depende de: 2. Tamaño: M.
-- [ ] **Tarea 5: datos y estados de pantalla**
+- [x] **Tarea 5: datos y estados de pantalla**
   - Aceptación: avatar (iniciales, foto, pendiente), monto (positivo, negativo, cero, cifras largas), fila de lista, encabezado de sección, etiqueta de estado, y los estados vacío, cargando y error.
   - Verificar: igual que la tarea 4.
   - Archivos: `src/components/ui/*`.

@@ -1,9 +1,10 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MoneyField } from "@/components/ui/field";
+import { ErrorState } from "@/components/ui/screen-states";
 import { formatMoney } from "@/lib/money/format-money";
 import { parseMoney } from "@/lib/money/parse-money";
 
@@ -59,5 +60,32 @@ export function LoadingButtonDemo() {
         </span>
       ) : null}
     </div>
+  );
+}
+
+/** Error state whose retry button shows the loading state for a moment. */
+export function RetryDemo() {
+  const [retrying, setRetrying] = useState(false);
+
+  function retry() {
+    setRetrying(true);
+    window.setTimeout(() => setRetrying(false), 1500);
+  }
+
+  return (
+    <ErrorState
+      title="No pudimos cargar los gastos"
+      description="Revisa tu conexión a internet e inténtalo de nuevo."
+      action={
+        <Button
+          variant="secondary"
+          icon={<RotateCw aria-hidden />}
+          loading={retrying}
+          onClick={retry}
+        >
+          Reintentar
+        </Button>
+      }
+    />
   );
 }
