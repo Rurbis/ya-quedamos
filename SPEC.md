@@ -29,7 +29,7 @@
 | Pagos entre miembros | Se registran a mano y los confirma quien recibe. La app nunca mueve dinero |
 | Deudas | Simplificadas por defecto, con vista de detalle |
 | Extras | Historial de actividad, categorías y gráficas, gastos recurrentes, exportar a Excel/PDF |
-| Login | Google, código o enlace por correo, y correo + contraseña. **No hay login por WhatsApp** |
+| Login | Google, código por correo, y correo + contraseña. **No hay login por WhatsApp** |
 | Participantes sin usuario | Sí, como "miembros pendientes" que la persona puede reclamar después |
 | Invitaciones | Link con expiración y aprobación del admin. Se puede compartir por WhatsApp |
 | Permisos | Cada quien edita o borra lo que registró; el admin puede todo |
@@ -69,9 +69,9 @@
 Antes de programar cada módulo se escribe su propia especificación (`SPEC-<módulo>.md`). Esta sección dice lo que cada uno debe cumplir.
 
 ### 4.1 Login y perfil (`identity`)
-- Se entra con Google, con un código o enlace por correo, o con correo y contraseña (con opción de "olvidé mi contraseña").
+- Se entra con Google, con un código por correo, o con correo y contraseña (con opción de "olvidé mi contraseña").
 - Cloudflare Turnstile, un anti-bots gratuito, protege el registro y el inicio de sesión.
-- El perfil tiene nombre visible, foto opcional, tema (automático, claro u oscuro) y preferencias de notificaciones.
+- El perfil tiene nombre visible, foto opcional y tema (automático, claro u oscuro). Las preferencias de notificaciones llegan en `notifications`.
 - **Eliminar cuenta** borra los datos personales. En los Planes la persona aparece como "Usuario eliminado" para no romper las cuentas de los demás.
 
 ### 4.2 Planes y miembros (`plans`)
@@ -168,7 +168,9 @@ Se describe en la sección 6.
 |---|---|
 | `/` | Página principal |
 | `/privacidad`, `/terminos` | Legales |
-| `/entrar` | Login y registro |
+| `/entrar` | Login y registro (Google regresa a `/entrar/listo`) |
+| `/contrasena` | Recuperar, crear o cambiar la contraseña |
+| `/bienvenida` | Nombre y foto, la primera vez |
 | `/planes` | Mis Planes |
 | `/planes/nuevo` | Crear un Plan |
 | `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad |
@@ -311,7 +313,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 
 | Tabla | Campos principales |
 |---|---|
-| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_url`, `theme`, `is_platform_admin` |
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme`; `is_platform_admin` llega con `platform-admin` |
 | `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `deleted_at` |
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `role` (admin/member), `status` (active/left/removed) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by`, `expires_at`, `revoked_at` |
