@@ -2,7 +2,7 @@
 
 La barra mínima para que un cambio entre a `main`. Cada número dice por qué está ahí y qué comando lo revisa. Si una regla no tiene comando, todavía no es una restricción: está en "Planeado".
 
-- **Última revisión:** 17 de diciembre de 2026.
+- **Última revisión:** 18 de diciembre de 2026.
 - **De dónde salen los números:** SPEC.md §17 a §20, SPEC-foundation §5 y ADR-0001.
 - **Regla de oro:** este archivo no se relaja para que pase un cambio. Subir la barra es libre; bajarla necesita su propio PR que explique por qué.
 
@@ -26,7 +26,13 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Commits | Conventional Commits | commitlint | al commitear (hook) y en CI |
 | Lógica de dinero | Cobertura ≥ 95 % en sentencias, ramas, funciones y líneas de `src/lib/money` | `npm run test:coverage` (umbral en `vitest.config.mts`) | CI |
 | Reglas del dinero | Las partes de una división siempre suman el total | pruebas de propiedades con fast-check en `npm test` | CI |
-| Prueba de humo | La página principal carga en escritorio y en celular emulado | `npm run test:e2e` | CI |
+| Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
+| Accesibilidad | 0 violaciones de axe (WCAG 2.2 AA) en cada pantalla y cada hoja, en tema claro y oscuro | `npm run test:e2e` (`e2e/accessibility.spec.ts`) | CI |
+| Contraste | 4.5:1 en texto normal y 3:1 en texto grande, íconos y bordes, en los dos temas | `npm test` para los tokens y `npm run test:e2e` para el texto sobre degradados | CI |
+| Colores | Ningún color escrito a mano fuera de `tokens.css`, y `tokens.css` igual a `DESIGN.md` | `npm test` (`src/styles/tokens.test.ts`) | CI |
+| Áreas táctiles | Cada control responde en al menos 44 × 44 px, salvo los enlaces dentro de una frase | `npm run test:e2e` | CI |
+| Letra grande | Con la letra al 200 % en un celular de 360 px nada se corta ni se desborda | `npm run test:e2e` | CI |
+| Foco | Todo control se nota cuando tiene el foco del teclado | `npm run test:e2e` | CI |
 | Dependencias | Ninguna vulnerabilidad alta o crítica | `npm audit --audit-level=high` | CI |
 | Secretos | GitHub rechaza el push si detecta una llave | escaneo de secretos y protección al hacer push | cada push |
 | Despliegue | La página de `workers.dev` responde después de desplegar | `curl` al final de `deploy.yml` | cada merge a `main` |
@@ -35,14 +41,16 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 - **95 % en dinero.** Un error de redondeo hace que alguien pague de más. Es la parte del producto que no se puede equivocar (SPEC §18).
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
-- **Revisiones externas.** `npm audit`, el escaneo de secretos y el `curl` al Worker no dependen de pruebas que escribimos nosotros, así que no se pueden "convencer".
+- **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
+- **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.
+- **Revisiones externas.** axe, `npm audit`, el escaneo de secretos y el `curl` al Worker no dependen de pruebas que escribimos nosotros, así que no se pueden "convencer".
 
 ## Medido, todavía no obligatorio (no puede empeorar)
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
 | Cobertura de `src/lib` | 91.8 % sentencias, 91.9 % líneas | no baja; meta ≥ 80 % (SPEC §18) | Lo que falta son los clientes de Supabase, que se prueban de verdad en `identity` |
-| Tamaño del Worker | 5,400.6 KiB sin comprimir (8.2 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 4,786.6 KiB sin comprimir (7.3 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.
@@ -53,7 +61,6 @@ Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa e
 | --- | --- | --- | --- |
 | Seguridad de datos | Cada política RLS tiene su prueba: un no-miembro no lee nada, un miembro no edita gastos ajenos, solo quien recibe confirma un pago | pgTAP con `npx supabase test db` | `identity` (primeras tablas) |
 | Cobertura de `src/lib` | ≥ 80 % | umbral en `vitest.config.mts` | `identity` |
-| Accesibilidad | 0 violaciones críticas o serias de axe (WCAG 2.2 AA) en tema claro y oscuro | axe-core dentro de Playwright | `design-system` |
 | Rendimiento | Lighthouse en celular: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | Lighthouse CI | `landing` |
 
 ## Excepciones

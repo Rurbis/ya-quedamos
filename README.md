@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Module 1 of 14 (`foundation`: tooling, CI/CD, hosting decision) is done. The dev build at **https://ya-quedamos-dev.rurbis.workers.dev** is still a placeholder page.
+> 🚧 **Status: in development.** Modules 1 and 2 of 14 are done: `foundation` (tooling, CI/CD, hosting decision) and `design-system` (tokens, accessible components, app shell). Nothing is stored yet, but you can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -57,9 +57,17 @@ Checks:
 npm run lint && npm run typecheck && npm run format:check
 npm test                    # unit and property tests
 npm run test:coverage       # with coverage thresholds
-npm run test:e2e            # Playwright, desktop and mobile
+npm run test:e2e            # Playwright with axe: desktop, Android and iPhone
 npm run preview             # build and run in the Cloudflare Workers runtime
 ```
+
+### Design
+
+Violet and cream, with a paper receipt that changes its mood with what is left to pay. Everything is drawn in code (SVG and CSS), with no component or animation library.
+
+- Light and dark themes from one set of tokens, with no flash on load.
+- Springs written in CSS `linear()`, and shared-element transitions with React's `<ViewTransition>`. With reduced motion everything only fades.
+- Zero axe violations (WCAG 2.2 AA) in every screen and sheet, 44 px touch targets, and a layout that holds with text at 200 %. CI checks all of it.
 
 ### How it is built
 
@@ -73,12 +81,13 @@ npm run preview             # build and run in the Cloudflare Workers runtime
 
 ### Roadmap
 
-`foundation` ✅ → `design-system` → `identity` → `plans` → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
+`foundation` ✅ → `design-system` ✅ → `identity` → `plans` → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
 
 ### Documentation
 
 - [Product specification](SPEC.md) (Spanish)
-- [Module 1: foundation](SPEC-foundation.md) (Spanish)
+- [Design system](DESIGN.md) (Spanish): colors, type, components and motion
+- [Module 1: foundation](SPEC-foundation.md) and [module 2: design-system](SPEC-design-system.md) (Spanish)
 - [Implementation plan](tasks/plan.md) (Spanish)
 
 ### License
@@ -91,7 +100,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Está terminado el módulo 1 de 14 (`foundation`: herramientas, CI/CD y decisión de hosting). La versión de desarrollo en **https://ya-quedamos-dev.rurbis.workers.dev** todavía es una página provisional.
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 y 2 de 14: `foundation` (herramientas, CI/CD y decisión de hosting) y `design-system` (colores, componentes accesibles y esqueleto de la app). Todavía no se guarda nada, pero ya puedes probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 
@@ -124,6 +133,14 @@ npm run dev                 # http://localhost:3000
 
 Revisiones: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test`, `npm run test:coverage`, `npm run test:e2e` y `npm run preview`.
 
+### Diseño
+
+Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta por pagar. Todo está dibujado en código (SVG y CSS), sin librerías de componentes ni de animación.
+
+- Tema claro y oscuro con un solo juego de tokens, sin parpadeo al cargar.
+- Resortes hechos con `linear()` de CSS y transiciones entre pantallas con `<ViewTransition>` de React. Con movimiento reducido, todo solo se desvanece.
+- Cero violaciones de axe (WCAG 2.2 AA) en cada pantalla y hoja, áreas táctiles de 44 px y un acomodo que aguanta la letra al 200 %. El CI lo revisa todo.
+
 ### Cómo se construye
 
 - Cada cambio entra por un Pull Request; `main` está protegida y pide el CI en verde.
@@ -134,7 +151,8 @@ Revisiones: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm te
 ### Documentación
 
 - [Especificación del producto](SPEC.md)
-- [Módulo 1: foundation](SPEC-foundation.md)
+- [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
+- [Módulo 1: foundation](SPEC-foundation.md) y [módulo 2: design-system](SPEC-design-system.md)
 - [Plan de implementación](tasks/plan.md)
 
 ### Licencia

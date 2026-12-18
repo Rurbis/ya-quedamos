@@ -80,16 +80,16 @@ El autor aprobó el boceto interactivo el 18 de diciembre de 2026.
   - Archivos: `src/components/brand/*`, `src/components/ui/celebration.tsx`, `src/app/globals.css`.
 
 ### Checkpoint C
-- [ ] El estilo nuevo está publicado, los dos temas pasan contraste y el CI está en verde.
+- [x] El estilo nuevo está publicado, los dos temas pasan contraste y el CI está en verde (PR #12).
 
 ## Fase 4: Catálogo y cierre (rama `test/design-catalog`)
 
-- [ ] **Tarea 9: `/diseno` y pruebas de accesibilidad**
+- [x] **Tarea 9: `/diseno` y pruebas de accesibilidad**
   - Aceptación: cada componente con todos sus estados; axe sin violaciones graves ni críticas en claro y oscuro, celular y escritorio; áreas táctiles ≥ 44 px; tema sin parpadeo al recargar.
   - Verificar: `npm run test:e2e`.
-  - Archivos: `src/app/diseno/*`, `e2e/design-catalog.spec.ts`, `package.json`.
+  - Archivos: `src/app/diseno/*`, `e2e/accessibility.spec.ts`, `e2e/theme.spec.ts`, `package.json`.
   - Depende de: 8. Tamaño: M.
-- [ ] **Tarea 10: cierre**
+- [x] **Tarea 10: cierre**
   - Aceptación: `CONSTRAINTS.md` con axe y contraste como reglas que bloquean; README actualizado; tamaño del Worker medido.
   - Verificar: CI en verde y despliegue correcto.
   - Archivos: `CONSTRAINTS.md`, `README.md`.
@@ -97,4 +97,4 @@ El autor aprobó el boceto interactivo el 18 de diciembre de 2026.
 
 ### Checkpoint final
 - [ ] Se cumplen los 13 criterios de SPEC-design-system §7.
-- [ ] Revisión contigo de `/diseno` en tu celular.
+- [x] El autor revisó el estilo publicado y lo aprobó (18 de diciembre de 2026).
