@@ -1,6 +1,6 @@
 # SPEC-foundation: Base del proyecto
 
-> **Estado:** aprobada · **Módulo:** 1 de 14 (`foundation`) · **Depende de:** nada · **Plan:** [tasks/plan.md](tasks/plan.md)
+> **Estado:** aprobada · **Módulo:** 1 de 14 (`foundation`) · **Depende de:** nada · **Plan:** [tasks/archive/foundation-plan.md](tasks/archive/foundation-plan.md)
 > Especificación general: [SPEC.md](SPEC.md)
 
 ## 1. Objetivo
@@ -138,7 +138,7 @@ LICENSE · SPEC.md · SPEC-foundation.md
 
 ## 8. Orden de trabajo
 
-Al aprobar esta especificación se detalla en `tasks/plan.md` y `tasks/todo.md`.
+Al aprobar esta especificación se detalló en `tasks/plan.md` y `tasks/todo.md` (ahora en `tasks/archive/`).
 
 1. Verificar en la documentación oficial qué versiones de Next.js soporta OpenNext para Cloudflare. ✅ Next.js 16.5 + OpenNext 1.21.
 2. `git init`, archivos base e identidad de git del repo. Primer commit: SPEC.md y esta especificación.

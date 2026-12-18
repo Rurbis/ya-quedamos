@@ -1,56 +1,53 @@
-# Plan de implementación: módulo `foundation`
+# Plan de implementación: módulo `design-system`
 
-> Especificación: [SPEC-foundation.md](../SPEC-foundation.md) · Lista de tareas: [todo.md](todo.md)
+> Especificación: [SPEC-design-system.md](../SPEC-design-system.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/foundation-plan.md](archive/foundation-plan.md)
 
 ## Resumen
 
-Montar el esqueleto profesional del repo (Next.js + TypeScript, calidad, pruebas, CI) y medir si el stack cabe en el plan gratis de Cloudflare Workers antes de construir funciones.
+Convertir la dirección elegida (Estándar en índigo) en un sistema que se pueda usar: `DESIGN.md`, tokens para claro y oscuro, componentes base accesibles, el esqueleto de la app y una página de catálogo (`/diseno`) con pruebas de accesibilidad.
 
 ## Decisiones de arquitectura
 
-- **Versiones** (verificadas en npm y en la documentación oficial el 17 de diciembre de 2026):
+Revisadas en la documentación oficial el 17 de diciembre de 2026:
 
-  | Paquete | Versión |
-  |---|---|
-  | Next.js | 16.5.x |
-  | React | 19.x |
-  | `@opennextjs/cloudflare` | 1.21.x |
-  | Wrangler | 4.x |
-  | TypeScript | 6.0.x (no la 7: `eslint-config-next` y `typescript-eslint` piden `<6.1`) |
-  | ESLint | 9 (los plugins de `eslint-config-next` para React, import y jsx-a11y todavía no aceptan la 10) |
-  | Tailwind CSS | 4 |
-  | Vitest | 5 |
-  | Playwright | 1.66 |
+- **Tokens en dos capas.** Las variables de cada tema (`--yq-*`) viven en `src/styles/tokens.css` y cambian según el tema. Tailwind las expone como utilidades con `@theme inline` y se borra su paleta por defecto (`--color-*: initial`), así nadie usa un color fuera del sistema. Fuente: https://tailwindcss.com/docs/theme#referencing-other-variables y https://tailwindcss.com/docs/theme#overriding-the-default-theme
+- **Tema sin parpadeo.**
+  - "Automático" no necesita JavaScript: es `@media (prefers-color-scheme: dark)` sobre `:root` sin atributo.
+  - Si la persona elige Claro u Oscuro, un script en línea dentro de `<head>` pone `data-theme` en `<html>` antes de pintar, leyendo `localStorage`. `<html>` lleva `suppressHydrationWarning`, y el selector vuelve a aplicar el atributo en `useLayoutEffect` por el remontaje de desarrollo.
+  - Los componentes no usan la variante `dark:`; todo cambia a través de los tokens.
+  - Fuente: guía local de Next.js 16, `node_modules/next/dist/docs/app/guides/preventing-flash-before-hydration.md`, secciones "Themes" y "Re-applying attributes in development".
+  - En `launch`, la política de seguridad de contenido (CSP) tendrá que permitir ese script por su hash.
+- **Fuente:** Inter variable con `next/font/google`, solo el subconjunto latino. Next la sirve desde nuestro dominio, así que el navegador no le pide nada a Google. Una sola familia para la app; la landing podrá sumar una para títulos. Fuente: `node_modules/next/dist/docs/app/getting-started/fonts.md` ("Google Fonts").
+- **Hojas y diálogos:** el elemento `<dialog>` con `showModal()`. Ya trae el foco atrapado, Escape y el fondo inerte. La animación de entrada usa `@starting-style`; si un navegador no la soporta, la hoja aparece sin animación.
+- **Íconos:** `lucide-react`, importando cada ícono por nombre. **Avisos:** `sonner`, con `<Toaster />` en el layout.
+- **Pruebas:**
+  - Vitest para lo puro: `formatMoney`, la resolución del tema y el contraste de los tokens. Esta última prueba lee `tokens.css` y calcula la fórmula de WCAG.
+  - Playwright para el comportamiento real en `/diseno`: teclado, foco, tamaños táctiles, tema sin parpadeo y movimiento reducido.
+  - `@axe-core/playwright` en los dos temas y en celular y escritorio.
+- **Ramas y PRs:** uno por bloque, con "Rebase and merge" y fusión automática al pasar el CI.
+  1. `feat/design-foundations` (tareas 1 a 3)
+  2. `feat/ui-components` (4 a 6)
+  3. `feat/app-shell` (7 y 8)
+  4. `test/design-catalog` (9 y 10)
 
-- **Sin `create-next-app`:** se instala a mano, siguiendo la instalación manual de la documentación de Next.js, para que `package.json` se llame `ya-quedamos` y no haya problemas con los espacios en la ruta.
-- **Ramas:**
-  - las tareas 1 y 2 van directo a `main`, porque el repo todavía no existe o no tiene CI;
-  - de la 3 a la 7 van en la rama `chore/project-setup`, con commits atómicos y un solo PR que se integra con "Rebase and merge";
-  - después del CI, todo entra por PR.
-- **Despliegues** solo desde GitHub Actions (Linux), porque OpenNext no garantiza soporte completo en Windows.
-- **R2 como caché incremental de Next.js:** no se activa en este módulo (la documentación de OpenNext lo marca como opcional). Se evalúa si la prueba de despliegue lo pide.
+## Orden y dependencias
 
-## Fases
+```
+1 DESIGN.md ─► 2 tokens + fuente + tema ─► 4 acciones y formularios ─► 6 capas ─► 7 esqueleto ─► 8 movimiento ─► 9 catálogo + axe ─► 10 cierre
+3 formatMoney ─────────────────────────────► 5 datos y estados ───────┘
+```
 
-1. **Repo:** tareas 1–2.
-2. **Esqueleto y calidad:** tareas 3–7. Cierra con el checkpoint A.
-3. **Cloudflare y Supabase:** tareas 8–9.
-4. **Prueba de despliegue y despliegue automático:** tareas 10–11. Cierra con el checkpoint B.
-5. **Documentación:** tarea 12. Cierra con el checkpoint final.
+## Checkpoints
 
-## Riesgos y mitigaciones
+- **A (después de la 3):** los tokens pasan la prueba de contraste, el tema no parpadea y `formatMoney` está cubierta.
+- **B (después de la 8):** el esqueleto funciona en 360 px y en escritorio; el CI está en verde.
+- **Final:** se cumplen los 13 criterios de SPEC-design-system §7, incluida tu revisión de `/diseno` en el celular.
 
-| Riesgo | Impacto | Mitigación |
+## Riesgos
+
+| Riesgo | Impacto | Qué hacemos |
 |---|---|---|
-| El render de Next.js pasa de 10 ms de CPU en el plan gratis | Alto | Se mide en la tarea 10 antes de construir funciones; las alternativas están en SPEC-foundation §5 |
-| `npm run preview` falla en Windows | Medio | Probar desde CI (Linux) o WSL |
-| Conflictos de versiones entre peer dependencies (ESLint, TypeScript) | Bajo | Fijar las versiones que acepten todos; nunca usar `--force` ni `--legacy-peer-deps` sin documentarlo |
-| Se escapa el correo personal en un commit | Medio | Identidad de git local con el correo `noreply` desde el primer commit, y revisión con `git log` antes del push |
-
-## Lo que necesita al autor
-
-Ver SPEC-foundation §3. Pendiente:
-- confirmar la creación del repo público (tarea 2);
-- `npx wrangler login` y `npx supabase login` (tareas 8 y 9);
-- crear el proyecto `ya-quedamos-dev` (tarea 9);
-- el token de Cloudflare en los secretos de GitHub (tarea 11).
+| El remontaje de desarrollo borra `data-theme` | Bajo | `useLayoutEffect` lo vuelve a aplicar, como indica la guía de Next.js |
+| La hoja con `<dialog>` se comporta distinto en Safari | Medio | Se prueba con Playwright y se deja una versión sin animación que siempre funciona |
+| El Worker crece por los componentes | Bajo | Las pantallas son estáticas; se mide el tamaño en cada PR contra `CONSTRAINTS.md` |
+| La prueba de contraste lee mal el CSS | Medio | `tokens.css` sigue un formato fijo y la prueba falla si no encuentra un token esperado |
