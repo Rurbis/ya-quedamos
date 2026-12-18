@@ -6,8 +6,8 @@ declare global {
   }
 }
 
-const LIGHT_CANVAS = "rgb(250, 250, 248)";
-const DARK_CANVAS = "rgb(15, 19, 48)";
+const LIGHT_CANVAS = "rgb(236, 225, 245)";
+const DARK_CANVAS = "rgb(21, 10, 36)";
 
 test("follows the device theme when there is no manual choice", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });

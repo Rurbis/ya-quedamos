@@ -1,14 +1,17 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { formatMoney } from "@/lib/money/format-money";
+import { rollParts } from "@/lib/money/roll-parts";
 import { cx } from "@/lib/cx";
 
-export type AmountTone = "default" | "positive" | "negative" | "muted";
+export type AmountTone = "default" | "brand" | "positive" | "negative" | "muted" | "inherit";
 
 const TONES: Record<AmountTone, string> = {
   default: "text-ink",
+  brand: "text-brand-ink",
   positive: "text-positive",
   negative: "text-negative",
   muted: "text-ink-muted",
+  inherit: "",
 };
 
 type AmountProps = {
@@ -16,38 +19,27 @@ type AmountProps = {
   currency: string;
   /** Color only reinforces: always pair it with words such as "te deben" or "debes". */
   tone?: AmountTone;
-  /** "display" is the large balance of a Plan; "body" fits lists and sentences. */
-  size?: "body" | "display";
   /** Show the minus sign. Off by default: the words around the amount carry the direction. */
   signed?: boolean;
   className?: string;
 };
 
+/** An amount inside lists and sentences. For the large balance that moves, use RollingAmount. */
 export function Amount({
   amountMinor,
   currency,
   tone = "default",
-  size = "body",
   signed = false,
   className,
 }: AmountProps) {
   return (
-    <span
-      className={cx(
-        "tabular-nums",
-        size === "display"
-          ? "text-amount [overflow-wrap:anywhere]"
-          : "text-body font-semibold whitespace-nowrap",
-        TONES[tone],
-        className,
-      )}
-    >
+    <span className={cx("font-semibold whitespace-nowrap tabular-nums", TONES[tone], className)}>
       {formatMoney(signed ? amountMinor : Math.abs(amountMinor), currency)}
     </span>
   );
 }
 
-type RowAmountProps = Omit<AmountProps, "size" | "signed"> & {
+type RowAmountProps = Omit<AmountProps, "signed"> & {
   /** Short word above the amount: "debes", "prestaste", "pagaste". */
   label: ReactNode;
 };
@@ -58,6 +50,57 @@ export function RowAmount({ label, tone = "default", ...amount }: RowAmountProps
     <span className="flex flex-col items-end">
       <span className={cx("text-caption", TONES[tone])}>{label}</span>
       <Amount {...amount} tone={tone} />
+    </span>
+  );
+}
+
+// One text node per digit: ten lines that slide behind a one-line window.
+const STRIP = Array.from({ length: 10 }, (_, digit) => digit).join("\n");
+
+const ROLL_SIZES = { md: "2rem", lg: "2.75rem", xl: "2.875rem" } as const;
+
+type RollingAmountProps = Omit<AmountProps, "signed"> & {
+  /** Largest size; a long amount gets smaller until it fits its @container. */
+  size?: keyof typeof ROLL_SIZES;
+};
+
+/**
+ * The large balance: each digit rolls to its value when the amount changes. Screen readers get the
+ * whole amount once, as text; the rolling digits are hidden from them. Give it a parent with
+ * `@container` so that long amounts shrink instead of overflowing.
+ */
+export function RollingAmount({
+  amountMinor,
+  currency,
+  tone = "brand",
+  size = "xl",
+  className,
+}: RollingAmountProps) {
+  const text = formatMoney(Math.abs(amountMinor), currency);
+  const style = {
+    "--chars": text.length,
+    "--roll-size": ROLL_SIZES[size],
+  } as CSSProperties;
+
+  return (
+    <span className={cx("relative inline-flex", TONES[tone], className)}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="yq-roll select-none" style={style}>
+        {rollParts(text).map((part) =>
+          part.kind === "text" ? (
+            <span key={`text-${part.place}`}>{part.text}</span>
+          ) : (
+            <span key={`digit-${part.place}`} className="yq-roll-digit">
+              <span
+                className="yq-roll-strip"
+                style={{ "--digit": part.digit, "--place": part.place } as CSSProperties}
+              >
+                {STRIP}
+              </span>
+            </span>
+          ),
+        )}
+      </span>
     </span>
   );
 }

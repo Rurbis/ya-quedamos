@@ -1,23 +1,34 @@
 ---
 name: Ya Quedamos
-description: Divide gastos con tus amigos, gratis. Estilo estándar de la categoría, en índigo.
+description: Divide gastos con tus amigos, gratis. Violeta y crema, con un ticket que cambia de ánimo.
 colors:
-  canvas: "#FAFAF8"
-  surface: "#FFFFFF"
-  surface-raised: "#FFFFFF"
-  ink: "#1C1F2E"
-  ink-muted: "#5D6175"
-  line: "#E4E4EA"
-  line-strong: "#8A8EA3"
-  brand: "#4C4FD6"
-  brand-ink: "#3F42C4"
+  canvas: "#ECE1F5"
+  surface: "#FFFAF2"
+  surface-raised: "#FFFDF9"
+  panel: "#E6DDD1"
+  ink: "#211333"
+  ink-muted: "#64567A"
+  line: "#E8DCE6"
+  line-strong: "#86759C"
+  brand: "#6F1ED7"
+  brand-hover: "#5F17BD"
+  brand-ink: "#5F17BD"
   on-brand: "#FFFFFF"
-  brand-tint: "#ECEDFD"
+  brand-tint: "#EBDCFB"
   positive: "#0A6F50"
-  negative: "#B93D0B"
-  danger: "#C92A2A"
+  negative: "#B0390A"
+  danger: "#B4232E"
   on-danger: "#FFFFFF"
-  warning: "#8F5B00"
+  warning: "#7F5000"
+  ticket: "#CDB0F4"
+  ticket-mid: "#A47BE0"
+  ticket-deep: "#5E1ABA"
+  ticket-ink: "#2A0E55"
+  deep: "#3E0F86"
+  magenta: "#C24FD8"
+  orchid: "#E58DEB"
+  cream: "#FFF8EC"
+  gold: "#F5B82E"
   member-orange: "#C4470A"
   member-green: "#087A56"
   member-pink: "#C2255C"
@@ -25,102 +36,123 @@ colors:
   member-yellow: "#F2B01E"
   member-purple: "#9C36B5"
   on-member: "#FFFFFF"
-  on-member-yellow: "#1C1F2E"
-  canvas-dark: "#0F1330"
-  surface-dark: "#191E42"
-  surface-raised-dark: "#20264F"
-  ink-dark: "#EEF0FA"
-  ink-muted-dark: "#A9ADCB"
-  line-dark: "#2B3160"
-  line-strong-dark: "#6B71A3"
-  brand-dark: "#8F93FF"
-  brand-ink-dark: "#AEB1FF"
-  on-brand-dark: "#0F1330"
-  brand-tint-dark: "#252B63"
+  on-member-yellow: "#211333"
+  canvas-dark: "#150A24"
+  surface-dark: "#241339"
+  surface-raised-dark: "#2E1B48"
+  panel-dark: "#37214F"
+  ink-dark: "#F7F0FB"
+  ink-muted-dark: "#BDABD3"
+  line-dark: "#402B5D"
+  line-strong-dark: "#8F78B3"
+  brand-dark: "#8A43F0"
+  brand-hover-dark: "#7A35DB"
+  brand-ink-dark: "#CBA6FF"
+  brand-tint-dark: "#3C2163"
   positive-dark: "#5FD9A8"
   negative-dark: "#FFA270"
   danger-dark: "#FF8A8A"
-  on-danger-dark: "#0F1330"
+  on-danger-dark: "#150A24"
   warning-dark: "#F5C04A"
+  ticket-dark: "#C4A2F2"
+  ticket-mid-dark: "#9A6EDB"
+  ticket-deep-dark: "#7A35DB"
 typography:
+  wordmark:
+    fontFamily: "Quicksand, Figtree, sans-serif"
+    fontWeight: 700
+    letterSpacing: "-0.02em"
   amount-display:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "2rem"
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "2.875rem"
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.01em"
+    letterSpacing: "-0.035em"
+  display:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "2.125rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
   title:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
   heading:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 600
     lineHeight: 1.3
+    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.5
-  body-sm:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
     lineHeight: 1.45
+  body-sm:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 600
     lineHeight: 1.3
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.35
+  micro:
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: 1.2
 rounded:
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
+  sm: "12px"
+  md: "18px"
+  lg: "28px"
+  xl: "32px"
   full: "9999px"
 spacing:
   unit: "4px"
   gutter: "16px"
-  section: "24px"
+  section: "28px"
 components:
   button-primary:
     backgroundColor: "{colors.brand}"
     textColor: "{colors.on-brand}"
-    typography: "{typography.label}"
+    typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 16px"
+    height: "52px"
+    padding: "0 20px"
   button-secondary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
+    typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 16px"
+    height: "52px"
+    padding: "0 20px"
   button-danger:
     backgroundColor: "{colors.danger}"
     textColor: "{colors.on-danger}"
-    typography: "{typography.label}"
+    typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "44px"
+    height: "52px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
-    height: "48px"
-    padding: "0 14px"
+    height: "54px"
+    padding: "0 16px"
   card:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.lg}"
-    padding: "16px"
+    padding: "18px"
   avatar:
     rounded: "{rounded.full}"
     size: "40px"
@@ -128,7 +160,7 @@ components:
     backgroundColor: "{colors.brand}"
     textColor: "{colors.on-brand}"
     rounded: "{rounded.full}"
-    size: "56px"
+    size: "62px"
 ---
 
 # Design System: Ya Quedamos
@@ -137,102 +169,129 @@ components:
 
 ## Overview
 
-**Estándar en índigo.** Ya Quedamos se ve como las mejores apps de la categoría (Splitwise, Tricount): estructura conocida, lista limpia, avatares con iniciales y el dinero siempre al frente. El autor eligió este estilo el 17 de diciembre de 2026, entre tres direcciones y luego entre tres colores.
+**Violeta y crema.** El autor eligió este estilo el 18 de diciembre de 2026, a partir de un boceto interactivo. Reemplaza al "Estándar en índigo" del 17 de diciembre.
 
-- **Modo:** app para operar. La persona debe saber dónde está todo antes de notar el estilo.
+- **De dónde sale.** La app ficticia Buckme, de Grand Theft Auto VI, aporta la tarjeta violeta con degradado, los paneles arena con un personaje y las pastillas con contorno. Nu aporta los títulos grandes, los accesos redondos y el monto enorme al capturar. Es inspiración: no se usan sus logos, personajes ni letras, que son marcas de sus dueños.
+- **Qué es nuestro.** El ticket con cara que cambia de ánimo según lo que falta por pagar, la palomita del logo y los colores del dinero.
+- **Modo:** app para operar. La estructura sigue siendo la que la gente ya conoce; la personalidad vive en el ticket, el color y el movimiento, nunca en esconder una acción.
 - **Escena:** un grupo de amigos en la mesa, en el súper o en el coche, con el celular en una mano, de día o de noche. Por eso los dos temas reciben el mismo cuidado y el automático sigue al celular.
-- **Carácter:** confiable como una app de finanzas, cálido como una app entre amigos. Nada de vidrio esmerilado, gradientes ni adornos.
+
+## Brand
+
+- **Nombre:** siempre **Ya Quedamos**, con mayúscula en las dos palabras, también en el logo.
+- **Logo** (`LogoMark`): un ticket inclinado con la orilla de abajo en zigzag y una palomita recortada. Es de un solo color y toma el del texto.
+- **Letras del nombre** (`Wordmark`): Quicksand 700. Esa letra no se usa en nada más.
+- **El ticket** (`Ticket`) tiene cuatro ánimos, y cada uno significa algo:
+
+| Ánimo | Cuándo |
+|---|---|
+| `owes` | Debes dinero en ese Plan |
+| `calm` | Faltan varios pagos, o todavía no hay nada |
+| `almost` | Falta un solo pago |
+| `settled` | Todos están a mano |
+
+El ticket acompaña: siempre hay un texto al lado que dice lo mismo, y para los lectores de pantalla es decorativo.
 
 ## Colors
 
-Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`.
+Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`; los que no lo tienen son iguales en los dos temas.
 
 ### Primary
-- **Índigo de marca** (`brand`): solo lo que se puede tocar. Botón principal, botón "+", pestaña activa, interruptores encendidos y foco de teclado.
-- **Índigo para texto** (`brand-ink`): enlaces y acciones de texto como "Confirmar".
-- **Índigo suave** (`brand-tint`): fondos de avisos que piden una acción, como un pago por confirmar.
+- **Violeta** (`brand`): relleno de lo que se puede tocar (botón principal, "+", opción elegida).
+- **Violeta para texto** (`brand-ink`): títulos de un Plan, montos protagonistas, enlaces e íconos que se tocan.
+- **Violeta suave** (`brand-tint`): la sección activa de la barra y los avisos que piden una acción.
+- **Violeta hondo** (`deep`), **magenta**, **orquídea**, **crema** y **oro**: solo en la tarjeta principal, la entrada, la celebración y los avisos flotantes.
 
 ### Money
-- **Te deben** (`positive`, verde) y **debes** (`negative`, naranja). Son iguales en cualquier color de marca, para que el dinero siempre se lea igual.
+- **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas y las tarjetas.
+- El saldo grande va en violeta cuando te deben o están a mano, y en naranja cuando debes.
 - El color nunca va solo: siempre lo acompaña "te deben", "debes" o "prestaste".
 
 ### Member palette
 Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul, amarillo y morado. Las iniciales van en blanco (`on-member`), salvo sobre el amarillo, que lleva tinta (`on-member-yellow`). A cada miembro se le asigna un color según su orden de llegada al Plan.
 
 ### Neutral
-- `canvas` es el fondo de la pantalla; `surface`, el de las tarjetas, filas y la barra de abajo; `surface-raised`, el de las hojas y los diálogos.
+- `canvas` (lila, o noche en oscuro) es el fondo; `surface` (crema), el de tarjetas, listas y barra; `surface-raised`, el de hojas y la barra de acciones; `panel` (arena), el del ticket.
 - `ink` es el texto principal; `ink-muted`, el secundario. Ningún monto va en `ink-muted`.
 - `line` separa; `line-strong` dibuja el borde de los campos y controles (contraste de al menos 3:1).
 
 ### States
-- `danger` para errores y acciones destructivas. `warning` para avisos que no bloquean.
-- El éxito usa `positive`.
+- `danger` para errores y acciones destructivas. `warning` para lo pendiente. El éxito usa `positive`.
 
 ### Named Rules
-- **Una sola voz de acción.** Si algo es índigo, se puede tocar.
+- **El degradado tiene tres lugares:** la tarjeta principal, la entrada y la celebración. Botones, textos, tarjetas de Plan y fondos van en color liso.
 - **Contraste medido.** Cada par de texto y fondo cumple WCAG 2.2 AA en los dos temas: 4.5:1 para texto normal y 3:1 para texto grande, íconos y bordes de controles. Una prueba en `src/styles/tokens.test.ts` lo vigila.
 
 ## Typography
 
-**Inter** variable, servida desde nuestro dominio con `next/font`, solo con el subconjunto latino. Es una sola familia para toda la app; la landing podrá sumar una para títulos en su módulo.
+**Figtree** variable para toda la app y **Quicksand** 700 solo para el nombre. Las dos se sirven desde nuestro dominio con `next/font`, solo con el subconjunto latino.
 
 ### Hierarchy
 | Estilo | Tamaño / interlineado | Peso | Uso |
 |---|---|---|---|
-| `amount-display` | 32 / 1.1 | 700 | El saldo grande de un Plan |
-| `title` | 24 / 1.2 | 700 | Título de pantalla y nombre del Plan |
-| `heading` | 18 / 1.3 | 600 | Títulos de hojas y secciones |
-| `body` | 16 / 1.5 | 400 | Texto y campos (16 px evita que el iPhone haga zoom al escribir) |
-| `body-sm` | 14 / 1.45 | 400 | Descripciones y textos de apoyo |
-| `label` | 14 / 1.3 | 600 | Botones, pestañas y etiquetas |
-| `caption` | 13 / 1.4 | 500 | Fechas, encabezados de día y metadatos |
+| `amount-display` | 46 / 1.1 | 700 | El saldo grande de un Plan |
+| `display` | 34 / 1.05 | 600 | Título de pantalla |
+| `title` | 22 / 1.15 | 600 | Títulos de hojas y secciones |
+| `heading` | 17 / 1.3 | 600 | Nombre del Plan en la barra y títulos dentro de una tarjeta |
+| `body` | 16 / 1.45 | 400 | Texto y campos (16 px evita que el iPhone haga zoom al escribir) |
+| `body-sm` | 15 / 1.4 | 400 | Descripciones y textos de apoyo |
+| `label` | 15 / 1.3 | 600 | Etiquetas de campos, pestañas y botones chicos |
+| `caption` | 14 / 1.35 | 500 | Encabezados de día y metadatos |
+| `micro` | 13 / 1.2 | 500 | Nombres de la barra de abajo |
 
 ### Named Rules
 - **Cifras tabulares.** Todo monto usa `font-variant-numeric: tabular-nums` para que las cifras queden alineadas.
+- **Un monto nunca se corta.** El saldo grande baja de tamaño hasta que cabe en su tarjeta.
 - **Nada por debajo de 13 px.**
 
 ## Layout
 
-- Pensada primero para celular, desde 360 px de ancho. Márgenes laterales de 16 px y espaciado en múltiplos de 4 px.
-- **Celular:** barra superior, contenido y barra de abajo (Planes · Avisos · Ajustes) con la zona segura del iPhone. El botón "+" flota abajo a la derecha, sobre la barra.
-- **Desde 768 px:** la barra de abajo pasa a un riel lateral de 88 px, el botón "+" sube a la parte de arriba del riel y el contenido se centra con un ancho máximo de 640 px.
+- Pensada primero para celular, desde 360 px de ancho. Márgenes laterales de 16 px y espaciado en múltiplos de 4 px (con medios pasos de 2 px dentro de las piezas).
+- **Celular, pantallas principales:** logo arriba a la izquierda, título grande, contenido, y abajo una barra flotante en forma de pastilla (Planes · Avisos · Ajustes) con el botón "+" a su lado.
+- **Celular, dentro de un Plan:** barra superior con regresar, nombre centrado y opciones; panel arena con el ticket; la tarjeta de saldo encimada; y abajo una barra de acciones con "Agregar gasto" y "Registrar pago" en lugar de la navegación.
+- **Desde 768 px:** la navegación pasa a un riel lateral de 88 px con el "+" arriba, y el contenido se centra con un ancho máximo de 640 px.
 - Los formularios abren en hojas que suben desde abajo en celular y en diálogos centrados en escritorio.
 
 ## Elevation & Depth
 
-Tres niveles y nada más: fondo (`canvas`), tarjeta (`surface`) y capa que sube (`surface-raised`: hojas, diálogos y el botón "+").
+La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombra.
 
-- **Claro:** sombras suaves con desplazamiento. Las tarjetas llevan `0 1px 3px rgb(16 18 40 / 6%), 0 1px 2px rgb(16 18 40 / 4%)` y las capas que suben `0 8px 24px rgb(16 18 40 / 12%), 0 2px 6px rgb(16 18 40 / 8%)`.
-- **Oscuro:** sin sombras. La profundidad sale del tono de la superficie y de bordes `line`.
+- **Claro:** lo que flota (barra, "+", menú, hojas) lleva `0 10px 24px -6px rgb(24 20 28 / 18%)`, y la barra de acciones del Plan `0 -12px 30px -14px rgb(24 20 28 / 18%)`. Las tarjetas no llevan sombra.
+- **Oscuro:** sin sombras. La profundidad sale del tono de la superficie.
 
 ## Shapes
 
 | Token | Medida | Uso |
 |---|---|---|
-| `sm` | 8 px | Etiquetas de estado y chips |
-| `md` | 12 px | Botones, campos y avisos |
-| `lg` | 16 px | Tarjetas, hojas y diálogos |
-| `full` | círculo | Avatares, el botón "+" y los íconos de categoría |
+| `sm` | 12 px | Piezas chicas dentro de otra |
+| `md` | 18 px | Botones, campos y avisos flotantes |
+| `lg` | 28 px | Tarjetas, listas y diálogos |
+| `xl` | 32 px | Esquinas de arriba de las hojas |
+| `full` | círculo | Avatares, "+", pastillas, barra, pestañas y opciones |
 
 ## Components
 
-- **Botones:** 44 px de alto como mínimo. Hay cuatro variantes: principal (índigo), secundario (superficie con borde), discreto (solo texto índigo) y peligroso (rojo). Al cargar mantienen su ancho y muestran un indicador; desactivados bajan su opacidad y no responden.
-- **Campos:** 48 px de alto, borde `line-strong` y foco con anillo índigo de 2 px. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El campo de monto usa teclado decimal y muestra el símbolo de la moneda.
-- **Tarjeta de saldo:** el componente protagonista. Lleva la etiqueta, el monto grande en el color de dinero, quién debe qué y dos acciones.
-- **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día.
-- **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente se dibuja con borde punteado y sin relleno.
-- **Pestañas:** subrayado índigo de 3 px en la activa; se mueven con las flechas del teclado.
-- **Hojas:** suben desde abajo con esquinas superiores de 16 px y una barra para arrastrar. Se cierran con Escape, con el fondo o con el botón de cerrar.
-- **Avisos en pantalla:** abajo y centrados, encima de la barra; desaparecen solos y dejan leer el mensaje.
+- **Botones:** 52 px de alto, o 44 px en su versión chica (pastilla). Cuatro variantes: principal (violeta), secundario (crema con borde), discreto (solo texto violeta) y peligroso (rojo). Al presionar se encogen un poco y regresan con rebote. Al cargar mantienen su ancho y muestran un indicador.
+- **Campos:** 54 px de alto, borde `line-strong` y foco violeta. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El monto de un gasto usa el campo enorme: 60 px, sin caja, con una línea debajo.
+- **Tarjeta principal:** el resumen de todos los Planes, violeta con degradado, el logo gigante de fondo y una trama de tickets.
+- **Tarjeta de Plan:** panel arena con el ticket, saldo, barra de avance ("2 de 6 ya quedaron") y una pastilla con el emoji y el nombre.
+- **Tarjeta de saldo:** la protagonista de un Plan. Etiqueta, monto que rueda, una pastilla con lo que falta y los miembros con palomita o reloj.
+- **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
+- **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno.
+- **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado.
+- **Hojas:** suben desde abajo y se asientan con un rebote corto. Se cierran con Escape, con el fondo, con el botón o arrastrando hacia abajo.
+- **Avisos en pantalla:** en `deep`, encima de la barra; desaparecen solos y dejan leer el mensaje.
 
 ### Motion
-- **Duraciones:** 120 ms para presionar, 200 ms para cambios de estado y 280 ms para que una hoja entre.
-- **Curva:** salida suave, `cubic-bezier(0.22, 1, 0.36, 1)`.
-- **Momento propio:** al saldarse un Plan, la tarjeta de saldo muestra "¡Ya quedaron!": un círculo verde con palomita crece, salen diez chispas en los colores de los miembros y las palabras suben un poco. Dura menos de un segundo y se ve una sola vez.
-- **Micro-animaciones:** un gasto recién agregado entra desde arriba con un fondo índigo suave que se desvanece; un estado que acaba de cambiar ("Confirmado") aparece creciendo un poco.
-- Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza ni rebota.
+- **Carácter:** rebote corto, como una calcomanía que se pega. Dos resortes hechos con `linear()` de CSS: `--ease-spring` (pasa 4 % y regresa) para lo que se desliza, y `--ease-bounce` (pasa 18 %) para lo que aparece chico y festivo.
+- **Duraciones:** 120 ms para presionar, 350 a 600 ms para lo que lleva resorte, 240 ms para salir. Lo que se va, se va sin rebote.
+- **Cifras que ruedan:** cuando cambia un saldo, cada dígito gira hasta su valor.
+- **De la tarjeta al Plan:** el panel del ticket y el saldo viajan de una pantalla a la otra.
+- **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
+- **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. Se cierra con "Listo".
+- Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.
 
 ## Do's and Don'ts
 
-- **Sí:** usar los tokens. Escribir "te deben" o "debes" junto a cada monto con color. Probar cada pantalla en claro, en oscuro y a 360 px.
-- **No:** usar colores sueltos ni la variante `dark:` de Tailwind (el tema cambia a través de los tokens). Usar índigo en algo que no se puede tocar. Usar emojis como íconos de la interfaz: el emoji solo es del Plan, porque lo elige la persona. Poner sombras en el tema oscuro.
+- **Sí:** usar los tokens. Escribir "te deben" o "debes" junto a cada monto con color. Probar cada pantalla en claro, en oscuro y a 360 px. Darle al ticket el ánimo que dicen los datos.
+- **No:** usar colores sueltos ni la variante `dark:` de Tailwind (el tema cambia a través de los tokens). Escribir el nombre en minúsculas. Poner degradados fuera de sus tres lugares. Usar emojis como íconos de la interfaz: el emoji solo es del Plan, porque lo elige la persona. Poner sombras en el tema oscuro. Usar al ticket para regañar a alguien que debe.

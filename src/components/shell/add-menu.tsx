@@ -5,8 +5,8 @@ import { useId, useState, type MouseEvent, type ReactNode, type ToggleEvent } fr
 import { cx } from "@/lib/cx";
 
 /**
- * The round "+" button and its two actions (Agregar gasto · Escanear ticket). It floats above the
- * bottom bar on phones and sits at the top of the side rail from 768 px.
+ * The round "+" button and its two actions (Agregar gasto · Escanear ticket). It sits next to
+ * the floating bar on phones and at the top of the side rail from 768 px.
  *
  * The menu is a native popover: the browser closes it on Escape or a tap outside, keeps it above the
  * page and puts its items right after the button in the Tab order.
@@ -17,19 +17,19 @@ export function AddMenu({ children }: Readonly<{ children: ReactNode }>) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 md:top-4 md:right-auto md:bottom-auto md:left-4">
+    <div className="yq-add fixed right-(--yq-edge) bottom-(--yq-bottom) z-40 md:top-4 md:right-auto md:bottom-auto md:left-3.25">
       <button
         type="button"
         popoverTarget={menuId}
         aria-label="Agregar"
         aria-expanded={open}
         aria-controls={menuId}
-        className="flex size-14 items-center justify-center rounded-full bg-brand text-on-brand shadow-raised transition-[background-color,scale] duration-120 ease-out hover:bg-brand-ink active:scale-95 motion-reduce:active:scale-100"
+        className="yq-press flex size-15.5 items-center justify-center rounded-full bg-brand text-on-brand shadow-raised hover:bg-brand-hover"
       >
         <Plus
           aria-hidden
           className={cx(
-            "size-6 transition-transform duration-200 ease-out motion-reduce:transition-none",
+            "size-7 transition-transform duration-420 ease-spring motion-reduce:transition-none",
             open && "rotate-45",
           )}
         />
@@ -38,7 +38,7 @@ export function AddMenu({ children }: Readonly<{ children: ReactNode }>) {
         id={menuId}
         popover="auto"
         onToggle={(event: ToggleEvent<HTMLDivElement>) => setOpen(event.newState === "open")}
-        className="yq-pop yq-add-menu min-w-56 rounded-lg border border-line bg-surface-raised p-1.5 text-ink shadow-raised"
+        className="yq-pop yq-add-menu min-w-60 rounded-lg bg-surface-raised p-2 text-ink shadow-raised"
       >
         <ul className="flex flex-col gap-0.5">{children}</ul>
       </div>
@@ -64,11 +64,11 @@ export function AddMenuItem({ icon, children, onSelect }: AddMenuItemProps) {
       <button
         type="button"
         onClick={choose}
-        className="flex min-h-12 w-full items-center gap-3 rounded-md py-1.5 pr-4 pl-2 text-left text-label transition-colors duration-120 ease-out hover:bg-brand-tint"
+        className="group flex min-h-14 w-full items-center gap-3 rounded-[1.25rem] py-1.5 pr-4 pl-2 text-left text-body font-semibold transition-colors duration-120 ease-out hover:bg-brand-tint"
       >
         <span
           aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-ink [&_svg]:size-5"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-ink transition-colors duration-120 group-hover:bg-surface [&_svg]:size-5"
         >
           {icon}
         </span>

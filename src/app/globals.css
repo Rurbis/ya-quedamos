@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/motion.css";
 
 /*
  * Only the design system's values exist as utilities: Tailwind's default palette, radii, shadows and
@@ -13,33 +14,100 @@
   --text-*: initial;
   --ease-*: initial;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.75rem;
+  --radius-xl: 2rem;
 
-  --text-amount: 2rem;
+  --text-amount: 2.875rem;
   --text-amount--line-height: 1.1;
-  --text-amount--letter-spacing: -0.01em;
+  --text-amount--letter-spacing: -0.035em;
   --text-amount--font-weight: 700;
-  --text-title: 1.5rem;
-  --text-title--line-height: 1.2;
-  --text-title--letter-spacing: -0.01em;
-  --text-title--font-weight: 700;
-  --text-heading: 1.125rem;
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
+  --text-heading: 1.0625rem;
   --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.01em;
   --text-heading--font-weight: 600;
   --text-body: 1rem;
-  --text-body--line-height: 1.5;
-  --text-body-sm: 0.875rem;
-  --text-body-sm--line-height: 1.45;
-  --text-label: 0.875rem;
+  --text-body--line-height: 1.45;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.4;
+  --text-label: 0.9375rem;
   --text-label--line-height: 1.3;
   --text-label--font-weight: 600;
-  --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.4;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.35;
   --text-caption--font-weight: 500;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1.2;
+  --text-micro--font-weight: 500;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.5, 0, 0.9, 0.4);
+  /* Two springs sampled into linear(): "spring" passes its target by 4 %, "bounce" by 18 %.
+     https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function/linear */
+  --ease-spring: linear(
+    0,
+    0.07,
+    0.228,
+    0.413,
+    0.59,
+    0.74,
+    0.855,
+    0.938,
+    0.991,
+    1.021,
+    1.035,
+    1.038,
+    1.035,
+    1.029,
+    1.022,
+    1.015,
+    1.01,
+    1.005,
+    1.002,
+    1
+  );
+  --ease-bounce: linear(
+    0,
+    0.064,
+    0.221,
+    0.424,
+    0.634,
+    0.824,
+    0.977,
+    1.086,
+    1.15,
+    1.177,
+    1.175,
+    1.152,
+    1.117,
+    1.079,
+    1.044,
+    1.014,
+    0.991,
+    0.977,
+    0.969,
+    0.968,
+    0.971,
+    0.977,
+    0.983,
+    0.99,
+    0.996,
+    1,
+    1.003,
+    1.005,
+    1.006,
+    1.005,
+    1
+  );
 }
 
 /*
@@ -47,16 +115,19 @@
  * Source: https://tailwindcss.com/docs/theme#referencing-other-variables
  */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-quicksand), var(--font-figtree), ui-sans-serif, sans-serif;
 
   --color-canvas: var(--yq-canvas);
   --color-surface: var(--yq-surface);
   --color-surface-raised: var(--yq-surface-raised);
+  --color-panel: var(--yq-panel);
   --color-ink: var(--yq-ink);
   --color-ink-muted: var(--yq-ink-muted);
   --color-line: var(--yq-line);
   --color-line-strong: var(--yq-line-strong);
   --color-brand: var(--yq-brand);
+  --color-brand-hover: var(--yq-brand-hover);
   --color-brand-ink: var(--yq-brand-ink);
   --color-on-brand: var(--yq-on-brand);
   --color-brand-tint: var(--yq-brand-tint);
@@ -65,6 +136,11 @@
   --color-danger: var(--yq-danger);
   --color-on-danger: var(--yq-on-danger);
   --color-warning: var(--yq-warning);
+  --color-deep: var(--yq-deep);
+  --color-magenta: var(--yq-magenta);
+  --color-orchid: var(--yq-orchid);
+  --color-cream: var(--yq-cream);
+  --color-gold: var(--yq-gold);
   --color-member-orange: var(--yq-member-orange);
   --color-member-green: var(--yq-member-green);
   --color-member-pink: var(--yq-member-pink);
@@ -74,8 +150,8 @@
   --color-on-member: var(--yq-on-member);
   --color-on-member-yellow: var(--yq-on-member-yellow);
 
-  --shadow-card: var(--yq-shadow-card);
   --shadow-raised: var(--yq-shadow-raised);
+  --shadow-dock: var(--yq-shadow-dock);
 }
 
 @layer base {
@@ -84,8 +160,9 @@
     text-size-adjust: 100%;
     /* Browser-drawn parts carry the palette too: caret, native checkboxes and scrollbars. */
     accent-color: var(--yq-brand);
-    caret-color: var(--yq-brand);
+    caret-color: var(--yq-magenta);
     scrollbar-color: var(--yq-line-strong) transparent;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .yq-theme-switching *,
@@ -95,8 +172,8 @@
   }
 
   ::selection {
-    background-color: var(--yq-brand-tint);
-    color: var(--yq-ink);
+    background-color: var(--yq-brand);
+    color: var(--yq-on-brand);
   }
 
   body {
@@ -104,294 +181,182 @@
     color: var(--yq-ink);
   }
 
+  button,
+  a,
+  label {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--yq-brand);
-    outline-offset: 2px;
+    outline: 2.5px solid var(--yq-brand-ink);
+    outline-offset: 3px;
   }
 }
 
-/*
- * Sheets and dialogs on native <dialog> + showModal(): focus trap, Escape and the inert page come
- * from the browser. Entry uses @starting-style; browsers without it show the layer without motion.
- * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
- * https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
- */
+/* Shared pieces that need pseudo-elements, :has() or container math. */
 @layer components {
-  html:has(dialog[open]:modal) {
+  /* A pill with a brand thumb that slides under the chosen option. --count and --at come inline. */
+  .yq-slide {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    border-radius: 9999px;
+    background-color: var(--yq-surface);
+    padding: 0.25rem;
+  }
+
+  .yq-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc((100% - 0.5rem) / var(--count));
+    border-radius: 9999px;
+    background-color: var(--yq-brand);
+    transform: translateX(calc(var(--at, 0) * 100%));
+    transition: transform 500ms var(--ease-spring);
+  }
+
+  /* Native radios drive the thumb, so it also works uncontrolled and before hydration. */
+  .yq-slide:has(> :nth-child(1) :checked) {
+    --at: 0;
+  }
+  .yq-slide:has(> :nth-child(2) :checked) {
+    --at: 1;
+  }
+  .yq-slide:has(> :nth-child(3) :checked) {
+    --at: 2;
+  }
+  .yq-slide:has(> :nth-child(4) :checked) {
+    --at: 3;
+  }
+
+  /* High contrast removes backgrounds: paint the thumb with the system's selection color. */
+  @media (forced-colors: active) {
+    .yq-slide::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+
+  /*
+   * An amount that rolls (RollingAmount). It never clips: the size drops until --chars characters fit
+   * in the nearest @container. Figtree's tabular digits are about 0.57 em wide at this tracking.
+   */
+  .yq-roll {
+    display: inline-flex;
+    font-size: min(var(--roll-size, 2.875rem), calc(100cqi / var(--chars) * 1.7));
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+  }
+
+  .yq-roll-digit {
+    height: 1.1em;
     overflow: hidden;
   }
 
-  .yq-layer {
-    margin: auto;
-    max-height: min(90dvh, 48rem);
-    width: 100%;
-    max-width: 28rem;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--yq-line);
-    background-color: var(--yq-surface-raised);
-    color: var(--yq-ink);
-    box-shadow: var(--yq-shadow-raised);
-    opacity: 1;
-    translate: 0 0;
-    transition:
-      opacity 200ms var(--ease-out),
-      translate 280ms var(--ease-out),
-      overlay 280ms allow-discrete,
-      display 280ms allow-discrete;
+  .yq-roll-strip {
+    display: block;
+    height: 11em;
+    transform: translateY(calc(var(--digit) * -10%));
   }
 
-  .yq-layer:not([open]) {
-    opacity: 0;
-    translate: 0 0.5rem;
+  .yq-tint {
+    background-color: color-mix(in oklab, var(--tint) 16%, var(--yq-surface));
+    color: color-mix(in oklab, white var(--yq-icon-lift), var(--tint-ink, var(--tint)));
   }
 
-  @starting-style {
-    .yq-layer[open] {
-      opacity: 0;
-      translate: 0 0.5rem;
-    }
+  .yq-hero {
+    background: var(--yq-pattern), var(--yq-hero);
   }
 
-  /* On phones a sheet rises from the bottom edge, full width. */
-  @media (width < 48rem) {
-    .yq-layer.yq-sheet {
-      margin: auto 0 0;
-      max-width: 100%;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      border-bottom: 0;
-    }
-
-    .yq-layer.yq-sheet:not([open]) {
-      opacity: 1;
-      translate: 0 100%;
-    }
-
-    @starting-style {
-      .yq-layer.yq-sheet[open] {
-        opacity: 1;
-        translate: 0 100%;
-      }
-    }
+  /* On violet the ticket wears cream and orchid: its own purples would vanish. */
+  .yq-hero,
+  .yq-party {
+    --yq-ticket: var(--yq-cream);
+    --yq-ticket-mid: #cdb0f4;
+    --yq-ticket-deep: var(--yq-orchid);
   }
 
-  .yq-layer::backdrop {
-    background-color: rgb(10 12 30 / 0);
-    transition:
-      background-color 280ms var(--ease-out),
-      overlay 280ms allow-discrete,
-      display 280ms allow-discrete;
-  }
-
-  .yq-layer[open]::backdrop {
-    background-color: rgb(10 12 30 / 45%);
-  }
-
-  @starting-style {
-    .yq-layer[open]::backdrop {
-      background-color: rgb(10 12 30 / 0);
-    }
-  }
-
-  /* Reduced motion: layers fade, nothing slides. */
-  @media (prefers-reduced-motion: reduce) {
-    .yq-layer,
-    .yq-layer.yq-sheet,
-    .yq-layer:not([open]),
-    .yq-layer.yq-sheet:not([open]) {
-      translate: none;
-    }
-
-    .yq-layer.yq-sheet:not([open]) {
-      opacity: 0;
-    }
-
-    @starting-style {
-      .yq-layer[open],
-      .yq-layer.yq-sheet[open] {
-        opacity: 0;
-        translate: none;
-      }
-    }
-  }
-}
-
-/*
- * Small menus on the native Popover API (the "+" button). Same entry as the layers: fade and a short
- * grow from the button's corner; reduced motion keeps only the fade.
- * https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
- */
-@layer components {
   :root {
-    /* Notices clear the bottom bar (4 rem) and the "+" button (3.5 rem + margins) on phones. */
-    --yq-toast-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+    /* Phones wider than a hand keep the floating bar in the middle instead of stretching it. */
+    --yq-edge: max(1rem, calc(50% - 15rem));
+    --yq-bottom: calc(1rem + env(safe-area-inset-bottom));
+    /* Notices clear the floating bar or the Plan's dock (62 to 88 px) on phones. */
+    --yq-toast-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* Content fades out behind the floating bar. */
+  .yq-nav::before {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    z-index: -1;
+    height: calc(7.5rem + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--yq-canvas) 62%);
+    pointer-events: none;
+  }
+
+  /* The current section's bubble: slides sideways in the bar and down in the rail. */
+  .yq-nav-list::before {
+    content: "";
+    position: absolute;
+    inset: 5px auto 5px 5px;
+    width: calc((100% - 10px) / 3);
+    border-radius: 9999px;
+    background-color: var(--yq-brand-tint);
+    transform: translateX(calc(var(--at) * 100%));
+    transition: transform 550ms var(--ease-spring);
+  }
+
+  .yq-add-menu {
+    inset: auto var(--yq-edge) calc(var(--yq-bottom) + 4.625rem) auto;
+    margin: 0;
+    transform-origin: bottom right;
+  }
+
+  @media (width < 48rem) {
+    .yq-nav {
+      inset: auto var(--yq-edge) var(--yq-bottom);
+    }
+
+    /* Make room for the "+" when the screen has one. */
+    body:has(.yq-add) .yq-nav {
+      right: calc(var(--yq-edge) + 4.5rem);
+    }
+
+    /* Inside a Plan the dock takes the place of the bar. */
+    body:has(.yq-dock) .yq-nav {
+      display: none;
+    }
   }
 
   @media (width >= 48rem) {
     :root {
       --yq-toast-bottom: 1.5rem;
     }
-  }
 
-  .yq-pop {
-    opacity: 1;
-    scale: 1;
-    transition:
-      opacity 200ms var(--ease-out),
-      scale 200ms var(--ease-out),
-      overlay 200ms allow-discrete,
-      display 200ms allow-discrete;
-  }
-
-  .yq-pop:not(:popover-open) {
-    opacity: 0;
-    scale: 0.96;
-  }
-
-  @starting-style {
-    .yq-pop:popover-open {
-      opacity: 0;
-      scale: 0.96;
+    :root:has(.yq-dock) {
+      --yq-toast-bottom: 7.5rem;
     }
-  }
 
-  /* Above the "+" on phones, opening from its corner; to its right on the side rail. */
-  .yq-add-menu {
-    inset: auto 1rem calc(9.5rem + env(safe-area-inset-bottom)) auto;
-    margin: 0;
-    transform-origin: bottom right;
-  }
+    .yq-nav::before {
+      content: none;
+    }
 
-  @media (width >= 48rem) {
+    .yq-nav-list::before {
+      inset: 0 5px auto;
+      width: auto;
+      height: 4rem;
+      border-radius: var(--radius-md);
+      transform: translateY(calc(var(--at) * (100% + 0.25rem)));
+    }
+
     .yq-add-menu {
       inset: 1rem auto auto 6rem;
       transform-origin: top left;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .yq-pop,
-    .yq-pop:not(:popover-open) {
-      scale: none;
-    }
-
-    @starting-style {
-      .yq-pop:popover-open {
-        opacity: 0;
-        scale: none;
-      }
-    }
-  }
-}
-
-/*
- * Micro-animations (DESIGN.md → Motion): a row that was just added, a state that just changed and
- * the "¡Ya quedaron!" celebration. Under reduced motion nothing moves or scales: only fades remain.
- */
-@layer components {
-  @keyframes yq-fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes yq-rise-in {
-    from {
-      opacity: 0;
-      translate: 0 0.375rem;
-    }
-  }
-
-  @keyframes yq-drop-in {
-    from {
-      opacity: 0;
-      translate: 0 -0.375rem;
-    }
-  }
-
-  @keyframes yq-grow-in {
-    from {
-      opacity: 0;
-      scale: 0.6;
-    }
-  }
-
-  @keyframes yq-highlight {
-    from {
-      background-color: var(--yq-brand-tint);
-    }
-  }
-
-  /* Sparks fly out on the ease-out curve and only start fading halfway, so they are seen. */
-  @keyframes yq-spark-fly {
-    from {
-      transform: rotate(var(--spark-angle)) translateY(-1.75rem) scale(1);
-    }
-
-    to {
-      transform: rotate(var(--spark-angle)) translateY(-3.5rem) scale(0.6);
-    }
-  }
-
-  @keyframes yq-spark-fade {
-    0%,
-    50% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  .yq-enter {
-    animation:
-      yq-drop-in 280ms var(--ease-out) both,
-      yq-highlight 1600ms ease-out both;
-  }
-
-  .yq-pop-in {
-    animation: yq-grow-in 200ms var(--ease-out) both;
-  }
-
-  .yq-celebrate-badge {
-    animation: yq-grow-in 360ms var(--ease-out) both;
-  }
-
-  .yq-spark {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0.4375rem;
-    height: 0.4375rem;
-    margin: -0.21875rem;
-    border-radius: 9999px;
-    background-color: var(--spark-color);
-    opacity: 0;
-    animation:
-      yq-spark-fly 760ms var(--ease-out) 120ms both,
-      yq-spark-fade 760ms linear 120ms both;
-  }
-
-  .yq-celebrate-text {
-    animation: yq-rise-in 280ms var(--ease-out) 160ms both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .yq-enter {
-      animation:
-        yq-fade-in 200ms ease-out both,
-        yq-highlight 1600ms ease-out both;
-    }
-
-    .yq-pop-in,
-    .yq-celebrate-badge,
-    .yq-celebrate-text {
-      animation-name: yq-fade-in;
-    }
-
-    .yq-spark {
-      display: none;
     }
   }
 }

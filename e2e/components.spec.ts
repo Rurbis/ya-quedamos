@@ -36,6 +36,7 @@ test("the sheet traps focus, closes with Escape and returns focus to its opener"
 
   const sheet = page.getByRole("dialog", { name: "Nuevo gasto" });
   await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("textbox", { name: "Monto del gasto (MXN)" })).toBeFocused();
 
   // Tabbing many times never leaves the sheet.
   for (let i = 0; i < 8; i += 1) await page.keyboard.press("Tab");

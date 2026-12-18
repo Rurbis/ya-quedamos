@@ -1,51 +1,118 @@
-import { Check } from "lucide-react";
-import type { CSSProperties } from "react";
-import { MEMBER_COLORS } from "@/lib/members/initials";
+"use client";
 
-// Ten sparks around the check, one every 36 degrees, cycling through the member colors.
-const SPARKS = Array.from({ length: 10 }, (_, index) => ({
-  angle: index * 36,
-  color: MEMBER_COLORS[index % MEMBER_COLORS.length],
-}));
+import { useId, type CSSProperties, type ReactNode } from "react";
+import { LogoMark } from "@/components/brand/logo-mark";
+import { Ticket } from "@/components/brand/ticket";
+import { useModalDialog, type LayerState } from "@/components/ui/use-modal-dialog";
+import { cx } from "@/lib/cx";
 
-type CelebrationProps = {
+// The party is the same in both themes, so its greens and oranges are fixed too.
+const COLORS = [
+  "var(--yq-gold)",
+  "var(--yq-orchid)",
+  "var(--yq-cream)",
+  "#5fd9a8",
+  "#ffa270",
+  "#cdb0f4",
+] as const;
+
+const PIECES = 36;
+
+/** Same "random" number for the same seed, so the server and the browser draw the same confetti. */
+function scatter(seed: number): number {
+  const wave = Math.sin(seed * 127.1 + 311.7) * 43_758.5453;
+  return wave - Math.floor(wave);
+}
+
+// Pieces burst in a circle around the ticket; one in three is the logo, the rest are dots.
+const CONFETTI = Array.from({ length: PIECES }, (_, index) => {
+  const angle = (index / PIECES) * Math.PI * 2;
+  const radius = 130 + scatter(index) * 130;
+  return {
+    id: index,
+    logo: index % 3 === 0,
+    small: index % 2 === 1,
+    style: {
+      color: COLORS[(index + Math.floor(index / COLORS.length)) % COLORS.length],
+      "--x": `${Math.round(Math.cos(angle) * radius)}px`,
+      "--y": `${Math.round(Math.sin(angle) * radius - 90)}px`,
+      "--turn": `${Math.round((scatter(index + 50) - 0.5) * 900)}deg`,
+      "--duration": `${Math.round(2400 + scatter(index + 100) * 900)}ms`,
+    } as CSSProperties,
+  };
+});
+
+type CelebrationProps = LayerState & {
   title?: string;
-  description?: string;
+  /** What was settled, e.g. "4 gastos, $5,460.00 entre 6 amigos. Nadie le debe nada a nadie." */
+  description?: ReactNode;
+  closeLabel?: string;
 };
 
 /**
- * The "¡Ya quedaron!" moment when a Plan is settled (DESIGN.md → Motion). CSS only and played once:
- * the check grows in, sparks in the member colors fly out and fade, then the words rise. Under
- * reduced motion the sparks are not drawn and everything only fades in.
+ * "¡Ya quedaron!": the whole screen when a Plan is settled (DESIGN.md → Motion). A native modal
+ * dialog, so focus, Escape and screen readers work; the motion is CSS only and plays once per opening.
  */
 export function Celebration({
+  open,
+  onOpenChange,
   title = "¡Ya quedaron!",
-  description = "Todos están a mano en este Plan.",
+  description = "Nadie le debe nada a nadie.",
+  closeLabel = "Listo",
 }: CelebrationProps) {
+  const ref = useModalDialog({ open, onOpenChange });
+  const titleId = useId();
+  const textId = useId();
+
   return (
-    <div className="flex flex-col items-center gap-1 py-2 text-center">
-      <span
-        aria-hidden
-        className="yq-celebrate-badge relative mb-2 flex size-16 items-center justify-center rounded-full bg-positive/12 text-positive [&>svg]:size-8"
-      >
-        <Check strokeWidth={2.5} />
-        {SPARKS.map(({ angle, color }) => (
-          <span
-            key={angle}
-            className="yq-spark"
-            style={
-              {
-                "--spark-angle": `${angle}deg`,
-                "--spark-color": `var(--yq-member-${color})`,
-              } as CSSProperties
-            }
-          />
+    <dialog ref={ref} aria-labelledby={titleId} aria-describedby={textId} className="yq-party">
+      <div aria-hidden>
+        {CONFETTI.map(({ id, logo, small, style }) => (
+          <span key={id} className="yq-confetti" style={style}>
+            {logo ? (
+              <LogoMark className="size-6.5" />
+            ) : (
+              <span
+                className={cx("block rounded-full bg-current", small ? "size-2.5" : "size-3.5")}
+              />
+            )}
+          </span>
         ))}
-      </span>
-      <p className="yq-celebrate-text text-title text-ink">{title}</p>
-      <p className="yq-celebrate-text text-body text-ink-muted [animation-delay:240ms]">
-        {description}
-      </p>
-    </div>
+      </div>
+      <div className="relative flex h-full flex-col overflow-y-auto p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center">
+        <div className="my-auto flex flex-col items-center py-6">
+          <Ticket mood="settled" className="yq-party-ticket h-52.5" />
+          <h2
+            id={titleId}
+            className="mt-5 text-[clamp(2.875rem,15vw,3.625rem)] leading-[0.95] font-bold tracking-[-0.04em]"
+          >
+            {title.split(" ").map((word, index) => (
+              <span key={word}>
+                {index > 0 ? " " : null}
+                <span className="yq-party-word block" style={{ "--place": index } as CSSProperties}>
+                  {word}
+                </span>
+              </span>
+            ))}
+          </h2>
+          <p
+            id={textId}
+            className="yq-party-text mt-4 max-w-[25ch] text-[1.125rem] leading-snug text-balance tabular-nums"
+          >
+            {description}
+          </p>
+        </div>
+        <div className="yq-party-action mx-auto w-full max-w-md">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => ref.current?.close()}
+            className="yq-press min-h-13 w-full rounded-md bg-cream text-body font-semibold text-deep focus-visible:outline-cream"
+          >
+            {closeLabel}
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

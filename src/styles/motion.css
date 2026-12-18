@@ -1,0 +1,525 @@
+/*
+ * Motion of the design system (DESIGN.md → Motion). Springs on the way in, no bounce on the way out.
+ * Everything that moves sits in a "no-preference" query or has its reduced version at the end of the
+ * file: under prefers-reduced-motion nothing slides, rolls or bounces; only fades remain.
+ */
+
+/* Buttons and cards shrink a little under the finger and spring back. */
+@layer components {
+  .yq-press {
+    transition:
+      scale 350ms var(--ease-spring),
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      opacity 160ms ease-out;
+  }
+
+  .yq-press:active {
+    scale: 0.965;
+    transition-duration: 120ms;
+  }
+}
+
+/*
+ * Sheets and dialogs on native <dialog> + showModal(): focus trap, Escape and the inert page come
+ * from the browser. Entry uses @starting-style; browsers without it show the layer without motion.
+ * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
+ */
+@layer components {
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+
+  .yq-layer {
+    margin: auto;
+    max-height: min(90dvh, 48rem);
+    width: 100%;
+    max-width: 28rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--yq-surface-raised);
+    color: var(--yq-ink);
+    box-shadow: var(--yq-shadow-raised);
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 450ms var(--ease-spring),
+      translate 600ms var(--ease-spring),
+      overlay 600ms allow-discrete,
+      display 600ms allow-discrete;
+  }
+
+  .yq-layer:not([open]) {
+    opacity: 0;
+    scale: 0.94;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-exit);
+  }
+
+  @starting-style {
+    .yq-layer[open] {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  /* On phones a sheet rises from the bottom edge, full width. */
+  @media (width < 48rem) {
+    .yq-layer.yq-sheet {
+      margin: auto 0 0;
+      max-width: 100%;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      /* The spring lifts the sheet past its place for a moment: this covers the gap under it. */
+      box-shadow: 0 3.75rem 0 var(--yq-surface-raised);
+    }
+
+    .yq-layer.yq-sheet:not([open]) {
+      opacity: 1;
+      scale: 1;
+      translate: 0 110%;
+      transition-duration: 240ms;
+    }
+
+    @starting-style {
+      .yq-layer.yq-sheet[open] {
+        opacity: 1;
+        scale: 1;
+        translate: 0 110%;
+      }
+    }
+  }
+
+  .yq-layer::backdrop {
+    background-color: rgb(29 6 62 / 0);
+    transition:
+      background-color 240ms var(--ease-out),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  .yq-layer[open]::backdrop {
+    background-color: rgb(29 6 62 / 50%);
+  }
+
+  @starting-style {
+    .yq-layer[open]::backdrop {
+      background-color: rgb(29 6 62 / 0);
+    }
+  }
+}
+
+/*
+ * Small menus on the native Popover API (the "+" button): they spring out of the button's corner.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
+ */
+@layer components {
+  .yq-pop {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 160ms var(--ease-out),
+      scale 420ms var(--ease-spring),
+      overlay 420ms allow-discrete,
+      display 420ms allow-discrete;
+  }
+
+  .yq-pop:not(:popover-open) {
+    opacity: 0;
+    scale: 0.8;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-exit);
+  }
+
+  @starting-style {
+    .yq-pop:popover-open {
+      opacity: 0;
+      scale: 0.7;
+    }
+  }
+}
+
+@layer components {
+  @keyframes yq-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes yq-fade-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes yq-pop-in {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes yq-drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2.125rem) scale(0.96);
+    }
+  }
+
+  @keyframes yq-rise-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
+
+  @keyframes yq-letter-in {
+    0% {
+      opacity: 0;
+      transform: translateY(60%) scale(0.4);
+    }
+
+    30% {
+      opacity: 1;
+    }
+  }
+
+  /* A row that was just added falls into place and its icon pops. */
+  .yq-enter {
+    animation: yq-drop-in 700ms var(--ease-spring) both;
+  }
+
+  .yq-enter .yq-enter-icon {
+    animation: yq-pop-in 800ms var(--ease-bounce) 150ms both;
+  }
+
+  /* A state that just changed: "Confirmado", the check on a member. */
+  .yq-pop-in {
+    animation: yq-pop-in 700ms var(--ease-bounce) both;
+  }
+
+  /* Amounts: each digit is a 0–9 strip that rolls to its value, from zero the first time. */
+  .yq-roll-strip {
+    transition: transform 900ms var(--ease-spring);
+    transition-delay: calc(var(--place) * 35ms);
+  }
+
+  @starting-style {
+    .yq-roll-strip {
+      transform: translateY(0);
+    }
+  }
+
+  .yq-progress {
+    /* Slides inside its rounded track instead of stretching, so its end stays round too. */
+    transform: translateX(calc((var(--value) - 1) * 100%));
+    transition: transform 800ms var(--ease-spring);
+  }
+}
+
+/*
+ * The ticket. It squashes when it arrives or changes mood, then breathes and blinks for half a minute
+ * and rests: an endless animation would keep the phone painting for nothing.
+ */
+@layer components {
+  @keyframes yq-ticket-squash {
+    0% {
+      transform: scale(1.12, 0.8);
+    }
+
+    45% {
+      transform: scale(0.94, 1.08);
+    }
+  }
+
+  @keyframes yq-ticket-breathe {
+    to {
+      transform: scale(1.012, 0.982);
+    }
+  }
+
+  @keyframes yq-ticket-blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  .yq-ticket-body {
+    transform-box: view-box;
+    transform-origin: 50% 95%;
+    animation:
+      yq-ticket-squash 800ms var(--ease-spring) both,
+      yq-ticket-breathe 3200ms ease-in-out 800ms 8 alternate;
+  }
+
+  .yq-ticket-eye {
+    transform-box: fill-box;
+    transform-origin: 50% 60%;
+    animation: yq-ticket-blink 4600ms 6;
+  }
+}
+
+/*
+ * The app's entrance (Splash). The timing lives in CSS, so it also leaves on its own if the page's
+ * JavaScript never arrives; with JavaScript it shrinks into the main card (src/components/brand/splash.tsx).
+ */
+@layer components {
+  @keyframes yq-mark-land {
+    0% {
+      transform: translateY(-26rem) scale(0.86, 1.2);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+    }
+
+    38% {
+      transform: translateY(0) scale(1.22, 0.74);
+      animation-timing-function: ease-out;
+    }
+
+    58% {
+      transform: translateY(-2.125rem) scale(0.95, 1.07);
+      animation-timing-function: ease-in;
+    }
+
+    76% {
+      transform: translateY(0) scale(1.07, 0.93);
+    }
+  }
+
+  @keyframes yq-pattern-drift {
+    to {
+      transform: translate(76px, -76px);
+    }
+  }
+
+  /* Its display lives here and not in a utility, which would win over the "none" rules below. */
+  .yq-splash {
+    display: grid;
+    place-content: center;
+    background: var(--yq-splash);
+    animation: yq-fade-out 300ms 5s both;
+  }
+
+  .yq-splash::before,
+  .yq-party::before {
+    content: "";
+    position: absolute;
+    inset: -90px;
+    background: var(--yq-pattern);
+    animation: yq-pattern-drift 5s linear infinite;
+  }
+
+  .yq-splash-mark {
+    transform-origin: 50% 100%;
+    animation: yq-mark-land 1s both;
+  }
+
+  .yq-splash-letter {
+    animation: yq-letter-in 600ms var(--ease-bounce) both;
+    animation-delay: calc(420ms + var(--place) * 32ms);
+  }
+
+  /* Seen already in this session: never painted, not even for a frame (src/lib/splash/splash.ts). */
+  [data-yq-opened] .yq-splash-once:not(.yq-splash-leaving) {
+    display: none;
+  }
+}
+
+/* "¡Ya quedaron!": the violet floods the screen from the thumb, and drains when it closes. */
+@layer components {
+  @keyframes yq-ticket-jump {
+    0% {
+      opacity: 0;
+      transform: translateY(10rem) scale(0.7);
+      animation-timing-function: ease-out;
+    }
+
+    40% {
+      opacity: 1;
+      transform: translateY(-4.375rem) scale(0.94, 1.1) rotate(-5deg);
+      animation-timing-function: ease-in;
+    }
+
+    66% {
+      transform: scale(1.16, 0.82);
+      animation-timing-function: ease-out;
+    }
+
+    82% {
+      transform: translateY(-1rem) scale(0.98, 1.04);
+    }
+  }
+
+  @keyframes yq-confetti {
+    0% {
+      transform: translate(-50%, 0) scale(0);
+      animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+    }
+
+    35% {
+      transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6)) scale(1);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+
+    100% {
+      transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 120vh)) rotate(var(--turn));
+    }
+  }
+
+  .yq-party {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    background: var(--yq-party);
+    color: var(--yq-on-brand);
+    clip-path: circle(150% at 50% 88%);
+    transition:
+      clip-path 750ms var(--ease-out),
+      opacity 200ms ease-out,
+      overlay 750ms allow-discrete,
+      display 750ms allow-discrete;
+  }
+
+  .yq-party:not([open]) {
+    clip-path: circle(0% at 50% 30%);
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  @starting-style {
+    .yq-party[open] {
+      clip-path: circle(0% at 50% 88%);
+    }
+  }
+
+  .yq-party::backdrop {
+    background: none;
+  }
+
+  .yq-party-ticket {
+    transform-origin: 50% 94%;
+    animation: yq-ticket-jump 1100ms 200ms both;
+  }
+
+  .yq-party-word {
+    animation: yq-letter-in 800ms var(--ease-bounce) both;
+    animation-delay: calc(450ms + var(--place) * 90ms);
+  }
+
+  .yq-party-text {
+    animation: yq-fade-in 500ms 800ms both;
+  }
+
+  .yq-party-action {
+    animation: yq-rise-in 600ms var(--ease-spring) 1s both;
+  }
+
+  .yq-confetti {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    animation: yq-confetti var(--duration) 420ms both;
+    pointer-events: none;
+  }
+}
+
+/*
+ * From a Plan's card to its screen: the ticket panel and the balance travel between both.
+ * React's <ViewTransition share="yq-travel"> sets the class.
+ * Source: node_modules/next/dist/docs/app/guides/view-transitions.md
+ */
+::view-transition-group(.yq-travel) {
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* Reduced motion: every rule above that moves something falls back to a fade, or goes away. */
+@media (prefers-reduced-motion: reduce) {
+  @layer components {
+    .yq-press:active,
+    .yq-layer,
+    .yq-layer:not([open]),
+    .yq-layer.yq-sheet,
+    .yq-layer.yq-sheet:not([open]),
+    .yq-pop,
+    .yq-pop:not(:popover-open) {
+      scale: none;
+      translate: none;
+    }
+
+    .yq-layer.yq-sheet:not([open]) {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .yq-layer[open],
+      .yq-layer.yq-sheet[open],
+      .yq-pop:popover-open {
+        opacity: 0;
+        scale: none;
+        translate: none;
+      }
+    }
+
+    .yq-enter,
+    .yq-pop-in,
+    .yq-party-ticket,
+    .yq-party-word,
+    .yq-party-text,
+    .yq-party-action {
+      animation: yq-fade-in 200ms ease-out both;
+    }
+
+    .yq-enter .yq-enter-icon,
+    .yq-ticket-body,
+    .yq-ticket-eye,
+    .yq-party::before {
+      animation: none;
+    }
+
+    .yq-roll-strip,
+    .yq-progress,
+    .yq-slide::before,
+    .yq-nav-list::before {
+      transition: none;
+    }
+
+    .yq-party,
+    .yq-party:not([open]) {
+      clip-path: none;
+      transition-duration: 200ms;
+    }
+
+    .yq-party:not([open]) {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .yq-party[open] {
+        clip-path: none;
+        opacity: 0;
+      }
+    }
+
+    .yq-splash,
+    .yq-confetti {
+      display: none;
+    }
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

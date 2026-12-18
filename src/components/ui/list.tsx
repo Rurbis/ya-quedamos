@@ -1,9 +1,17 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { MemberColor } from "@/lib/members/initials";
 import { cx } from "@/lib/cx";
 
-/** A group of rows under a heading, e.g. the expenses of one day. The heading sticks while scrolling. */
+/** The card that holds rows: alone, or in sections such as the days of a Plan. */
+export function ListCard({
+  children,
+  className,
+}: Readonly<{ children: ReactNode; className?: string }>) {
+  return <div className={cx("rounded-lg bg-surface px-4 py-1.5", className)}>{children}</div>;
+}
+
+/** A group of rows under a heading, e.g. the expenses of one day. Goes inside a ListCard. */
 export function ListSection({
   title,
   children,
@@ -11,10 +19,8 @@ export function ListSection({
 }: Readonly<{ title: ReactNode; children: ReactNode; className?: string }>) {
   return (
     <section className={className}>
-      <h3 className="sticky top-0 z-10 bg-canvas px-4 pt-4 pb-2 text-caption text-ink-muted">
-        {title}
-      </h3>
-      <ul className="divide-y divide-line border-y border-line bg-surface">{children}</ul>
+      <h3 className="pt-3 pb-0.5 text-caption font-semibold text-ink-muted">{title}</h3>
+      <ul className="divide-y divide-line">{children}</ul>
     </section>
   );
 }
@@ -26,7 +32,9 @@ type ListRowProps = {
   trailing?: ReactNode;
   /** Makes the whole row a link to the detail. */
   href?: string;
-  /** Just added: the row slides in and its background fades from the brand tint. */
+  /** Makes the whole row a button, e.g. to pick a person in a sheet. */
+  onSelect?: () => void;
+  /** Just added: the row drops into place and its icon pops. */
   fresh?: boolean;
 };
 
@@ -36,34 +44,39 @@ export function ListRow({
   description,
   trailing,
   href,
+  onSelect,
   fresh = false,
 }: ListRowProps) {
   const content = (
     <>
-      {leading}
+      {leading ? <span className="yq-enter-icon flex shrink-0">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body text-ink">{title}</span>
+        <span className="truncate text-body leading-tight font-semibold text-ink">{title}</span>
         {description ? (
-          <span className="truncate text-body-sm text-ink-muted">{description}</span>
+          <span className="truncate text-caption font-normal text-ink-muted tabular-nums">
+            {description}
+          </span>
         ) : null}
       </span>
       {trailing ? <span className="shrink-0 text-right">{trailing}</span> : null}
     </>
   );
-  const row = "flex min-h-16 items-center gap-3 px-4 py-3";
+  const row = "flex min-h-16.5 w-full items-center gap-3 py-2.5 text-left";
+  // The highlight reaches a little past the text so it reads as a shape, not as a stripe.
+  const pressable =
+    "relative isolate before:absolute before:inset-x-[-0.625rem] before:inset-y-1 before:-z-1 before:rounded-md " +
+    "before:transition-colors before:duration-120 hover:before:bg-brand-tint";
 
   return (
     <li className={fresh ? "yq-enter" : undefined}>
       {href ? (
-        <Link
-          href={href}
-          className={cx(
-            row,
-            "transition-colors duration-120 ease-out hover:bg-brand-tint/60 active:bg-brand-tint",
-          )}
-        >
+        <Link href={href} className={cx(row, pressable)}>
           {content}
         </Link>
+      ) : onSelect ? (
+        <button type="button" onClick={onSelect} className={cx(row, pressable)}>
+          {content}
+        </button>
       ) : (
         <div className={row}>{content}</div>
       )}
@@ -71,24 +84,19 @@ export function ListRow({
   );
 }
 
-const TINTS: Record<MemberColor, string> = {
-  orange: "bg-member-orange/15 text-member-orange",
-  green: "bg-member-green/15 text-member-green",
-  pink: "bg-member-pink/15 text-member-pink",
-  blue: "bg-member-blue/15 text-member-blue",
-  yellow: "bg-member-yellow/20 text-on-member-yellow",
-  purple: "bg-member-purple/15 text-member-purple",
-};
-
 /** Category icon in a tinted circle. Decorative: the row's text names the category. */
 export function CategoryIcon({ icon, color }: Readonly<{ icon: ReactNode; color: MemberColor }>) {
+  const tint = {
+    "--tint": `var(--yq-member-${color})`,
+    // Yellow is too light to draw on its own tint: its icon takes the warning ink.
+    ...(color === "yellow" && { "--tint-ink": "var(--yq-warning)" }),
+  } as CSSProperties;
+
   return (
     <span
       aria-hidden
-      className={cx(
-        "flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
-        TINTS[color],
-      )}
+      style={tint}
+      className="yq-tint flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-5.5"
     >
       {icon}
     </span>

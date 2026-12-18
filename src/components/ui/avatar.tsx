@@ -1,3 +1,4 @@
+import { Check, Clock } from "lucide-react";
 import Image from "next/image";
 import { initials, memberColor, type MemberColor } from "@/lib/members/initials";
 import { cx } from "@/lib/cx";
@@ -105,6 +106,58 @@ export function AvatarGroup({ members, max = 4, size = "sm", className }: Avatar
           )}
         >
           <span aria-hidden>+{hidden}</span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
+export type MemberStatus = AvatarMember & { settled: boolean };
+
+/**
+ * Who is already even in the Plan: a check for those who are, a clock for those who are not. A member
+ * who has just settled gets the check with a pop.
+ */
+export function MemberStatusList({
+  members,
+  max = 6,
+  className,
+}: Readonly<{ members: readonly MemberStatus[]; max?: number; className?: string }>) {
+  const shown = members.length > max ? members.slice(0, max - 1) : members;
+  const hidden = members.length - shown.length;
+
+  return (
+    <ul
+      aria-label="Miembros del Plan"
+      className={cx("flex flex-wrap justify-center gap-2.5", className)}
+    >
+      {shown.map(({ settled, ...member }) => (
+        <li
+          key={`${member.colorIndex}-${member.name}`}
+          className={cx(
+            "relative rounded-full ring-2 ring-offset-2 ring-offset-surface",
+            settled ? "ring-brand" : "ring-line",
+          )}
+        >
+          <Avatar {...member} />
+          <span
+            key={settled ? "settled" : "missing"}
+            className={cx(
+              "absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full border-[1.5px] [&_svg]:size-3 [&_svg]:stroke-3",
+              settled
+                ? "yq-pop-in border-surface bg-brand text-on-brand"
+                : "border-line-strong bg-surface-raised text-ink-muted",
+            )}
+          >
+            {settled ? <Check aria-hidden /> : <Clock aria-hidden />}
+            <span className="sr-only">{settled ? "ya quedó" : "le falta"}</span>
+          </span>
+        </li>
+      ))}
+      {hidden > 0 ? (
+        <li className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-label text-brand-ink">
+          <span aria-hidden>+{hidden}</span>
+          <span className="sr-only">y {hidden} más</span>
         </li>
       ) : null}
     </ul>

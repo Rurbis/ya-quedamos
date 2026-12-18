@@ -16,7 +16,7 @@ type SwitchProps = {
 
 /**
  * On/off setting that applies at once (no "Guardar" needed). The whole row toggles it, so the touch
- * target is the row (44 px), not the 28 px track.
+ * target is the row (44 px), not the 32 px track.
  */
 export function Switch({
   label,
@@ -65,15 +65,15 @@ export function Switch({
         disabled={disabled}
         onClick={toggle}
         className={cx(
-          "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 ease-out",
+          "relative inline-flex h-8 w-13 shrink-0 cursor-[inherit] items-center rounded-full border-[1.5px] transition-colors duration-200 ease-out",
           isOn ? "border-brand bg-brand" : "border-line-strong bg-canvas",
         )}
       >
         <span
           aria-hidden
           className={cx(
-            "size-5 rounded-full transition-[translate,background-color] duration-200 ease-out motion-reduce:transition-none",
-            isOn ? "translate-x-[23px] bg-on-brand" : "translate-x-[3px] bg-line-strong",
+            "size-5.5 rounded-full transition-[translate,background-color] duration-400 ease-spring motion-reduce:transition-none",
+            isOn ? "translate-x-6 bg-on-brand" : "translate-x-[3.5px] bg-line-strong",
           )}
         />
       </button>

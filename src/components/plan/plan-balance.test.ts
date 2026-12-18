@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { describeBalance, describeMissing, describeSettled, planMood } from "./plan-balance";
+
+describe("describeBalance", () => {
+  it("says who owes whom, and never calls a zero a debt", () => {
+    expect(describeBalance(125_000)).toEqual({ label: "Te deben", tone: "brand" });
+    expect(describeBalance(-48_050)).toEqual({ label: "Debes", tone: "negative" });
+    expect(describeBalance(0)).toEqual({ label: "Saldo del Plan", tone: "brand" });
+  });
+});
+
+describe("planMood", () => {
+  it("is worried only when you owe", () => {
+    expect(planMood(-64_000, 3)).toBe("owes");
+    expect(planMood(125_000, 2)).toBe("calm");
+    expect(planMood(77_000, 1)).toBe("almost");
+  });
+
+  it("celebrates when no payment is missing", () => {
+    expect(planMood(0, 0)).toBe("settled");
+  });
+
+  it("stays calm when others still owe each other", () => {
+    expect(planMood(0, 2)).toBe("calm");
+  });
+});
+
+describe("the words under a balance", () => {
+  it("agree in number", () => {
+    expect(describeMissing(2)).toBe("Faltan 2 pagos");
+    expect(describeMissing(1)).toBe("Falta 1 pago");
+    expect(describeMissing(0)).toBe("¡Ya quedaron!");
+    expect(describeSettled(3, 6)).toBe("3 de 6 ya quedaron");
+    expect(describeSettled(1, 6)).toBe("1 de 6 ya quedó");
+    expect(describeSettled(6, 6)).toBe("Todos están a mano");
+  });
+});

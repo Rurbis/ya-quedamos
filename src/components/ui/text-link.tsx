@@ -7,7 +7,7 @@ export function TextLink({ className, ...props }: ComponentProps<typeof Link>) {
   return (
     <Link
       className={cx(
-        "rounded-sm text-brand-ink underline decoration-1 underline-offset-4 hover:decoration-2",
+        "rounded-sm font-medium text-brand-ink underline decoration-1 underline-offset-4 hover:decoration-2",
         className,
       )}
       {...props}

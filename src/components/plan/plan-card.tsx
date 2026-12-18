@@ -1,0 +1,132 @@
+import Link from "next/link";
+import { ViewTransition, type ReactNode } from "react";
+import { TicketPanel, type TicketMood } from "@/components/brand/ticket";
+import { Amount, RollingAmount } from "@/components/ui/amount";
+import { Pill } from "@/components/ui/pill";
+import { Progress } from "@/components/ui/progress";
+import { cx } from "@/lib/cx";
+import { describeBalance, describeSettled } from "./plan-balance";
+
+/**
+ * The parts of a Plan that travel between its card and its screen. Both sides use the same names.
+ * Source: node_modules/next/dist/docs/app/guides/view-transitions.md → Step 1
+ */
+export function PlanTravel({
+  id,
+  part,
+  children,
+}: Readonly<{ id: string; part: "ticket" | "balance"; children: ReactNode }>) {
+  return (
+    <ViewTransition name={`plan-${part}-${id}`} share="yq-travel" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+type PlanSummary = {
+  id: string;
+  name: string;
+  emoji: string;
+  mood: TicketMood;
+  /** Positive: others owe you. Negative: you owe. Zero: everyone is even. */
+  amountMinor: number;
+  currency: string;
+  settledCount: number;
+  memberCount: number;
+};
+
+type PlanCardProps = PlanSummary & {
+  /** Half-width version: the ticket, the name and one line. */
+  compact?: boolean;
+} & ({ href: string; onSelect?: never } | { href?: never; onSelect: () => void });
+
+/** A Plan in the list. The whole card opens it. */
+export function PlanCard({ href, onSelect, compact = false, ...plan }: PlanCardProps) {
+  const className =
+    "yq-press block w-full overflow-hidden rounded-lg bg-surface p-1.5 text-center text-ink";
+  const content = compact ? <CompactContent {...plan} /> : <FullContent {...plan} />;
+
+  return href === undefined ? (
+    <button type="button" onClick={onSelect} className={className}>
+      {content}
+    </button>
+  ) : (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
+  );
+}
+
+// Inside a link or a button, so everything below is a <span>.
+function Panel({ id, mood, className }: Pick<PlanSummary, "id" | "mood"> & { className: string }) {
+  return (
+    <PlanTravel id={id} part="ticket">
+      <TicketPanel mood={mood} className={cx("rounded-[1.4375rem]", className)} />
+    </PlanTravel>
+  );
+}
+
+function FullContent({
+  id,
+  name,
+  emoji,
+  mood,
+  amountMinor,
+  currency,
+  settledCount,
+  memberCount,
+}: PlanSummary) {
+  const { label, tone } = describeBalance(amountMinor);
+  return (
+    <>
+      <Panel id={id} mood={mood} className="h-41" />
+      <span className="@container flex flex-col items-center px-3 pt-3.5 pb-3">
+        <span className="text-body-sm text-ink-muted">{label}</span>
+        <PlanTravel id={id} part="balance">
+          <span className="inline-flex">
+            <RollingAmount amountMinor={amountMinor} currency={currency} tone={tone} size="md" />
+          </span>
+        </PlanTravel>
+        <span className="mt-2.5 mb-2 w-full">
+          <Progress value={settledCount} total={memberCount} />
+        </span>
+        <span className="text-body-sm text-ink-muted">
+          {describeSettled(settledCount, memberCount)}
+        </span>
+        <Pill icon={emoji} className="mt-3">
+          {name}
+        </Pill>
+      </span>
+    </>
+  );
+}
+
+function CompactContent({ id, name, mood, amountMinor, currency }: PlanSummary) {
+  return (
+    <>
+      <Panel id={id} mood={mood} className="h-26" />
+      <span className="flex flex-col items-center gap-0.5 px-1 pt-3 pb-2.5">
+        <span className="line-clamp-2 text-body leading-tight font-semibold">{name}</span>
+        <CompactStatus mood={mood} amountMinor={amountMinor} currency={currency} />
+      </span>
+    </>
+  );
+}
+
+function CompactStatus({
+  mood,
+  amountMinor,
+  currency,
+}: Pick<PlanSummary, "mood" | "amountMinor" | "currency">) {
+  if (mood === "settled") {
+    return <span className="text-label text-positive">¡Ya quedaron!</span>;
+  }
+  if (amountMinor === 0) return <span className="text-label text-ink-muted">Estás a mano</span>;
+  const owes = amountMinor < 0;
+  return (
+    <span className={cx("text-label", owes ? "text-negative" : "text-positive")}>
+      {owes ? "Debes " : "Te deben "}
+      <Amount amountMinor={amountMinor} currency={currency} tone="inherit" />
+    </span>
+  );
+}

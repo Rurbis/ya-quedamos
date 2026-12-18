@@ -1,5 +1,6 @@
 import { CloudOff } from "lucide-react";
 import type { ReactNode } from "react";
+import { TicketPanel, type TicketMood } from "@/components/brand/ticket";
 import { cx } from "@/lib/cx";
 
 type StateProps = {
@@ -45,9 +46,24 @@ function StateLayout({
   );
 }
 
+type EmptyStateProps = StateProps & {
+  /** Puts the ticket on its stage on top, for a whole empty screen. Takes the place of the icon. */
+  ticket?: TicketMood;
+};
+
 /** Nothing here yet: say what goes here and offer the action that fills it. */
-export function EmptyState(props: StateProps) {
-  return <StateLayout {...props} tone="bg-brand-tint text-brand-ink" />;
+export function EmptyState({ ticket, icon, className, ...props }: EmptyStateProps) {
+  return (
+    <div className={cx("rounded-lg bg-surface p-1.5", className)}>
+      {ticket ? <TicketPanel mood={ticket} className="h-44 rounded-[1.4375rem]" /> : null}
+      <StateLayout
+        {...props}
+        icon={ticket ? undefined : icon}
+        tone="bg-brand-tint text-brand-ink"
+        className={ticket ? "pt-6 pb-7" : undefined}
+      />
+    </div>
+  );
 }
 
 /** Loading failed: say what happened in plain words and offer to retry. Announced to screen readers. */
@@ -55,7 +71,7 @@ export function ErrorState({ icon = <CloudOff aria-hidden />, ...props }: StateP
   return <StateLayout {...props} icon={icon} tone="bg-danger/12 text-danger" role="alert" />;
 }
 
-/** Placeholder block while content loads. Fades only, so it respects reduced motion. */
+/** Placeholder block while content loads. */
 export function Skeleton({
   circle = false,
   className,
@@ -64,7 +80,7 @@ export function Skeleton({
     <span
       aria-hidden
       className={cx(
-        "block animate-pulse bg-line",
+        "block animate-pulse bg-line motion-reduce:animate-none",
         circle ? "rounded-full" : "rounded-sm",
         className,
       )}
@@ -78,12 +94,12 @@ export function ListSkeleton({
   label = "Cargando",
 }: Readonly<{ rows?: number; label?: string }>) {
   return (
-    <div role="status" aria-live="polite">
+    <div role="status" aria-live="polite" className="rounded-lg bg-surface px-4 py-1.5">
       <span className="sr-only">{label}…</span>
-      <ul aria-hidden className="divide-y divide-line border-y border-line bg-surface">
+      <ul aria-hidden className="divide-y divide-line">
         {Array.from({ length: rows }, (_, index) => (
-          <li key={index} className="flex min-h-16 items-center gap-3 px-4 py-3">
-            <Skeleton circle className="size-10" />
+          <li key={index} className="flex min-h-16.5 items-center gap-3 py-2.5">
+            <Skeleton circle className="size-11" />
             <span className="flex flex-1 flex-col gap-2">
               <Skeleton className="h-3.5 w-2/5" />
               <Skeleton className="h-3 w-3/5" />
