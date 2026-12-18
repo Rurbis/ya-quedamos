@@ -1,0 +1,369 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { skipEntrance } from "./helpers";
+
+// CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
+// every test here on a desktop browser and on an emulated phone.
+
+const SCREENS = [
+  "/",
+  "/planes",
+  "/notificaciones",
+  "/ajustes",
+  "/diseno",
+  "/diseno/planes",
+  "/diseno/plan",
+] as const;
+
+const THEMES = ["light", "dark"] as const;
+
+const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Entrances fade in: measure colors once everything that ends has ended. */
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    const finite = document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.allSettled(finite.map((animation) => animation.finished));
+  });
+}
+
+async function expectNoViolations(page: Page, scope?: string) {
+  await settle(page);
+  const builder = new AxeBuilder({ page }).withTags(WCAG_22_AA);
+  if (scope) builder.include(scope);
+  const { violations } = await builder.analyze();
+  // Every impact counts, not only the critical and serious ones CONSTRAINTS.md asks for.
+  expect(
+    violations.map(({ id, impact, nodes }) => ({
+      id,
+      impact,
+      nodes: nodes.map((node) => `${node.target.join(" ")}: ${node.failureSummary}`),
+    })),
+  ).toEqual([]);
+}
+
+test.beforeEach(async ({ page }) => {
+  await skipEntrance(page);
+});
+
+for (const colorScheme of THEMES) {
+  test.describe(`${colorScheme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    });
+
+    for (const path of SCREENS) {
+      test(`${path} has no accessibility violations`, async ({ page }) => {
+        await page.goto(path);
+        await expectNoViolations(page);
+      });
+    }
+
+    test("the layers of the catalog have no accessibility violations", async ({ page }) => {
+      await page.goto("/diseno");
+      const layers = page.getByRole("region", { name: "Capas" });
+
+      await layers.getByRole("button", { name: "Agregar gasto" }).click();
+      await expect(page.getByRole("dialog", { name: "Nuevo gasto" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await layers.getByRole("button", { name: "Eliminar gasto" }).click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: "Ver ¡Ya quedaron!" }).click();
+      await expect(page.getByRole("button", { name: "Listo" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.getByRole("button", { name: "Listo" }).click();
+
+      await page.getByRole("button", { name: "Mostrar aviso" }).click();
+      await expect(page.getByRole("button", { name: "Deshacer" })).toBeVisible();
+      await expectNoViolations(page, "[data-sonner-toaster]");
+    });
+
+    test("the layers of a Plan have no accessibility violations", async ({ page }) => {
+      await page.goto("/diseno/planes");
+      await page.getByRole("button", { name: "Agregar", exact: true }).click();
+      await page.getByRole("button", { name: "Agregar gasto" }).click();
+      await page.getByRole("button", { name: "Guardar gasto" }).click();
+      await expect(page.getByText("Escribe cuánto fue")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+
+      await page.goto("/diseno/plan");
+      await page.getByRole("tab", { name: "Saldos" }).click();
+      await expectNoViolations(page);
+      await page.getByRole("button", { name: "Registrar pago" }).click();
+      await expect(page.getByRole("dialog", { name: "¿Quién te pagó?" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+  });
+}
+
+test.describe("text over the brand's gradient", () => {
+  /**
+   * axe cannot tell the color behind text on a gradient, so this measures it: it hides the text, takes
+   * a picture of what is left behind each piece and returns the ones whose darkest-to-lightest ratio is
+   * under WCAG AA (4.5:1, or 3:1 for large text) for the lightest 5 % of the pixels.
+   */
+  async function faintText(page: Page, scope: string) {
+    await settle(page);
+    const texts = await page.locator(scope).evaluate((root) => {
+      const found: { name: string; large: boolean; box: DOMRect }[] = [];
+      for (const element of root.querySelectorAll<HTMLElement>("*")) {
+        const hasText = [...element.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+        );
+        // The button of the party is cream, and axe can measure that one.
+        if (!hasText || element.closest(".sr-only, .yq-roll, button")) continue;
+        const style = getComputedStyle(element);
+        const size = parseFloat(style.fontSize);
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        found.push({
+          name: element.textContent?.trim() ?? "",
+          large: size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700),
+          box: range.getBoundingClientRect().toJSON() as DOMRect,
+        });
+      }
+      const amount = root.querySelector(".yq-roll");
+      if (amount) {
+        const box = amount.getBoundingClientRect().toJSON() as DOMRect;
+        found.push({ name: "amount", large: true, box });
+      }
+      return found;
+    });
+
+    const hide = await page.addStyleTag({
+      content: "* { color: transparent !important } .yq-party svg { visibility: hidden }",
+    });
+    const faint: string[] = [];
+    for (const { name, large, box } of texts) {
+      const picture = await page.screenshot({ clip: box, scale: "css" });
+      const ratio = await page.evaluate(async (base64) => {
+        const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+        const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+        const context = Object.assign(document.createElement("canvas"), {
+          width: image.width,
+          height: image.height,
+        }).getContext("2d");
+        if (!context) throw new Error("no 2d canvas");
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        const linear = (value = 0) => {
+          const channel = value / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        };
+        const luminances: number[] = [];
+        for (let i = 0; i < data.length; i += 4) {
+          luminances.push(
+            0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]),
+          );
+        }
+        luminances.sort((a, b) => a - b);
+        const light = luminances[Math.floor(luminances.length * 0.95)] ?? 1;
+        return 1.05 / (light + 0.05); // the text is white
+      }, picture.toString("base64"));
+      if (ratio < (large ? 3 : 4.5)) faint.push(`"${name}" ${ratio.toFixed(2)}:1`);
+    }
+    await hide.evaluate((style) => (style as Element).remove());
+    return { measured: texts.length, faint };
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
+  test("reads well on the home page", async ({ page }) => {
+    await page.goto("/");
+    expect(await faintText(page, "main")).toEqual({ measured: 2, faint: [] });
+  });
+
+  test("reads well on the main card", async ({ page }) => {
+    await page.goto("/diseno/planes");
+    expect(await faintText(page, ".yq-hero")).toEqual({ measured: 4, faint: [] });
+  });
+
+  test("reads well on the celebration", async ({ page }) => {
+    await page.goto("/diseno");
+    await page.getByRole("button", { name: "Ver ¡Ya quedaron!" }).click();
+    await expect(page.getByRole("button", { name: "Listo" })).toBeVisible();
+    const { measured, faint } = await faintText(page, "dialog.yq-party");
+    expect(measured).toBeGreaterThanOrEqual(2);
+    expect(faint).toEqual([]);
+  });
+});
+
+test.describe("touch targets", () => {
+  /**
+   * Looks for controls whose reach is under 44 × 44 px. It asks the browser what a finger would hit
+   * 22 px away from the center in each direction, so a label that toggles its checkbox counts and a
+   * control covered by another one does not. Links inside a sentence are exempt, as in WCAG 2.5.8.
+   */
+  async function smallTargets(page: Page) {
+    return page.evaluate(() => {
+      const REACH = 21.5;
+      const controls = document.querySelectorAll<HTMLElement>(
+        "a[href], button, input, select, textarea, [role='tab'], [role='switch']",
+      );
+      const small: string[] = [];
+
+      for (const control of controls) {
+        const style = getComputedStyle(control);
+        const isInlineLink = control.tagName === "A" && style.display === "inline";
+        if (isInlineLink || control.matches(":disabled") || !control.checkVisibility()) continue;
+        // The skip link waits outside the screen until it gets focus.
+        if (control.getAttribute("href") === "#contenido") continue;
+
+        // Checkboxes, radios and switches are toggled through their label; a text field by itself.
+        const label =
+          control.closest("label") ??
+          (control.matches("[type='radio'], [type='checkbox']")
+            ? (control as HTMLInputElement).labels?.[0]
+            : undefined);
+        const target = label ?? control;
+        target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+
+        const box = target.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const reached = [
+          [x - REACH, y],
+          [x + REACH, y],
+          [x, y - REACH],
+          [x, y + REACH],
+        ].every(([px = 0, py = 0]) => {
+          const hit = document.elementFromPoint(px, py);
+          return hit !== null && target.contains(hit);
+        });
+        if (!reached) {
+          const name = control.getAttribute("aria-label") ?? target.textContent?.trim();
+          small.push(
+            `${control.tagName} "${name}" ${Math.round(box.width)}×${Math.round(box.height)}`,
+          );
+        }
+      }
+      return small;
+    });
+  }
+
+  for (const path of SCREENS) {
+    test(`every control in ${path} reaches 44 × 44 px`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      await settle(page);
+      expect(await smallTargets(page)).toEqual([]);
+    });
+  }
+});
+
+test("every control of the catalog shows when it has the keyboard focus", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/diseno");
+  // Read final styles at once: a ring that fades in would look unchanged on the first frame.
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+
+  const unseen: string[] = [];
+  const seen = new Set<string>();
+  for (;;) {
+    await page.keyboard.press("Tab");
+    const step = await page.evaluate(() => {
+      const control = document.activeElement;
+      if (!(control instanceof HTMLElement) || control === document.body) return null;
+
+      const labels = control instanceof HTMLInputElement ? [...(control.labels ?? [])] : [];
+      const parts = [control, ...labels, control.parentElement].filter((part) => part !== null);
+      const look = () =>
+        parts
+          .map((part) => {
+            const { outlineStyle, outlineWidth, outlineColor, boxShadow, borderColor } =
+              getComputedStyle(part);
+            return [outlineStyle, outlineWidth, outlineColor, boxShadow, borderColor].join();
+          })
+          .join("|");
+
+      const focused = look();
+      control.blur();
+      const blurred = look();
+      control.focus();
+
+      const index = [...document.querySelectorAll("*")].indexOf(control);
+      const name = control.getAttribute("aria-label") ?? control.textContent?.trim();
+      return { key: `${index}`, name: `${control.tagName} "${name}"`, shows: focused !== blurred };
+    });
+    if (step === null || seen.has(step.key)) break;
+    seen.add(step.key);
+    if (!step.shows) unseen.push(step.name);
+  }
+
+  // Safari leaves links out of the Tab order unless the person turns them on in its settings.
+  expect(seen.size).toBeGreaterThan(browserName === "webkit" ? 35 : 45);
+  expect(unseen).toEqual([]);
+});
+
+// A browser that doubles the size of everything on a 360 px phone lays the page out in half the width.
+// The breakpoints are in rem, so a doubled default font size takes the same path.
+test.describe("with the text at 200 % on a 360 px phone", () => {
+  test.use({ viewport: { width: 180, height: 370 }, deviceScaleFactor: 2 });
+
+  for (const path of SCREENS) {
+    test(`${path} neither clips nor scrolls sideways`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      await settle(page);
+
+      const problems = await page.evaluate(() => {
+        const root = document.documentElement;
+        const found: string[] = [];
+        if (root.scrollWidth > root.clientWidth) {
+          found.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth} px`);
+        }
+        for (const element of document.querySelectorAll<HTMLElement>("body *")) {
+          const hasText = [...element.childNodes].some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          );
+          if (!hasText || !element.checkVisibility() || element.closest(".sr-only, .yq-roll")) {
+            continue;
+          }
+          const name = `"${element.textContent?.trim()}"`;
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const text = range.getBoundingClientRect();
+          const box = element.getBoundingClientRect();
+          const scroller = element.closest(".overflow-x-auto");
+          if (!scroller && (text.left < -1 || text.right > root.clientWidth + 1)) {
+            found.push(`${name} leaves the screen`);
+          } else if (text.left < box.left - 1 || text.right > box.right + 1) {
+            found.push(`${name} is wider than its box`);
+          }
+          // The card, pill or button drawn behind the text must hold all of it.
+          let card: HTMLElement | null = element;
+          while (card && getComputedStyle(card).backgroundColor === "rgba(0, 0, 0, 0)") {
+            card = card.parentElement;
+          }
+          const edge = card?.getBoundingClientRect();
+          if (!scroller && edge && (text.left < edge.left - 1 || text.right > edge.right + 1)) {
+            found.push(`${name} leaves its card`);
+          }
+          // Text hidden by an ellipsis: on one line it overflows sideways, clamped lines downwards.
+          const { overflowX, display } = getComputedStyle(element);
+          if (
+            overflowX === "hidden" &&
+            display !== "inline" &&
+            (element.scrollWidth > element.clientWidth + 1 ||
+              element.scrollHeight > element.clientHeight + 4)
+          ) {
+            found.push(`${name} is cut`);
+          }
+        }
+        return found;
+      });
+      expect(problems).toEqual([]);
+    });
+  }
+});

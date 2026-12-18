@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { skipEntrance } from "./entrance";
+import { skipEntrance } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await skipEntrance(page);
@@ -159,14 +159,26 @@ test("an expense changes the balance, shows up in the list and returns the focus
   await expect(page.getByRole("region", { name: "Te deben" })).toContainText("$1,400.00");
 });
 
+test("a sheet opened from the + menu gives the focus back to the + button", async ({ page }) => {
+  await page.goto("/diseno/planes");
+  const add = page.getByRole("button", { name: "Agregar", exact: true });
+  await add.click();
+  await page.getByRole("button", { name: "Agregar gasto" }).click();
+  await expect(page.getByRole("dialog", { name: "Nuevo gasto" })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+});
+
 test("an expense added from the list of Plans opens its Plan", async ({ page }) => {
   await page.goto("/diseno/planes");
   await page.getByRole("button", { name: "Agregar", exact: true }).click();
   await page.getByRole("button", { name: "Agregar gasto" }).click();
   const sheet = page.getByRole("dialog", { name: "Nuevo gasto" });
-  await sheet.getByRole("textbox", { name: "Monto del gasto (MXN)" }).fill("60.5");
   await sheet.getByText("Transporte").click();
-  await page.keyboard.press("Enter");
+  const amount = sheet.getByRole("textbox", { name: "Monto del gasto (MXN)" });
+  await amount.fill("60.5");
+  await amount.press("Enter");
 
   await expect(page).toHaveURL(/\/diseno\/plan$/);
   await expect(page.getByRole("listitem").filter({ hasText: "Pagaste tú, $60.50" })).toContainText(
@@ -174,10 +186,12 @@ test("an expense added from the list of Plans opens its Plan", async ({ page }) 
   );
 });
 
-test("the skip link jumps past the navigation to the content", async ({ page }) => {
+test("the skip link jumps past the navigation to the content", async ({ page, browserName }) => {
   await page.goto("/planes");
-  await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Saltar al contenido" });
+  // Safari leaves links out of the Tab order unless the person turns them on in its settings.
+  if (browserName === "webkit") await skip.focus();
+  else await page.keyboard.press("Tab");
   await expect(skip).toBeFocused();
 
   await page.keyboard.press("Enter");
