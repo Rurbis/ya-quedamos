@@ -14,7 +14,7 @@
   - Verificar: `npm test` (contraste y resolución del tema), `npm run build`, revisión en el navegador en claro y oscuro.
   - Archivos: `src/styles/tokens.css`, `src/app/globals.css`, `src/app/layout.tsx`, `src/lib/theme/*`, `src/styles/tokens.test.ts`.
   - Depende de: 1. Tamaño: M.
-- [ ] **Tarea 3: `formatMoney` con TDD**
+- [x] **Tarea 3: `formatMoney` con TDD**
   - Aceptación: da formato a centavos con `Intl.NumberFormat("es-MX")`; probada con cero, negativos, millones y tres monedas.
   - Verificar: `npm run test:coverage` (cobertura de `src/lib/money` ≥ 95 %).
   - Archivos: `src/lib/money/format-money.ts`, `src/lib/money/format-money.test.ts`.
