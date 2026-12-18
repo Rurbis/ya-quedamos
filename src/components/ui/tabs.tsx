@@ -1,6 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cx } from "@/lib/cx";
 
 export type TabItem = { id: string; label: ReactNode; content: ReactNode };
@@ -18,7 +25,8 @@ type TabsProps = {
 
 /**
  * WAI-ARIA tabs with automatic activation: arrow keys move and select, Home and End jump to the ends,
- * and only the selected tab is in the Tab order.
+ * and only the selected tab is in the Tab order. They sit in a pill with a thumb that slides to the
+ * selected one; when they do not fit, the pill scrolls sideways.
  * https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
  */
 export function Tabs({ label, tabs, defaultTab, value, onValueChange, className }: TabsProps) {
@@ -55,40 +63,50 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
 
   return (
     <div className={className}>
-      <div
-        role="tablist"
-        aria-label={label}
-        onKeyDown={onKeyDown}
-        className="flex [scrollbar-width:none] overflow-x-auto border-b border-line"
-      >
-        {tabs.map((tab) => {
-          const isSelected = tab.id === selected;
-          return (
-            <button
-              key={tab.id}
-              ref={(node) => {
-                if (node) buttons.current.set(tab.id, node);
-                else buttons.current.delete(tab.id);
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${tab.id}`}
-              aria-selected={isSelected}
-              aria-controls={`${baseId}-panel-${tab.id}`}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => setSelected(tab.id)}
-              className={cx(
-                "relative min-h-11 flex-1 px-3 text-label whitespace-nowrap transition-colors duration-120 ease-out",
-                "after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-full after:transition-colors",
-                isSelected
-                  ? "text-ink after:bg-brand"
-                  : "text-ink-muted after:bg-transparent hover:text-ink",
-              )}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="[scrollbar-width:none] overflow-x-auto rounded-full">
+        <div
+          role="tablist"
+          aria-label={label}
+          onKeyDown={onKeyDown}
+          className="yq-slide w-full min-w-max auto-cols-fr"
+          style={
+            {
+              "--count": tabs.length,
+              "--at": tabs.findIndex((tab) => tab.id === selected),
+            } as CSSProperties
+          }
+        >
+          {tabs.map((tab) => {
+            const isSelected = tab.id === selected;
+            return (
+              <button
+                key={tab.id}
+                ref={(node) => {
+                  if (node) buttons.current.set(tab.id, node);
+                  else buttons.current.delete(tab.id);
+                }}
+                type="button"
+                role="tab"
+                id={`${baseId}-tab-${tab.id}`}
+                aria-selected={isSelected}
+                aria-controls={`${baseId}-panel-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={(event) => {
+                  setSelected(tab.id);
+                  event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}
+                className={cx(
+                  "relative min-h-11 rounded-full px-4 text-label whitespace-nowrap transition-colors duration-200 ease-out focus-visible:-outline-offset-3",
+                  isSelected
+                    ? "text-on-brand focus-visible:outline-on-brand"
+                    : "text-ink-muted hover:text-ink",
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {tabs.map((tab) => (
         <div
@@ -98,7 +116,7 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
           aria-labelledby={`${baseId}-tab-${tab.id}`}
           hidden={tab.id !== selected}
           tabIndex={0}
-          className="rounded-sm"
+          className="mt-3.5 rounded-lg"
         >
           {tab.content}
         </div>

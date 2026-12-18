@@ -1,4 +1,3 @@
-import { LayoutList } from "lucide-react";
 import type { Metadata } from "next";
 import { TopBar } from "@/components/shell/top-bar";
 import { EmptyState } from "@/components/ui/screen-states";
@@ -10,11 +9,13 @@ export default function PlansPage() {
   return (
     <>
       <TopBar title="Planes" />
-      <EmptyState
-        icon={<LayoutList />}
-        title="Todavía no tienes Planes"
-        description="Muy pronto podrás crear un Plan para un viaje, la casa o una salida, e invitar a tus amigos."
-      />
+      <div className="px-4 pt-4">
+        <EmptyState
+          ticket="calm"
+          title="Todavía no tienes Planes"
+          description="Muy pronto podrás crear un Plan para un viaje, la casa o una salida, e invitar a tus amigos."
+        />
+      </div>
     </>
   );
 }

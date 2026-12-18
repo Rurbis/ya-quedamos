@@ -2,7 +2,6 @@
 
 import { X } from "lucide-react";
 import {
-  useEffect,
   useId,
   useRef,
   type MouseEvent,
@@ -11,45 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { Button, IconButton } from "@/components/ui/button";
-import { cx } from "@/lib/cx";
-
-type LayerState = { open: boolean; onOpenChange: (open: boolean) => void };
-
-/**
- * Keeps a native <dialog> in step with `open`: showModal() gives the focus trap, Escape and an inert
- * page. Focus goes back to whatever opened it when it closes.
- */
-function useModalDialog({ open, onOpenChange }: LayerState): RefObject<HTMLDialogElement | null> {
-  const ref = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      opener.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      dialog.style.translate = "";
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    // Fires for Escape, the close button and dialog.close(): one place to report it and restore focus.
-    function onClose() {
-      opener.current?.focus();
-      onOpenChange(false);
-    }
-    dialog.addEventListener("close", onClose);
-    return () => dialog.removeEventListener("close", onClose);
-  }, [onOpenChange]);
-
-  return ref;
-}
+import { useModalDialog, type LayerState } from "@/components/ui/use-modal-dialog";
 
 /** A click that lands on the <dialog> itself (not its content) is a click on the backdrop. */
 function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
@@ -120,11 +81,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
         <div {...drag} className="touch-none select-none">
           <div
             aria-hidden
-            className="mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong md:hidden"
+            className="mx-auto mt-2 h-1 w-11 rounded-full bg-line-strong opacity-55 md:hidden"
           />
-          <header className="flex items-start gap-2 py-2 pr-2 pl-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">
-              <h2 id={titleId} className="text-heading text-ink">
+          <header className="flex items-start gap-2 pt-2 pr-2 pb-2.5 pl-5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-3">
+              <h2 id={titleId} className="text-title text-ink">
                 {title}
               </h2>
               {description ? (
@@ -140,11 +101,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
             />
           </header>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-5 [--chip-bleed:1.25rem]">
+          {children}
+        </div>
         {footer ? (
-          <div className="border-t border-line px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {footer}
-          </div>
+          <div className="px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{footer}</div>
         ) : null}
       </div>
     </dialog>
@@ -186,14 +147,14 @@ export function ConfirmDialog({
       aria-describedby={descriptionId}
       className="yq-layer mx-4 w-[calc(100%-2rem)] p-0 sm:mx-auto"
     >
-      <div className="flex flex-col gap-2 p-5">
-        <h2 id={titleId} className="text-heading text-ink">
+      <div className="flex flex-col gap-2 p-6">
+        <h2 id={titleId} className="text-title text-ink">
           {title}
         </h2>
         <p id={descriptionId} className="text-body text-ink-muted">
           {description}
         </p>
-        <div className={cx("mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end")}>
+        <div className="mt-4 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <Button variant="secondary" autoFocus onClick={() => ref.current?.close()}>
             {cancelLabel}
           </Button>

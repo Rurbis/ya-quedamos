@@ -1,55 +1,141 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { skipEntrance } from "./entrance";
 
 const animationNames = (locator: Locator) =>
   locator.evaluate((node) => getComputedStyle(node).animationName);
 
-test("settling a Plan shows ¡Ya quedaron! with sparks around the check", async ({ page }) => {
-  await page.goto("/diseno/plan");
-  await page.getByRole("button", { name: "Registrar pago" }).click();
+const entrance = (page: Page) => page.locator(".yq-splash");
 
-  await expect(page.getByText("¡Ya quedaron!")).toBeVisible();
-  const sparks = page.locator(".yq-spark");
-  await expect(sparks).toHaveCount(10);
-  await expect(sparks.first()).toHaveCSS("display", "block");
-  expect(await animationNames(sparks.first())).toContain("yq-spark-fly");
+/** Confirms Luis's payment and registers Sofía's: nobody owes anything after that. */
+async function settlePlan(page: Page) {
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await page.getByRole("button", { name: "Registrar pago" }).click();
+  const sheet = page.getByRole("dialog", { name: "¿Quién te pagó?" });
+  await sheet.getByRole("button", { name: "Sofía Ruiz" }).click();
+  await expect(sheet).toBeHidden();
+}
+
+test.describe("the entrance", () => {
+  test("plays once per visit, then leaves the app in the open", async ({ page }) => {
+    await page.goto("/diseno/planes");
+    await expect(entrance(page)).toBeVisible();
+    await expect(entrance(page)).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "Tus Planes" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-yq-opened");
+    await expect(entrance(page)).toBeHidden();
+  });
+
+  test("a tap skips it", async ({ page }) => {
+    await page.goto("/planes");
+    await entrance(page).click();
+    await expect(page.locator("html")).toHaveAttribute("data-yq-opened");
+    await expect(entrance(page)).toBeHidden();
+  });
+
+  test("leaves on its own when JavaScript never arrives", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/planes");
+    await expect(entrance(page)).toBeHidden({ timeout: 8000 });
+    await context.close();
+  });
 });
 
-test("confirming a payment pops its new state in", async ({ page }) => {
-  await page.goto("/diseno/plan");
-  await page.getByRole("button", { name: "Confirmar" }).click();
+test.describe("inside the app", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipEntrance(page);
+  });
 
-  const badge = page.getByText("Confirmado", { exact: true });
-  await expect(badge).toBeVisible();
-  expect(await animationNames(badge)).toBe("yq-grow-in");
+  test("the last payment fills the screen with ¡Ya quedaron!", async ({ page }) => {
+    await page.goto("/diseno/plan");
+    await settlePlan(page);
+
+    const party = page.getByRole("dialog", { name: "¡Ya quedaron!" });
+    await expect(party).toBeVisible();
+    await expect(party).toContainText("4 gastos, $5,460.00 entre 6 amigos");
+    await expect(party.getByRole("button", { name: "Listo" })).toBeFocused();
+    await expect(page.locator(".yq-confetti")).toHaveCount(36);
+    expect(await party.boundingBox()).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
+
+    await page.keyboard.press("Escape");
+    await expect(party).toBeHidden();
+    await expect(page.getByRole("button", { name: "Empezar de nuevo" })).toBeFocused();
+    await expect(page.getByRole("region", { name: "Saldo del Plan" })).toContainText(
+      "Todos están a mano",
+    );
+  });
+
+  test("confirming a payment pops its new state in", async ({ page }) => {
+    await page.goto("/diseno/plan");
+    await page.getByRole("button", { name: "Confirmar" }).click();
+
+    const badge = page.getByText("Confirmado", { exact: true });
+    await expect(badge).toBeVisible();
+    expect(await animationNames(badge)).toBe("yq-pop-in");
+    await expect(page.getByRole("region", { name: "Te deben" })).toContainText("Falta 1 pago");
+  });
+
+  test("the ticket travels from the card to the Plan", async ({ page }) => {
+    await page.goto("/diseno/planes");
+    const travels = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const start = performance.now();
+          const look = () => {
+            const seen = document
+              .getAnimations()
+              .some(
+                ({ effect }) =>
+                  effect instanceof KeyframeEffect &&
+                  effect.pseudoElement?.includes("plan-ticket-playa"),
+              );
+            if (seen || performance.now() - start > 8000) resolve(seen);
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+    await page.getByRole("link", { name: /Viaje a la playa/ }).click();
+
+    expect(await travels).toBe(true);
+    await expect(page).toHaveURL(/\/diseno\/plan$/);
+  });
 });
 
 test.describe("with reduced motion", () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
+  test("there is no entrance and amounts change without rolling", async ({ page }) => {
+    await page.goto("/diseno/planes");
+    await expect(entrance(page)).toBeHidden();
+    await expect(page.locator(".yq-roll-strip").first()).toHaveCSS("transition-duration", "0s");
+  });
+
+  test("the celebration only fades: no confetti, nothing jumps", async ({ page }) => {
     await page.goto("/diseno/plan");
+    await settlePlan(page);
+
+    await expect(page.getByRole("dialog", { name: "¡Ya quedaron!" })).toBeVisible();
+    await expect(page.locator(".yq-confetti").first()).toHaveCSS("display", "none");
+    for (const part of [".yq-party-ticket", ".yq-party-text", ".yq-party-action"]) {
+      expect(await animationNames(page.locator(part)), part).toBe("yq-fade-in");
+    }
   });
 
-  test("the celebration only fades: no sparks, nothing grows", async ({ page }) => {
-    await page.getByRole("button", { name: "Registrar pago" }).click();
-
-    await expect(page.getByText("¡Ya quedaron!")).toBeVisible();
-    await expect(page.locator(".yq-spark").first()).toHaveCSS("display", "none");
-    expect(await animationNames(page.locator(".yq-celebrate-badge"))).toBe("yq-fade-in");
-    expect(await animationNames(page.getByText("¡Ya quedaron!"))).toBe("yq-fade-in");
-  });
-
-  test("a new row fades in without sliding", async ({ page }) => {
-    await page.getByRole("button", { name: "Agregar", exact: true }).click();
-    await page.getByRole("button", { name: "Agregar gasto" }).click();
-
-    const names = await animationNames(page.locator("li.yq-enter"));
-    expect(names).toContain("yq-fade-in");
-    expect(names).not.toContain("yq-drop-in");
-  });
-
-  test("a confirmed state fades in without growing", async ({ page }) => {
+  test("a new row and a confirmed state fade in without moving", async ({ page }) => {
+    await page.goto("/diseno/plan");
     await page.getByRole("button", { name: "Confirmar" }).click();
-
     expect(await animationNames(page.getByText("Confirmado", { exact: true }))).toBe("yq-fade-in");
+
+    await page.getByRole("button", { name: "Agregar gasto" }).click();
+    await page.getByRole("textbox", { name: "Monto del gasto (MXN)" }).fill("90");
+    await page.getByRole("button", { name: "Guardar gasto" }).click();
+    const row = page.locator("li.yq-enter");
+    expect(await animationNames(row)).toBe("yq-fade-in");
+    expect(await animationNames(row.locator(".yq-enter-icon"))).toBe("none");
   });
 });

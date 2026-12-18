@@ -39,7 +39,7 @@ export function StatusBadge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-caption whitespace-nowrap [&_svg]:size-3.5",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-micro font-semibold whitespace-nowrap [&_svg]:size-3.5",
         animate && "yq-pop-in",
         className,
       )}

@@ -18,8 +18,9 @@ type FieldText = {
 };
 
 const CONTROL =
-  "w-full rounded-md border border-line-strong bg-surface px-3.5 text-body text-ink " +
-  "placeholder:text-ink-muted transition-colors duration-120 ease-out " +
+  "w-full rounded-md border-[1.5px] border-line-strong bg-surface px-4 text-body text-ink " +
+  "placeholder:text-ink-muted transition-colors duration-120 ease-out focus:border-brand-ink " +
+  "focus-visible:outline-offset-0 " +
   "aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 
 function useFieldIds(id: string | undefined) {
@@ -79,7 +80,7 @@ export function TextField({ id, label, help, error, className, ...props }: TextF
         id={ids.controlId}
         aria-describedby={describedBy(ids, { label, help, error })}
         aria-invalid={error ? true : undefined}
-        className={cx(CONTROL, "h-12")}
+        className={cx(CONTROL, "h-13.5")}
       />
     </FieldShell>
   );
@@ -120,7 +121,7 @@ export function MoneyField({
       <div className="relative">
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-body text-ink-muted"
+          className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-body text-ink-muted"
         >
           {symbol}
         </span>
@@ -133,10 +134,70 @@ export function MoneyField({
           inputMode="decimal"
           aria-describedby={describedBy(ids, { label, help, error })}
           aria-invalid={error ? true : undefined}
-          className={cx(CONTROL, "h-12 tabular-nums", symbol.length > 1 ? "pl-14" : "pl-8")}
+          className={cx(CONTROL, "h-13.5 tabular-nums", symbol.length > 1 ? "pl-15" : "pl-8")}
         />
       </div>
     </FieldShell>
+  );
+}
+
+type AmountEntryProps = Omit<ComponentProps<"input">, "id" | "type" | "inputMode"> & {
+  id?: string;
+  /** Spoken label: the size of the field already says what it is. */
+  label: string;
+  currency: string;
+  /** Line under the amount, e.g. what each person pays. Read aloud as it changes. */
+  help?: ReactNode;
+  error?: ReactNode;
+};
+
+/** The huge amount of a new expense: no box, just the figure and a line under it. */
+export function AmountEntry({
+  id,
+  label,
+  currency,
+  help,
+  error,
+  className,
+  ...props
+}: AmountEntryProps) {
+  const ids = useFieldIds(id);
+  return (
+    <div className={className}>
+      <label htmlFor={ids.controlId} className="sr-only">
+        {label} ({currency})
+      </label>
+      <div className="flex items-center border-b-2 border-line-strong pb-1 text-[3.75rem] leading-[1.15] font-bold tracking-[-0.04em] text-brand-ink transition-colors duration-200 focus-within:border-brand-ink">
+        <span aria-hidden>{currencySymbol(currency)}</span>
+        <input
+          autoComplete="off"
+          enterKeyHint="done"
+          placeholder="0"
+          {...props}
+          id={ids.controlId}
+          type="text"
+          inputMode="decimal"
+          aria-describedby={describedBy(ids, { label, help, error })}
+          aria-invalid={error ? true : undefined}
+          className="w-full min-w-0 bg-transparent tabular-nums outline-none placeholder:text-brand-ink placeholder:opacity-55"
+        />
+      </div>
+      {help ? (
+        <p
+          id={ids.helpId}
+          aria-live="polite"
+          className="mt-2.5 min-h-6 text-body text-ink-muted tabular-nums"
+        >
+          {help}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={ids.errorId} className="mt-2.5 flex items-start gap-1.5 text-body-sm text-danger">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -187,13 +248,13 @@ export function SelectField({
           id={ids.controlId}
           aria-describedby={describedBy(ids, { label, help, error })}
           aria-invalid={error ? true : undefined}
-          className={cx(CONTROL, "h-12 appearance-none pr-11")}
+          className={cx(CONTROL, "h-13.5 appearance-none pr-11")}
         >
           {children}
         </select>
         <ChevronDown
           aria-hidden
-          className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink-muted"
         />
       </div>
     </FieldShell>
@@ -202,7 +263,7 @@ export function SelectField({
 
 type CheckboxProps = Omit<ComponentProps<"input">, "type"> & { label: ReactNode };
 
-/** The whole row is the touch target, so it stays at 44 px even though the box is 20 px. */
+/** The whole row is the touch target, so it stays at 44 px even though the box is 22 px. */
 export function Checkbox({ label, className, ...props }: CheckboxProps) {
   return (
     <label
@@ -211,7 +272,7 @@ export function Checkbox({ label, className, ...props }: CheckboxProps) {
         className,
       )}
     >
-      <input type="checkbox" {...props} className="size-5 shrink-0 cursor-pointer accent-brand" />
+      <input type="checkbox" {...props} className="size-5.5 shrink-0 cursor-pointer accent-brand" />
       <span>{label}</span>
     </label>
   );

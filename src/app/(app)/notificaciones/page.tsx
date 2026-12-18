@@ -10,11 +10,13 @@ export default function NotificationsPage() {
   return (
     <>
       <TopBar title="Avisos" />
-      <EmptyState
-        icon={<Bell />}
-        title="No tienes avisos"
-        description="Aquí verás cuando alguien agregue un gasto o registre que te pagó."
-      />
+      <div className="px-4 pt-4">
+        <EmptyState
+          icon={<Bell />}
+          title="No tienes avisos"
+          description="Aquí verás cuando alguien agregue un gasto o registre que te pagó."
+        />
+      </div>
     </>
   );
 }

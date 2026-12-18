@@ -1,11 +1,15 @@
 "use client";
 
-import { Check, Plus, RotateCw, Trash2 } from "lucide-react";
+import { Check, HandCoins, PartyPopper, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { Splash } from "@/components/brand/splash";
+import { SummaryCard } from "@/components/plan/summary-card";
+import { RollingAmount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { Celebration } from "@/components/ui/celebration";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
-import { MoneyField, SelectField, TextField } from "@/components/ui/field";
+import { AmountEntry, MoneyField, SelectField, TextField } from "@/components/ui/field";
+import { Pill } from "@/components/ui/pill";
 import { ErrorState } from "@/components/ui/screen-states";
 import { toast } from "@/components/ui/toaster";
 import { formatMoney } from "@/lib/money/format-money";
@@ -112,8 +116,13 @@ export function SheetDemo() {
         }
       >
         <div className="flex flex-col gap-4">
+          <AmountEntry
+            data-autofocus
+            label="Monto del gasto"
+            currency="MXN"
+            help="Pagaste tú, entre los 6"
+          />
           <TextField label="Descripción" placeholder="Tacos al pastor" />
-          <MoneyField label="Monto" currency="MXN" placeholder="0.00" />
           <SelectField label="Pagó" defaultValue="me">
             <option value="me">Tú</option>
             <option value="ana">Ana García</option>
@@ -183,17 +192,62 @@ export function ToastDemo() {
   );
 }
 
-/** Replays "¡Ya quedaron!": a new key mounts the celebration again, so its animation runs again. */
-export function CelebrationDemo() {
-  const [round, setRound] = useState(0);
+const ROLLING = [125_000, 77_000, 1_234_567, 0] as const;
+
+/** Each press changes the amount, so the digits roll to their new place. */
+export function RollingAmountDemo() {
+  const [index, setIndex] = useState(0);
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div aria-live="polite" className="w-full">
-        <Celebration key={round} />
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="@container flex min-w-60 flex-1 flex-col gap-1">
+        <span className="text-body-sm text-ink-muted">Te deben</span>
+        <RollingAmount amountMinor={ROLLING[index] ?? 0} currency="MXN" />
       </div>
-      <Button variant="secondary" onClick={() => setRound((current) => current + 1)}>
-        Ver otra vez
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => setIndex((current) => (current + 1) % ROLLING.length)}
+      >
+        Cambiar monto
       </Button>
     </div>
+  );
+}
+
+/** The main card, and the app's entrance that shrinks into it. */
+export function EntranceDemo() {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <>
+      <SummaryCard
+        amountMinor={125_000}
+        currency="MXN"
+        note={
+          <Pill tone="onBrand" icon={<HandCoins />}>
+            Debes {formatMoney(64_000, "MXN")} en Depa
+          </Pill>
+        }
+      />
+      <Button variant="secondary" icon={<Play aria-hidden />} onClick={() => setPlaying(true)}>
+        Ver la entrada
+      </Button>
+      {playing ? <Splash onDone={() => setPlaying(false)} /> : null}
+    </>
+  );
+}
+
+export function CelebrationDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button icon={<PartyPopper aria-hidden />} onClick={() => setOpen(true)}>
+        Ver ¡Ya quedaron!
+      </Button>
+      <Celebration
+        open={open}
+        onOpenChange={setOpen}
+        description="4 gastos, $5,460.00 entre 6 amigos. Nadie le debe nada a nadie."
+      />
+    </>
   );
 }

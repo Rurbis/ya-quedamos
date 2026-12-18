@@ -8,20 +8,27 @@ import { cx } from "@/lib/cx";
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-on-brand hover:bg-brand-ink",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-brand-tint",
+  primary: "bg-brand text-on-brand hover:bg-brand-hover",
+  secondary:
+    "bg-surface-raised text-ink inset-ring-[1.5px] inset-ring-line-strong hover:bg-brand-tint",
   quiet: "text-brand-ink hover:bg-brand-tint",
   danger: "bg-danger text-on-danger hover:bg-danger/90",
 };
 
-// 44 px minimum height (min-h-11) is the touch target from DESIGN.md → Components.
+// The small size is still 44 px tall, the touch target from DESIGN.md → Components.
+const SIZES = {
+  md: "min-h-13 rounded-md px-5 text-body font-semibold",
+  sm: "min-h-11 rounded-full px-4 text-label",
+} as const;
+
 const BASE =
-  "relative inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-md text-label " +
-  "transition-[background-color,color,transform] duration-120 ease-out active:scale-98 motion-reduce:active:scale-100 " +
-  "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0";
+  "yq-press relative inline-flex select-none items-center justify-center " +
+  "disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-5.5 [&_svg]:shrink-0";
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: ButtonVariant;
+  /** "sm" is a 44 px pill for actions inside a card or a notice. */
+  size?: keyof typeof SIZES;
   /** Keeps the button's width, shows a spinner and ignores presses until the work ends. */
   loading?: boolean;
   /** Leading icon, e.g. <Plus aria-hidden />. */
@@ -32,6 +39,7 @@ type ButtonProps = ComponentProps<"button"> & {
 
 export function Button({
   variant = "primary",
+  size = "md",
   loading = false,
   icon,
   block = false,
@@ -56,7 +64,7 @@ export function Button({
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}
       onClick={handleClick}
-      className={cx(BASE, "px-4", VARIANTS[variant], block && "w-full", className)}
+      className={cx(BASE, SIZES[size], VARIANTS[variant], block && "w-full", className)}
       {...props}
     >
       <span className={cx("inline-flex items-center gap-2", loading && "opacity-0")}>
@@ -89,8 +97,8 @@ export function IconButton({
       aria-label={label}
       className={cx(
         BASE,
-        "size-11",
-        variant === "plain" ? "text-ink hover:bg-brand-tint" : VARIANTS[variant],
+        "size-12 rounded-full",
+        variant === "plain" ? "text-brand-ink hover:bg-brand-tint" : VARIANTS[variant],
         className,
       )}
       {...props}
@@ -111,7 +119,7 @@ export function IconLink({ label, icon, className, ...props }: IconLinkProps) {
   return (
     <Link
       aria-label={label}
-      className={cx(BASE, "size-11 text-ink hover:bg-brand-tint", className)}
+      className={cx(BASE, "size-12 rounded-full text-brand-ink hover:bg-brand-tint", className)}
       {...props}
     >
       {icon}

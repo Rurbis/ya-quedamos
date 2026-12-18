@@ -9,20 +9,15 @@ export default function SettingsPage() {
   return (
     <>
       <TopBar title="Ajustes" />
-      <div className="flex flex-col gap-3 px-4 pt-4">
-        <section
-          aria-labelledby="apariencia-title"
-          className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-card"
-        >
-          <h2 id="apariencia-title" className="text-heading text-ink">
-            Apariencia
-          </h2>
-          <p className="text-body-sm text-ink-muted">
-            Automático sigue el tema de tu celular o computadora.
-          </p>
-          <ThemeSwitcher />
-        </section>
-      </div>
+      <section aria-labelledby="apariencia-title" className="flex flex-col gap-1 px-4 pt-5">
+        <h2 id="apariencia-title" className="text-title text-ink">
+          Apariencia
+        </h2>
+        <p className="mb-3 text-body-sm text-ink-muted">
+          Automático sigue el tema de tu celular o computadora.
+        </p>
+        <ThemeSwitcher />
+      </section>
     </>
   );
 }

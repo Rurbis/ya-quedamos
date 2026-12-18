@@ -77,12 +77,16 @@ function color(theme: Tokens, name: string): string {
 }
 
 const TEXT = ["ink", "ink-muted", "brand-ink", "positive", "negative", "danger", "warning"];
-const BACKGROUNDS = ["canvas", "surface", "surface-raised", "brand-tint"];
+const BACKGROUNDS = ["canvas", "surface", "surface-raised", "panel", "brand-tint"];
 const SURFACES = ["canvas", "surface", "surface-raised"];
 
 const textPairs: [string, string][] = [
   ...TEXT.flatMap((fg) => BACKGROUNDS.map((bg): [string, string] => [fg, bg])),
   ["on-brand", "brand"],
+  ["on-brand", "brand-hover"],
+  // The brand's own world: notices and the celebration look the same in both themes.
+  ["on-brand", "deep"],
+  ["deep", "cream"],
   ["on-danger", "danger"],
   ["on-member", "member-orange"],
   ["on-member", "member-green"],
@@ -100,7 +104,7 @@ const uiPairs: [string, string][] = ["line-strong", "brand"].flatMap((fg) =>
 describe("contrast math", () => {
   it("matches the WCAG reference values", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
-    expect(contrast("#4c4fd6", "#4c4fd6")).toBe(1);
+    expect(contrast("#6f1ed7", "#6f1ed7")).toBe(1);
     expect(contrast("#767676", "#ffffff")).toBeCloseTo(4.54, 2);
   });
 });

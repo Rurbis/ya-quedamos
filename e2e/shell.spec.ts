@@ -1,18 +1,23 @@
 import { expect, test } from "@playwright/test";
+import { skipEntrance } from "./entrance";
+
+test.beforeEach(async ({ page }) => {
+  await skipEntrance(page);
+});
 
 test.describe("on a 360 px phone", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  test("the main navigation is a bottom bar that marks the current section", async ({ page }) => {
+  test("the main navigation floats over the content and marks the current section", async ({
+    page,
+  }) => {
     await page.goto("/planes");
     const nav = page.getByRole("navigation", { name: "Principal" });
 
     await expect(nav.getByRole("link")).toHaveText(["Planes", "Avisos", "Ajustes"]);
     await expect(nav.getByRole("link", { name: "Planes" })).toHaveAttribute("aria-current", "page");
-    const box = await nav.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box?.width).toBe(360);
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(740, 0);
+    // 16 px from each side and from the bottom edge.
+    expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 328, y: 740 - 16 - 62 });
 
     await nav.getByRole("link", { name: "Avisos" }).click();
     await expect(page).toHaveURL(/\/notificaciones$/);
@@ -22,7 +27,15 @@ test.describe("on a 360 px phone", () => {
   });
 
   test("no screen scrolls sideways", async ({ page }) => {
-    for (const path of ["/planes", "/notificaciones", "/ajustes", "/diseno/plan"]) {
+    for (const path of [
+      "/",
+      "/planes",
+      "/notificaciones",
+      "/ajustes",
+      "/diseno",
+      "/diseno/planes",
+      "/diseno/plan",
+    ]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -31,13 +44,14 @@ test.describe("on a 360 px phone", () => {
     }
   });
 
-  test("the + button floats above the bottom bar and opens its two actions", async ({ page }) => {
-    await page.goto("/diseno/plan");
+  test("the + button sits next to the bar and opens its two actions", async ({ page }) => {
+    await page.goto("/diseno/planes");
     const add = page.getByRole("button", { name: "Agregar", exact: true });
     const nav = page.getByRole("navigation", { name: "Principal" });
     const addBox = await add.boundingBox();
     const navBox = await nav.boundingBox();
-    expect((addBox?.y ?? 0) + (addBox?.height ?? 0)).toBeLessThanOrEqual(navBox?.y ?? 0);
+    expect(addBox?.x).toBeGreaterThanOrEqual((navBox?.x ?? 0) + (navBox?.width ?? 0) + 8);
+    expect(addBox?.y).toBeCloseTo(navBox?.y ?? 0, 0);
 
     await add.click();
     await expect(add).toHaveAttribute("aria-expanded", "true");
@@ -47,6 +61,23 @@ test.describe("on a 360 px phone", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Agregar gasto" })).toBeHidden();
     await expect(add).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("inside a Plan its actions take the place of the bar", async ({ page }) => {
+    await page.goto("/diseno/plan");
+    await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
+
+    const dock = page.getByRole("group", { name: "Acciones del Plan" });
+    const box = await dock.boundingBox();
+    expect(box).toMatchObject({ x: 0, width: 360 });
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(740, 0);
+    await expect(dock.getByRole("button")).toHaveText(["Agregar gasto", "Registrar pago"]);
+
+    // The end of the list scrolls clear of the dock.
+    const last = page.getByText("Cabaña, una noche");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const lastBox = await last.boundingBox();
+    expect((lastBox?.y ?? 0) + (lastBox?.height ?? 0)).toBeLessThan(box?.y ?? 0);
   });
 
   test("the theme options fit with room to spare", async ({ page }) => {
@@ -80,9 +111,9 @@ test.describe("on a wide screen", () => {
   test("the navigation becomes an 88 px side rail and the content is centered", async ({
     page,
   }) => {
-    await page.goto("/diseno/plan");
-    const nav = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
-    expect(nav).toMatchObject({ x: 0, y: 0, width: 88, height: 800 });
+    await page.goto("/diseno/planes");
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    expect(await nav.boundingBox()).toMatchObject({ x: 0, y: 0, width: 88, height: 800 });
 
     const add = await page.getByRole("button", { name: "Agregar", exact: true }).boundingBox();
     expect((add?.x ?? 0) + (add?.width ?? 0)).toBeLessThanOrEqual(88);
@@ -91,21 +122,56 @@ test.describe("on a wide screen", () => {
     expect(column?.width).toBe(640);
     const room = 1280 - 88 - 640;
     expect(Math.abs((column?.x ?? 0) - 88 - room / 2)).toBeLessThanOrEqual(10);
+
+    // The rail stays inside a Plan too: there is room for both.
+    await page.goto("/diseno/plan");
+    await expect(nav).toBeVisible();
+    await expect(page.getByRole("group", { name: "Acciones del Plan" })).toBeVisible();
   });
 });
 
-test("adding an expense closes the menu, returns focus and highlights the new row", async ({
+test("an expense changes the balance, shows up in the list and returns the focus", async ({
   page,
 }) => {
   await page.goto("/diseno/plan");
-  const add = page.getByRole("button", { name: "Agregar", exact: true });
-  await add.click();
-  await page.getByRole("button", { name: "Agregar gasto" }).click();
+  const opener = page.getByRole("button", { name: "Agregar gasto" });
+  await opener.click();
 
-  await expect(page.getByRole("button", { name: "Agregar gasto" })).toBeHidden();
-  await expect(add).toBeFocused();
+  const sheet = page.getByRole("dialog", { name: "Nuevo gasto" });
+  const amount = sheet.getByRole("textbox", { name: "Monto del gasto (MXN)" });
+  await expect(amount).toBeFocused();
+
+  // Saving without an amount explains what is missing instead of doing nothing.
+  await sheet.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(sheet.getByText("Escribe cuánto fue, por ejemplo 150.50")).toBeVisible();
+  await expect(amount).toBeFocused();
+
+  await amount.fill("180");
+  await expect(sheet.getByText("Pagaste tú, cada quien pone $30.00")).toBeVisible();
+  await sheet.getByRole("textbox", { name: "¿En qué se fue?" }).fill("Café de la mañana");
+  await sheet.getByRole("button", { name: "Guardar gasto" }).click();
+
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
   await expect(page.locator("li.yq-enter")).toContainText("Café de la mañana");
   await expect(page.getByText("Gasto guardado")).toBeVisible();
+  // Five friends owe you 30 more each: 1,250 + 150.
+  await expect(page.getByRole("region", { name: "Te deben" })).toContainText("$1,400.00");
+});
+
+test("an expense added from the list of Plans opens its Plan", async ({ page }) => {
+  await page.goto("/diseno/planes");
+  await page.getByRole("button", { name: "Agregar", exact: true }).click();
+  await page.getByRole("button", { name: "Agregar gasto" }).click();
+  const sheet = page.getByRole("dialog", { name: "Nuevo gasto" });
+  await sheet.getByRole("textbox", { name: "Monto del gasto (MXN)" }).fill("60.5");
+  await sheet.getByText("Transporte").click();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/diseno\/plan$/);
+  await expect(page.getByRole("listitem").filter({ hasText: "Pagaste tú, $60.50" })).toContainText(
+    "Transporte",
+  );
 });
 
 test("the skip link jumps past the navigation to the content", async ({ page }) => {

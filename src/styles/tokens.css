@@ -12,24 +12,35 @@
 :root {
   color-scheme: light;
 
-  --yq-canvas: #fafaf8;
-  --yq-surface: #ffffff;
-  --yq-surface-raised: #ffffff;
-  --yq-ink: #1c1f2e;
-  --yq-ink-muted: #5d6175;
-  --yq-line: #e4e4ea;
-  --yq-line-strong: #8a8ea3;
-  --yq-brand: #4c4fd6;
-  --yq-brand-ink: #3f42c4;
-  --yq-on-brand: #ffffff;
-  --yq-brand-tint: #ecedfd;
+  --yq-canvas: #ece1f5;
+  --yq-surface: #fffaf2;
+  --yq-surface-raised: #fffdf9;
+  --yq-panel: #e6ddd1;
+  --yq-ink: #211333;
+  --yq-ink-muted: #64567a;
+  --yq-line: #e8dce6;
+  --yq-line-strong: #86759c;
+  --yq-brand: #6f1ed7;
+  --yq-brand-hover: #5f17bd;
+  --yq-brand-ink: #5f17bd;
+  --yq-brand-tint: #ebdcfb;
   --yq-positive: #0a6f50;
-  --yq-negative: #b93d0b;
-  --yq-danger: #c92a2a;
+  --yq-negative: #b0390a;
+  --yq-danger: #b4232e;
   --yq-on-danger: #ffffff;
-  --yq-warning: #8f5b00;
+  --yq-warning: #7f5000;
+  --yq-ticket: #cdb0f4;
+  --yq-ticket-mid: #a47be0;
+  --yq-ticket-deep: #5e1aba;
 
-  /* Member colors are the same in both themes. */
+  /* The same in both themes: text on brand, the brand's own world and the member palette. */
+  --yq-on-brand: #ffffff;
+  --yq-ticket-ink: #2a0e55;
+  --yq-deep: #3e0f86;
+  --yq-magenta: #c24fd8;
+  --yq-orchid: #e58deb;
+  --yq-cream: #fff8ec;
+  --yq-gold: #f5b82e;
   --yq-member-orange: #c4470a;
   --yq-member-green: #087a56;
   --yq-member-pink: #c2255c;
@@ -37,59 +48,77 @@
   --yq-member-yellow: #f2b01e;
   --yq-member-purple: #9c36b5;
   --yq-on-member: #ffffff;
-  --yq-on-member-yellow: #1c1f2e;
+  --yq-on-member-yellow: #211333;
 
-  --yq-shadow-card: 0 1px 3px rgb(16 18 40 / 6%), 0 1px 2px rgb(16 18 40 / 4%);
-  --yq-shadow-raised: 0 8px 24px rgb(16 18 40 / 12%), 0 2px 6px rgb(16 18 40 / 8%);
+  /* How much white the category icons mix in, so member colors read on dark surfaces. */
+  --yq-icon-lift: 0%;
+
+  --yq-shadow-raised: 0 10px 24px -6px rgb(24 20 28 / 18%);
+  --yq-shadow-dock: 0 -12px 30px -14px rgb(24 20 28 / 18%);
+
+  /* The three places where the gradient lives (DESIGN.md → Colors), and the ticket pattern over it. */
+  --yq-hero: linear-gradient(118deg, #b04bd2 -6%, #6a1fc9 42%, #6f27ce 60%, #b94bd3 112%);
+  --yq-splash: linear-gradient(#7a22e2, #6119c4);
+  --yq-party: linear-gradient(165deg, #5e17be, #7c27df 50%, #c24fd8 115%);
+  --yq-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='translate(8 8) rotate(-8 11 13) scale(.44)'%3E%3Cpath d='M8 12Q8 6 14 6H36Q42 6 42 12V54l-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4L8 54Z'/%3E%3Cpath d='m17 27 6 6 11-12'/%3E%3C/g%3E%3Cg transform='translate(46 44) rotate(-8 11 13) scale(.44)'%3E%3Cpath d='M8 12Q8 6 14 6H36Q42 6 42 12V54l-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4L8 54Z'/%3E%3Cpath d='m17 27 6 6 11-12'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --yq-canvas: #0f1330;
-    --yq-surface: #191e42;
-    --yq-surface-raised: #20264f;
-    --yq-ink: #eef0fa;
-    --yq-ink-muted: #a9adcb;
-    --yq-line: #2b3160;
-    --yq-line-strong: #6b71a3;
-    --yq-brand: #8f93ff;
-    --yq-brand-ink: #aeb1ff;
-    --yq-on-brand: #0f1330;
-    --yq-brand-tint: #252b63;
+    --yq-canvas: #150a24;
+    --yq-surface: #241339;
+    --yq-surface-raised: #2e1b48;
+    --yq-panel: #37214f;
+    --yq-ink: #f7f0fb;
+    --yq-ink-muted: #bdabd3;
+    --yq-line: #402b5d;
+    --yq-line-strong: #8f78b3;
+    --yq-brand: #8a43f0;
+    --yq-brand-hover: #7a35db;
+    --yq-brand-ink: #cba6ff;
+    --yq-brand-tint: #3c2163;
     --yq-positive: #5fd9a8;
     --yq-negative: #ffa270;
     --yq-danger: #ff8a8a;
-    --yq-on-danger: #0f1330;
+    --yq-on-danger: #150a24;
     --yq-warning: #f5c04a;
+    --yq-ticket: #c4a2f2;
+    --yq-ticket-mid: #9a6edb;
+    --yq-ticket-deep: #7a35db;
 
-    /* No shadows in dark: depth comes from surface tone and borders. "none" would break Tailwind's shadow stack. */
-    --yq-shadow-card: 0 0 #0000;
+    --yq-icon-lift: 55%;
     --yq-shadow-raised: 0 0 #0000;
+    --yq-shadow-dock: 0 0 #0000;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --yq-canvas: #0f1330;
-  --yq-surface: #191e42;
-  --yq-surface-raised: #20264f;
-  --yq-ink: #eef0fa;
-  --yq-ink-muted: #a9adcb;
-  --yq-line: #2b3160;
-  --yq-line-strong: #6b71a3;
-  --yq-brand: #8f93ff;
-  --yq-brand-ink: #aeb1ff;
-  --yq-on-brand: #0f1330;
-  --yq-brand-tint: #252b63;
+  --yq-canvas: #150a24;
+  --yq-surface: #241339;
+  --yq-surface-raised: #2e1b48;
+  --yq-panel: #37214f;
+  --yq-ink: #f7f0fb;
+  --yq-ink-muted: #bdabd3;
+  --yq-line: #402b5d;
+  --yq-line-strong: #8f78b3;
+  --yq-brand: #8a43f0;
+  --yq-brand-hover: #7a35db;
+  --yq-brand-ink: #cba6ff;
+  --yq-brand-tint: #3c2163;
   --yq-positive: #5fd9a8;
   --yq-negative: #ffa270;
   --yq-danger: #ff8a8a;
-  --yq-on-danger: #0f1330;
+  --yq-on-danger: #150a24;
   --yq-warning: #f5c04a;
+  --yq-ticket: #c4a2f2;
+  --yq-ticket-mid: #9a6edb;
+  --yq-ticket-deep: #7a35db;
 
-  --yq-shadow-card: 0 0 #0000;
+  --yq-icon-lift: 55%;
   --yq-shadow-raised: 0 0 #0000;
+  --yq-shadow-dock: 0 0 #0000;
 }
