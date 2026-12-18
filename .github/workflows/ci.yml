@@ -51,6 +51,31 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: "false"
 
+  database:
+    name: Database rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Applies every migration from zero, so a broken one fails here.
+      - name: Start the database
+        run: npx supabase db start
+
+      - name: Test the access rules (pgTAP)
+        run: npx supabase test db
+
+      - name: Check that the generated types match the migrations
+        run: |
+          npm run db:types
+          git diff --exit-code src/lib/supabase/database.types.ts
+
   e2e:
     name: End-to-end smoke tests
     runs-on: ubuntu-latest

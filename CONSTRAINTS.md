@@ -27,6 +27,8 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Lógica de dinero | Cobertura ≥ 95 % en sentencias, ramas, funciones y líneas de `src/lib/money` | `npm run test:coverage` (umbral en `vitest.config.mts`) | CI |
 | Reglas del dinero | Las partes de una división siempre suman el total | pruebas de propiedades con fast-check en `npm test` | CI |
 | Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
+| Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
+| Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
 | Accesibilidad | 0 violaciones de axe (WCAG 2.2 AA) en cada pantalla y cada hoja, en tema claro y oscuro | `npm run test:e2e` (`e2e/accessibility.spec.ts`) | CI |
 | Contraste | 4.5:1 en texto normal y 3:1 en texto grande, íconos y bordes, en los dos temas | `npm test` para los tokens y `npm run test:e2e` para el texto sobre degradados | CI |
 | Colores | Ningún color escrito a mano fuera de `tokens.css`, y `tokens.css` igual a `DESIGN.md` | `npm test` (`src/styles/tokens.test.ts`) | CI |
@@ -59,7 +61,6 @@ Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa e
 
 | Dimensión | Regla | Herramienta | Módulo |
 | --- | --- | --- | --- |
-| Seguridad de datos | Cada política RLS tiene su prueba: un no-miembro no lee nada, un miembro no edita gastos ajenos, solo quien recibe confirma un pago | pgTAP con `npx supabase test db` | `identity` (primeras tablas) |
 | Cobertura de `src/lib` | ≥ 80 % | umbral en `vitest.config.mts` | `identity` |
 | Rendimiento | Lighthouse en celular: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | Lighthouse CI | `landing` |
 
