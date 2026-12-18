@@ -49,13 +49,28 @@ test.describe("on a 360 px phone", () => {
     await expect(add).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("the theme options fit without clipping", async ({ page }) => {
+  test("the theme options fit with room to spare", async ({ page }) => {
     await page.goto("/ajustes");
-    const clipped = await page
+    // At least 8 px free in every option: fonts render a few pixels wider on some systems, so a
+    // fit that only works to the pixel here would clip elsewhere (it did on the Linux CI runner).
+    const spare = await page
       .getByRole("group", { name: "Tema" })
-      .locator("label span")
-      .evaluateAll((spans) => spans.filter((span) => span.scrollWidth > span.clientWidth).length);
-    expect(clipped).toBe(0);
+      .locator("label")
+      .evaluateAll((labels) =>
+        labels.map((label) => {
+          const style = getComputedStyle(label);
+          const inner =
+            label.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          const text = label.querySelector("span")?.scrollWidth ?? 0;
+          const icon = label.querySelector("svg");
+          const iconRoom =
+            icon && getComputedStyle(icon).display !== "none"
+              ? icon.getBoundingClientRect().width + parseFloat(style.columnGap)
+              : 0;
+          return inner - text - iconRoom;
+        }),
+      );
+    expect(Math.min(...spare)).toBeGreaterThanOrEqual(8);
   });
 });
 

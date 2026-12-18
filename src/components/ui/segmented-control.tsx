@@ -37,12 +37,16 @@ export function SegmentedControl({
       <legend className={cx("mb-1.5 text-label text-ink", hideLegend && "sr-only")}>
         {legend}
       </legend>
-      {/* A size container: icons show only when every option fits with its icon (about 368 px). */}
-      <div className="@container grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-line-strong bg-surface p-0.5">
+      {/*
+        Each option starts at the width of its words and the spare room is shared, so a long label
+        ("Automático") never depends on fonts rendering a pixel narrower. Below about 300 px labels
+        truncate. The control is a size container: icons show only when they fit with room to spare.
+      */}
+      <div className="@container flex gap-0.5 rounded-md border border-line-strong bg-surface p-0.5">
         {options.map((option) => {
           const id = `${baseId}-${option.value}`;
           return (
-            <div key={option.value} className="flex min-w-0">
+            <div key={option.value} className="flex min-w-0 flex-auto">
               <input
                 type="radio"
                 id={id}
