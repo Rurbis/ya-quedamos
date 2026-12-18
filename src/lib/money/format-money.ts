@@ -27,6 +27,15 @@ export function currencyFractionDigits(currency: string): number {
   return formatterFor(currency).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
+/** What es-MX prints for the currency: "$" for MXN, the code for others ("USD"). For amount inputs. */
+export function currencySymbol(currency: string): string {
+  return formatterFor(currency)
+    .formatToParts(0)
+    .filter((part) => part.type === "currency")
+    .map((part) => part.value)
+    .join("");
+}
+
 /**
  * formatMoney(12_345, "MXN") → "$123.45"
  * formatMoney(-23_050, "MXN") → "-$230.50"
