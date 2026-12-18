@@ -53,7 +53,7 @@ export function AppNav({ current, plansHref }: Readonly<AppNavProps>) {
                 href={href === "/planes" && plansHref ? plansHref : href}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cx(
-                  "flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-micro transition-colors duration-200 ease-out md:h-16 md:gap-1 md:rounded-md [&_svg]:size-5.5",
+                  "flex h-13 flex-col items-center justify-center gap-0.5 rounded-full text-micro transition-colors duration-200 ease-out max-xs:text-[0.6875rem] md:h-16 md:gap-1 md:rounded-md [&_svg]:size-5.5",
                   isCurrent ? "font-bold text-brand-ink" : "text-ink-muted hover:text-ink",
                 )}
               >
