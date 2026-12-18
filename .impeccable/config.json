@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/**"
+        ],
+        "createdAt": "2026-12-18T01:38:13.034Z",
+        "reason": "Direction-comparison mocks for rejected options; their fonts are intentionally outside DESIGN.md. Git-ignored, not shipped."
+      }
+    ]
+  }
+}
