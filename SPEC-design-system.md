@@ -99,7 +99,7 @@ El 18 de diciembre de 2026, con los pasos 1 a 8 listos en índigo, se aprobó el
 5. `/diseno` muestra cada componente de la sección 5 con todos sus estados.
 6. axe no encuentra violaciones graves ni críticas en `/diseno`, en claro y en oscuro, en celular y en escritorio.
 7. Todo se puede usar con teclado y el foco siempre se ve. La hoja y el diálogo mantienen el foco dentro, se cierran con Escape y lo regresan al botón que los abrió.
-8. Cada elemento que se puede tocar en `/diseno` mide al menos 44 × 44 px (lo comprueba Playwright).
+8. Cada elemento que se puede tocar en `/diseno` responde en al menos 44 × 44 px (lo comprueba Playwright). Los enlaces dentro de una frase quedan fuera, como en WCAG 2.5.8: agrandarlos taparía el renglón de al lado.
 9. Con `prefers-reduced-motion` activado no hay desplazamientos, rebotes, cifras que ruedan, entrada ni confeti.
 10. `formatMoney` tiene pruebas con cero, negativos, montos de millones y tres monedas, y todos los montos usan números tabulares.
 11. El esqueleto funciona desde 360 px de ancho hasta escritorio, y con el texto al 200 % nada se corta ni se encima.
