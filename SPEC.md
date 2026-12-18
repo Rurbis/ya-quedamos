@@ -358,7 +358,7 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 - **Imágenes de la landing:** capturas y videos cortos de la app real dentro de un marco de celular, usando Planes de prueba con datos ficticios. Se graban cuando el panel esté terminado; Playwright permite grabarlos siempre igual, en claro y en oscuro. No habrá ilustraciones.
 
 **Proceso:**
-1. Explorar **3 direcciones visuales** para la landing (paleta, tipografía, composición) y elegir una.
+1. Explorar **3 direcciones visuales** sobre la pantalla principal de la app (paleta, tipografía, composición) y elegir una. La app es lo que más se usa; la landing toma el mismo estilo con más expresión.
 2. Formalizar el sistema de diseño en `DESIGN.md` con sus tokens (colores, tipografía, espaciado, radios, sombras) para claro y oscuro.
 3. Aplicarlo al panel, pantalla por pantalla.
 4. Al final, construir la landing con capturas reales de la app.
@@ -507,7 +507,7 @@ ya-quedamos/
 ├─ docs/adr/                     # decisiones de arquitectura
 ├─ public/                       # manifest, íconos, imágenes
 ├─ .github/workflows/            # CI
-└─ SPEC.md · DESIGN.md · CONSTRAINTS.md · README.md · LICENSE
+└─ SPEC.md · PRODUCT.md · DESIGN.md · CONSTRAINTS.md · README.md · LICENSE
 ```
 
 ## 17. Estilo de código
