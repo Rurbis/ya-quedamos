@@ -20,7 +20,7 @@ export function SummaryCard({ amountMinor, currency, note }: SummaryCardProps) {
       {...SPLASH_TARGET}
       className="yq-hero relative flex min-h-49 flex-col overflow-hidden rounded-lg p-4.5 text-on-brand"
     >
-      <LogoMark className="absolute -top-4 -left-27 size-67.5 -rotate-12 text-[#d06ae2] opacity-60" />
+      <LogoMark className="absolute -top-4 -left-27 size-67.5 -rotate-12 text-rose opacity-60" />
       <Wordmark className="relative text-[1.25rem] leading-tight" />
       <div className="@container relative mt-auto text-right">
         <p className="text-label">{amountMinor < 0 ? "Debes" : "Te deben"}</p>

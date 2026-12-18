@@ -141,6 +141,7 @@
   --color-orchid: var(--yq-orchid);
   --color-cream: var(--yq-cream);
   --color-gold: var(--yq-gold);
+  --color-rose: var(--yq-rose);
   --color-member-orange: var(--yq-member-orange);
   --color-member-green: var(--yq-member-green);
   --color-member-pink: var(--yq-member-pink);
@@ -276,7 +277,7 @@
   .yq-hero,
   .yq-party {
     --yq-ticket: var(--yq-cream);
-    --yq-ticket-mid: #cdb0f4;
+    --yq-ticket-mid: var(--yq-lilac);
     --yq-ticket-deep: var(--yq-orchid);
   }
 

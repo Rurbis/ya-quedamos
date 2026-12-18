@@ -29,6 +29,11 @@ colors:
   orchid: "#E58DEB"
   cream: "#FFF8EC"
   gold: "#F5B82E"
+  gold-deep: "#B97A08"
+  lilac: "#CDB0F4"
+  rose: "#D06AE2"
+  mint: "#5FD9A8"
+  peach: "#FFA270"
   member-orange: "#C4470A"
   member-green: "#087A56"
   member-pink: "#C2255C"
@@ -201,6 +206,18 @@ Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`
 - **Violeta para texto** (`brand-ink`): títulos de un Plan, montos protagonistas, enlaces e íconos que se tocan.
 - **Violeta suave** (`brand-tint`): la sección activa de la barra y los avisos que piden una acción.
 - **Violeta hondo** (`deep`), **magenta**, **orquídea**, **crema** y **oro**: solo en la tarjeta principal, la entrada, la celebración y los avisos flotantes.
+- **Lila** (`lilac`) pinta los renglones del ticket sobre violeta; **rosa** (`rose`), el logo gigante de la tarjeta principal; **oro hondo** (`gold-deep`), el canto de la moneda; **menta** (`mint`) y **durazno** (`peach`), el confeti. No se usan en nada más.
+
+### Gradients
+Los tres degradados son iguales en los dos temas y viven en `tokens.css`:
+
+| Token | Dónde | Colores |
+|---|---|---|
+| `--yq-hero` | Tarjeta principal y portada provisional | `#B04BD2` → `#6A1FC9` → `#6F27CE` → `#B94BD3`, a 118° |
+| `--yq-splash` | Entrada | `#7A22E2` → `#6119C4`, de arriba abajo |
+| `--yq-party` | Celebración | `#5E17BE` → `#7C27DF` → `magenta`, a 165° |
+
+Encima va una trama de tickets en blanco al 13 %. El texto sobre ellos es blanco; una prueba mide el contraste con los píxeles reales, porque axe no puede hacerlo sobre un degradado.
 
 ### Money
 - **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas y las tarjetas.
@@ -220,6 +237,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 
 ### Named Rules
 - **El degradado tiene tres lugares:** la tarjeta principal, la entrada y la celebración. Botones, textos, tarjetas de Plan y fondos van en color liso.
+- **Ningún color suelto.** Los componentes solo usan tokens; `src/styles/tokens.test.ts` falla si encuentra un color escrito a mano.
 - **Contraste medido.** Cada par de texto y fondo cumple WCAG 2.2 AA en los dos temas: 4.5:1 para texto normal y 3:1 para texto grande, íconos y bordes de controles. Una prueba en `src/styles/tokens.test.ts` lo vigila.
 
 ## Typography
@@ -240,6 +258,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 | `micro` | 13 / 1.2 | 500 | Nombres de la barra de abajo |
 
 ### Named Rules
+- **El nombre se adapta.** En la portada, la entrada y el catálogo, `Wordmark` mide hasta 42 px y baja con el ancho de la pantalla. En la tarjeta principal mide 20 px. El texto de la celebración mide 18 px.
 - **Cifras tabulares.** Todo monto usa `font-variant-numeric: tabular-nums` para que las cifras queden alineadas.
 - **Un monto nunca se corta.** El saldo grande baja de tamaño hasta que cabe en su tarjeta.
 - **Nada por debajo de 13 px.**
@@ -250,6 +269,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 - **Celular, pantallas principales:** logo arriba a la izquierda, título grande, contenido, y abajo una barra flotante en forma de pastilla (Planes · Avisos · Ajustes) con el botón "+" a su lado.
 - **Celular, dentro de un Plan:** barra superior con regresar, nombre centrado y opciones; panel arena con el ticket; la tarjeta de saldo encimada; y abajo una barra de acciones con "Agregar gasto" y "Registrar pago" en lugar de la navegación.
 - **Desde 768 px:** la navegación pasa a un riel lateral de 88 px con el "+" arriba, y el contenido se centra con un ancho máximo de 640 px.
+- **Con la letra al 200 %** (menos de `20rem` de ancho, la variante `max-xs`): una sola columna, acciones apiladas, el "+" encima de la barra y textos que bajan de renglón. Un monto nunca se parte.
 - Los formularios abren en hojas que suben desde abajo en celular y en diálogos centrados en escritorio.
 
 ## Elevation & Depth
