@@ -6,14 +6,16 @@ export { toast } from "sonner";
 
 /**
  * On-screen notices ("Gasto guardado"). Inverted colors from the tokens, so they read on any screen
- * and follow the manual theme too. On phones they sit above the bottom bar.
+ * and follow the manual theme too. They sit above the bottom bar and the "+" button while those
+ * exist (below 768 px); --yq-toast-bottom in globals.css holds that distance.
  */
 export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-center"
       containerAriaLabel="Avisos"
-      mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+      offset={{ bottom: "var(--yq-toast-bottom)" }}
+      mobileOffset={{ bottom: "var(--yq-toast-bottom)" }}
       toastOptions={{
         unstyled: true,
         closeButtonAriaLabel: "Cerrar aviso",

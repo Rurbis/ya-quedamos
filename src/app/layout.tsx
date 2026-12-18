@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { InlineScript } from "@/components/inline-script";
 import { ThemeKeeper } from "@/components/theme/theme-keeper";
+import { Toaster } from "@/components/ui/toaster";
 import { THEME_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
 
@@ -19,9 +20,11 @@ export const metadata: Metadata = {
   description: "Divide gastos con tus amigos, gratis.",
 };
 
-// Browser chrome matches the canvas token of each theme (DESIGN.md).
+// Browser chrome matches the canvas token of each theme (DESIGN.md). viewportFit "cover" lets the
+// bottom bar reach the iPhone's home-indicator area, which env(safe-area-inset-bottom) then clears.
 export const viewport: Viewport = {
   colorScheme: "light dark",
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
     { media: "(prefers-color-scheme: dark)", color: "#0f1330" },
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="bg-canvas font-sans text-body text-ink antialiased">
         <ThemeKeeper />
         {children}
+        <Toaster />
       </body>
     </html>
   );

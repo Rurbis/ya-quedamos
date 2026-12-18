@@ -195,7 +195,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 
 - Pensada primero para celular, desde 360 px de ancho. Márgenes laterales de 16 px y espaciado en múltiplos de 4 px.
 - **Celular:** barra superior, contenido y barra de abajo (Planes · Avisos · Ajustes) con la zona segura del iPhone. El botón "+" flota abajo a la derecha, sobre la barra.
-- **Desde 768 px:** la barra de abajo pasa a un riel lateral de 88 px y el contenido se centra con un ancho máximo de 640 px.
+- **Desde 768 px:** la barra de abajo pasa a un riel lateral de 88 px, el botón "+" sube a la parte de arriba del riel y el contenido se centra con un ancho máximo de 640 px.
 - Los formularios abren en hojas que suben desde abajo en celular y en diálogos centrados en escritorio.
 
 ## Elevation & Depth
@@ -228,7 +228,8 @@ Tres niveles y nada más: fondo (`canvas`), tarjeta (`surface`) y capa que sube 
 ### Motion
 - **Duraciones:** 120 ms para presionar, 200 ms para cambios de estado y 280 ms para que una hoja entre.
 - **Curva:** salida suave, `cubic-bezier(0.22, 1, 0.36, 1)`.
-- **Momento propio:** al saldarse un Plan aparece "¡Ya quedaron!" con una animación breve.
+- **Momento propio:** al saldarse un Plan, la tarjeta de saldo muestra "¡Ya quedaron!": un círculo verde con palomita crece, salen diez chispas en los colores de los miembros y las palabras suben un poco. Dura menos de un segundo y se ve una sola vez.
+- **Micro-animaciones:** un gasto recién agregado entra desde arriba con un fondo índigo suave que se desvanece; un estado que acaba de cambiar ("Confirmado") aparece creciendo un poco.
 - Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza ni rebota.
 
 ## Do's and Don'ts

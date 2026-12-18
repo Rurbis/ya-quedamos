@@ -215,3 +215,183 @@
     }
   }
 }
+
+/*
+ * Small menus on the native Popover API (the "+" button). Same entry as the layers: fade and a short
+ * grow from the button's corner; reduced motion keeps only the fade.
+ * https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
+ */
+@layer components {
+  :root {
+    /* Notices clear the bottom bar (4 rem) and the "+" button (3.5 rem + margins) on phones. */
+    --yq-toast-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (width >= 48rem) {
+    :root {
+      --yq-toast-bottom: 1.5rem;
+    }
+  }
+
+  .yq-pop {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .yq-pop:not(:popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  @starting-style {
+    .yq-pop:popover-open {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  /* Above the "+" on phones, opening from its corner; to its right on the side rail. */
+  .yq-add-menu {
+    inset: auto 1rem calc(9.5rem + env(safe-area-inset-bottom)) auto;
+    margin: 0;
+    transform-origin: bottom right;
+  }
+
+  @media (width >= 48rem) {
+    .yq-add-menu {
+      inset: 1rem auto auto 6rem;
+      transform-origin: top left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yq-pop,
+    .yq-pop:not(:popover-open) {
+      scale: none;
+    }
+
+    @starting-style {
+      .yq-pop:popover-open {
+        opacity: 0;
+        scale: none;
+      }
+    }
+  }
+}
+
+/*
+ * Micro-animations (DESIGN.md → Motion): a row that was just added, a state that just changed and
+ * the "¡Ya quedaron!" celebration. Under reduced motion nothing moves or scales: only fades remain.
+ */
+@layer components {
+  @keyframes yq-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes yq-rise-in {
+    from {
+      opacity: 0;
+      translate: 0 0.375rem;
+    }
+  }
+
+  @keyframes yq-drop-in {
+    from {
+      opacity: 0;
+      translate: 0 -0.375rem;
+    }
+  }
+
+  @keyframes yq-grow-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  @keyframes yq-highlight {
+    from {
+      background-color: var(--yq-brand-tint);
+    }
+  }
+
+  /* Sparks fly out on the ease-out curve and only start fading halfway, so they are seen. */
+  @keyframes yq-spark-fly {
+    from {
+      transform: rotate(var(--spark-angle)) translateY(-1.75rem) scale(1);
+    }
+
+    to {
+      transform: rotate(var(--spark-angle)) translateY(-3.5rem) scale(0.6);
+    }
+  }
+
+  @keyframes yq-spark-fade {
+    0%,
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .yq-enter {
+    animation:
+      yq-drop-in 280ms var(--ease-out) both,
+      yq-highlight 1600ms ease-out both;
+  }
+
+  .yq-pop-in {
+    animation: yq-grow-in 200ms var(--ease-out) both;
+  }
+
+  .yq-celebrate-badge {
+    animation: yq-grow-in 360ms var(--ease-out) both;
+  }
+
+  .yq-spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin: -0.21875rem;
+    border-radius: 9999px;
+    background-color: var(--spark-color);
+    opacity: 0;
+    animation:
+      yq-spark-fly 760ms var(--ease-out) 120ms both,
+      yq-spark-fade 760ms linear 120ms both;
+  }
+
+  .yq-celebrate-text {
+    animation: yq-rise-in 280ms var(--ease-out) 160ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yq-enter {
+      animation:
+        yq-fade-in 200ms ease-out both,
+        yq-highlight 1600ms ease-out both;
+    }
+
+    .yq-pop-in,
+    .yq-celebrate-badge,
+    .yq-celebrate-text {
+      animation-name: yq-fade-in;
+    }
+
+    .yq-spark {
+      display: none;
+    }
+  }
+}
