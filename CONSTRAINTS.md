@@ -55,7 +55,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 4,786.6 KiB sin comprimir (7.3 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 5,361.8 KiB sin comprimir (8.2 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.
