@@ -31,6 +31,8 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Planes y miembros | Cada recorrido de SPEC-plans §7 funciona contra un Supabase real: crear, editar, agregar y sacar personas, archivar y eliminar; un Plan ajeno no se distingue de uno que no existe | `npm run test:e2e` (`e2e/plans.spec.ts`) | CI |
 | Invitaciones | Cada recorrido de SPEC-invitations §7 funciona con dos personas a la vez: invitar, pedir unirse, aceptar como miembro sin cuenta, rechazar y cancelar; un link que no sirve dice lo mismo sea cual sea la razón | `npm run test:e2e` (`e2e/invitations.spec.ts`) | CI |
+| Gastos | Cada recorrido de SPEC-ledger §7 funciona contra un Supabase real: las cuatro formas de dividir, varios pagadores, editar, eliminar y restaurar; lo que se ve antes de guardar es lo que se guarda | `npm run test:e2e` (`e2e/ledger.spec.ts`) | CI |
+| Reparto igual en los dos lados | El navegador y la base de datos reparten los centavos igual, con los mismos casos | `npm test` (`src/lib/money/allocate.test.ts`) y `npx supabase test db` | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
@@ -57,7 +59,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 5,361.8 KiB sin comprimir (8.2 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 5,749.1 KiB sin comprimir (8.8 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.
