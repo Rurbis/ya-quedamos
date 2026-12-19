@@ -1,19 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { skipEntrance } from "./helpers";
+import type { Page } from "@playwright/test";
+import { createPerson, newEmail, readCode } from "./accounts";
+import { SCREENS, expect, skipEntrance, test } from "./helpers";
 
 // CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
 // every test here on a desktop browser and on an emulated phone.
-
-const SCREENS = [
-  "/",
-  "/planes",
-  "/notificaciones",
-  "/ajustes",
-  "/diseno",
-  "/diseno/planes",
-  "/diseno/plan",
-] as const;
 
 const THEMES = ["light", "dark"] as const;
 
@@ -55,8 +46,8 @@ for (const colorScheme of THEMES) {
     });
 
     for (const path of SCREENS) {
-      test(`${path} has no accessibility violations`, async ({ page }) => {
-        await page.goto(path);
+      test(`${path} has no accessibility violations`, async ({ page, openScreen }) => {
+        await openScreen(path);
         await expectNoViolations(page);
       });
     }
@@ -83,6 +74,39 @@ for (const colorScheme of THEMES) {
       await page.getByRole("button", { name: "Mostrar aviso" }).click();
       await expect(page.getByRole("button", { name: "Deshacer" })).toBeVisible();
       await expectNoViolations(page, "[data-sonner-toaster]");
+    });
+
+    test("the steps to sign in have no accessibility violations", async ({ page }) => {
+      const email = newEmail();
+      await page.goto("/entrar");
+      await page.getByRole("button", { name: "Mandarme un código" }).click();
+      await page.getByRole("button", { name: "Usar contraseña" }).click();
+      await expectNoViolations(page);
+
+      await page.goto("/contrasena");
+      await page.getByLabel("Correo").fill(email);
+      await page.getByRole("button", { name: "Mandarme un código" }).click();
+      await page.getByRole("button", { name: "Continuar" }).click();
+      await expect(page.getByText("Faltan números")).toBeVisible();
+      await expectNoViolations(page);
+
+      await page.getByLabel("Código").fill(await readCode(email));
+      await page.getByRole("button", { name: "Guardar contraseña" }).click();
+      await expect(page.getByText("Le faltan caracteres")).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test("the layers of Ajustes have no accessibility violations", async ({ page, context }) => {
+      await (await createPerson()).enter(context);
+      await page.goto("/ajustes");
+      for (const name of ["Editar perfil", "Cerrar sesión", "Eliminar mi cuenta"]) {
+        await page.getByRole("button", { name }).click();
+        const sheet = page.getByRole("dialog", { name });
+        await expect(sheet.getByRole("button").nth(1)).toBeVisible();
+        await expectNoViolations(page, "dialog[open]");
+        await page.keyboard.press("Escape");
+        await expect(sheet).toBeHidden();
+      }
     });
 
     test("the layers of a Plan have no accessibility violations", async ({ page }) => {
@@ -251,9 +275,9 @@ test.describe("touch targets", () => {
   }
 
   for (const path of SCREENS) {
-    test(`every control in ${path} reaches 44 × 44 px`, async ({ page }) => {
+    test(`every control in ${path} reaches 44 × 44 px`, async ({ page, openScreen }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(path);
+      await openScreen(path);
       await settle(page);
       expect(await smallTargets(page)).toEqual([]);
     });
@@ -312,9 +336,9 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
   test.use({ viewport: { width: 180, height: 370 }, deviceScaleFactor: 2 });
 
   for (const path of SCREENS) {
-    test(`${path} neither clips nor scrolls sideways`, async ({ page }) => {
+    test(`${path} neither clips nor scrolls sideways`, async ({ page, openScreen }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(path);
+      await openScreen(path);
       await settle(page);
 
       const problems = await page.evaluate(() => {

@@ -41,6 +41,15 @@ jobs:
 
       - run: npm ci
 
+      # A missing value would only show up as a sign-in screen that does not work.
+      - name: Check the public settings
+        run: |
+          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY NEXT_PUBLIC_TURNSTILE_SITE_KEY; do
+            [ -n "$(jq -r --arg name "$name" '.[$name] // empty' <<< "$VARS")" ] || { echo "::error::Missing repository variable $name"; exit 1; }
+          done
+        env:
+          VARS: ${{ toJSON(vars) }}
+
       - name: Build with OpenNext and deploy with Wrangler
         run: npm run deploy
         env:
@@ -49,6 +58,7 @@ jobs:
           # Public values, inlined at build time (repository variables, not secrets).
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           WRANGLER_SEND_METRICS: "false"
 
       - name: Check the deployed home page

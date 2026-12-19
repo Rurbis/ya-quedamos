@@ -14,6 +14,10 @@ export default defineConfig({
       include: ["src/lib/**/*.ts"],
       exclude: ["src/**/*.test.ts"],
       thresholds: {
+        statements: 80,
+        branches: 80,
+        functions: 80,
+        lines: 80,
         // Money logic is the core of the product: it must stay almost fully covered.
         "src/lib/money/**": {
           statements: 95,

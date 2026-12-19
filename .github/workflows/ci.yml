@@ -89,6 +89,20 @@ jobs:
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
+
+      # The tests sign in for real, against a Supabase of their own and its test inbox.
+      - name: Start Supabase
+        run: npx supabase start --exclude realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor
+
+      - name: Point the app to it
+        run: |
+          npx supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            | grep '^NEXT_PUBLIC_' | tr -d '"' >> "$GITHUB_ENV"
+          # Cloudflare's public test key: always passes.
+          echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA" >> "$GITHUB_ENV"
+
       - run: npm run build
       - run: npm run test:e2e
 
