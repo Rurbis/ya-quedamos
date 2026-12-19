@@ -1,5 +1,5 @@
 import { isAuthApiError, isAuthRetryableFetchError } from "@supabase/supabase-js";
-import { BotCheckError } from "./bot-check";
+import { BotCheckError } from "@/lib/auth/bot-check";
 
 const GENERIC = "Algo falló de nuestro lado. Inténtalo de nuevo en un momento.";
 const OFFLINE = "No hay conexión. Revisa tu internet e inténtalo de nuevo.";
@@ -30,6 +30,24 @@ const BY_CODE: Record<string, string> = {
   signup_disabled: "Por ahora no estamos abriendo cuentas nuevas. Vuelve pronto.",
 };
 
+// What the functions of the database refuse to do: each raises one of these (supabase/migrations).
+const BY_REFUSAL: Record<string, string> = {
+  plan_not_found: "Este Plan no existe o ya no eres parte de él.",
+  plan_archived: "Este Plan está archivado. Un admin lo puede reabrir desde los ajustes.",
+  plan_full: "Este Plan ya llegó a 50 personas, el máximo.",
+  plan_has_movements: "Este Plan ya tiene gastos o pagos. Archívalo: así nadie pierde sus cuentas.",
+  too_many_plans: "Creaste muchos Planes hoy. Mañana puedes crear más.",
+  currency_locked: "La moneda ya no se puede cambiar, porque el Plan ya tiene gastos.",
+  admin_only: "Solo un admin del Plan puede hacer eso.",
+  last_admin: "Eres la única persona admin. Nombra a otra y vuelve a intentarlo.",
+  only_account: "Nadie más tiene cuenta en este Plan. Mejor archívalo o elimínalo.",
+  creator_protected: "Quien creó el Plan siempre es admin, y nadie más lo puede sacar.",
+  balance_not_zero: "Primero hay que saldar sus cuentas: el saldo tiene que quedar en cero.",
+  member_not_found: "Esa persona ya no está en el Plan.",
+  member_has_account: "Esa persona ya tiene cuenta, y cada quien elige su nombre.",
+  member_without_account: "Para ser admin hace falta tener cuenta.",
+};
+
 const messageOf = (error: unknown) =>
   typeof error === "object" && error !== null && "message" in error ? String(error.message) : "";
 
@@ -47,7 +65,7 @@ export function describeError(error: unknown): string {
     if (/^error sending .*email/i.test(error.message)) return EMAIL_NOT_SENT;
     return BY_CODE[error.code ?? ""] ?? GENERIC;
   }
-  return GENERIC;
+  return BY_REFUSAL[messageOf(error)] ?? GENERIC;
 }
 
 /** Seconds until another code can be sent, when that is the error: the one already sent still works. */

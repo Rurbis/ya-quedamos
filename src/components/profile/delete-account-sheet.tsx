@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useAccount } from "@/components/auth/account-provider";
-import { FormError } from "@/components/auth/auth-parts";
-import { useTask } from "@/components/auth/use-task";
+import { FormError } from "@/components/ui/form-error";
+import { useTask } from "@/components/ui/use-task";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";

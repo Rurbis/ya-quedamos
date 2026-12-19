@@ -189,16 +189,17 @@ export type Database = {
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
       my_plans: {
-        Args: Record<PropertyKey, never>;
+        Args: { only_plan?: string };
         Returns: {
-          balance_minor: number;
+          created_by: string;
           currency: string;
           emoji: string;
+          has_movements: boolean;
           id: string;
           last_activity_at: string;
-          member_balances: number[];
+          members: Json;
+          my_member_id: string;
           name: string;
-          role: string;
           status: string;
         }[];
       };

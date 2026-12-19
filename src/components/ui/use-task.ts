@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { describeError } from "@/lib/auth/describe-error";
+import { describeError } from "@/lib/errors/describe-error";
 
 /** What a task returns when it leads to another screen: the button stays busy until that one shows. */
 export type Leaving = "leaving";

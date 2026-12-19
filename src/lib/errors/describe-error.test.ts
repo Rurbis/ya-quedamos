@@ -1,10 +1,19 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { BotCheckError } from "./bot-check";
+import { BotCheckError } from "@/lib/auth/bot-check";
 import { describeError, waitSeconds } from "./describe-error";
 
 const apiError = (code: string, status = 400, message = "English text") =>
   new AuthApiError(message, status, code);
+
+/** The app deals with these before anybody sees them, or never causes them. */
+const NEVER_SHOWN = [
+  "recent_sign_in_required",
+  "photo_not_deleted",
+  "profile_incomplete",
+  "use_leave_plan",
+];
 
 describe("describeError", () => {
   it("explains each known error in Spanish and says what to do", () => {
@@ -60,6 +69,22 @@ describe("describeError", () => {
 
   it("explains a failed bot check", () => {
     expect(describeError(new BotCheckError())).toBe(describeError(apiError("captcha_failed")));
+  });
+
+  it("explains every refusal of the database", () => {
+    const folder = "supabase/migrations";
+    const refusals = readdirSync(folder).flatMap((file) =>
+      [...readFileSync(`${folder}/${file}`, "utf8").matchAll(/raise exception '(\w+)'/g)].map(
+        ([, name]) => name ?? "",
+      ),
+    );
+    expect(refusals.length).toBeGreaterThan(10);
+
+    const generic = describeError(new Error("something_new"));
+    for (const message of new Set(refusals)) {
+      if (NEVER_SHOWN.includes(message)) continue;
+      expect(describeError({ message, code: "P0001" }), message).not.toBe(generic);
+    }
   });
 
   it("has an answer for anything", () => {

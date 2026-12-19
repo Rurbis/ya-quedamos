@@ -1,0 +1,157 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import * as z from "zod/mini";
+import { settleUp } from "@/lib/money/settle-up";
+import type { Database } from "@/lib/supabase/database.types";
+
+/*
+ * Plans and their members. The database decides who can do each thing (supabase/migrations): these
+ * functions only ask. All of them throw the library's error; describeError() puts it into words.
+ */
+
+type Client = SupabaseClient<Database>;
+
+export const MAX_PLAN_NAME_LENGTH = 50;
+export const MAX_MEMBERS = 50;
+
+const memberSchema = z.pipe(
+  z.object({
+    id: z.string(),
+    user_id: z.nullable(z.string()),
+    name: z.string(),
+    photo: z.nullable(z.string()),
+    role: z.enum(["admin", "member"]),
+    status: z.enum(["active", "left", "removed", "deleted"]),
+    position: z.int(),
+    balance_minor: z.int(),
+  }),
+  z.transform(({ user_id, photo, balance_minor, ...member }) => ({
+    ...member,
+    /** Null: somebody without an account. */
+    userId: user_id,
+    photoPath: photo,
+    /** Positive: others owe them. Negative: they owe. */
+    balanceMinor: balance_minor,
+  })),
+);
+
+export type Member = z.infer<typeof memberSchema>;
+
+export type Plan = {
+  id: string;
+  name: string;
+  emoji: string;
+  currency: string;
+  isArchived: boolean;
+  /** The account that created it. Null once it was deleted. */
+  createdBy: string | null;
+  /** Whether it has any expense or payment. */
+  hasMovements: boolean;
+  me: Member;
+  /** Everybody who is or was in the Plan, in order of arrival. */
+  members: Member[];
+};
+
+async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
+  const { data, error } = await client.rpc("my_plans", { only_plan: planId });
+  if (error) throw error;
+  return data.map((row) => {
+    const members = z.array(memberSchema).parse(row.members);
+    const me = members.find(({ id }) => id === row.my_member_id);
+    if (!me) throw new Error("my_plans() returned a Plan without its reader");
+    return {
+      id: row.id,
+      name: row.name,
+      emoji: row.emoji,
+      currency: row.currency,
+      isArchived: row.status === "archived",
+      createdBy: row.created_by,
+      hasMovements: row.has_movements,
+      me,
+      members,
+    };
+  });
+}
+
+/** The person's Plans: the ones with the latest news first, and the archived ones at the end. */
+export const loadPlans = (client: Client) => askForPlans(client);
+
+/** Null when it does not exist or is not theirs: the database does not say which. */
+export async function loadPlan(client: Client, planId: string): Promise<Plan | null> {
+  return (await askForPlans(client, planId))[0] ?? null;
+}
+
+export const currentMembers = ({ members }: Pick<Plan, "members">): Member[] =>
+  members.filter(({ status }) => status === "active");
+
+/** Who takes part in the accounts: those who are in the Plan or left it with something to settle. */
+export const countedMembers = ({ members }: Pick<Plan, "members">): Member[] =>
+  members.filter(({ status, balanceMinor }) => status === "active" || balanceMinor !== 0);
+
+/** How many payments would leave everybody even. */
+export const countMissingPayments = ({ members }: Pick<Plan, "members">): number =>
+  settleUp(members).length;
+
+// ── Changes ─────────────────────────────────────────────────────────────────────────────────────
+
+export type PlanDetails = Pick<Plan, "name" | "emoji" | "currency">;
+
+/** Throws if the database refused, and returns what it answered. */
+async function answer<T>(request: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+  const { data, error } = await request;
+  if (error) throw error;
+  return data;
+}
+
+/** Returns the id of the new Plan. */
+export async function createPlan(client: Client, details: PlanDetails): Promise<string> {
+  const id = await answer(client.rpc("create_plan", details));
+  if (!id) throw new Error("create_plan() returned no id");
+  return id;
+}
+
+export async function updatePlan(client: Client, planId: string, details: PlanDetails) {
+  await answer(client.rpc("update_plan", { plan_id: planId, ...details }));
+}
+
+export async function archivePlan(client: Client, planId: string) {
+  await answer(client.rpc("archive_plan", { plan_id: planId }));
+}
+
+export async function reopenPlan(client: Client, planId: string) {
+  await answer(client.rpc("reopen_plan", { plan_id: planId }));
+}
+
+export async function deletePlan(client: Client, planId: string) {
+  await answer(client.rpc("delete_plan", { plan_id: planId }));
+}
+
+export async function leavePlan(client: Client, planId: string) {
+  await answer(client.rpc("leave_plan", { plan_id: planId }));
+}
+
+/** Adds somebody who has no account, or not yet. */
+export async function addPendingMember(client: Client, planId: string, name: string) {
+  await answer(client.rpc("add_pending_member", { plan_id: planId, name }));
+}
+
+export async function renamePendingMember(
+  client: Client,
+  planId: string,
+  memberId: string,
+  name: string,
+) {
+  await answer(client.rpc("rename_pending_member", { plan_id: planId, member_id: memberId, name }));
+}
+
+export async function setMemberRole(
+  client: Client,
+  planId: string,
+  memberId: string,
+  role: Member["role"],
+) {
+  await answer(client.rpc("set_member_role", { plan_id: planId, member_id: memberId, role }));
+}
+
+export async function removeMember(client: Client, planId: string, memberId: string) {
+  await answer(client.rpc("remove_member", { plan_id: planId, member_id: memberId }));
+}

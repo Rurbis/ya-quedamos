@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { chooseTheme, currentTheme } from "@/components/theme/theme-store";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/screen-states";
-import { describeError } from "@/lib/auth/describe-error";
+import { describeError } from "@/lib/errors/describe-error";
 import { readReturnPath, safeReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { cleanDisplayName } from "@/lib/profile/display-name";
 import { loadProfile, type Profile } from "@/lib/profile/profile";
