@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de una hora y media. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `ledger`.
+- **Cuánto toma:** alrededor de una hora y tres cuartos. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 19 de diciembre de 2026, módulo `balances`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8 necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9 y la 10, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -72,7 +72,7 @@ Solo sale la primera vez.
 
 - [ ] **7.1** Toca **Planes** en la barra de abajo. **Debe pasar:** como no tienes ninguno, el ticket te invita a "Crea tu primer Plan".
 - [ ] **7.2** Toca **Nuevo Plan** y luego **Crear Plan** sin escribir nada. **Debe pasar:** te pide "Ponle un nombre al Plan".
-- [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00 y "Sin gastos todavía".
+- [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y las pestañas **Gastos** y **Saldos**.
 - [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
 - [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
 - [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta".
@@ -153,6 +153,45 @@ Usa un Plan con al menos dos personas más; pueden ser sin cuenta (como en 7.6).
 - [ ] **9.21** Tú abres un gasto de ella. **Debe pasar:** como eres admin, sí lo puedes cambiar.
 - [ ] **9.22** Los dos abren **Editar** en el mismo gasto. Tú guardas primero y luego ella. **Debe pasar:** a ella le avisa que el gasto cambió, y lo tuyo no se pierde.
 - [ ] **9.23** Con un gasto sin pagar, intenta sacarla del Plan. **Debe pasar:** no se puede, porque tiene cuentas pendientes.
+
+## 10. Saldos y pagos
+
+Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de la sección 8, en otro dispositivo; las partes que no la mencionan las puedes probar por tu cuenta.
+
+**Ver las cuentas**
+
+- [ ] **10.1** En el Plan toca la pestaña **Saldos**. **Debe pasar:** ves "Para quedar a mano" (quién le paga a quién) y "Cómo va cada quien", con los mismos montos que la tarjeta de arriba.
+- [ ] **10.2** Toca tu nombre en "Cómo va cada quien". **Debe pasar:** salen "Tus cuentas" con cada gasto. Lo verde menos lo naranja da tu saldo.
+- [ ] **10.3** Cierra y toca a Luis. **Debe pasar:** ves lo mismo, pero de él.
+- [ ] **10.4** Con **Saldos** abierto, recarga la página. **Debe pasar:** sigue en **Saldos**.
+
+**Registrar un pago que recibiste**
+
+- [ ] **10.5** En "Para quedar a mano" toca un renglón donde alguien te paga. **Debe pasar:** sube "Registrar pago" con el monto, quién pagó y quién recibió ya puestos. Dice "Con esto queda saldado".
+- [ ] **10.6** Cambia el monto por uno menor. **Debe pasar:** dice cuánto faltaría después. Con uno mayor, dice cuánto es de más.
+- [ ] **10.7** Borra el monto y toca **Guardar pago**. **Debe pasar:** te pide cuánto fue.
+- [ ] **10.8** Pon un monto menor y guarda. **Debe pasar:** sale "Pago registrado. Ya cuenta en los saldos", el pago aparece en "Pagos" y lo que faltaba bajó.
+- [ ] **10.9** Toca ese pago y **Cancelar este pago**. Confirma. **Debe pasar:** desaparece y los saldos vuelven a como estaban.
+
+**Que la otra persona confirme**
+
+- [ ] **10.10** La otra persona, que te debe, abre el Plan y toca **Registrar pago** y **Guardar pago**. **Debe pasar:** son tres toques. En "Pagos" dice "Falta que (tu nombre) lo confirme", y su saldo no cambió.
+- [ ] **10.11** Ella toca **Registrar pago** otra vez. **Debe pasar:** le avisa que ya hay un pago por confirmar entre ustedes. Que cierre sin guardar.
+- [ ] **10.12** Tú abres **Planes**. **Debe pasar:** la tarjeta del Plan dice "1 pago por confirmar".
+- [ ] **10.13** Entra al Plan. **Debe pasar:** arriba de las pestañas dice "(Su nombre) dice que te pagó…", con **No me llegó** y **Confirmar**.
+- [ ] **10.14** Toca **No me llegó** y confirma. **Debe pasar:** el aviso se va y los saldos no cambian. En "Pagos", ella ve "(Tu nombre) no lo confirmó".
+- [ ] **10.15** Que lo registre de nuevo, y ahora toca **Confirmar**. **Debe pasar:** ahora sí baja lo que te debe, en los dos celulares (recarga el de ella).
+- [ ] **10.16** Los dos tocan **Actividad**. **Debe pasar:** están los pagos registrados, confirmados, no confirmados y cancelados, con quién lo hizo.
+
+**Alguien sin cuenta**
+
+- [ ] **10.17** En un Plan tuyo con dos personas sin cuenta que se deben entre ellas, toca ese renglón en "Para quedar a mano" y guarda. **Debe pasar:** cuenta de inmediato, porque como admin respondes por quien no tiene cuenta.
+
+**¡Ya quedaron!**
+
+- [ ] **10.18** Registra o confirma los pagos que faltan hasta el último. **Debe pasar:** el saldo gira hasta cero y sale la pantalla violeta "¡Ya quedaron!" con confeti. **Listo** la cierra.
+- [ ] **10.19** Sal del Plan y vuelve a entrar. **Debe pasar:** la fiesta no se repite.
+- [ ] **10.20** Toca **Saldos** y **Archivar el Plan**. Confirma. **Debe pasar:** queda archivado, ya no hay botones abajo y los pagos se siguen viendo. Puedes reabrirlo.
 
 ## A. Cómo se ve
 

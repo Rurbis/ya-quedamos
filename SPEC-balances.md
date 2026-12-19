@@ -106,6 +106,8 @@ Los textos dicen siempre quién y a quién: "Luis te paga", "Le pagas a Ana", "L
 
 ## 9. Cambios a SPEC.md
 
+Hechos al cerrar el módulo:
+
 1. `settlements.status` gana `cancelled`, y la tabla gana `decided_at`.
 2. La vista detallada es por persona, en lugar de por parejas.
 3. Un pago donde participa alguien sin cuenta lo confirma un admin solo si quien **recibe** es quien no tiene cuenta. Si quien recibe sí tiene, confirma esa persona, porque es la que arriesga.
