@@ -3,6 +3,7 @@
 import { Archive, LogOut, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { JoinRequests } from "@/components/invitations/join-requests";
 import { TopBar } from "@/components/shell/top-bar";
 import { IconButton } from "@/components/ui/button";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
@@ -201,6 +202,7 @@ export function PlanSettingsScreen() {
           <ArchivedNotice />
           <PlanDetailsCard />
         </div>
+        <JoinRequests />
         <PlanMembers />
         <PlanEndings />
       </div>

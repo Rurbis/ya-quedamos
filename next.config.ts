@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       source: "/planes/:plan([0-9a-fA-F]{8}-[0-9a-fA-F-]{27})/:screen*",
       destination: "/planes/plan/:screen*",
     },
+    // The same for the links to join a Plan: src/lib/invitations/invite-link.ts.
+    { source: "/unirse/:token", destination: "/unirse" },
   ],
   // Files in /_next/static and public/ skip this on Cloudflare: public/_headers covers those.
   headers: async () => [

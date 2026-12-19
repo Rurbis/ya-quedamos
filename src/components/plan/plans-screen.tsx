@@ -3,6 +3,7 @@
 import { HandCoins, Plus, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@/components/data/use-query";
+import { WaitingList } from "@/components/invitations/waiting-list";
 import { ProfilePhoto } from "@/components/profile/profile-photo";
 import { TopBar } from "@/components/shell/top-bar";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -109,6 +110,7 @@ function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   return (
     <>
       <Summary plans={open} />
+      <WaitingList plans={open} />
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6.5 pb-3.5">
         <h1 className="text-display text-ink">Tus Planes</h1>
         {open.length > 0 ? (

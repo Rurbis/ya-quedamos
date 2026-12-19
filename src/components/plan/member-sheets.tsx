@@ -8,7 +8,6 @@ import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { ListRow, RowIcon } from "@/components/ui/list";
 import { toast } from "@/components/ui/toaster";
-import type { LayerState } from "@/components/ui/use-modal-dialog";
 import { useTask } from "@/components/ui/use-task";
 import { queryCache } from "@/lib/data/query-cache";
 import { memberActions } from "@/lib/plans/member-actions";
@@ -83,27 +82,19 @@ function NameForm({ initialName = "", submitLabel, onSave }: Readonly<NameFormPr
   );
 }
 
-export function AddMemberSheet({ open, onOpenChange }: Readonly<LayerState>) {
+/** Adds somebody without an account, or not yet. */
+export function AddMemberForm({ onDone }: Readonly<{ onDone: () => void }>) {
   const { id } = usePlan();
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Agregar a alguien"
-      description="Para quien no tiene cuenta, o todavía no. Podrás dividir gastos con esa persona desde ya."
-    >
-      {open ? (
-        <NameForm
-          submitLabel="Agregar al Plan"
-          onSave={async (name) => {
-            await addPendingMember(createClient(), id, name);
-            await queryCache.refresh();
-            onOpenChange(false);
-            toast(`${name} ya está en el Plan`);
-          }}
-        />
-      ) : null}
-    </Sheet>
+    <NameForm
+      submitLabel="Agregar al Plan"
+      onSave={async (name) => {
+        await addPendingMember(createClient(), id, name);
+        await queryCache.refresh();
+        onDone();
+        toast(`${name} ya está en el Plan`);
+      }}
+    />
   );
 }
 

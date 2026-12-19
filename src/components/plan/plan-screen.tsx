@@ -2,6 +2,7 @@
 
 import { Receipt, Settings2 } from "lucide-react";
 import { TicketPanel } from "@/components/brand/ticket";
+import { JoinRequests } from "@/components/invitations/join-requests";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
 import { TopBar } from "@/components/shell/top-bar";
 import { IconLink } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export function PlanScreen() {
           }))}
         />
         <ArchivedNotice />
+        <JoinRequests />
         <EmptyState
           icon={<Receipt />}
           title="Aquí van los gastos"
