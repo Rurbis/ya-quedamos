@@ -1,16 +1,16 @@
-# Plan de implementación: módulo `invitations`
+# Plan de implementación: módulo `ledger`
 
-> Especificación: [SPEC-invitations.md](../SPEC-invitations.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/plans-plan.md](archive/plans-plan.md)
+> Especificación: [SPEC-ledger.md](../SPEC-ledger.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/invitations-plan.md](archive/invitations-plan.md)
 
 ## Decisiones de arquitectura
 
-- **Tablas cerradas.** Ni siquiera los miembros leen `plan_invites` o `join_requests`: las funciones devuelven solo lo que cada quien debe ver.
-- **Un link equivocado no da error, da cero filas.** Un error desharía la transacción y con ella la cuenta de intentos.
-- **Las solicitudes viajan con `my_plans`.** Así el aviso para los admins sale en la lista y en el Plan sin otra petición.
-- **Una página para todos los links**, igual que con los Planes: `/unirse/<clave>` se reescribe a una página estática.
+- **La base de datos reparte, el navegador dibuja.** Las dos usan el residuo mayor con las personas en orden de llegada, y las pruebas de los dos lados comparten casos. Lo que se manda es lo que la persona escribió (porciones, porcentajes), nunca las partes ya calculadas.
+- **El borrador es texto.** El formulario guarda lo que se tecleó, tal cual, y funciones puras lo leen. Así se puede probar todo sin dibujar nada, y cambiar de forma de dividir no borra lo escrito.
+- **Las listas salen de las tablas, los cambios de las funciones.** Leer directo, con los permisos por renglón, deja que el navegador pida el gasto con quién pagó y cómo se divide en una sola petición.
+- **El identificador del gasto nace en el navegador.** Si se pierde la respuesta y se vuelve a guardar, la base de datos ya lo conoce y no lo repite.
 
 ## Orden
 
 ```
-1 base de datos ─► 2 datos en el navegador ─► 3 invitar ─► 4 unirse ─► 5 aceptar ─► 6 cierre
+1 base de datos ─► 2 lógica en el navegador ─► 3 agregar ─► 4 ver, editar y eliminar ─► 5 actividad y papelera ─► 6 cierre
 ```
