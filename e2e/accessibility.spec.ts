@@ -116,7 +116,21 @@ for (const colorScheme of THEMES) {
       await openScreen("/planes/[plan]/ajustes");
       const sheet = page.locator("dialog[open]");
 
-      await page.getByRole("button", { name: "Agregar", exact: true }).click();
+      await page.getByRole("button", { name: /Guadalupe/ }).click();
+      await expect(sheet.getByRole("button", { name: "Aceptar" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+
+      await page.getByRole("button", { name: "Invitar", exact: true }).click();
+      await expect(sheet.getByText("Links activos")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      // The database is left alone: its answer is made up here.
+      await page.route("**/rpc/create_invite", (route) => route.fulfill({ json: "x".repeat(43) }));
+      await sheet.getByRole("button", { name: "Crear link" }).click();
+      await expect(sheet.getByLabel("Tu link está listo")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await sheet.getByRole("button", { name: /Agregar a alguien sin cuenta/ }).click();
       await sheet.getByRole("button", { name: "Agregar al Plan" }).click();
       await expect(sheet.getByText("Escribe cómo se llama")).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
