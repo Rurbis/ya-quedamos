@@ -8,6 +8,7 @@ import { TextField } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
 import { parseEmail } from "@/lib/auth/credentials";
 import { rememberReturnPath, withReturnPath } from "@/lib/auth/return-path";
+import { isInvitePath } from "@/lib/invitations/invite-link";
 import { createClient } from "@/lib/supabase/client";
 import { StepHeader } from "./auth-parts";
 import { FormError } from "@/components/ui/form-error";
@@ -114,9 +115,15 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
 
   return (
     <div className="flex flex-col gap-5">
-      <StepHeader title="Entra o crea tu cuenta">
-        Es gratis. Si es tu primera vez, tu cuenta se crea sola.
-      </StepHeader>
+      {isInvitePath(returnPath) ? (
+        <StepHeader title="Te invitaron a un Plan">
+          Entra para ver quién te invita. Es gratis, y si es tu primera vez, tu cuenta se crea sola.
+        </StepHeader>
+      ) : (
+        <StepHeader title="Entra o crea tu cuenta">
+          Es gratis. Si es tu primera vez, tu cuenta se crea sola.
+        </StepHeader>
+      )}
       <GoogleButton returnPath={returnPath} />
       <p className="flex items-center gap-3 text-body-sm text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
         o con tu correo
