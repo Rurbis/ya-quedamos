@@ -461,18 +461,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      settlements: {
+        Row: {
+          amount_minor: number;
+          created_at: string;
+          created_by_member_id: string;
+          decided_at: string | null;
+          decided_by_member_id: string | null;
+          from_member_id: string;
+          id: string;
+          plan_id: string;
+          status: string;
+          to_member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          created_at?: string;
+          created_by_member_id: string;
+          decided_at?: string | null;
+          decided_by_member_id?: string | null;
+          from_member_id: string;
+          id: string;
+          plan_id: string;
+          status: string;
+          to_member_id: string;
+        };
+        Update: {
+          amount_minor?: number;
+          created_at?: string;
+          created_by_member_id?: string;
+          decided_at?: string | null;
+          decided_by_member_id?: string | null;
+          from_member_id?: string;
+          id?: string;
+          plan_id?: string;
+          status?: string;
+          to_member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "settlements_creator_in_plan";
+            columns: ["plan_id", "created_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "settlements_decider_in_plan";
+            columns: ["plan_id", "decided_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "settlements_payer_in_plan";
+            columns: ["plan_id", "from_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "settlements_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "settlements_receiver_in_plan";
+            columns: ["plan_id", "to_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
       add_pending_member: { Args: { name: string; plan_id: string }; Returns: string };
+      answer_settlement: {
+        Args: { arrived: boolean; plan_id: string; settlement_id: string };
+        Returns: undefined;
+      };
       approve_join_request: {
         Args: { claimed_member_id?: string; plan_id: string; request_id: string };
         Returns: undefined;
       };
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
       cancel_join_request: { Args: { request_id: string }; Returns: undefined };
+      cancel_settlement: { Args: { plan_id: string; settlement_id: string }; Returns: undefined };
       create_expense: {
         Args: {
           amount_minor: number;
@@ -502,6 +583,21 @@ export type Database = {
           id: string;
         }[];
       };
+      member_account: {
+        Args: { max_lines: number; member_id: string; plan_id: string };
+        Returns: {
+          category: string;
+          description: string;
+          happened_at: string;
+          happened_on: string;
+          id: string;
+          kind: string;
+          net_minor: number;
+          other_member_id: string;
+          paid_minor: number;
+          part_minor: number;
+        }[];
+      };
       my_join_requests: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -524,6 +620,7 @@ export type Database = {
           members: Json;
           my_member_id: string;
           name: string;
+          pending_settlements: Json;
           status: string;
         }[];
       };
@@ -536,6 +633,16 @@ export type Database = {
           plan_name: string;
           state: string;
         }[];
+      };
+      record_settlement: {
+        Args: {
+          amount_minor: number;
+          from_member_id: string;
+          plan_id: string;
+          settlement_id: string;
+          to_member_id: string;
+        };
+        Returns: string;
       };
       reject_join_request: { Args: { plan_id: string; request_id: string }; Returns: undefined };
       remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
