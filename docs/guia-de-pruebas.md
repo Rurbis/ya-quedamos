@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de una hora. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `plans`.
+- **Cuánto toma:** alrededor de una hora y cuarto. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 19 de diciembre de 2026, módulo `invitations`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,6 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
+- Para la sección 8 necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -74,16 +75,36 @@ Solo sale la primera vez.
 - [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y tú como "Tú · Creó el Plan".
 - [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
 - [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
-- [ ] **7.6** En Miembros toca **Agregar**, escribe "Tío Juan" y toca **Agregar al Plan**. **Debe pasar:** aparece con un círculo punteado y "Sin cuenta".
+- [ ] **7.6** En Miembros toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. **Debe pasar:** aparece con un círculo punteado y "Sin cuenta".
 - [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
 - [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
 - [ ] **7.9** Toca el botón de arriba a la derecha (Ajustes del Plan) y luego el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
-- [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Agregar**. En "Tus Planes" ahora está en "Archivados".
+- [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Invitar**. En "Tus Planes" ahora está en "Archivados".
 - [ ] **7.11** Ábrelo y toca **Reabrir**. **Debe pasar:** todo vuelve a poderse cambiar.
 - [ ] **7.12** Crea otro Plan, entra a sus ajustes, toca **Eliminar Plan** y confirma. **Debe pasar:** regresas a la lista y ya no está.
 - [ ] **7.13** Cambia tu nombre en Ajustes y regresa al Plan. **Debe pasar:** tu nombre nuevo también sale ahí.
-- [ ] **7.14** Con un Plan abierto, pon el celular en modo avión, toca **Agregar**, escribe un nombre y guarda. **Debe pasar:** dice que no hay conexión y lo que escribiste sigue ahí. Quita el modo avión y guarda: ahora sí se agrega.
+- [ ] **7.14** Con un Plan abierto, pon el celular en modo avión, toca **Invitar**, luego **Agregar a alguien sin cuenta**, escribe un nombre y guarda. **Debe pasar:** dice que no hay conexión y lo que escribiste sigue ahí. Quita el modo avión y guarda: ahora sí se agrega.
 - [ ] **7.15** Escribe una dirección inventada, por ejemplo `/hola`. **Debe pasar:** "Esta página no existe", con un botón a tus Planes.
+
+## 8. Invitaciones
+
+"Tú" eres quien creó el Plan. "La otra persona" usa otra cuenta, en otro dispositivo.
+
+- [ ] **8.1** En tu Plan agrega a alguien sin cuenta con el nombre "Tío Juan" (como en 7.6). Luego toca **Invitar**. **Debe pasar:** puedes elegir 1, 7 o 30 días, y está marcado 7.
+- [ ] **8.2** Toca **Crear link**. **Debe pasar:** aparece el link con los botones **Mandar por WhatsApp** y **Copiar** (en celular también **Compartir**). Abajo, en "Links activos", dice cuándo vence y que lo creaste tú.
+- [ ] **8.3** Toca **Mandar por WhatsApp**. **Debe pasar:** se abre WhatsApp con el mensaje ya escrito, para elegir a quién. Mándaselo a la otra persona.
+- [ ] **8.4** Regresa y toca **Copiar** y, en celular, **Compartir**. **Debe pasar:** el primero avisa "Link copiado"; el segundo abre el menú de tu celular.
+- [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan". Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
+- [ ] **8.6** Ahí ve quién la invita y el nombre del Plan. **Debe pasar:** no ve montos ni quién más está.
+- [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo.
+- [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". Al tocarlo llegas al Plan, con la sección "Quieren unirse".
+- [ ] **8.9** Toca su nombre. **Debe pasar:** ves su nombre y su foto, y la pregunta "¿Es alguien que ya agregaste?".
+- [ ] **8.10** Elige **Sí, es Tío Juan** y toca **Aceptar**. **Debe pasar:** ya no hay "Tío Juan": en su lugar está la otra persona, con su nombre. El número de miembros no cambió.
+- [ ] **8.11** La otra persona abre **Planes**. **Debe pasar:** ya tiene el Plan y lo puede abrir. No ve el botón **Invitar**, porque no es admin.
+- [ ] **8.12** En los ajustes del Plan, sácala. Pídele que abra el mismo link y lo solicite otra vez. **Debe pasar:** te dice "Ya estuvo en este Plan" y al aceptarla recupera su lugar.
+- [ ] **8.13** Sácala otra vez y que vuelva a pedir. Ahora toca **Rechazar**. **Debe pasar:** al abrir el link, ve "No te aceptaron en el Plan".
+- [ ] **8.14** Toca **Invitar** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
+- [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
 
 ## A. Cómo se ve
 
