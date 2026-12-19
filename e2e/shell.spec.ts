@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { skipEntrance } from "./helpers";
+import { SCREENS, expect, skipEntrance, test } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await skipEntrance(page);
@@ -10,8 +9,9 @@ test.describe("on a 360 px phone", () => {
 
   test("the main navigation floats over the content and marks the current section", async ({
     page,
+    openScreen,
   }) => {
-    await page.goto("/planes");
+    await openScreen("/planes");
     const nav = page.getByRole("navigation", { name: "Principal" });
 
     await expect(nav.getByRole("link")).toHaveText(["Planes", "Avisos", "Ajustes"]);
@@ -26,17 +26,9 @@ test.describe("on a 360 px phone", () => {
     await expect(nav.getByRole("link", { name: "Planes" })).not.toHaveAttribute("aria-current");
   });
 
-  test("no screen scrolls sideways", async ({ page }) => {
-    for (const path of [
-      "/",
-      "/planes",
-      "/notificaciones",
-      "/ajustes",
-      "/diseno",
-      "/diseno/planes",
-      "/diseno/plan",
-    ]) {
-      await page.goto(path);
+  test("no screen scrolls sideways", async ({ page, openScreen }) => {
+    for (const path of SCREENS) {
+      await openScreen(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -80,8 +72,8 @@ test.describe("on a 360 px phone", () => {
     expect((lastBox?.y ?? 0) + (lastBox?.height ?? 0)).toBeLessThan(box?.y ?? 0);
   });
 
-  test("the theme options fit with room to spare", async ({ page }) => {
-    await page.goto("/ajustes");
+  test("the theme options fit with room to spare", async ({ page, openScreen }) => {
+    await openScreen("/ajustes");
     // At least 8 px free in every option: fonts render a few pixels wider on some systems, so a
     // fit that only works to the pixel here would clip elsewhere (it did on the Linux CI runner).
     const spare = await page
@@ -186,8 +178,12 @@ test("an expense added from the list of Plans opens its Plan", async ({ page }) 
   );
 });
 
-test("the skip link jumps past the navigation to the content", async ({ page, browserName }) => {
-  await page.goto("/planes");
+test("the skip link jumps past the navigation to the content", async ({
+  page,
+  browserName,
+  openScreen,
+}) => {
+  await openScreen("/planes");
   const skip = page.getByRole("link", { name: "Saltar al contenido" });
   // Safari leaves links out of the Tab order unless the person turns them on in its settings.
   if (browserName === "webkit") await skip.focus();

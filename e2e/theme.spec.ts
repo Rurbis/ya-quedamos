@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPerson } from "./accounts";
 
 declare global {
   interface Window {
@@ -42,7 +43,9 @@ test("applies a saved manual theme before the first paint", async ({ page }) => 
 
 test("a theme picked in the selector survives a reload without a flash of the other one", async ({
   page,
+  context,
 }) => {
+  await (await createPerson()).enter(context);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/ajustes");
   const themes = page.getByRole("group", { name: "Tema" });

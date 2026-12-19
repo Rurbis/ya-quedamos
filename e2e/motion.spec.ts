@@ -28,7 +28,7 @@ test.describe("the entrance", () => {
   });
 
   test("a tap skips it", async ({ page }) => {
-    await page.goto("/planes");
+    await page.goto("/diseno/planes");
     await entrance(page).click();
     await expect(page.locator("html")).toHaveAttribute("data-yq-opened");
     await expect(entrance(page)).toBeHidden();
@@ -37,7 +37,7 @@ test.describe("the entrance", () => {
   test("leaves on its own when JavaScript never arrives", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("/planes");
+    await page.goto("/diseno/planes");
     await expect(entrance(page)).toBeHidden({ timeout: 8000 });
     await context.close();
   });

@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// The tests create accounts in the same Supabase as the app they open (e2e/accounts.ts).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PORT = 3000;
 const isCI = Boolean(process.env.CI);
