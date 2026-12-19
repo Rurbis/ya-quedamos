@@ -65,6 +65,7 @@ test("an invited friend gets in, in the place that was waiting for them", async 
   await sheet.getByRole("button", { name: "Aceptar" }).click();
   await expect(page.getByText("Juan Pérez ya está en el Plan")).toBeVisible();
   await expect(page.getByRole("region", { name: "Quieren unirse" })).toBeHidden();
+  await page.getByRole("link", { name: "Ajustes del Plan" }).click();
   const members = page.getByRole("region", { name: "Miembros" });
   await expect(members).toContainText("2 de 50");
   await expect(members).toContainText("Juan Pérez");
@@ -75,8 +76,11 @@ test("an invited friend gets in, in the place that was waiting for them", async 
   await expect(heading(juansPage, "Ya estás en el Plan")).toBeVisible();
   await juansPage.getByRole("link", { name: "Abrir el Plan" }).click();
   await expect(juansPage).toHaveURL(new RegExp(`/planes/${id}$`));
-  await expect(juansPage.getByRole("region", { name: "Miembros" })).toContainText("Ana");
   // He is not an admin, so inviting is not up to him.
+  await expect(juansPage.getByRole("link", { name: "Actividad" })).toBeVisible();
+  await expect(button(juansPage, "Invitar")).toBeHidden();
+  await juansPage.getByRole("link", { name: "Ajustes del Plan" }).click();
+  await expect(juansPage.getByRole("region", { name: "Miembros" })).toContainText("Ana");
   await expect(button(juansPage, "Invitar")).toBeHidden();
   await juansPhone.close();
 });

@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
-import { callDatabase, newInvite, newPlan } from "./plans";
+import { callDatabase, daysAgo, newExpense, newInvite, newPlan } from "./plans";
 
 /** Who has to be signed in to see each screen of the app. */
 const SCREEN_VIEWERS = {
@@ -14,6 +14,7 @@ const SCREEN_VIEWERS = {
   "/planes/nuevo": "member",
   // [plan] is the sample Plan of the member (see samplePlan).
   "/planes/[plan]": "member",
+  "/planes/[plan]/actividad": "member",
   "/planes/[plan]/ajustes": "member",
   // [invite] is a link to a Plan of somebody else (see sampleInvite).
   "/unirse/[invite]": "member",
@@ -67,6 +68,31 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       for (const name of ["Luis Pérez", "Sofía", "María Fernanda Villaseñor Ruiz"]) {
         await callDatabase(member.client.rpc("add_pending_member", { plan_id: id, name }));
       }
+      await newExpense(member, id, {
+        description: "Cabaña frente al mar, dos noches",
+        amountMinor: 1_234_567,
+        category: "lodging",
+        spentOn: daysAgo(3),
+        paidBy: { 0: 1_000_000, 1: 234_567 },
+        method: "percent",
+        split: [4_000, 2_500, 2_500, 1_000],
+        notes: "El depósito lo regresan el domingo.",
+      });
+      await newExpense(member, id, {
+        description: "Gasolina",
+        amountMinor: 85_000,
+        category: "fuel",
+        spentOn: daysAgo(1),
+        paidBy: { 3: 85_000 },
+      });
+      await newExpense(member, id, {
+        description: "Súper",
+        category: "groceries",
+        split: [1, 0, 0, 0],
+      });
+      await newExpense(member, id, { description: "Tacos", amountMinor: 48_000 });
+      const wrong = await newExpense(member, id, { description: "Tacos (repetido)" });
+      await callDatabase(member.client.rpc("delete_expense", { plan_id: id, expense_id: wrong }));
       const token = await newInvite(member, id);
       const { client } = await createPerson("Guadalupe Hernández de la Torre");
       await callDatabase(client.rpc("request_to_join", { token }));

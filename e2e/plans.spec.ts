@@ -37,7 +37,9 @@ test("a person creates their first Plan and finds it in the list", async ({ page
   await expect(page).toHaveURL(PLAN_URL);
   await expect(heading(page, "Roomies 2027")).toBeVisible();
   await expect(page.getByText("Sin gastos todavía")).toBeVisible();
+  await page.getByRole("link", { name: "Ajustes del Plan" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Tú · Creó el Plan" })).toBeVisible();
+  await page.goBack();
 
   // The address stays, so it can be opened again, and "back" skips the form.
   await page.reload();
