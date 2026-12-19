@@ -109,7 +109,40 @@ for (const colorScheme of THEMES) {
       }
     });
 
-    test("the layers of a Plan have no accessibility violations", async ({ page }) => {
+    test("the layers of the settings of a Plan have no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]/ajustes");
+      const sheet = page.locator("dialog[open]");
+
+      await page.getByRole("button", { name: "Agregar", exact: true }).click();
+      await sheet.getByRole("button", { name: "Agregar al Plan" }).click();
+      await expect(sheet.getByText("Escribe cómo se llama")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+
+      await page.getByRole("button", { name: /Sofía/ }).click();
+      await expectNoViolations(page, "dialog[open]");
+      await sheet.getByRole("button", { name: /Sacar del Plan/ }).click();
+      await expect(sheet.getByRole("button", { name: "Mejor no" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+
+      await page.getByRole("button", { name: "Editar Plan" }).click();
+      await expect(sheet.getByLabel("Nombre del Plan")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+
+      await page.getByRole("button", { name: /Archivar Plan/ }).click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
+    test("the layers of a sample Plan have no accessibility violations", async ({ page }) => {
       await page.goto("/diseno/planes");
       await page.getByRole("button", { name: "Agregar", exact: true }).click();
       await page.getByRole("button", { name: "Agregar gasto" }).click();

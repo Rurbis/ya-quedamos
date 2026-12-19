@@ -14,6 +14,8 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 const PLAN_URL = /\/planes\/[0-9a-f]{8}-[0-9a-f-]{27}$/;
 
 test("a person creates their first Plan and finds it in the list", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("pageerror", ({ message }) => errors.push(message));
   await (await createPerson()).enter(context);
   await page.goto("/planes");
   await expect(page.getByText("Crea tu primer Plan")).toBeVisible();
@@ -46,6 +48,7 @@ test("a person creates their first Plan and finds it in the list", async ({ page
   await expect(card).toContainText("🏠");
   await card.click();
   await expect(page).toHaveURL(PLAN_URL);
+  expect(errors).toEqual([]);
 });
 
 test("an admin manages the Plan and the people without an account", async ({ page, context }) => {

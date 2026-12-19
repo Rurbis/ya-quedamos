@@ -62,8 +62,8 @@ function OpenPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   return (
     <ul className="grid gap-3 xs:grid-cols-2">
       {plans.map((plan, index) => (
-        // The one with the latest news takes the whole width.
-        <li key={plan.id} className={index === 0 ? "xs:col-span-2" : undefined}>
+        // The one with the latest news takes the whole width, and so does one left without a pair.
+        <li key={plan.id} className="first:col-span-full last:even:col-span-full">
           <PlanCard
             compact={index > 0}
             href={planPath(plan.id)}
@@ -185,10 +185,12 @@ export function PlansScreen() {
         actions={
           <Link
             href="/ajustes"
-            aria-label="Tu perfil"
             className="yq-press flex size-12 items-center justify-center rounded-full"
           >
-            <ProfilePhoto size="md" />
+            <span aria-hidden>
+              <ProfilePhoto size="md" />
+            </span>
+            <span className="sr-only">Tu perfil</span>
           </Link>
         }
       />
