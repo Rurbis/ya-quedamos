@@ -142,7 +142,7 @@ export function CodeStep({ email, wait, botCheck, onVerified, onChangeEmail }: C
         onChange={(event) => write(event.target.value)}
         help="Dura 10 minutos."
         error={missing ? "Faltan números: el código tiene seis." : check.error}
-        inputClassName="text-center text-title tracking-[0.35em] tabular-nums"
+        inputClassName="text-center text-title! tracking-[0.35em] tabular-nums"
       />
       <FormError>{resend.error}</FormError>
       <div className="flex flex-col gap-2">
