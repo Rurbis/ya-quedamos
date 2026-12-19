@@ -30,6 +30,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
 | Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Planes y miembros | Cada recorrido de SPEC-plans §7 funciona contra un Supabase real: crear, editar, agregar y sacar personas, archivar y eliminar; un Plan ajeno no se distingue de uno que no existe | `npm run test:e2e` (`e2e/plans.spec.ts`) | CI |
+| Invitaciones | Cada recorrido de SPEC-invitations §7 funciona con dos personas a la vez: invitar, pedir unirse, aceptar como miembro sin cuenta, rechazar y cancelar; un link que no sirve dice lo mismo sea cual sea la razón | `npm run test:e2e` (`e2e/invitations.spec.ts`) | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
