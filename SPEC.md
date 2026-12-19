@@ -90,7 +90,7 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - Si el link es inválido, ya venció o fue revocado, se muestra siempre el mismo mensaje genérico, sin revelar si el Plan existe.
 
 ### 4.4 Gastos (`ledger`)
-- Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría, nota y una foto del ticket opcional.
+- Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría y nota. La foto opcional del ticket llega con el módulo de tickets.
 - **Varios pagadores:** un gasto lo puede pagar una persona o varias (Ana puso $500 y Luis $300 de la misma cuenta de $800). Lo que puso cada pagador debe sumar exactamente el total; la app muestra cuánto falta.
 - Formas de dividir:
   - **Iguales.**
@@ -173,8 +173,8 @@ Se describe en la sección 6.
 | `/bienvenida` | Nombre y foto, la primera vez |
 | `/planes` | Mis Planes |
 | `/planes/nuevo` | Crear un Plan |
-| `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad |
-| `/planes/[id]/gastos/nuevo` | Agregar gasto (en celular es una hoja que sube desde abajo) |
+| `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad. Agregar, ver y editar un gasto son hojas sobre esta pantalla |
+| `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |
 | `/planes/[id]/escanear` | Tomar o subir la foto y revisar lo que leyó la IA |
 | `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
 | `/unirse/[token]` | Aceptar una invitación |
@@ -318,9 +318,9 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
-| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_at`, `category`, `split_method`, `notes`, `receipt_id`, `recurring_id`, `created_by_member_id`, `deleted_at` |
-| `expense_payers` | `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
-| `expense_splits` | `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
+| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`. `receipt_id` y `recurring_id` llegan con sus módulos |
+| `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
+| `expense_splits` | `plan_id`, `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
 | `receipts` | `id`, `plan_id`, `storage_path`, `uploaded_by`, `provider`, `model`, `raw_result` (jsonb), `status` |
 | `receipt_items` | `id`, `receipt_id`, `name`, `quantity`, `unit_price_minor`, `total_minor` |
 | `receipt_item_assignments` | `item_id`, `member_id` |
@@ -408,7 +408,7 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 | 5 | `invitations` | Links, solicitudes, aprobación, reclamar lugar, compartir por WhatsApp | plans |
 | 6 | `ledger` | Gastos, 4 formas de dividir, categorías, papelera, historial de actividad | plans |
 | 7 | `balances` | Saldos, simplificación, detalle, pagos con confirmación | ledger |
-| 8 | `receipts` | Cámara y subida, compresión, almacenamiento, Gemini, revisión, división por artículo, cuota, alertas | ledger |
+| 8 | `receipts` | Cámara y subida, foto del ticket en el gasto, compresión, almacenamiento, Gemini, revisión, división por artículo, cuota, alertas | ledger |
 | 9 | `insights` | Gráficas, exportar Excel/PDF | ledger, balances |
 | 10 | `recurring` | Gastos recurrentes, Cron Trigger | ledger |
 | 11 | `notifications` | Campanita, push, correo, recordatorios | balances, invitations |
