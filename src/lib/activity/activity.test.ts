@@ -9,6 +9,7 @@ const CROWD = {
     { id: "ana", name: "Ana" },
     { id: "luis", name: "Luis" },
   ],
+  current: ["me", "ana", "luis"],
 };
 
 const tell = (action: string, changes: unknown = {}, actorId: string | null = "ana", who = "x") =>
