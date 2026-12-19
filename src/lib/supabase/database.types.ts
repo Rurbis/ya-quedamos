@@ -52,6 +52,125 @@ export type Database = {
           },
         ];
       };
+      join_requests: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          decided_by_member_id: string | null;
+          id: string;
+          invite_id: string;
+          member_id: string | null;
+          plan_id: string;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by_member_id?: string | null;
+          id?: string;
+          invite_id: string;
+          member_id?: string | null;
+          plan_id: string;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by_member_id?: string | null;
+          id?: string;
+          invite_id?: string;
+          member_id?: string | null;
+          plan_id?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "join_requests_decider_in_plan";
+            columns: ["plan_id", "decided_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "join_requests_invite_in_plan";
+            columns: ["plan_id", "invite_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_invites";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "join_requests_member_in_plan";
+            columns: ["plan_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "join_requests_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "join_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plan_invites: {
+        Row: {
+          created_at: string;
+          created_by_member_id: string;
+          expires_at: string;
+          id: string;
+          plan_id: string;
+          revoked_at: string | null;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by_member_id: string;
+          expires_at: string;
+          id?: string;
+          plan_id: string;
+          revoked_at?: string | null;
+          token_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by_member_id?: string;
+          expires_at?: string;
+          id?: string;
+          plan_id?: string;
+          revoked_at?: string | null;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_invites_creator_in_plan";
+            columns: ["plan_id", "created_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "plan_invites_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       plan_members: {
         Row: {
           avatar_path: string | null;
@@ -183,11 +302,34 @@ export type Database = {
     };
     Functions: {
       add_pending_member: { Args: { name: string; plan_id: string }; Returns: string };
+      approve_join_request: {
+        Args: { claimed_member_id?: string; plan_id: string; request_id: string };
+        Returns: undefined;
+      };
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
+      cancel_join_request: { Args: { request_id: string }; Returns: undefined };
+      create_invite: { Args: { days: number; plan_id: string }; Returns: string };
       create_plan: { Args: { currency: string; emoji: string; name: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
+      list_invites: {
+        Args: { plan_id: string };
+        Returns: {
+          created_by: string;
+          expires_at: string;
+          id: string;
+        }[];
+      };
+      my_join_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          emoji: string;
+          id: string;
+          plan_name: string;
+          requested_at: string;
+        }[];
+      };
       my_plans: {
         Args: { only_plan?: string };
         Returns: {
@@ -196,6 +338,7 @@ export type Database = {
           emoji: string;
           has_movements: boolean;
           id: string;
+          join_requests: Json;
           last_activity_at: string;
           members: Json;
           my_member_id: string;
@@ -203,12 +346,25 @@ export type Database = {
           status: string;
         }[];
       };
+      open_invite: {
+        Args: { token: string };
+        Returns: {
+          emoji: string;
+          invited_by: string;
+          plan_id: string;
+          plan_name: string;
+          state: string;
+        }[];
+      };
+      reject_join_request: { Args: { plan_id: string; request_id: string }; Returns: undefined };
       remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
       rename_pending_member: {
         Args: { member_id: string; name: string; plan_id: string };
         Returns: undefined;
       };
       reopen_plan: { Args: { plan_id: string }; Returns: undefined };
+      request_to_join: { Args: { token: string }; Returns: boolean };
+      revoke_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
       set_member_role: {
         Args: { member_id: string; plan_id: string; role: string };
         Returns: undefined;
