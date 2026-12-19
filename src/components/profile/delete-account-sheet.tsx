@@ -104,7 +104,8 @@ function DeletionSteps({ returnPath }: Readonly<{ returnPath: string }>) {
     void createClient()
       .auth.getClaims()
       .then(({ data }) => {
-        if (isCurrent) setIsRecent(signedInRecently(data?.claims.amr, Date.now()));
+        // Without internet there is nothing to read: the attempt itself will say what is wrong.
+        if (isCurrent) setIsRecent(!data || signedInRecently(data.claims.amr, Date.now()));
       });
     return () => {
       isCurrent = false;
