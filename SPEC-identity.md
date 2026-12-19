@@ -1,6 +1,6 @@
 # SPEC-identity: Registro, inicio de sesión y perfil
 
-> **Estado:** aprobada el 18 de diciembre de 2026 · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 3 de 14 (`identity`) · **Depende de:** `foundation`, `design-system`
+> **Estado:** aprobada el 18 de diciembre de 2026 y construida el 19 de diciembre de 2026; falta la prueba del autor (criterio 16) · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 3 de 14 (`identity`) · **Depende de:** `foundation`, `design-system`
 > Especificación general: [SPEC.md](SPEC.md) §4.1 y §5 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md) y [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) · Estilo: [DESIGN.md](DESIGN.md)
 
 ## 1. Objetivo
