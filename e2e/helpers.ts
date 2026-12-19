@@ -22,7 +22,7 @@ export type Screen = keyof typeof SCREEN_VIEWERS;
 export const SCREENS = Object.keys(SCREEN_VIEWERS) as Screen[];
 
 type TestFixtures = {
-  /** Opens a screen as somebody who can see it and waits until its content shows. */
+  /** Opens a screen as somebody who can see it and waits until it is ready to use. */
   openScreen: (path: Screen) => Promise<void>;
 };
 
@@ -53,6 +53,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (viewer === "newcomer") await newcomer.enter(context);
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // The forms to sign in turn their buttons on once the page reacts to the person.
+      await expect(page.locator("form button:disabled")).toHaveCount(0);
     });
   },
 });
