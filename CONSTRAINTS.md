@@ -33,6 +33,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Invitaciones | Cada recorrido de SPEC-invitations §7 funciona con dos personas a la vez: invitar, pedir unirse, aceptar como miembro sin cuenta, rechazar y cancelar; un link que no sirve dice lo mismo sea cual sea la razón | `npm run test:e2e` (`e2e/invitations.spec.ts`) | CI |
 | Gastos | Cada recorrido de SPEC-ledger §7 funciona contra un Supabase real: las cuatro formas de dividir, varios pagadores, editar, eliminar y restaurar; lo que se ve antes de guardar es lo que se guarda | `npm run test:e2e` (`e2e/ledger.spec.ts`) | CI |
 | Reparto igual en los dos lados | El navegador y la base de datos reparten los centavos igual, con los mismos casos | `npm test` (`src/lib/money/allocate.test.ts`) y `npx supabase test db` | CI |
+| Pagos | Un pago cuenta solo cuando lo confirma quien lo recibió; el detalle de cada persona suma su saldo y los saldos de un Plan suman 0 | `npx supabase test db` (`balances.test.sql`) y `npm run test:e2e` (`e2e/balances.spec.ts`) | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
@@ -49,7 +50,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 **Por qué estos números:**
 
 - **95 % en dinero.** Un error de redondeo hace que alguien pague de más. Es la parte del producto que no se puede equivocar (SPEC §18).
-- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 91.3 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
+- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 95.4 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
 - **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
 - **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.
@@ -59,7 +60,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 5,749.1 KiB sin comprimir (8.8 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 5,786.4 KiB sin comprimir (8.8 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.

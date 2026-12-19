@@ -107,11 +107,11 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - **Saldo de cada miembro** = lo que pagó − lo que le toca + los pagos que hizo − los pagos que recibió. Solo cuentan los pagos confirmados.
 - **Regla que siempre se cumple:** la suma de todos los saldos de un Plan es 0.
 - **Vista simplificada (la que sale por defecto):** muestra pocas transferencias. El algoritmo hace que el que más debe le pague al que más le deben, y así sucesivamente; con n personas salen como máximo n−1 transferencias.
-- **Vista detallada:** muestra de dónde sale cada deuda, gasto por gasto.
+- **Vista detallada:** muestra de dónde sale el saldo de cada persona, gasto por gasto y pago por pago.
 - **Pagos:**
   - Si quien paga registra "Le pagué $X a Ana", el pago queda *por confirmar* hasta que Ana lo confirma o lo rechaza.
   - Si quien recibe registra "Ana me pagó $X", queda confirmado de inmediato, porque quien recibe es el que arriesga.
-  - Si en el pago participa un miembro pendiente, lo confirma un admin.
+  - Si quien recibe no tiene cuenta o ya no está en el Plan, lo confirma un admin.
   - Solo los pagos confirmados cambian los saldos.
 
 ### 4.6 Tickets con IA (`receipts`)
@@ -324,7 +324,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `receipts` | `id`, `plan_id`, `storage_path`, `uploaded_by`, `provider`, `model`, `raw_result` (jsonb), `status` |
 | `receipt_items` | `id`, `receipt_id`, `name`, `quantity`, `unit_price_minor`, `total_minor` |
 | `receipt_item_assignments` | `item_id`, `member_id` |
-| `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected), `created_by`, `decided_by` |
+| `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
 | `recurring_expenses` | `id`, `plan_id`, `template` (jsonb), `frequency`, `next_run_at`, `paused` |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
 | `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
