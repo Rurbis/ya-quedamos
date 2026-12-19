@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Modules 1 and 2 of 14 are done: `foundation` (tooling, CI/CD, hosting decision) and `design-system` (tokens, accessible components, app shell). Nothing is stored yet, but you can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Status: in development.** Modules 1 and 2 of 14 are done: `foundation` (tooling, CI/CD, hosting decision) and `design-system` (tokens, accessible components, app shell). Module 3, `identity` (sign-in, profile, account deletion), is being tested with a short list of invited people. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -69,6 +69,13 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 - Springs written in CSS `linear()`, and shared-element transitions with React's `<ViewTransition>`. With reduced motion everything only fades.
 - Zero axe violations (WCAG 2.2 AA) in every screen and sheet, 44 px touch targets, and a layout that holds with text at 200 %. CI checks all of it.
 
+### Accounts and privacy
+
+- Sign in with Google, with a six-digit code sent by email, or with a password. Answers never tell whether an email has an account.
+- Photos are cropped to 256 px on the device, which also removes where they were taken.
+- Row Level Security decides who reads what, and pgTAP tests prove it on every pull request. The browser tests run against a Supabase of their own and read the codes from its inbox.
+- Anyone can delete their account and all their data from the app.
+
 ### How it is built
 
 - Every change goes through a pull request; `main` is protected and needs green CI.
@@ -87,7 +94,8 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 - [Product specification](SPEC.md) (Spanish)
 - [Design system](DESIGN.md) (Spanish): colors, type, components and motion
-- [Module 1: foundation](SPEC-foundation.md) and [module 2: design-system](SPEC-design-system.md) (Spanish)
+- [Module 1: foundation](SPEC-foundation.md), [module 2: design-system](SPEC-design-system.md) and [module 3: identity](SPEC-identity.md) (Spanish)
+- [Manual testing guide](docs/guia-de-pruebas.md) (Spanish)
 - [Implementation plan](tasks/plan.md) (Spanish)
 
 ### License
@@ -100,7 +108,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 y 2 de 14: `foundation` (herramientas, CI/CD y decisión de hosting) y `design-system` (colores, componentes accesibles y esqueleto de la app). Todavía no se guarda nada, pero ya puedes probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 y 2 de 14: `foundation` (herramientas, CI/CD y decisión de hosting) y `design-system` (colores, componentes accesibles y esqueleto de la app). El módulo 3, `identity` (entrar, perfil y eliminar la cuenta), está en pruebas con una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 
@@ -141,6 +149,13 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 - Resortes hechos con `linear()` de CSS y transiciones entre pantallas con `<ViewTransition>` de React. Con movimiento reducido, todo solo se desvanece.
 - Cero violaciones de axe (WCAG 2.2 AA) en cada pantalla y hoja, áreas táctiles de 44 px y un acomodo que aguanta la letra al 200 %. El CI lo revisa todo.
 
+### Cuentas y privacidad
+
+- Se entra con Google, con un código de seis números por correo o con contraseña. La app nunca dice si un correo tiene cuenta.
+- La foto se recorta a 256 px en el celular, lo que también borra el lugar donde se tomó.
+- Row Level Security decide quién lee qué, y las pruebas de pgTAP lo demuestran en cada pull request. Las pruebas de navegador usan un Supabase propio y leen los códigos de su buzón.
+- Cualquiera puede eliminar su cuenta y todos sus datos desde la app.
+
 ### Cómo se construye
 
 - Cada cambio entra por un Pull Request; `main` está protegida y pide el CI en verde.
@@ -152,7 +167,8 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 
 - [Especificación del producto](SPEC.md)
 - [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
-- [Módulo 1: foundation](SPEC-foundation.md) y [módulo 2: design-system](SPEC-design-system.md)
+- [Módulo 1: foundation](SPEC-foundation.md), [módulo 2: design-system](SPEC-design-system.md) y [módulo 3: identity](SPEC-identity.md)
+- [Guía de pruebas manuales](docs/guia-de-pruebas.md)
 - [Plan de implementación](tasks/plan.md)
 
 ### Licencia
