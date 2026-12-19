@@ -1,0 +1,108 @@
+# SPEC-plans: Planes y miembros
+
+> **Estado:** escrita el 19 de diciembre de 2026. El autor pidió avanzar sin esperar su aprobación; las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 4 de 14 (`plans`) · **Depende de:** `identity`
+> Especificación general: [SPEC.md](SPEC.md) §4.2 y §5 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md) y [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) · Estilo: [DESIGN.md](DESIGN.md)
+
+## 1. Objetivo
+
+Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va en cada uno, y que el Plan quede protegido: quien no es miembro no ve nada, y quien no es admin no cambia nada que no le toca.
+
+## 2. Alcance
+
+**Incluye:**
+- Crear un Plan con nombre, emoji y moneda.
+- "Tus Planes": la lista con el saldo de cada uno, los archivados aparte y el resumen de arriba.
+- La pantalla de un Plan, con su saldo y sus miembros.
+- Los ajustes del Plan: editarlo, agregar miembros pendientes, nombrar admins, sacar a alguien, salirse, archivar, reabrir y eliminar.
+- Lo que pasa en tus Planes cuando eliminas tu cuenta.
+- El registro de actividad, que empieza a guardarse desde aquí para no perder nada. Su pantalla llega en `ledger`.
+
+**No incluye:**
+- Invitar con un link y reclamar un lugar pendiente: `invitations`.
+- Gastos y saldos reales: `ledger` y `balances`. Mientras tanto, todos los saldos son $0.
+- Planes de más de 50 miembros: función premium, a futuro.
+
+## 3. Decisiones del módulo
+
+| Tema | Decisión |
+|---|---|
+| Nombre del Plan | De 1 a 50 caracteres ◆, con las mismas reglas de limpieza que el nombre de una persona |
+| Emoji | Se elige de una cuadrícula de 24 ◆. Así el "Plan" siempre se ve bien en todos los celulares |
+| Monedas | MXN por defecto, y las de Latinoamérica, más USD, EUR, CAD, GBP y JPY ◆. Se puede cambiar mientras no haya gastos |
+| Nombre y foto de los miembros | Se copian del perfil a la lista de miembros y se actualizan solos. Así el perfil de cada quien sigue cerrado para todos los demás ◆ |
+| Quien creó el Plan | Ningún otro admin puede quitarle el rol ni sacarlo ◆. Evita que alguien recién nombrado se quede con el Plan |
+| Admins | Siempre hay al menos uno. Solo puede ser admin alguien con cuenta |
+| Salirse o sacar a alguien | Solo con saldo en $0. Su nombre sigue en lo que ya se registró |
+| Única persona con cuenta | No puede salirse, porque nadie podría volver a abrir el Plan: lo archiva o lo elimina ◆ |
+| Eliminar un Plan | Solo si no tiene gastos ni pagos ◆. Con gastos se archiva, para no borrar las cuentas de los demás |
+| Archivado | Solo lectura. Cualquier admin lo reabre |
+| Eliminar la cuenta | En cada Plan apareces como "Usuario eliminado" y tus cuentas se quedan. Si eras el único admin, el rol pasa al miembro con cuenta más antiguo. Si nadie más tenía cuenta, el Plan se borra ◆ |
+| Resumen de "Tus Planes" | Suma por moneda, sin convertir. La tarjeta muestra la moneda que más usas y las demás van en notas ◆ |
+| Límites | 50 miembros por Plan, contando a los pendientes, y 20 Planes nuevos al día por persona ◆ |
+| Pantallas | Una sola página estática sirve a todos los Planes: la dirección `/planes/<id>` se conserva y el navegador pide los datos (ADR-0001) |
+
+## 4. Pantallas
+
+| Ruta | Qué tiene |
+|---|---|
+| `/planes` | El resumen, "Nuevo Plan", las tarjetas de los Planes activos y los archivados. Vacía, invita a crear el primero |
+| `/planes/nuevo` | Nombre, emoji y moneda |
+| `/planes/<id>` | El ticket, el saldo, los miembros y, cuando lleguen, los gastos |
+| `/planes/<id>/ajustes` | El Plan, sus miembros y las acciones de admin |
+
+Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no existe o ya no eres parte de él".
+
+## 5. Datos
+
+| Tabla | Campos |
+|---|---|
+| `plans` | `id`, `name`, `emoji`, `currency`, `status` (`active`, `archived`), `created_by`, `created_at`, `updated_at`, `last_activity_at` |
+| `plan_members` | `id`, `plan_id`, `user_id` (nulo = sin cuenta), `display_name`, `avatar_path`, `role` (`admin`, `member`), `status` (`active`, `left`, `removed`, `deleted`), `position` (orden de llegada, da el color), `created_at` |
+| `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes`, `created_at` |
+
+**Permisos:** un miembro activo lee esas tres tablas, solo de sus Planes. Nadie escribe en ellas directamente: todo pasa por funciones de la base de datos, que revisan quién llama, bloquean el Plan mientras cambian algo y anotan la actividad.
+
+| Función | Quién |
+|---|---|
+| `create_plan` | Cualquier persona con cuenta y nombre |
+| `my_plans` | Cada quien, solo los suyos |
+| `update_plan`, `archive_plan`, `reopen_plan`, `delete_plan` | Admin |
+| `add_pending_member`, `rename_pending_member`, `set_member_role`, `remove_member` | Admin |
+| `leave_plan` | Cada quien, de sí mismo |
+
+## 6. Cómo se prueba
+
+| Qué | Cómo |
+|---|---|
+| Permisos y reglas | pgTAP con admin, miembro, persona ajena y sin sesión (`supabase/tests/plans.test.sql`) |
+| Resumen por moneda, textos de error, lista de emojis y monedas | Vitest (`src/lib/plans/`) |
+| Los recorridos | Playwright (`e2e/plans.spec.ts`) |
+| Accesibilidad, letra grande y áreas táctiles | Las pruebas de siempre, también en las cuatro pantallas |
+
+## 7. Criterios de aceptación
+
+1. Crear un Plan lleva a su pantalla, con quien lo creó como admin, y aparece en "Tus Planes".
+2. Quien no es miembro no lee nada del Plan, ni con la dirección exacta. Quien salió tampoco.
+3. Un miembro que no es admin no puede editar, agregar, nombrar, sacar ni archivar, aunque llame a la base de datos por su cuenta.
+4. El Plan nunca se queda sin admin, ni cuando dos personas actúan a la vez o alguien elimina su cuenta.
+5. No entra el miembro 51.
+6. Un Plan archivado no admite cambios hasta que se reabre.
+7. Al cambiar tu nombre o tu foto, cambian en todos tus Planes.
+8. Al eliminar tu cuenta quedas como "Usuario eliminado", sin foto ni correo.
+9. Cada error se explica en español y dice qué hacer.
+10. Las pantallas nuevas pasan las pruebas de accesibilidad y se sirven desde la caché estática.
+11. El autor lo probó en su celular y lo aprobó.
+
+## 8. Riesgos
+
+| Riesgo | Qué hacemos |
+|---|---|
+| Que la copia del nombre y la foto se quede vieja | La actualiza la base de datos, no la app, y tiene su prueba |
+| Que alguien adivine la dirección de un Plan | El identificador es aleatorio, y aun con él no se lee nada sin ser miembro |
+| Que dos admins se quiten el rol al mismo tiempo | Cada función bloquea el Plan antes de revisar |
+
+## 9. Cambios a SPEC.md
+
+1. `activity_log` guarda al **miembro** que actuó (`actor_member_id`) y no a su cuenta, para que el historial siga completo cuando alguien la elimina.
+2. `plan_members` gana `avatar_path`, `position` y el estado `deleted`.
+3. `plans` pierde `deleted_at`: un Plan sin gastos se borra de verdad y uno con gastos se archiva.
