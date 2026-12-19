@@ -48,8 +48,10 @@ create function pg_temp.request(who text) returns uuid language sql security def
   where request.plan_id = pg_temp.the_plan() and person.display_name = who and request.status = 'pending'
 $$;
 create function pg_temp.newest_invite() returns uuid language sql security definer as $$
-  select id from public.plan_invites
-  where plan_id = pg_temp.the_plan() and revoked_at is null order by expires_at desc, id limit 1
+  -- Only one that works: several last the same, and their maker may have left the Plan.
+  select id from public.plan_invites as invite
+  where plan_id = pg_temp.the_plan() and private.is_usable(invite)
+  order by expires_at desc, id limit 1
 $$;
 create temp table links (name text primary key, token text not null);
 grant all on links to authenticated;
