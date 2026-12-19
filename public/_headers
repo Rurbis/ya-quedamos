@@ -1,2 +1,5 @@
+# Only for the files Cloudflare serves by itself; next.config.ts covers the pages.
+/*
+  X-Content-Type-Options: nosniff
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
