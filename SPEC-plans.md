@@ -1,6 +1,6 @@
 # SPEC-plans: Planes y miembros
 
-> **Estado:** escrita el 19 de diciembre de 2026. El autor pidió avanzar sin esperar su aprobación; las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 4 de 14 (`plans`) · **Depende de:** `identity`
+> **Estado:** escrita el 19 de diciembre de 2026. El autor pidió avanzar sin esperar su aprobación; las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/archive/plans-plan.md](tasks/archive/plans-plan.md) · **Módulo:** 4 de 14 (`plans`) · **Depende de:** `identity`
 > Especificación general: [SPEC.md](SPEC.md) §4.2 y §5 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md) y [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) · Estilo: [DESIGN.md](DESIGN.md)
 
 ## 1. Objetivo
