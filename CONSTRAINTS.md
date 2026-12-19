@@ -25,8 +25,11 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Formato | Todo con Prettier | `npm run format:check` | al commitear (lint-staged) y en CI |
 | Commits | Conventional Commits | commitlint | al commitear (hook) y en CI |
 | Lógica de dinero | Cobertura ≥ 95 % en sentencias, ramas, funciones y líneas de `src/lib/money` | `npm run test:coverage` (umbral en `vitest.config.mts`) | CI |
+| Resto de `src/lib` | Cobertura ≥ 80 % en sentencias, ramas, funciones y líneas | `npm run test:coverage` (umbral en `vitest.config.mts`) | CI |
 | Reglas del dinero | Las partes de una división siempre suman el total | pruebas de propiedades con fast-check en `npm test` | CI |
 | Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
+| Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
+| Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
 | Accesibilidad | 0 violaciones de axe (WCAG 2.2 AA) en cada pantalla y cada hoja, en tema claro y oscuro | `npm run test:e2e` (`e2e/accessibility.spec.ts`) | CI |
@@ -42,6 +45,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 **Por qué estos números:**
 
 - **95 % en dinero.** Un error de redondeo hace que alguien pague de más. Es la parte del producto que no se puede equivocar (SPEC §18).
+- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 86.7 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
 - **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
 - **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.
@@ -51,7 +55,6 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Cobertura de `src/lib` | 91.8 % sentencias, 91.9 % líneas | no baja; meta ≥ 80 % (SPEC §18) | Lo que falta son los clientes de Supabase, que se prueban de verdad en `identity` |
 | Tamaño del Worker | 4,786.6 KiB sin comprimir (7.3 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 
@@ -61,7 +64,6 @@ Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa e
 
 | Dimensión | Regla | Herramienta | Módulo |
 | --- | --- | --- | --- |
-| Cobertura de `src/lib` | ≥ 80 % | umbral en `vitest.config.mts` | `identity` |
 | Rendimiento | Lighthouse en celular: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | Lighthouse CI | `landing` |
 
 ## Excepciones
