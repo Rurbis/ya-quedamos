@@ -3,6 +3,22 @@ import { describe, expect, it } from "vitest";
 import { allocate } from "./allocate";
 
 describe("allocate", () => {
+  // The same cases as private.allocate in supabase/tests/ledger.test.sql: the browser shows the parts
+  // and the database saves them.
+  it.each([
+    [900, [1, 1, 1], [300, 300, 300]],
+    [10_000, [1, 1, 1], [3_334, 3_333, 3_333]],
+    [100, [1, 2], [33, 67]],
+    [1_000, [2, 1, 1], [500, 250, 250]],
+    [9_999, [3_333, 3_333, 3_334], [3_333, 3_333, 3_333]],
+    [1, [1, 1, 1], [1, 0, 0]],
+    [100_000_000_000, [3_333, 3_333, 3_334], [33_330_000_000, 33_330_000_000, 33_340_000_000]],
+    [1_001, [1, 2, 3, 4], [100, 200, 300, 401]],
+    [77_777, [99, 1, 50], [51_333, 518, 25_926]],
+  ])("splits %j by %j like the database", (total, weights, parts) => {
+    expect(allocate(total, weights)).toEqual(parts);
+  });
+
   it("splits evenly when the total divides exactly", () => {
     expect(allocate(900, [1, 1, 1])).toEqual([300, 300, 300]);
   });
