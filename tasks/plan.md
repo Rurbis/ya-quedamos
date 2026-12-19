@@ -1,16 +1,16 @@
-# Plan de implementación: módulo `ledger`
+# Plan de implementación: módulo `balances`
 
-> Especificación: [SPEC-ledger.md](../SPEC-ledger.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/invitations-plan.md](archive/invitations-plan.md)
+> Especificación: [SPEC-balances.md](../SPEC-balances.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/ledger-plan.md](archive/ledger-plan.md)
 
 ## Decisiones de arquitectura
 
-- **La base de datos reparte, el navegador dibuja.** Las dos usan el residuo mayor con las personas en orden de llegada, y las pruebas de los dos lados comparten casos. Lo que se manda es lo que la persona escribió (porciones, porcentajes), nunca las partes ya calculadas.
-- **El borrador es texto.** El formulario guarda lo que se tecleó, tal cual, y funciones puras lo leen. Así se puede probar todo sin dibujar nada, y cambiar de forma de dividir no borra lo escrito.
-- **Las listas salen de las tablas, los cambios de las funciones.** Leer directo, con los permisos por renglón, deja que el navegador pida el gasto con quién pagó y cómo se divide en una sola petición.
-- **El identificador del gasto nace en el navegador.** Si se pierde la respuesta y se vuelve a guardar, la base de datos ya lo conoce y no lo repite.
+- **Los saldos se calculan, no se guardan.** `private.member_balances` ya suma los gastos; ahora también los pagos confirmados. No hay un número que se pueda desfasar.
+- **Quién le paga a quién se calcula en el navegador.** `settleUp` ya existe, es puro y está probado con propiedades. La base de datos solo necesita los saldos.
+- **El detalle de una persona sale de una función de lectura** que respeta los permisos por renglón de quien pregunta, en lugar de bajar todos los gastos del Plan.
+- **Los pagos por confirmar viajan con el Plan.** Así la tarjeta, el aviso y la pestaña dicen lo mismo sin otra petición.
 
 ## Orden
 
 ```
-1 base de datos ─► 2 lógica en el navegador ─► 3 agregar ─► 4 ver, editar y eliminar ─► 5 actividad y papelera ─► 6 cierre
+1 base de datos ─► 2 lógica en el navegador ─► 3 pestaña "Saldos" ─► 4 registrar y responder ─► 5 celebración y archivar ─► 6 cierre
 ```
