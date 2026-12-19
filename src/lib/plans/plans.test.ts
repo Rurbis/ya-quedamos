@@ -69,6 +69,20 @@ const planRow = {
     memberRow("luis", { balance_minor: -500 }),
   ],
   join_requests: [{ id: "request", name: "Sofía", photo: null, was_member: true }],
+  pending_settlements: [
+    {
+      id: "payment",
+      plan_id: ID,
+      from_member_id: "luis",
+      to_member_id: "ana",
+      amount_minor: 500,
+      status: "pending",
+      created_by_member_id: "luis",
+      decided_by_member_id: null,
+      created_at: "2026-12-19T10:00:00Z",
+      decided_at: null,
+    },
+  ],
 };
 
 describe("loadPlans", () => {
@@ -214,6 +228,7 @@ describe("summarizePlans", () => {
     me: member("ana", { balanceMinor }),
     members: [],
     joinRequests: [],
+    pendingSettlements: [],
   });
 
   it("never adds two currencies, nor what is owed with what is owing", () => {
