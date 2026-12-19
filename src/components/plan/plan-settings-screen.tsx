@@ -14,15 +14,9 @@ import { useTask, type Leaving } from "@/components/ui/use-task";
 import { queryCache } from "@/lib/data/query-cache";
 import { currencyName } from "@/lib/plans/currencies";
 import { planPath } from "@/lib/plans/plan-path";
-import {
-  archivePlan,
-  currentMembers,
-  deletePlan,
-  leavePlan,
-  updatePlan,
-  type Plan,
-} from "@/lib/plans/plans";
+import { currentMembers, deletePlan, leavePlan, updatePlan, type Plan } from "@/lib/plans/plans";
 import { createClient } from "@/lib/supabase/client";
+import { ArchivePlanDialog } from "./archive-plan-dialog";
 import { ArchivedNotice } from "./archived-notice";
 import { PlanForm } from "./plan-form";
 import { PlanMembers } from "./plan-members";
@@ -106,12 +100,10 @@ const ROWS: Record<Ending, { icon: ReactNode; title: string; description: string
   },
 };
 
-const QUESTIONS: Record<Ending, { title: string; description: string; confirm: string }> = {
-  archive: {
-    title: "¿Archivar este Plan?",
-    description: "Todos lo podrán ver, pero nadie podrá cambiarlo hasta que un admin lo reabra.",
-    confirm: "Archivar",
-  },
+/** After one of these the person goes back to their Plans. Archiving asks by itself. */
+type Goodbye = Exclude<Ending, "archive">;
+
+const QUESTIONS: Record<Goodbye, { title: string; description: string; confirm: string }> = {
   leave: {
     title: "¿Salir de este Plan?",
     description: "Ya no verás sus gastos ni a sus miembros. Para volver te tienen que invitar.",
@@ -128,18 +120,13 @@ function PlanEndings() {
   const plan = usePlan();
   const router = useRouter();
   const task = useTask();
+  const [archiving, setArchiving] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [ending, setEnding] = useState<Ending>("archive");
+  const [ending, setEnding] = useState<Goodbye>("leave");
   const endings = endingsFor(plan);
   if (endings.length === 0) return null;
 
-  const changes: Record<Ending, () => Promise<Leaving | void>> = {
-    archive: async () => {
-      await archivePlan(createClient(), plan.id);
-      await queryCache.refresh();
-      setAsking(false);
-      toast("El Plan quedó archivado");
-    },
+  const changes: Record<Goodbye, () => Promise<Leaving>> = {
     leave: () => goAway(leavePlan, "Saliste del Plan"),
     delete: () => goAway(deletePlan, "El Plan se eliminó"),
   };
@@ -168,6 +155,10 @@ function PlanEndings() {
                 title={isDanger ? <span className="text-danger">{row.title}</span> : row.title}
                 description={row.description}
                 onSelect={() => {
+                  if (id === "archive") {
+                    setArchiving(true);
+                    return;
+                  }
                   task.clearError();
                   setEnding(id);
                   setAsking(true);
@@ -177,13 +168,14 @@ function PlanEndings() {
           })}
         </ul>
       </ListCard>
+      <ArchivePlanDialog open={archiving} onOpenChange={setArchiving} />
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
         title={title}
         description={description}
         confirmLabel={confirm}
-        destructive={ending !== "archive"}
+        destructive
         loading={task.busy}
         error={task.error}
         onConfirm={() => void task.run(changes[ending])}

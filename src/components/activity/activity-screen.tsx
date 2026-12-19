@@ -2,6 +2,7 @@
 
 import {
   History,
+  HandCoins,
   Layers,
   Link2,
   Pencil,
@@ -37,6 +38,7 @@ const ICONS: Readonly<Record<ActivityTopic, ReactNode>> = {
   edited: <Pencil />,
   deleted: <Trash2 />,
   back: <RotateCcw />,
+  payment: <HandCoins />,
 };
 
 function LoadFailed<T>({ error, query }: Readonly<{ error: unknown; query: Query<T> }>) {
