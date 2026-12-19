@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
-import { callDatabase, newPlan } from "./plans";
+import { callDatabase, newInvite, newPlan } from "./plans";
 
 /** Who has to be signed in to see each screen of the app. */
 const SCREEN_VIEWERS = {
@@ -15,6 +15,9 @@ const SCREEN_VIEWERS = {
   // [plan] is the sample Plan of the member (see samplePlan).
   "/planes/[plan]": "member",
   "/planes/[plan]/ajustes": "member",
+  // [invite] is a link to a Plan of somebody else (see sampleInvite).
+  "/unirse/[invite]": "member",
+  "/unirse/cortado": "member",
   "/notificaciones": "member",
   "/ajustes": "member",
   "/una-que-no-existe": "visitor",
@@ -38,6 +41,8 @@ type WorkerFixtures = {
   newcomer: Device;
   /** Id of the member's Plan with the latest news. They have another one open and one archived. */
   samplePlan: string;
+  /** Token of a link that the member has not used. They wait to be let into another Plan. */
+  sampleInvite: string;
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -62,17 +67,32 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       for (const name of ["Luis Pérez", "Sofía", "María Fernanda Villaseñor Ruiz"]) {
         await callDatabase(member.client.rpc("add_pending_member", { plan_id: id, name }));
       }
+      const token = await newInvite(member, id);
+      const { client } = await createPerson("Guadalupe Hernández de la Torre");
+      await callDatabase(client.rpc("request_to_join", { token }));
       await provide(id);
     },
     { scope: "worker" },
   ],
-  openScreen: async ({ page, context, member, newcomer, samplePlan }, provide) => {
+  sampleInvite: [
+    async ({ member }, provide) => {
+      const friend = await createPerson("Ximena");
+      const other = await newPlan(friend, { name: "Cumpleaños de Ximena", emoji: "🎂" });
+      const token = await newInvite(friend, other);
+      await callDatabase(member.client.rpc("request_to_join", { token }));
+      await provide(
+        await newInvite(friend, await newPlan(friend, { name: "Navidad en Valle de Bravo" })),
+      );
+    },
+    { scope: "worker" },
+  ],
+  openScreen: async ({ page, context, member, newcomer, samplePlan, sampleInvite }, provide) => {
     await provide(async (path) => {
       const viewer = SCREEN_VIEWERS[path];
       await context.clearCookies();
       if (viewer === "member") await member.enter(context);
       if (viewer === "newcomer") await newcomer.enter(context);
-      await page.goto(path.replace("[plan]", samplePlan));
+      await page.goto(path.replace("[plan]", samplePlan).replace("[invite]", sampleInvite));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // The forms to sign in turn their buttons on once the page reacts to the person.
       await expect(page.locator("form button:disabled")).toHaveCount(0);

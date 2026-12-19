@@ -57,8 +57,9 @@ test("an admin manages the Plan and the people without an account", async ({ pag
   await ana.enter(context);
   await page.goto(`/planes/${id}/ajustes`);
 
-  await button(page, "Agregar").click();
+  await button(page, "Invitar").click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: /Agregar a alguien sin cuenta/ }).click();
   await sheet.getByLabel("Nombre").fill("Tio Juan");
   await sheet.getByRole("button", { name: "Agregar al Plan" }).click();
   await expect(sheet).toBeHidden();
@@ -99,7 +100,7 @@ test("an archived Plan takes no changes until it opens again", async ({ page, co
   await question.getByRole("button", { name: "Archivar" }).click();
   await expect(question).toBeHidden();
   await expect(page.getByText("Este Plan está archivado.")).toBeVisible();
-  await expect(button(page, "Agregar")).toBeHidden();
+  await expect(button(page, "Invitar")).toBeHidden();
   await expect(button(page, "Editar Plan")).toBeHidden();
 
   await page.goto("/planes");
@@ -107,7 +108,7 @@ test("an archived Plan takes no changes until it opens again", async ({ page, co
   await archived.getByRole("link", { name: /Cena/ }).click();
   await button(page, "Reabrir").click();
   await expect(page.getByText("Este Plan está archivado.")).toBeHidden();
-  await expect(button(page, "Agregar")).toBeVisible();
+  await expect(button(page, "Invitar")).toBeVisible();
 });
 
 test("a Plan without expenses can be deleted", async ({ page, context }) => {
