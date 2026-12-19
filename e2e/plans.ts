@@ -106,6 +106,32 @@ export async function newExpense(
   return id;
 }
 
+/** Writes down a payment between two members, by their place in the Plan. Returns its id. */
+export async function newSettlement(
+  person: Device,
+  planId: string,
+  { from, to, amountMinor }: { from: number; to: number; amountMinor: number },
+): Promise<string> {
+  const ids = await memberIds(person, planId);
+  const id = randomUUID();
+  await callDatabase(
+    person.client.rpc("record_settlement", {
+      plan_id: planId,
+      settlement_id: id,
+      from_member_id: ids[from] ?? "",
+      to_member_id: ids[to] ?? "",
+      amount_minor: amountMinor,
+    }),
+  );
+  return id;
+}
+
+/** How everybody stands, in order of arrival. */
+export async function readBalances({ client }: Device, planId: string): Promise<number[]> {
+  const [plan] = await callDatabase(client.rpc("my_plans", { only_plan: planId }));
+  return (plan?.members as { balance_minor: number }[]).map(({ balance_minor }) => balance_minor);
+}
+
 /** What the database keeps, the first one written down first. The parts go in order of arrival. */
 export async function readExpenses(person: Device, planId: string) {
   const ids = await memberIds(person, planId);

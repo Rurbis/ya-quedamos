@@ -36,6 +36,8 @@ type ListRowProps = {
   onSelect?: () => void;
   /** Just added: the row drops into place and its icon pops. */
   fresh?: boolean;
+  /** Shows long texts whole, for rows that do not open anything that repeats them. */
+  wrap?: boolean;
 };
 
 export function ListRow({
@@ -46,18 +48,18 @@ export function ListRow({
   href,
   onSelect,
   fresh = false,
+  wrap = false,
 }: ListRowProps) {
+  const fit = wrap ? "wrap-anywhere" : "truncate max-xs:whitespace-normal";
   const content = (
     <>
       {leading ? (
         <span className="yq-enter-icon flex shrink-0 max-xs:hidden">{leading}</span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col max-xs:basis-full">
-        <span className="truncate text-body leading-tight font-semibold text-ink max-xs:whitespace-normal">
-          {title}
-        </span>
+        <span className={cx("text-body leading-tight font-semibold text-ink", fit)}>{title}</span>
         {description ? (
-          <span className="truncate text-caption font-normal text-ink-muted tabular-nums max-xs:whitespace-normal">
+          <span className={cx("text-caption font-normal text-ink-muted tabular-nums", fit)}>
             {description}
           </span>
         ) : null}

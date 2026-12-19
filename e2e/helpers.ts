@@ -1,7 +1,15 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
-import { callDatabase, daysAgo, newExpense, newInvite, newPlan } from "./plans";
+import {
+  callDatabase,
+  daysAgo,
+  joinPlan,
+  newExpense,
+  newInvite,
+  newPlan,
+  newSettlement,
+} from "./plans";
 
 /** Who has to be signed in to see each screen of the app. */
 const SCREEN_VIEWERS = {
@@ -14,6 +22,7 @@ const SCREEN_VIEWERS = {
   "/planes/nuevo": "member",
   // [plan] is the sample Plan of the member (see samplePlan).
   "/planes/[plan]": "member",
+  "/planes/[plan]?ver=saldos": "member",
   "/planes/[plan]/actividad": "member",
   "/planes/[plan]/ajustes": "member",
   // [invite] is a link to a Plan of somebody else (see sampleInvite).
@@ -65,9 +74,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       await callDatabase(member.client.rpc("archive_plan", { plan_id: old }));
       await newPlan(member, { name: "Depa", emoji: "🏠" });
       const id = await newPlan(member, { name: "Viaje a la playa de Puerto Escondido" });
-      for (const name of ["Luis Pérez", "Sofía", "María Fernanda Villaseñor Ruiz"]) {
+      for (const name of ["Luis Pérez", "Sofía"]) {
         await callDatabase(member.client.rpc("add_pending_member", { plan_id: id, name }));
       }
+      const friend = await createPerson("María Fernanda Villaseñor Ruiz");
+      await joinPlan(member, friend, id);
       await newExpense(member, id, {
         description: "Cabaña frente al mar, dos noches",
         amountMinor: 1_234_567,
@@ -93,6 +104,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       await newExpense(member, id, { description: "Tacos", amountMinor: 48_000 });
       const wrong = await newExpense(member, id, { description: "Tacos (repetido)" });
       await callDatabase(member.client.rpc("delete_expense", { plan_id: id, expense_id: wrong }));
+      // One payment counts and the other waits for the member to say that it arrived.
+      await newSettlement(member, id, { from: 1, to: 0, amountMinor: 50_000 });
+      await newSettlement(friend, id, { from: 3, to: 0, amountMinor: 20_000 });
       const token = await newInvite(member, id);
       const { client } = await createPerson("Guadalupe Hernández de la Torre");
       await callDatabase(client.rpc("request_to_join", { token }));

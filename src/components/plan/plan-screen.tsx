@@ -1,24 +1,45 @@
 "use client";
 
 import { RotateCcwClock, Settings2, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { TicketPanel } from "@/components/brand/ticket";
 import { ExpenseList } from "@/components/expenses/expense-list";
 import { ExpenseSheet } from "@/components/expenses/expense-sheet";
 import { InviteSheet } from "@/components/invitations/invite-sheet";
 import { JoinRequests } from "@/components/invitations/join-requests";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
+import { BalancesTab } from "@/components/settlements/balances-tab";
+import { SettledParty } from "@/components/settlements/settled-party";
+import { SettlementNotices } from "@/components/settlements/settlement-notices";
+import { SettlementSheet } from "@/components/settlements/settlement-sheet";
 import { ActionDock } from "@/components/shell/action-dock";
 import { TopBar } from "@/components/shell/top-bar";
 import { Button, IconLink } from "@/components/ui/button";
 import { Shortcut, ShortcutRow } from "@/components/ui/shortcut";
+import { Tabs } from "@/components/ui/tabs";
 import { planPath } from "@/lib/plans/plan-path";
 import { MAX_MEMBERS, countedMembers, currentMembers } from "@/lib/plans/plans";
+import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
 import { ArchivedNotice } from "./archived-notice";
 import { BalanceCard } from "./balance-card";
 import { planFacts } from "./plan-balance";
 import { PlanTravel } from "./plan-card";
 import { usePlan } from "./plan-provider";
+
+type Tab = "expenses" | "balances";
+
+/** The open tab stays in the address, so reloading or coming back to it shows the same one. */
+function useTab() {
+  const wanted = useSearchParams().get("ver") === "saldos" ? "balances" : "expenses";
+  const [tab, setTab] = useState<Tab>(wanted);
+  function showTab(next: Tab) {
+    setTab(next);
+    const query = next === "balances" ? "?ver=saldos" : "";
+    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+  }
+  return [tab, showTab] as const;
+}
 
 /** A row is new only for a moment: coming back later must not drop it in again. */
 const FRESH_MS = 4000;
@@ -45,6 +66,19 @@ export function PlanScreen() {
       number: saved ? number + 1 : number,
       saved: false,
     }));
+
+  const [tab, showTab] = useTab();
+  const accounts = useRef<HTMLDivElement>(null);
+
+  // Each payment starts from what is missing right now.
+  const [payment, setPayment] = useState<{
+    open: boolean;
+    number: number;
+    draft?: SettlementDraft;
+  }>({ open: false, number: 0 });
+  const pay = (draft: SettlementDraft) =>
+    setPayment(({ number }) => ({ open: true, number: number + 1, draft }));
+  const nextPayment = newSettlementDraft(plan);
 
   const canInvite =
     plan.me.role === "admin" && !plan.isArchived && currentMembers(plan).length < MAX_MEMBERS;
@@ -93,13 +127,50 @@ export function PlanScreen() {
             href={planPath(plan.id, "actividad")}
           />
         </ShortcutRow>
-        <ExpenseList freshId={freshId} onAdd={add} />
+        <div
+          ref={accounts}
+          role="group"
+          aria-label="Las cuentas del Plan"
+          tabIndex={-1}
+          className="flex flex-col gap-3.5 rounded-lg"
+        >
+          {/* The buttons of an answered payment go away: the focus stays next to what changed. */}
+          <SettlementNotices onAnswered={() => accounts.current?.focus({ preventScroll: true })} />
+          <Tabs
+            label="Secciones del Plan"
+            value={tab}
+            onValueChange={(id) => showTab(id === "balances" ? "balances" : "expenses")}
+            tabs={[
+              {
+                id: "expenses",
+                label: "Gastos",
+                content: <ExpenseList freshId={freshId} onAdd={add} />,
+              },
+              {
+                id: "balances",
+                label: "Saldos",
+                // It asks for the payments, so it waits until somebody wants to see them.
+                content:
+                  tab === "balances" ? (
+                    <BalancesTab
+                      onPay={({ from, to }) => pay({ fromId: from, toId: to, amount: null })}
+                    />
+                  ) : null,
+              },
+            ]}
+          />
+        </div>
       </div>
 
       {plan.isArchived ? null : (
         <>
           <ActionDock>
             <Button onClick={add}>Agregar gasto</Button>
+            {nextPayment ? (
+              <Button variant="secondary" onClick={() => pay(nextPayment)}>
+                Registrar pago
+              </Button>
+            ) : null}
           </ActionDock>
           <ExpenseSheet
             key={form.number}
@@ -108,12 +179,24 @@ export function PlanScreen() {
             plan={plan}
             onSaved={(id) => {
               setFreshId(id);
+              showTab("expenses");
               setForm((current) => ({ ...current, saved: true }));
             }}
           />
+          {payment.draft ? (
+            <SettlementSheet
+              key={payment.number}
+              open={payment.open}
+              onOpenChange={(open) => setPayment((current) => ({ ...current, open }))}
+              plan={plan}
+              initial={payment.draft}
+              onSaved={() => showTab("balances")}
+            />
+          ) : null}
         </>
       )}
       <InviteSheet open={inviting} onOpenChange={setInviting} />
+      <SettledParty />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { TicketMood } from "@/components/brand/ticket";
 import type { AmountTone } from "@/components/ui/amount";
 import { countMissingPayments, countedMembers, type Plan } from "@/lib/plans/plans";
+import { settlementsToAnswer } from "@/lib/settlements/settle-plan";
 
 /** A balance in words. Positive: others owe you. Negative: you owe. Zero: everyone is even. */
 export function describeBalance(amountMinor: number): { label: string; tone: AmountTone } {
@@ -47,6 +48,8 @@ export function planFacts(plan: Plan) {
     hasMovements,
     mood: planMood(amountMinor, missingPayments, hasMovements),
     memberCount: members.length,
+    /** Payments that wait for an answer of this person. */
+    toConfirm: settlementsToAnswer(plan).length,
     settledCount: members.filter(({ balanceMinor }) => balanceMinor === 0).length,
   };
 }

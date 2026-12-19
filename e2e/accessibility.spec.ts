@@ -213,6 +213,50 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page, "dialog[open]");
     });
 
+    test("the layers of the payments have no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]?ver=saldos");
+      const layer = (name: string | RegExp) => page.getByRole("dialog", { name });
+
+      await page.getByRole("button", { name: /Tú Ver de dónde sale/ }).click();
+      await expect(layer("Tus cuentas").getByText("Gasolina")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: /Luis Pérez te pagó/ }).click();
+      await expect(layer("Luis Pérez te pagó").getByText("Confirmado")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.getByRole("button", { name: "Cancelar este pago" }).click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: /María .* te pagó/ }).click();
+      await expect(layer(/María .* te pagó/).getByText("Por confirmar")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "No me llegó" }).first().click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: "Registrar pago" }).click();
+      const form = layer("Registrar pago");
+      await form.getByLabel("Monto del pago").fill("nada");
+      await expect(form.getByText("Ese monto no se entiende")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await form.getByRole("button", { name: /Cambiar quién pagó/ }).click();
+      await layer("¿Quién pagó?").getByRole("button", { name: /María/ }).click();
+      await expect(form.getByText(/ya hay un pago/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await form.getByRole("button", { name: /Cambiar quién recibió/ }).click();
+      await expect(layer("¿Quién recibió?")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
     test("the layers of a sample Plan have no accessibility violations", async ({ page }) => {
       await page.goto("/diseno/planes");
       await page.getByRole("button", { name: "Agregar", exact: true }).click();

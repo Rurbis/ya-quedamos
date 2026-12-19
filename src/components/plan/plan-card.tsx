@@ -4,6 +4,7 @@ import { TicketPanel, type TicketMood } from "@/components/brand/ticket";
 import { Amount, RollingAmount } from "@/components/ui/amount";
 import { Pill } from "@/components/ui/pill";
 import { Progress } from "@/components/ui/progress";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { cx } from "@/lib/cx";
 import { describeBalance, describeMissing, describeSettled } from "./plan-balance";
 
@@ -35,6 +36,8 @@ type PlanSummary = {
   memberCount: number;
   /** False for a Plan that has no expenses yet. */
   hasMovements?: boolean;
+  /** Payments that wait for an answer of whoever looks at the card. */
+  toConfirm?: number;
 };
 
 type PlanCardProps = PlanSummary & {
@@ -78,6 +81,7 @@ function FullContent({
   settledCount,
   memberCount,
   hasMovements = true,
+  toConfirm = 0,
 }: PlanSummary) {
   const { label, tone } = describeBalance(amountMinor);
   return (
@@ -98,6 +102,13 @@ function FullContent({
         <span className="text-body-sm text-ink-muted">
           {describeSettled(settledCount, memberCount, hasMovements)}
         </span>
+        {toConfirm > 0 ? (
+          <span className="mt-2">
+            <StatusBadge status="awaiting">
+              {toConfirm === 1 ? "1 pago por confirmar" : `${toConfirm} pagos por confirmar`}
+            </StatusBadge>
+          </span>
+        ) : null}
         <Pill icon={emoji} className="mt-3">
           {name}
         </Pill>
@@ -106,7 +117,15 @@ function FullContent({
   );
 }
 
-function CompactContent({ id, name, mood, amountMinor, currency, hasMovements }: PlanSummary) {
+function CompactContent({
+  id,
+  name,
+  mood,
+  amountMinor,
+  currency,
+  hasMovements,
+  toConfirm = 0,
+}: PlanSummary) {
   return (
     <>
       <Panel id={id} mood={mood} className="h-26" />
@@ -120,6 +139,11 @@ function CompactContent({ id, name, mood, amountMinor, currency, hasMovements }:
           currency={currency}
           hasMovements={hasMovements}
         />
+        {toConfirm > 0 ? (
+          <span className="mt-1">
+            <StatusBadge status="awaiting">{`${toConfirm} por confirmar`}</StatusBadge>
+          </span>
+        ) : null}
       </span>
     </>
   );
