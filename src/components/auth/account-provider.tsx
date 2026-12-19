@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/screen-states";
 import { describeError } from "@/lib/errors/describe-error";
 import { readReturnPath, safeReturnPath, withReturnPath } from "@/lib/auth/return-path";
+import { queryCache } from "@/lib/data/query-cache";
 import { cleanDisplayName } from "@/lib/profile/display-name";
 import { loadProfile, type Profile } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/client";
@@ -116,6 +117,7 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
     // Also fires for what happens in other tabs.
     const { data: listener } = client.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
+        queryCache.clear();
         router.replace(destination.current ?? withReturnPath("/entrar", here));
       } else if (loadedId && session && session.user.id !== loadedId) {
         window.location.reload();

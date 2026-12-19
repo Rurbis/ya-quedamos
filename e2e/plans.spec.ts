@@ -1,0 +1,197 @@
+import type { Page } from "@playwright/test";
+import { createPerson } from "./accounts";
+import { expect, skipEntrance, test } from "./helpers";
+import { newPlan } from "./plans";
+
+// SPEC-plans.md §7. Who may do what is tested in supabase/tests/plans.test.sql.
+
+test.beforeEach(async ({ page }) => {
+  await skipEntrance(page);
+});
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
+const PLAN_URL = /\/planes\/[0-9a-f]{8}-[0-9a-f-]{27}$/;
+
+test("a person creates their first Plan and finds it in the list", async ({ page, context }) => {
+  await (await createPerson()).enter(context);
+  await page.goto("/planes");
+  await expect(page.getByText("Crea tu primer Plan")).toBeVisible();
+  await page.getByRole("link", { name: "Nuevo Plan" }).click();
+
+  await button(page, "Crear Plan").click();
+  await expect(page.getByText("Ponle un nombre al Plan")).toBeVisible();
+  await expect(page.getByLabel("Nombre del Plan")).toBeFocused();
+  await page.getByLabel("Nombre del Plan").fill("a".repeat(51));
+  await button(page, "Crear Plan").click();
+  await expect(page.getByText("usa hasta 50 caracteres")).toBeVisible();
+
+  await page.getByLabel("Nombre del Plan").fill("  Roomies   2027 ");
+  await page.getByText("🏠").click();
+  await expect(page.getByRole("radio", { name: "Casa" })).toBeChecked();
+  await page.getByLabel("Moneda").selectOption("USD");
+  await button(page, "Crear Plan").click();
+
+  await expect(page).toHaveURL(PLAN_URL);
+  await expect(heading(page, "Roomies 2027")).toBeVisible();
+  await expect(page.getByText("Sin gastos todavía")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Tú · Creó el Plan" })).toBeVisible();
+
+  // The address stays, so it can be opened again, and "back" skips the form.
+  await page.reload();
+  await expect(heading(page, "Roomies 2027")).toBeVisible();
+  await page.getByRole("link", { name: "Regresar a tus Planes" }).click();
+  await expect(heading(page, "Tus Planes")).toBeVisible();
+  const card = page.getByRole("link", { name: /Roomies 2027/ });
+  await expect(card).toContainText("🏠");
+  await card.click();
+  await expect(page).toHaveURL(PLAN_URL);
+});
+
+test("an admin manages the Plan and the people without an account", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+
+  await button(page, "Agregar").click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Nombre").fill("Tio Juan");
+  await sheet.getByRole("button", { name: "Agregar al Plan" }).click();
+  await expect(sheet).toBeHidden();
+  const juan = page.getByRole("button", { name: /Tio Juan/ });
+  await expect(juan).toContainText("Sin cuenta");
+
+  await juan.click();
+  await sheet.getByRole("button", { name: "Cambiar nombre" }).click();
+  await expect(sheet.getByLabel("Nombre")).toHaveValue("Tio Juan");
+  await sheet.getByLabel("Nombre").fill("Tío Juan");
+  await sheet.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: /Tío Juan/ }).click();
+
+  await sheet.getByRole("button", { name: /Sacar del Plan/ }).click();
+  await expect(sheet.getByRole("heading", { name: "¿Sacar a Tío Juan?" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Mejor no" })).toBeFocused();
+  await sheet.getByRole("button", { name: "Sacar del Plan" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("1 de 50")).toBeVisible();
+
+  await button(page, "Editar Plan").click();
+  await sheet.getByLabel("Nombre del Plan").fill("Viaje a Oaxaca");
+  await sheet.getByLabel("Moneda").selectOption("EUR");
+  await sheet.getByRole("button", { name: "Guardar" }).click();
+  const details = page.getByRole("region", { name: "El Plan", exact: true });
+  await expect(details).toContainText("Viaje a Oaxaca");
+  await expect(details).toContainText("Euro (EUR)");
+});
+
+test("an archived Plan takes no changes until it opens again", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana, { name: "Cena" });
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+
+  await page.getByRole("button", { name: /Archivar Plan/ }).click();
+  const question = page.getByRole("alertdialog", { name: "¿Archivar este Plan?" });
+  await question.getByRole("button", { name: "Archivar" }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByText("Este Plan está archivado.")).toBeVisible();
+  await expect(button(page, "Agregar")).toBeHidden();
+  await expect(button(page, "Editar Plan")).toBeHidden();
+
+  await page.goto("/planes");
+  const archived = page.getByRole("region", { name: "Archivados" });
+  await archived.getByRole("link", { name: /Cena/ }).click();
+  await button(page, "Reabrir").click();
+  await expect(page.getByText("Este Plan está archivado.")).toBeHidden();
+  await expect(button(page, "Agregar")).toBeVisible();
+});
+
+test("a Plan without expenses can be deleted", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana, { name: "Me equivoqué" });
+  await newPlan(ana, { name: "Depa" });
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+  // Nobody else could open it, so there is no way to just leave.
+  await expect(page.getByRole("button", { name: /Salir del Plan/ })).toBeHidden();
+
+  await page.getByRole("button", { name: /Eliminar Plan/ }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
+  await expect(page).toHaveURL(/\/planes$/);
+  await expect(page.getByText("El Plan se eliminó")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Depa/ })).toBeVisible();
+  await expect(page.getByText("Me equivoqué")).toBeHidden();
+});
+
+test("a Plan of other people looks like one that does not exist", async ({ page, context }) => {
+  const id = await newPlan(await createPerson("Ana"), { name: "Secreto" });
+  const beto = await createPerson("Beto");
+  await beto.enter(context);
+
+  for (const address of [
+    `/planes/${id}`,
+    `/planes/${id}/ajustes`,
+    "/planes/00000000-0000-4000-8000-000000000000",
+    "/planes/plan",
+  ]) {
+    await page.goto(address);
+    await expect(page.getByText("No encontramos este Plan")).toBeVisible();
+    await expect(page.getByText("Secreto")).toBeHidden();
+  }
+  await page.getByRole("link", { name: "Ver tus Planes" }).click();
+  await expect(page.getByText("Crea tu primer Plan")).toBeVisible();
+});
+
+test("says when there is no internet and tries again", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  await newPlan(ana, { name: "Depa" });
+  await ana.enter(context);
+  await page.route("**/rpc/my_plans**", (route) => route.abort("internetdisconnected"));
+  await page.goto("/planes");
+  await expect(page.getByText("No pudimos cargar tus Planes")).toBeVisible();
+  await expect(page.getByText("No hay conexión")).toBeVisible();
+
+  await page.unroute("**/rpc/my_plans**");
+  await button(page, "Reintentar").click();
+  await expect(page.getByRole("link", { name: /Depa/ })).toBeVisible();
+});
+
+test("a refusal of the database is explained where it happened", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+  await expect(button(page, "Editar Plan")).toBeVisible();
+
+  // Meanwhile, the Plan is archived from another device.
+  await ana.client.rpc("archive_plan", { plan_id: id });
+  await button(page, "Editar Plan").click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Nombre del Plan").fill("Otro nombre");
+  await sheet.getByRole("button", { name: "Guardar" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("Este Plan está archivado");
+});
+
+test("the next person on the same device sees nothing of the last one", async ({
+  page,
+  context,
+}) => {
+  const ana = await createPerson("Ana");
+  await newPlan(ana, { name: "Regalo de Beto" });
+  await ana.enter(context);
+  await page.goto("/planes");
+  await expect(page.getByText("Regalo de Beto")).toBeVisible();
+
+  await page.getByRole("link", { name: "Tu perfil" }).click();
+  await button(page, "Cerrar sesión Aquí o en todos tus dispositivos").click();
+  await button(page, "En este dispositivo").click();
+  await expect(page).toHaveURL(/\/entrar/);
+
+  await (await createPerson("Beto")).enter(context);
+  // Moves without reloading, so whatever stayed in memory would show up.
+  await page.evaluate(() => window.history.pushState(null, "", "/planes"));
+  await page.goto("/planes");
+  await expect(page.getByText("Crea tu primer Plan")).toBeVisible();
+  await expect(page.getByText("Regalo de Beto")).toBeHidden();
+});

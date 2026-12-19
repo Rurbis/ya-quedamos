@@ -80,11 +80,23 @@ export async function savePhoto(
   return path;
 }
 
-/** An address that shows a private photo for one hour. */
-export async function photoUrl(client: Client, path: string): Promise<string> {
-  const { data, error } = await client.storage.from(PHOTOS).createSignedUrl(path, 3600);
+const PHOTO_URL_SECONDS = 3600;
+/** When to ask for new addresses, with time to spare. */
+export const PHOTO_URL_FRESH_MS = (PHOTO_URL_SECONDS - 600) * 1000;
+
+/** Addresses that show private photos for one hour, by path. Those that cannot be seen are left out. */
+export async function photoUrls(
+  client: Client,
+  paths: readonly string[],
+): Promise<Record<string, string>> {
+  if (paths.length === 0) return {};
+  const { data, error } = await client.storage
+    .from(PHOTOS)
+    .createSignedUrls([...paths], PHOTO_URL_SECONDS);
   if (error) throw error;
-  return data.signedUrl;
+  return Object.fromEntries(
+    data.flatMap(({ path, signedUrl }) => (path && signedUrl ? [[path, signedUrl]] : [])),
+  );
 }
 
 /**

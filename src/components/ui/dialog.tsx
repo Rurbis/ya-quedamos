@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { Button, IconButton } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { useModalDialog, type LayerState } from "@/components/ui/use-modal-dialog";
 
 /** A click that lands on the <dialog> itself (not its content) is a click on the backdrop. */
@@ -120,6 +121,8 @@ type ConfirmDialogProps = LayerState & {
   /** Destructive actions use the danger button; the safe choice gets the initial focus. */
   destructive?: boolean;
   loading?: boolean;
+  /** Why it could not be done. */
+  error?: ReactNode;
   onConfirm: () => void;
 };
 
@@ -133,6 +136,7 @@ export function ConfirmDialog({
   cancelLabel = "Cancelar",
   destructive = false,
   loading = false,
+  error,
   onConfirm,
 }: ConfirmDialogProps) {
   const ref = useModalDialog({ open, onOpenChange });
@@ -154,6 +158,7 @@ export function ConfirmDialog({
         <p id={descriptionId} className="text-body text-ink-muted">
           {description}
         </p>
+        <FormError>{error}</FormError>
         <div className="mt-4 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <Button variant="secondary" autoFocus onClick={() => ref.current?.close()}>
             {cancelLabel}

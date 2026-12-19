@@ -12,6 +12,8 @@ type BalanceCardProps = {
   currency: string;
   missingPayments: number;
   members: readonly MemberStatus[];
+  /** False for a Plan that has no expenses yet. */
+  hasMovements?: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ export function BalanceCard({
   currency,
   missingPayments,
   members,
+  hasMovements = true,
 }: BalanceCardProps) {
   const labelId = useId();
   const { label, tone } = describeBalance(amountMinor);
@@ -44,12 +47,12 @@ export function BalanceCard({
           </span>
         </PlanTravel>
         <Pill tone="brand" className="mt-2 mb-4">
-          {describeMissing(missingPayments)}
+          {describeMissing(missingPayments, hasMovements)}
         </Pill>
       </div>
       <MemberStatusList members={members} />
       <p className="mt-3 text-body-sm text-ink-muted">
-        {describeSettled(settledCount, members.length)}
+        {describeSettled(settledCount, members.length, hasMovements)}
       </p>
     </section>
   );

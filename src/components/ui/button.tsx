@@ -76,6 +76,30 @@ export function Button({
   );
 }
 
+type ButtonLinkProps = ComponentProps<typeof Link> &
+  Pick<ButtonProps, "variant" | "size" | "icon" | "block">;
+
+/** A link that looks like a button, for the main way to another screen. */
+export function ButtonLink({
+  variant = "primary",
+  size = "md",
+  icon,
+  block = false,
+  className,
+  children,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <Link
+      className={cx(BASE, "gap-2", SIZES[size], VARIANTS[variant], block && "w-full", className)}
+      {...props}
+    >
+      {icon}
+      {children}
+    </Link>
+  );
+}
+
 type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> & {
   /** Spoken name of the action, e.g. "Agregar gasto". Required: the icon alone says nothing. */
   label: string;

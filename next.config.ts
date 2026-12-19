@@ -25,6 +25,14 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Every Plan is the same prerendered page: the browser reads which one from the address, which stays
+  // as it was (ADR-0001). See src/lib/plans/plan-path.ts.
+  rewrites: async () => [
+    {
+      source: "/planes/:plan([0-9a-fA-F]{8}-[0-9a-fA-F-]{27})/:screen*",
+      destination: "/planes/plan/:screen*",
+    },
+  ],
   // Files in /_next/static and public/ skip this on Cloudflare: public/_headers covers those.
   headers: async () => [
     {

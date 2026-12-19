@@ -1,0 +1,209 @@
+"use client";
+
+import { Archive, LogOut, Pencil, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { TopBar } from "@/components/shell/top-bar";
+import { IconButton } from "@/components/ui/button";
+import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
+import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
+import { Section } from "@/components/ui/section";
+import { toast } from "@/components/ui/toaster";
+import { useTask, type Leaving } from "@/components/ui/use-task";
+import { queryCache } from "@/lib/data/query-cache";
+import { currencyName } from "@/lib/plans/currencies";
+import { planPath } from "@/lib/plans/plan-path";
+import {
+  archivePlan,
+  currentMembers,
+  deletePlan,
+  leavePlan,
+  updatePlan,
+  type Plan,
+} from "@/lib/plans/plans";
+import { createClient } from "@/lib/supabase/client";
+import { ArchivedNotice } from "./archived-notice";
+import { PlanForm } from "./plan-form";
+import { PlanMembers } from "./plan-members";
+import { usePlan } from "./plan-provider";
+import { plansQuery } from "./plan-queries";
+
+function PlanDetailsCard() {
+  const plan = usePlan();
+  const { id, name, emoji, currency, isArchived, hasMovements, me } = plan;
+  const [editing, setEditing] = useState(false);
+
+  return (
+    <section
+      aria-label="El Plan"
+      className="flex items-center gap-3.5 rounded-lg bg-surface py-4 pr-2.5 pl-4 max-xs:flex-wrap"
+    >
+      <span
+        aria-hidden
+        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-panel text-[1.75rem]"
+      >
+        {emoji}
+      </span>
+      <div className="min-w-0 flex-1 max-xs:basis-full">
+        <p className="text-heading wrap-anywhere text-ink">{name}</p>
+        <p className="text-body-sm text-ink-muted">{`${currencyName(currency)} (${currency})`}</p>
+      </div>
+      {me.role === "admin" && !isArchived ? (
+        <IconButton
+          label="Editar Plan"
+          icon={<Pencil aria-hidden />}
+          onClick={() => setEditing(true)}
+        />
+      ) : null}
+      <Sheet open={editing} onOpenChange={setEditing} title="Editar Plan">
+        {/* Closing throws away what was not saved. */}
+        {editing ? (
+          <PlanForm
+            details={plan}
+            currencyLocked={hasMovements}
+            submitLabel="Guardar"
+            onSave={async (details) => {
+              await updatePlan(createClient(), id, details);
+              await queryCache.refresh();
+              setEditing(false);
+              toast("Plan guardado");
+            }}
+          />
+        ) : null}
+      </Sheet>
+    </section>
+  );
+}
+
+type Ending = "archive" | "leave" | "delete";
+
+/** The ways a Plan ends for this person, or for everybody. */
+function endingsFor(plan: Plan): Ending[] {
+  const isAdmin = plan.me.role === "admin";
+  const others = currentMembers(plan).filter(
+    ({ id, userId }) => userId !== null && id !== plan.me.id,
+  );
+  return [
+    ...(isAdmin && !plan.isArchived ? (["archive"] as const) : []),
+    // Alone in it, nobody could open the Plan again: archiving and deleting are the way out.
+    ...(others.length > 0 ? (["leave"] as const) : []),
+    ...(isAdmin && !plan.hasMovements ? (["delete"] as const) : []),
+  ];
+}
+
+const ROWS: Record<Ending, { icon: ReactNode; title: string; description: string }> = {
+  archive: {
+    icon: <Archive />,
+    title: "Archivar Plan",
+    description: "Se queda guardado, sin más cambios",
+  },
+  leave: { icon: <LogOut />, title: "Salir del Plan", description: "Con tu saldo en cero" },
+  delete: {
+    icon: <Trash2 />,
+    title: "Eliminar Plan",
+    description: "Para todos y para siempre",
+  },
+};
+
+const QUESTIONS: Record<Ending, { title: string; description: string; confirm: string }> = {
+  archive: {
+    title: "¿Archivar este Plan?",
+    description: "Todos lo podrán ver, pero nadie podrá cambiarlo hasta que un admin lo reabra.",
+    confirm: "Archivar",
+  },
+  leave: {
+    title: "¿Salir de este Plan?",
+    description: "Ya no verás sus gastos ni a sus miembros. Para volver te tienen que invitar.",
+    confirm: "Salir",
+  },
+  delete: {
+    title: "¿Eliminar este Plan?",
+    description: "Desaparece para todos sus miembros. No se puede deshacer.",
+    confirm: "Eliminar",
+  },
+};
+
+function PlanEndings() {
+  const plan = usePlan();
+  const router = useRouter();
+  const task = useTask();
+  const [asking, setAsking] = useState(false);
+  const [ending, setEnding] = useState<Ending>("archive");
+  const endings = endingsFor(plan);
+  if (endings.length === 0) return null;
+
+  const changes: Record<Ending, () => Promise<Leaving | void>> = {
+    archive: async () => {
+      await archivePlan(createClient(), plan.id);
+      await queryCache.refresh();
+      setAsking(false);
+      toast("El Plan quedó archivado");
+    },
+    leave: () => goAway(leavePlan, "Saliste del Plan"),
+    delete: () => goAway(deletePlan, "El Plan se eliminó"),
+  };
+
+  /** Goes back to the list, which no longer has this Plan. */
+  async function goAway(change: typeof leavePlan, notice: string): Promise<Leaving> {
+    await change(createClient(), plan.id);
+    await queryCache.load(plansQuery, { restart: true });
+    router.replace("/planes");
+    toast(notice);
+    return "leaving";
+  }
+
+  const { title, description, confirm } = QUESTIONS[ending];
+  return (
+    <Section title="Este Plan">
+      <ListCard>
+        <ul className="divide-y divide-line">
+          {endings.map((id) => {
+            const row = ROWS[id];
+            const isDanger = id === "delete";
+            return (
+              <ListRow
+                key={id}
+                leading={<RowIcon tone={isDanger ? "danger" : "brand"}>{row.icon}</RowIcon>}
+                title={isDanger ? <span className="text-danger">{row.title}</span> : row.title}
+                description={row.description}
+                onSelect={() => {
+                  task.clearError();
+                  setEnding(id);
+                  setAsking(true);
+                }}
+              />
+            );
+          })}
+        </ul>
+      </ListCard>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={title}
+        description={description}
+        confirmLabel={confirm}
+        destructive={ending !== "archive"}
+        loading={task.busy}
+        error={task.error}
+        onConfirm={() => void task.run(changes[ending])}
+      />
+    </Section>
+  );
+}
+
+export function PlanSettingsScreen() {
+  const { id, name } = usePlan();
+  return (
+    <>
+      <TopBar back={{ href: planPath(id), label: name }} title="Ajustes del Plan" />
+      <div className="flex flex-col gap-8 px-4 pt-5">
+        <div className="flex flex-col gap-3.5">
+          <ArchivedNotice />
+          <PlanDetailsCard />
+        </div>
+        <PlanMembers />
+        <PlanEndings />
+      </div>
+    </>
+  );
+}

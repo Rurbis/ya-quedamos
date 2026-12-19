@@ -5,7 +5,7 @@ import { Amount, RollingAmount } from "@/components/ui/amount";
 import { Pill } from "@/components/ui/pill";
 import { Progress } from "@/components/ui/progress";
 import { cx } from "@/lib/cx";
-import { describeBalance, describeSettled } from "./plan-balance";
+import { describeBalance, describeMissing, describeSettled } from "./plan-balance";
 
 /**
  * The parts of a Plan that travel between its card and its screen. Both sides use the same names.
@@ -33,6 +33,8 @@ type PlanSummary = {
   currency: string;
   settledCount: number;
   memberCount: number;
+  /** False for a Plan that has no expenses yet. */
+  hasMovements?: boolean;
 };
 
 type PlanCardProps = PlanSummary & {
@@ -75,6 +77,7 @@ function FullContent({
   currency,
   settledCount,
   memberCount,
+  hasMovements = true,
 }: PlanSummary) {
   const { label, tone } = describeBalance(amountMinor);
   return (
@@ -87,11 +90,13 @@ function FullContent({
             <RollingAmount amountMinor={amountMinor} currency={currency} tone={tone} size="md" />
           </span>
         </PlanTravel>
-        <span className="mt-2.5 mb-2 w-full">
-          <Progress value={settledCount} total={memberCount} />
-        </span>
+        {hasMovements ? (
+          <span className="mt-2.5 mb-2 w-full">
+            <Progress value={settledCount} total={memberCount} />
+          </span>
+        ) : null}
         <span className="text-body-sm text-ink-muted">
-          {describeSettled(settledCount, memberCount)}
+          {describeSettled(settledCount, memberCount, hasMovements)}
         </span>
         <Pill icon={emoji} className="mt-3">
           {name}
@@ -101,7 +106,7 @@ function FullContent({
   );
 }
 
-function CompactContent({ id, name, mood, amountMinor, currency }: PlanSummary) {
+function CompactContent({ id, name, mood, amountMinor, currency, hasMovements }: PlanSummary) {
   return (
     <>
       <Panel id={id} mood={mood} className="h-26" />
@@ -109,7 +114,12 @@ function CompactContent({ id, name, mood, amountMinor, currency }: PlanSummary) 
         <span className="line-clamp-2 text-body leading-tight font-semibold max-xs:line-clamp-none">
           {name}
         </span>
-        <CompactStatus mood={mood} amountMinor={amountMinor} currency={currency} />
+        <CompactStatus
+          mood={mood}
+          amountMinor={amountMinor}
+          currency={currency}
+          hasMovements={hasMovements}
+        />
       </span>
     </>
   );
@@ -119,7 +129,11 @@ function CompactStatus({
   mood,
   amountMinor,
   currency,
-}: Pick<PlanSummary, "mood" | "amountMinor" | "currency">) {
+  hasMovements = true,
+}: Pick<PlanSummary, "mood" | "amountMinor" | "currency" | "hasMovements">) {
+  if (!hasMovements) {
+    return <span className="text-label text-ink-muted">{describeMissing(0, false)}</span>;
+  }
   if (mood === "settled") {
     return <span className="text-label text-positive">¡Ya quedaron!</span>;
   }
