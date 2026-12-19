@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { currencyFractionDigits, currencySymbol, formatMoney } from "./format-money";
+import { currencyFractionDigits, currencySymbol, decimalText, formatMoney } from "./format-money";
+import { parseMoney } from "./parse-money";
 
 // es-MX separates a currency code from the number with a no-break space, so it never wraps alone.
 const NBSP = String.fromCodePoint(0xa0);
@@ -74,5 +75,27 @@ describe("currencyFractionDigits", () => {
     expect(currencyFractionDigits("MXN")).toBe(2);
     expect(currencyFractionDigits("USD")).toBe(2);
     expect(currencyFractionDigits("JPY")).toBe(0);
+  });
+});
+
+describe("decimalText", () => {
+  it("writes an amount as a person would", () => {
+    expect(decimalText(12_050, "MXN")).toBe("120.50");
+    expect(decimalText(12_000, "MXN")).toBe("120");
+    expect(decimalText(5, "MXN")).toBe("0.05");
+    expect(decimalText(500, "JPY")).toBe("500");
+    expect(decimalText(-150, "MXN")).toBe("-1.50");
+  });
+
+  it("is read back as the same amount", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: Number.MAX_SAFE_INTEGER }),
+        fc.constantFrom("MXN", "USD", "JPY"),
+        (amountMinor, currency) => {
+          expect(parseMoney(decimalText(amountMinor, currency), currency)).toBe(amountMinor);
+        },
+      ),
+    );
   });
 });

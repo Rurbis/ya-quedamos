@@ -53,6 +53,14 @@ const BY_REFUSAL: Record<string, string> = {
   request_not_found: "Esa solicitud ya se atendió o la cancelaron.",
   place_taken: "Ese lugar ya es de alguien con cuenta. Elige otro.",
   has_own_place: "Esa persona ya tenía un lugar en el Plan. Acéptala sin elegir otro.",
+  expense_not_found: "Ese gasto ya no está: alguien lo eliminó o lo restauró.",
+  not_your_expense: "Solo quien registró el gasto o un admin lo puede cambiar.",
+  expense_changed:
+    "Alguien más cambió este gasto mientras lo editabas. Ciérralo y ábrelo otra vez para ver cómo quedó.",
+  payers_do_not_add_up: "Lo que pagó cada quien no suma el total. Revísalo y vuelve a guardar.",
+  split_does_not_add_up: "Las partes no suman el total. Revísalas y vuelve a guardar.",
+  day_out_of_range: "Esa fecha no se puede usar. Elige la de hoy o una anterior.",
+  too_many_expenses: "Registraste muchos gastos hoy en este Plan. Mañana puedes agregar más.",
 };
 
 const messageOf = (error: unknown) =>
