@@ -16,19 +16,19 @@ const RESEND_SECONDS = 60;
 
 /**
  * Sends a six-digit code. The same request serves people with and without an account, so nothing in
- * the answer tells them apart. Returns the seconds until another code can be asked for.
+ * the answer tells them apart. `wait` is the seconds until another code can be asked for; `isNew` is
+ * false when it was too soon to send another and the last one is still good.
  */
 export async function sendCode(
   email: string,
   botCheck: RefObject<BotCheckHandle | null>,
-): Promise<number> {
+): Promise<{ wait: number; isNew: boolean }> {
   const captchaToken = await botCheck.current?.takeToken();
   const { error } = await createClient().auth.signInWithOtp({ email, options: { captchaToken } });
-  // Asked for twice in a row: the code sent a moment ago is still good.
   const wait = waitSeconds(error);
-  if (wait !== null) return wait;
+  if (wait !== null) return { wait, isNew: false };
   if (error) throw error;
-  return RESEND_SECONDS;
+  return { wait: RESEND_SECONDS, isNew: true };
 }
 
 const clock = (seconds: number) =>
@@ -116,12 +116,12 @@ export function CodeStep({ email, wait, botCheck, onVerified, onChangeEmail }: C
 
   async function sendAgain() {
     await resend.run(async () => {
-      const nextWait = await sendCode(email, botCheck);
+      const { wait: nextWait, isNew } = await sendCode(email, botCheck);
       setSent({ times: sent.times + 1, wait: nextWait });
       setCode("");
       check.clearError();
       input.current?.focus();
-      toast("Te mandamos otro código");
+      toast(isNew ? "Te mandamos otro código" : "El último código que te mandamos todavía sirve");
     });
   }
 
@@ -135,7 +135,6 @@ export function CodeStep({ email, wait, botCheck, onVerified, onChangeEmail }: C
         ref={input}
         autoFocus
         label="Código"
-        name="code"
         inputMode="numeric"
         autoComplete="one-time-code"
         enterKeyHint="done"

@@ -18,6 +18,7 @@ import { FormError, StepHeader } from "./auth-parts";
 import { BotCheck, type BotCheckHandle } from "./bot-check";
 import { CodeStep, sendCode } from "./code-step";
 import { PasswordField } from "./password-field";
+import { useEarlyText, useReady } from "./use-ready";
 import { useReturnPath } from "./use-return-path";
 import { useTask } from "./use-task";
 
@@ -39,6 +40,8 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
   const input = useRef<HTMLInputElement>(null);
   const [emailError, setEmailError] = useState<string>();
   const form = useTask();
+  const ready = useReady();
+  useEarlyText(input, onEmailChange);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +52,7 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
       input.current?.focus();
       return;
     }
-    void form.run(async () => onCodeSent(validEmail, await sendCode(validEmail, botCheck)));
+    void form.run(async () => onCodeSent(validEmail, (await sendCode(validEmail, botCheck)).wait));
   }
 
   return (
@@ -62,7 +65,6 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
         ref={input}
         label="Correo"
         type="email"
-        name="email"
         inputMode="email"
         autoComplete="email"
         autoCapitalize="none"
@@ -77,7 +79,7 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
       />
       <FormError>{form.error}</FormError>
       <div className="flex flex-col items-center gap-3">
-        <Button type="submit" block loading={form.busy}>
+        <Button type="submit" block disabled={!ready} loading={form.busy}>
           Mandarme un código
         </Button>
         {/* Whoever is signed in goes on from there to the screen they came from. */}
@@ -124,12 +126,11 @@ function NewPasswordStep({ email, returnPath }: Readonly<{ email: string; return
         Una frase corta es fácil de recordar y difícil de adivinar. No hacen falta símbolos.
       </StepHeader>
       {/* Password managers save the new password next to this. */}
-      <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
+      <input type="text" autoComplete="username" value={email} readOnly hidden />
       <PasswordField
         ref={input}
         autoFocus
         label="Contraseña nueva"
-        name="new-password"
         autoComplete="new-password"
         enterKeyHint="done"
         value={password}

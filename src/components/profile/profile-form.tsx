@@ -112,7 +112,6 @@ export function ProfileForm({ submitLabel, withTheme = false, onSaved }: Profile
         <input
           ref={fileInput}
           type="file"
-          name="photo"
           // Without HEIC in the list, an iPhone turns its photos into JPEG by itself.
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => void choosePhoto(event)}
@@ -145,7 +144,6 @@ export function ProfileForm({ submitLabel, withTheme = false, onSaved }: Profile
       <TextField
         ref={nameInput}
         label="Tu nombre o apodo"
-        name="name"
         autoComplete="nickname"
         enterKeyHint="done"
         value={name}
