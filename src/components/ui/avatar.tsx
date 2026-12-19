@@ -39,7 +39,7 @@ export function Avatar({
   className,
 }: AvatarProps) {
   const { box, px } = SIZES[size];
-  const spokenName = pending ? `${name} (pendiente)` : name;
+  const spokenName = pending ? `${name} (pendiente)` : name || "Sin nombre";
 
   if (photoUrl && !pending) {
     return (

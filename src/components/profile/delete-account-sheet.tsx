@@ -77,7 +77,6 @@ function ConfirmDeletion({ onTooOld }: Readonly<{ onTooOld: () => void }>) {
       <TextField
         ref={input}
         label={`Escribe ${CONFIRM_WORD} para confirmar`}
-        name="confirm"
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}

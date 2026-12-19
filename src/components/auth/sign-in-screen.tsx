@@ -13,11 +13,13 @@ import { FormError, StepHeader } from "./auth-parts";
 import { BotCheck, type BotCheckHandle } from "./bot-check";
 import { CodeStep, sendCode } from "./code-step";
 import { PasswordField } from "./password-field";
+import { useEarlyText, useReady } from "./use-ready";
 import { useReturnPath } from "./use-return-path";
 import { useTask } from "./use-task";
 
 function GoogleButton({ returnPath }: Readonly<{ returnPath: string }>) {
   const google = useTask();
+  const ready = useReady();
 
   async function signIn() {
     await google.run(async () => {
@@ -40,6 +42,7 @@ function GoogleButton({ returnPath }: Readonly<{ returnPath: string }>) {
       <Button
         variant="secondary"
         block
+        disabled={!ready}
         loading={google.busy}
         icon={<Image src="/google-g.svg" alt="" width={20} height={20} unoptimized />}
         onClick={() => void signIn()}
@@ -68,6 +71,8 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
   const [emailError, setEmailError] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
   const form = useTask();
+  const ready = useReady();
+  useEarlyText(emailInput, onEmailChange);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,7 +90,7 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
     }
     void form.run(async () => {
       if (!withPassword) {
-        onCodeSent(validEmail, await sendCode(validEmail, botCheck));
+        onCodeSent(validEmail, (await sendCode(validEmail, botCheck)).wait);
         return;
       }
       const captchaToken = await botCheck.current?.takeToken();
@@ -115,14 +120,15 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
       <p className="flex items-center gap-3 text-body-sm text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
         o con tu correo
       </p>
+      {/* No field has a name: the browser writes the named ones in the address if it ever sends the
+          form by itself, and addresses end up in logs. */}
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField
           ref={emailInput}
           label="Correo"
           type="email"
-          name="email"
           inputMode="email"
-          autoComplete="email"
+          autoComplete={withPassword ? "username" : "email"}
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint={withPassword ? "next" : "go"}
@@ -137,7 +143,6 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
           <PasswordField
             ref={passwordInput}
             label="Contraseña"
-            name="password"
             autoComplete="current-password"
             enterKeyHint="go"
             value={password}
@@ -149,12 +154,12 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
           />
         ) : null}
         <FormError>{form.error}</FormError>
-        <Button type="submit" block loading={form.busy}>
+        <Button type="submit" block disabled={!ready} loading={form.busy}>
           {withPassword ? "Entrar" : "Mandarme un código"}
         </Button>
       </form>
       <div className="flex flex-col items-center gap-1 text-center">
-        <Button variant="quiet" size="sm" onClick={switchMethod}>
+        <Button variant="quiet" size="sm" disabled={!ready} onClick={switchMethod}>
           {withPassword ? "Usar un código" : "Usar contraseña"}
         </Button>
         {withPassword ? (
