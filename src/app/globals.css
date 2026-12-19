@@ -168,6 +168,11 @@
     caret-color: var(--yq-magenta);
     scrollbar-color: var(--yq-line-strong) transparent;
     -webkit-tap-highlight-color: transparent;
+    /*
+     * Every screen scrolls, also a short one: nothing moves sideways when the bar shows up. WebKit also
+     * crashes when a view transition goes from a page that does not scroll to one that does.
+     */
+    overflow-y: scroll;
   }
 
   .yq-theme-switching *,
