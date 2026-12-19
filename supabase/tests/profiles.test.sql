@@ -8,7 +8,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('bbbbbbbb-0000-4000-8000-000000000002', 'luis@example.com', null);
 
 select results_eq(
-  $$ select id::text, display_name, theme from public.profiles order by id $$,
+  $$ select id::text, display_name, theme from public.profiles
+     where id in ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002')
+     order by id $$,
   $$ values ('aaaaaaaa-0000-4000-8000-000000000001', null::text, 'system'),
             ('bbbbbbbb-0000-4000-8000-000000000002', null::text, 'system') $$,
   'signing up creates an empty profile'

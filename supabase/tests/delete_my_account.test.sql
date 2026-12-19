@@ -46,7 +46,7 @@ select lives_ok('select public.delete_my_account()', 'a recent sign-in deletes t
 
 reset role;
 select results_eq(
-  $$ select email::text from auth.users where email like '%@example.com' $$,
+  $$ select email::text from auth.users where email in ('ana@example.com', 'luis@example.com') $$,
   array['luis@example.com'], 'only that account is gone'
 );
 select is_empty(
