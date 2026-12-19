@@ -1,49 +1,23 @@
-# Tareas: módulo `identity`
+# Tareas: módulo `plans`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-identity.md](../SPEC-identity.md) · Módulo anterior: [archive/design-system-todo.md](archive/design-system-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-plans.md](../SPEC-plans.md) · Módulo anterior: [archive/identity-todo.md](archive/identity-todo.md)
 
-## Fase 1: Base de datos (rama `feat/identity-database`)
-
-- [x] **Tarea 1: perfiles, fotos y eliminar cuenta**
-  - Aceptación: tabla `profiles`, espacio privado `avatars` y función `delete_my_account`, con sus reglas; nada se puede alcanzar sin sesión.
-  - Verificar: `npx supabase test db`; al romper una regla a propósito, alguna prueba falla.
-  - Archivos: `supabase/migrations/`, `supabase/tests/`, `.github/workflows/ci.yml`.
-
-## Fase 2: Pantallas (rama `feat/identity-screens`)
-
-- [x] **Tarea 2: piezas de sesión**
-  - Aceptación: validaciones, mensajes de error, rutas de regreso seguras, proveedor de cuenta y Turnstile.
-  - Verificar: `npm test` (pruebas primero).
-  - Archivos: `src/lib/auth/`, `src/lib/profile/`, `src/components/auth/`.
-- [x] **Tarea 3: entrar y registrarse**
-  - Aceptación: criterios 1, 2, 4, 5, 6 y 11 de la especificación.
-  - Verificar: `npx playwright test identity`.
-  - Archivos: `src/app/(auth)/entrar/`.
-- [x] **Tarea 4: contraseña**
-  - Aceptación: criterio 3; el mismo flujo sirve para recuperar, crear y cambiar.
-  - Verificar: `npx playwright test identity`.
-  - Archivos: `src/app/(auth)/contrasena/`.
-- [x] **Tarea 5: bienvenida y perfil**
-  - Aceptación: criterios 9 y 10; editar nombre y foto desde Ajustes.
-  - Verificar: `npx playwright test identity`.
-  - Archivos: `src/app/(auth)/bienvenida/`, `src/app/(app)/ajustes/`.
-- [x] **Tarea 6: cerrar sesión y eliminar cuenta**
-  - Aceptación: criterio 8.
-  - Verificar: `npx playwright test identity`.
-- [x] **Tarea 7: correos y encabezados de seguridad**
-  - Aceptación: criterio 13; encabezados en todas las páginas.
-  - Archivos: `supabase/templates/`, `next.config.ts`.
-
-### Checkpoint A
-- [x] Todos los flujos pasan en Chrome, Android y iPhone, con accesibilidad y letra grande.
-
-## Fase 3: Servicios y cierre (rama `docs/identity-close`)
-
-- [x] **Tarea 8: Google, Turnstile y Resend en el proyecto de desarrollo**
-  - Aceptación: criterio 14; se puede entrar en la versión publicada.
-- [x] **Tarea 9: cierre**
-  - Aceptación: `CONSTRAINTS.md`, README, SPEC y guía de pruebas al día.
+- [ ] **Tarea 1: tablas, permisos y funciones**
+  - Aceptación: criterios 2 a 8, con pruebas de lo permitido y lo prohibido.
+  - Verificar: `npx supabase test db`.
+- [ ] **Tarea 2: datos en el navegador**
+  - Aceptación: caché en memoria, resumen por moneda, errores en español.
+  - Verificar: `npm test`.
+- [ ] **Tarea 3: "Tus Planes" y crear un Plan**
+  - Aceptación: criterio 1.
+  - Verificar: `npx playwright test plans`.
+- [ ] **Tarea 4: la pantalla de un Plan**
+  - Aceptación: criterios 2 y 10.
+- [ ] **Tarea 5: ajustes del Plan**
+  - Aceptación: criterios 3, 6, 7 y 9.
+- [ ] **Tarea 6: cierre**
+  - Aceptación: migraciones publicadas, guía de pruebas, README y SPEC al día.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 15 de SPEC-identity §8.
-- [ ] Criterio 16: el autor sigue la guía de pruebas y lo aprueba. El 19 de diciembre de 2026 pidió dejar sus pruebas pendientes y seguir con los demás módulos.
+- [ ] Se cumplen los criterios 1 a 10 de SPEC-plans §7.
+- [ ] Criterio 11: el autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
