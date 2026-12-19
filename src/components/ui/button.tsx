@@ -17,7 +17,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 // The small size is still 44 px tall, the touch target from DESIGN.md → Components.
 const SIZES = {
-  md: "min-h-13 rounded-md px-5 text-body font-semibold",
+  md: "min-h-13 rounded-md px-5 text-body font-semibold max-xs:px-3",
   sm: "min-h-11 rounded-full px-4 text-label",
 } as const;
 
