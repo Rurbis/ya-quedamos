@@ -314,8 +314,8 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | Tabla | Campos principales |
 |---|---|
 | `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme`; `is_platform_admin` llega con `platform-admin` |
-| `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `deleted_at` |
-| `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `role` (admin/member), `status` (active/left/removed) |
+| `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `last_activity_at`; sin gastos se borra de verdad, con gastos se archiva |
+| `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by`, `expires_at`, `revoked_at` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected), `claimed_member_id`, `decided_by` |
 | `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_at`, `category`, `split_method`, `notes`, `receipt_id`, `recurring_id`, `created_by_member_id`, `deleted_at` |
@@ -326,7 +326,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `receipt_item_assignments` | `item_id`, `member_id` |
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected), `created_by`, `decided_by` |
 | `recurring_expenses` | `id`, `plan_id`, `template` (jsonb), `frequency`, `next_run_at`, `paused` |
-| `activity_log` | `id`, `plan_id`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
+| `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
 | `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
 | `notification_preferences` | `user_id` y las preferencias por canal y tipo |
 | `push_subscriptions` | `id`, `user_id`, `endpoint`, `keys` |

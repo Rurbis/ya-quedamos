@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Modules 1 to 3 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell) and `identity` (sign-in, profile, account deletion). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Status: in development.** Modules 1 to 4 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell), `identity` (sign-in, profile, account deletion) and `plans` (Plans, members and roles). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -88,13 +88,13 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 ### Roadmap
 
-`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
+`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` ✅ → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
 
 ### Documentation
 
 - [Product specification](SPEC.md) (Spanish)
 - [Design system](DESIGN.md) (Spanish): colors, type, components and motion
-- [Module 1: foundation](SPEC-foundation.md), [module 2: design-system](SPEC-design-system.md) and [module 3: identity](SPEC-identity.md) (Spanish)
+- [Module 1: foundation](SPEC-foundation.md), [module 2: design-system](SPEC-design-system.md), [module 3: identity](SPEC-identity.md) and [module 4: plans](SPEC-plans.md) (Spanish)
 - [Manual testing guide](docs/guia-de-pruebas.md) (Spanish)
 - [Implementation plan](tasks/plan.md) (Spanish)
 
@@ -108,7 +108,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 3 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app) e `identity` (entrar, perfil y eliminar la cuenta). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 4 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta) y `plans` (Planes, miembros y roles). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 
@@ -167,7 +167,7 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 
 - [Especificación del producto](SPEC.md)
 - [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
-- [Módulo 1: foundation](SPEC-foundation.md), [módulo 2: design-system](SPEC-design-system.md) y [módulo 3: identity](SPEC-identity.md)
+- [Módulo 1: foundation](SPEC-foundation.md), [módulo 2: design-system](SPEC-design-system.md), [módulo 3: identity](SPEC-identity.md) y [módulo 4: plans](SPEC-plans.md)
 - [Guía de pruebas manuales](docs/guia-de-pruebas.md)
 - [Plan de implementación](tasks/plan.md)
 

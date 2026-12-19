@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** unos 40 minutos. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `identity`.
+- **Cuánto toma:** alrededor de una hora. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 19 de diciembre de 2026, módulo `plans`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,9 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- La sección 7 borra tu cuenta. Déjala para el final: después puedes volver a crearla.
+- Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
+- La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
+
 
 ## 1. Página principal
 
@@ -65,38 +67,59 @@ Solo sale la primera vez.
 - [ ] **6.1** Toca **Planes**, **Avisos** y **Ajustes** en la barra de abajo. **Debe pasar:** la burbuja se desliza a la sección que tocas y cada una abre su pantalla.
 - [ ] **6.2** Pon el celular en modo avión y toca **Cerrar sesión** y **En todos mis dispositivos**. **Debe pasar:** dice que no hay conexión y no te saca. Quita el modo avión.
 
-## 7. Eliminar la cuenta
+## 7. Planes
 
-- [ ] **7.1** En Ajustes toca **Eliminar mi cuenta**. **Debe pasar:** si entraste hace más de 15 minutos, primero te pide **Volver a entrar** y después te regresa a Ajustes.
-- [ ] **7.2** Con una entrada reciente, toca **Eliminar mi cuenta** sin escribir nada. **Debe pasar:** te pide escribir ELIMINAR y no borra nada.
-- [ ] **7.3** Escribe `ELIMINAR` y confirma. **Debe pasar:** vuelves a la pantalla de entrar y sale "Tu cuenta se eliminó".
-- [ ] **7.4** Entra otra vez con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto.
+- [ ] **7.1** Toca **Planes** en la barra de abajo. **Debe pasar:** como no tienes ninguno, el ticket te invita a "Crea tu primer Plan".
+- [ ] **7.2** Toca **Nuevo Plan** y luego **Crear Plan** sin escribir nada. **Debe pasar:** te pide "Ponle un nombre al Plan".
+- [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y tú como "Tú · Creó el Plan".
+- [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
+- [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
+- [ ] **7.6** En Miembros toca **Agregar**, escribe "Tío Juan" y toca **Agregar al Plan**. **Debe pasar:** aparece con un círculo punteado y "Sin cuenta".
+- [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
+- [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
+- [ ] **7.9** Toca el botón de arriba a la derecha (Ajustes del Plan) y luego el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
+- [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Agregar**. En "Tus Planes" ahora está en "Archivados".
+- [ ] **7.11** Ábrelo y toca **Reabrir**. **Debe pasar:** todo vuelve a poderse cambiar.
+- [ ] **7.12** Crea otro Plan, entra a sus ajustes, toca **Eliminar Plan** y confirma. **Debe pasar:** regresas a la lista y ya no está.
+- [ ] **7.13** Cambia tu nombre en Ajustes y regresa al Plan. **Debe pasar:** tu nombre nuevo también sale ahí.
+- [ ] **7.14** Con un Plan abierto, pon el celular en modo avión, toca **Agregar**, escribe un nombre y guarda. **Debe pasar:** dice que no hay conexión y lo que escribiste sigue ahí. Quita el modo avión y guarda: ahora sí se agrega.
+- [ ] **7.15** Escribe una dirección inventada, por ejemplo `/hola`. **Debe pasar:** "Esta página no existe", con un botón a tus Planes.
 
-## 8. Planes de ejemplo
+## A. Cómo se ve
+
+- [ ] **A.1** Repite un vistazo de Entrar, Ajustes y el Plan de ejemplo en tema **Claro** y en **Oscuro**. **Debe pasar:** nada se encima, nada se corta y todo se lee.
+- [ ] **A.2** En los ajustes de tu celular pon la letra al máximo y abre las mismas pantallas. **Debe pasar:** la letra crece y nada queda cortado.
+- [ ] **A.3** Gira el celular. **Debe pasar:** la pantalla se acomoda.
+- [ ] **A.4** Escribe en un campo. **Debe pasar:** el teclado no tapa lo que escribes.
+
+## B. En la computadora
+
+- [ ] **B.1** Abre `/entrar`. **Debe pasar:** la tarjeta queda al centro de la ventana.
+- [ ] **B.2** Entra y mira Ajustes. **Debe pasar:** la barra de abajo ahora está a la izquierda y el contenido al centro.
+- [ ] **B.3** Recorre la pantalla solo con la tecla **Tab**. **Debe pasar:** siempre se nota en qué botón estás, y **Enter** lo activa.
+- [ ] **B.4** Abre `/diseno`. **Debe pasar:** el catálogo con todas las piezas. Toca las que quieras; en "Capas" y "Celebración" se abren hojas y avisos.
+
+## C. Planes de ejemplo
 
 Son datos inventados para ver cómo se sentirá la app. No se guardan: al recargar vuelven a empezar. Abre `/diseno/planes`.
 
-- [ ] **8.1** Al abrir. **Debe pasar:** la entrada violeta con el ticket, que se quita sola o al tocarla.
-- [ ] **8.2** Toca el botón **+** y luego **Escanear ticket**. **Debe pasar:** un aviso de que ahí se abrirá la cámara.
-- [ ] **8.3** Toca **+**, **Agregar gasto** y **Guardar gasto** sin escribir nada. **Debe pasar:** te pide el monto.
-- [ ] **8.4** Escribe 60.50, elige una categoría y guarda. **Debe pasar:** se abre el Plan "Viaje a la playa" con tu gasto en la lista.
-- [ ] **8.5** Regresa y toca la tarjeta **Viaje a la playa**. **Debe pasar:** el ticket viaja de una pantalla a la otra.
-- [ ] **8.6** Dentro del Plan toca **Escanear**, **Invitar**, **Gráficas**, **Actividad** y los tres puntos de arriba. **Debe pasar:** cada uno explica qué hará.
-- [ ] **8.7** Toca la pestaña **Saldos** y regresa a **Gastos**. **Debe pasar:** cambia la lista sin saltos.
-- [ ] **8.8** Toca **Agregar gasto**, escribe 180 y guarda. **Debe pasar:** el saldo de arriba gira hasta el número nuevo.
-- [ ] **8.9** Toca **Confirmar** en el pago de Luis, luego **Registrar pago** y elige a Sofía. Si falta alguien más, repite. **Debe pasar:** cuando nadie debe nada sale la fiesta "¡Ya quedaron!" con confeti. **Listo** la cierra.
-- [ ] **8.10** Toca **Empezar de nuevo**. **Debe pasar:** el Plan vuelve al principio.
+- [ ] **C.1** Al abrir. **Debe pasar:** la entrada violeta con el ticket, que se quita sola o al tocarla.
+- [ ] **C.2** Toca el botón **+** y luego **Escanear ticket**. **Debe pasar:** un aviso de que ahí se abrirá la cámara.
+- [ ] **C.3** Toca **+**, **Agregar gasto** y **Guardar gasto** sin escribir nada. **Debe pasar:** te pide el monto.
+- [ ] **C.4** Escribe 60.50, elige una categoría y guarda. **Debe pasar:** se abre el Plan "Viaje a la playa" con tu gasto en la lista.
+- [ ] **C.5** Regresa y toca la tarjeta **Viaje a la playa**. **Debe pasar:** el ticket viaja de una pantalla a la otra.
+- [ ] **C.6** Dentro del Plan toca **Escanear**, **Invitar**, **Gráficas**, **Actividad** y los tres puntos de arriba. **Debe pasar:** cada uno explica qué hará.
+- [ ] **C.7** Toca la pestaña **Saldos** y regresa a **Gastos**. **Debe pasar:** cambia la lista sin saltos.
+- [ ] **C.8** Toca **Agregar gasto**, escribe 180 y guarda. **Debe pasar:** el saldo de arriba gira hasta el número nuevo.
+- [ ] **C.9** Toca **Confirmar** en el pago de Luis, luego **Registrar pago** y elige a Sofía. Si falta alguien más, repite. **Debe pasar:** cuando nadie debe nada sale la fiesta "¡Ya quedaron!" con confeti. **Listo** la cierra.
+- [ ] **C.10** Toca **Empezar de nuevo**. **Debe pasar:** el Plan vuelve al principio.
 
-## 9. Cómo se ve
+## Z. Eliminar la cuenta (al final)
 
-- [ ] **9.1** Repite un vistazo de Entrar, Ajustes y el Plan de ejemplo en tema **Claro** y en **Oscuro**. **Debe pasar:** nada se encima, nada se corta y todo se lee.
-- [ ] **9.2** En los ajustes de tu celular pon la letra al máximo y abre las mismas pantallas. **Debe pasar:** la letra crece y nada queda cortado.
-- [ ] **9.3** Gira el celular. **Debe pasar:** la pantalla se acomoda.
-- [ ] **9.4** Escribe en un campo. **Debe pasar:** el teclado no tapa lo que escribes.
+Antes de borrarla, deja al menos un Plan creado.
 
-## 10. En la computadora
-
-- [ ] **10.1** Abre `/entrar`. **Debe pasar:** la tarjeta queda al centro de la ventana.
-- [ ] **10.2** Entra y mira Ajustes. **Debe pasar:** la barra de abajo ahora está a la izquierda y el contenido al centro.
-- [ ] **10.3** Recorre la pantalla solo con la tecla **Tab**. **Debe pasar:** siempre se nota en qué botón estás, y **Enter** lo activa.
-- [ ] **10.4** Abre `/diseno`. **Debe pasar:** el catálogo con todas las piezas. Toca las que quieras; en "Capas" y "Celebración" se abren hojas y avisos.
+- [ ] **Z.1** En Ajustes toca **Eliminar mi cuenta**. **Debe pasar:** si entraste hace más de 15 minutos, primero te pide **Volver a entrar** y después te regresa a Ajustes.
+- [ ] **Z.2** Con una entrada reciente, toca **Eliminar mi cuenta** sin escribir nada. **Debe pasar:** te pide escribir ELIMINAR y no borra nada.
+- [ ] **Z.3** Escribe `ELIMINAR` y confirma. **Debe pasar:** vuelves a la pantalla de entrar y sale "Tu cuenta se eliminó".
+- [ ] **Z.4** Entra otra vez con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto.
+- [ ] **Z.5** Toca **Planes**. **Debe pasar:** no hay ninguno: los Planes donde solo tú tenías cuenta se borraron con ella.
