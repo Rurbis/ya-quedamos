@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** unos 40 minutos. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 18 de diciembre de 2026, módulo `identity`.
+- **Última actualización:** 19 de diciembre de 2026, módulo `identity`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -46,7 +46,7 @@ Solo sale la primera vez.
 
 ## 5. Contraseña, código y cerrar sesión
 
-> El código por correo depende de Resend. Si en esta versión todavía no llegan correos, haz solo 5.7 y 5.8, y deja lo demás para cuando esté el dominio.
+> Mientras no haya dominio propio, los códigos solo llegan al correo con el que se abrió la cuenta de Resend. El correo viene de `onboarding@resend.dev`: si no lo ves en un minuto, busca en **Spam**. Las demás personas invitadas entran con Google.
 
 - [ ] **5.1** En Ajustes toca **Contraseña**. **Debe pasar:** tu correo ya está escrito.
 - [ ] **5.2** Toca **Mandarme un código**. **Debe pasar:** te llega un correo en español con el asunto "Tu código de Ya Quedamos" y seis números. La pantalla cuenta hacia atrás cuánto falta para poder pedir otro.
