@@ -1,7 +1,7 @@
 # Especificación: Ya Quedamos
 
 > **Estado:** aprobada, v1.0 · **Fecha:** 17 de diciembre de 2026
-> Es un documento vivo: si una decisión cambia, se actualiza aquí primero. Cada módulo tiene además su propia especificación (`SPEC-<id>.md`), que se aprueba antes de programarlo.
+> Es un documento vivo: si una decisión cambia, se actualiza aquí primero. Cada módulo tiene además su propia especificación (`SPEC-<id>.md`), que se escribe antes de programarlo.
 
 ## 0. Resumen
 
@@ -420,8 +420,9 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 
 **Antes de cada módulo:**
 1. Se escribe su `SPEC-<id>.md`.
-2. Se aprueba.
-3. Se divide en tareas (`tasks/plan.md`, `tasks/todo.md`).
+2. Se divide en tareas (`tasks/plan.md`, `tasks/todo.md`).
+
+Desde el 19 de diciembre de 2026 el autor pidió avanzar módulo por módulo sin esperar su aprobación. Cada especificación marca las decisiones que tomó Claude, y lo que el autor debe probar se acumula en la [guía de pruebas](docs/guia-de-pruebas.md).
 
 ## 14. Skills por etapa
 

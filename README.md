@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Modules 1 and 2 of 14 are done: `foundation` (tooling, CI/CD, hosting decision) and `design-system` (tokens, accessible components, app shell). Module 3, `identity` (sign-in, profile, account deletion), is being tested with a short list of invited people. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Status: in development.** Modules 1 to 3 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell) and `identity` (sign-in, profile, account deletion). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -88,7 +88,7 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 ### Roadmap
 
-`foundation` ✅ → `design-system` ✅ → `identity` → `plans` → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
+`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
 
 ### Documentation
 
@@ -108,7 +108,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 y 2 de 14: `foundation` (herramientas, CI/CD y decisión de hosting) y `design-system` (colores, componentes accesibles y esqueleto de la app). El módulo 3, `identity` (entrar, perfil y eliminar la cuenta), está en pruebas con una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 3 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app) e `identity` (entrar, perfil y eliminar la cuenta). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 

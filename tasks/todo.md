@@ -41,9 +41,9 @@
 
 - [x] **Tarea 8: Google, Turnstile y Resend en el proyecto de desarrollo**
   - Aceptación: criterio 14; se puede entrar en la versión publicada.
-- [ ] **Tarea 9: cierre**
+- [x] **Tarea 9: cierre**
   - Aceptación: `CONSTRAINTS.md`, README, SPEC y guía de pruebas al día.
 
 ### Checkpoint final
-- [ ] Se cumplen los 16 criterios de SPEC-identity §8.
-- [ ] El autor siguió la guía de pruebas y lo aprobó.
+- [x] Se cumplen los criterios 1 a 15 de SPEC-identity §8.
+- [ ] Criterio 16: el autor sigue la guía de pruebas y lo aprueba. El 19 de diciembre de 2026 pidió dejar sus pruebas pendientes y seguir con los demás módulos.
