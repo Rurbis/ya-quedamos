@@ -11,26 +11,26 @@
 
 ## Fase 2: Pantallas (rama `feat/identity-screens`)
 
-- [ ] **Tarea 2: piezas de sesión**
+- [x] **Tarea 2: piezas de sesión**
   - Aceptación: validaciones, mensajes de error, rutas de regreso seguras, proveedor de cuenta y Turnstile.
   - Verificar: `npm test` (pruebas primero).
   - Archivos: `src/lib/auth/`, `src/lib/profile/`, `src/components/auth/`.
-- [ ] **Tarea 3: entrar y registrarse**
+- [x] **Tarea 3: entrar y registrarse**
   - Aceptación: criterios 1, 2, 4, 5, 6 y 11 de la especificación.
   - Verificar: `npx playwright test identity`.
   - Archivos: `src/app/(auth)/entrar/`.
-- [ ] **Tarea 4: contraseña**
+- [x] **Tarea 4: contraseña**
   - Aceptación: criterio 3; el mismo flujo sirve para recuperar, crear y cambiar.
   - Verificar: `npx playwright test identity`.
   - Archivos: `src/app/(auth)/contrasena/`.
-- [ ] **Tarea 5: bienvenida y perfil**
+- [x] **Tarea 5: bienvenida y perfil**
   - Aceptación: criterios 9 y 10; editar nombre y foto desde Ajustes.
   - Verificar: `npx playwright test identity`.
   - Archivos: `src/app/(auth)/bienvenida/`, `src/app/(app)/ajustes/`.
-- [ ] **Tarea 6: cerrar sesión y eliminar cuenta**
+- [x] **Tarea 6: cerrar sesión y eliminar cuenta**
   - Aceptación: criterio 8.
   - Verificar: `npx playwright test identity`.
-- [ ] **Tarea 7: correos y encabezados de seguridad**
+- [x] **Tarea 7: correos y encabezados de seguridad**
   - Aceptación: criterio 13; encabezados en todas las páginas.
   - Archivos: `supabase/templates/`, `next.config.ts`.
 
