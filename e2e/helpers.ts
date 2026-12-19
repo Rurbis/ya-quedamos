@@ -17,6 +17,7 @@ const SCREEN_VIEWERS = {
   "/planes/[plan]/ajustes": "member",
   "/notificaciones": "member",
   "/ajustes": "member",
+  "/una-que-no-existe": "visitor",
   "/diseno": "visitor",
   "/diseno/planes": "visitor",
   "/diseno/plan": "visitor",
