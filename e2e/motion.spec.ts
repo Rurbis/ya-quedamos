@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { createPerson } from "./accounts";
 import { skipEntrance } from "./helpers";
+import { newPlan } from "./plans";
 
 const animationNames = (locator: Locator) =>
   locator.evaluate((node) => getComputedStyle(node).animationName);
@@ -14,6 +16,21 @@ async function settlePlan(page: Page) {
   await sheet.getByRole("button", { name: "Sofía Ruiz" }).click();
   await expect(sheet).toBeHidden();
 }
+
+// WebKit used to crash here: see overflow-y in globals.css.
+test("going from a short screen back to a longer one keeps the app alive", async ({
+  page,
+  context,
+}) => {
+  await skipEntrance(page);
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/actividad`);
+  await expect(page.getByText("Creaste el Plan")).toBeVisible();
+  await page.getByRole("link", { name: "Regresar a Viaje a la playa" }).click();
+  await expect(page.getByText("Aquí van los gastos")).toBeVisible();
+});
 
 test.describe("the entrance", () => {
   test("plays once per visit, then leaves the app in the open", async ({ page }) => {
