@@ -1,6 +1,6 @@
 # SPEC-invitations: invitar y unirse
 
-> **Estado:** escrita el 19 de diciembre de 2026. Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 5 de 14 (`invitations`) · **Depende de:** `plans`
+> **Estado:** escrita el 19 de diciembre de 2026. Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/archive/invitations-plan.md](tasks/archive/invitations-plan.md) · **Módulo:** 5 de 14 (`invitations`) · **Depende de:** `plans`
 > Especificación general: [SPEC.md](SPEC.md) §4.3 y §5 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md) y [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) · Estilo: [DESIGN.md](DESIGN.md)
 
 ## 1. Objetivo
