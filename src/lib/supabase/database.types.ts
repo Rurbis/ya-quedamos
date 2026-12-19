@@ -3,6 +3,152 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string;
+          actor_member_id: string | null;
+          changes: NonNullable<Json>;
+          created_at: string;
+          entity_id: string;
+          entity_type: string;
+          id: number;
+          plan_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_member_id?: string | null;
+          changes?: NonNullable<Json>;
+          created_at?: string;
+          entity_id: string;
+          entity_type: string;
+          id?: never;
+          plan_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_member_id?: string | null;
+          changes?: NonNullable<Json>;
+          created_at?: string;
+          entity_id?: string;
+          entity_type?: string;
+          id?: never;
+          plan_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_actor_in_plan";
+            columns: ["plan_id", "actor_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "activity_log_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plan_members: {
+        Row: {
+          avatar_path: string | null;
+          created_at: string;
+          display_name: string;
+          id: string;
+          plan_id: string;
+          position: number;
+          role: string;
+          status: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name: string;
+          id?: string;
+          plan_id: string;
+          position: number;
+          role?: string;
+          status?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          avatar_path?: string | null;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          plan_id?: string;
+          position?: number;
+          role?: string;
+          status?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_members_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plan_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plans: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          emoji: string;
+          id: string;
+          last_activity_at: string;
+          name: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          emoji: string;
+          id?: string;
+          last_activity_at?: string;
+          name: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          emoji?: string;
+          id?: string;
+          last_activity_at?: string;
+          name?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plans_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -36,7 +182,40 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_pending_member: { Args: { name: string; plan_id: string }; Returns: string };
+      archive_plan: { Args: { plan_id: string }; Returns: undefined };
+      create_plan: { Args: { currency: string; emoji: string; name: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      delete_plan: { Args: { plan_id: string }; Returns: undefined };
+      leave_plan: { Args: { plan_id: string }; Returns: undefined };
+      my_plans: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          balance_minor: number;
+          currency: string;
+          emoji: string;
+          id: string;
+          last_activity_at: string;
+          member_balances: number[];
+          name: string;
+          role: string;
+          status: string;
+        }[];
+      };
+      remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
+      rename_pending_member: {
+        Args: { member_id: string; name: string; plan_id: string };
+        Returns: undefined;
+      };
+      reopen_plan: { Args: { plan_id: string }; Returns: undefined };
+      set_member_role: {
+        Args: { member_id: string; plan_id: string; role: string };
+        Returns: undefined;
+      };
+      update_plan: {
+        Args: { currency: string; emoji: string; name: string; plan_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
