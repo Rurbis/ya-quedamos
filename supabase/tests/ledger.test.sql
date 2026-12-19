@@ -103,7 +103,7 @@ select pg_temp.act_as('beto');
 select public.create_plan('Depa', '🏠', 'MXN');
 
 -- ── How an amount is split ──────────────────────────────────────────────────────────────────────
--- The same cases as src/lib/expenses/split.test.ts: the browser draws what the database saves.
+-- The same cases as src/lib/money/allocate.test.ts: the browser draws what the database saves.
 
 reset role;
 select results_eq(
