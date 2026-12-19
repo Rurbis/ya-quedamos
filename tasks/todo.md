@@ -39,7 +39,7 @@
 
 ## Fase 3: Servicios y cierre (rama `docs/identity-close`)
 
-- [ ] **Tarea 8: Google, Turnstile y Resend en el proyecto de desarrollo**
+- [x] **Tarea 8: Google, Turnstile y Resend en el proyecto de desarrollo**
   - Aceptación: criterio 14; se puede entrar en la versión publicada.
 - [ ] **Tarea 9: cierre**
   - Aceptación: `CONSTRAINTS.md`, README, SPEC y guía de pruebas al día.
