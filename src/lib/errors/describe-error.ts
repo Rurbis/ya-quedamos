@@ -61,6 +61,11 @@ const BY_REFUSAL: Record<string, string> = {
   split_does_not_add_up: "Las partes no suman el total. Revísalas y vuelve a guardar.",
   day_out_of_range: "Esa fecha no se puede usar. Elige la de hoy o una anterior.",
   too_many_expenses: "Registraste muchos gastos hoy en este Plan. Mañana puedes agregar más.",
+  settlement_not_found: "Ese pago ya no está en el Plan.",
+  settlement_already_answered: "Ese pago ya se había respondido o cancelado. Mira cómo quedó.",
+  not_your_settlement:
+    "Ese pago no te toca a ti: lo registra quien pagó o quien recibió, y lo confirma quien recibió.",
+  too_many_settlements: "Registraste muchos pagos hoy en este Plan. Mañana puedes agregar más.",
 };
 
 const messageOf = (error: unknown) =>

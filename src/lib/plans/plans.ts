@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import { settleUp } from "@/lib/money/settle-up";
+import { settlementSchema, type Settlement } from "@/lib/settlements/settlements";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -70,6 +71,8 @@ export type Plan = {
   members: Member[];
   /** Who is asking to get in, the first one first. Always empty for those who are not admins. */
   joinRequests: JoinRequest[];
+  /** The payments that wait for whoever received them, the first one first. */
+  pendingSettlements: Settlement[];
 };
 
 async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
@@ -89,6 +92,7 @@ async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
       me,
       members,
       joinRequests: z.array(joinRequestSchema).parse(row.join_requests),
+      pendingSettlements: z.array(settlementSchema).parse(row.pending_settlements),
     };
   });
 }

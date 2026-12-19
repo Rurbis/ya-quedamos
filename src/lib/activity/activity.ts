@@ -6,6 +6,7 @@ import { listNames, nameOf, SPLIT_NAMES, type Crowd } from "@/lib/expenses/descr
 import { SPLIT_METHODS } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
 import { currencyName } from "@/lib/plans/currencies";
+import { describePayment } from "@/lib/settlements/describe-settlement";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -53,7 +54,8 @@ export async function loadActivity(
 }
 
 /** What the entry is about, to pick its icon. */
-export type ActivityTopic = "plan" | "member" | "invite" | "added" | "edited" | "deleted" | "back";
+export type ActivityTopic =
+  "plan" | "member" | "invite" | "added" | "edited" | "deleted" | "back" | "payment";
 
 export type ActivityText = { topic: ActivityTopic; title: string; details: string[] };
 
@@ -80,6 +82,7 @@ const expenseChanges = z.object({
 });
 
 const expenseFacts = z.object({ description: text, amount_minor: z.int() });
+const settlementFacts = z.object({ from: text, to: text, amount_minor: z.int() });
 
 const fromTo = (label: string, [before, after]: readonly [string, string]) =>
   `${label}: ${before} → ${after}`;
@@ -250,6 +253,27 @@ export function describeActivity(
     case "expense.updated": {
       const { topic, title, details } = describeExpenseChanges(changes, crowd, currency);
       return { topic, title: say("Cambiaste", "cambió", title), details };
+    }
+
+    case "settlement.created":
+    case "settlement.confirmed":
+    case "settlement.rejected":
+    case "settlement.cancelled": {
+      const { from, to, amount_minor } = settlementFacts.parse(changes);
+      const verbs = {
+        "settlement.created": ["Registraste", "registró"],
+        "settlement.confirmed": ["Confirmaste", "confirmó"],
+        "settlement.rejected": ["No confirmaste", "no confirmó"],
+        "settlement.cancelled": ["Cancelaste", "canceló"],
+      } as const;
+      const [you, they] = verbs[action];
+      return {
+        topic: "payment",
+        title: say(you, they, "un pago"),
+        details: [
+          `${describePayment(crowd, { fromId: from, toId: to })} · ${formatMoney(amount_minor, currency)}`,
+        ],
+      };
     }
     default:
       return { topic: "plan", title: say("Hiciste", "hizo", "un cambio"), details: [] };

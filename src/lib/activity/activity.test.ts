@@ -172,6 +172,21 @@ describe("describeActivity", () => {
     expect(tell("invite.revoked").title).toBe("Ana canceló un link de invitación");
   });
 
+  it("tells what happens to a payment, and between whom", () => {
+    const payment = { from: "luis", to: "me", amount_minor: 30_000 };
+    expect(tell("settlement.created", payment, "luis")).toEqual({
+      topic: "payment",
+      title: "Luis registró un pago",
+      details: ["Luis te pagó · $300.00"],
+    });
+    expect(tell("settlement.confirmed", payment, "me").title).toBe("Confirmaste un pago");
+    expect(tell("settlement.rejected", payment, "me").title).toBe("No confirmaste un pago");
+    expect(tell("settlement.cancelled", { ...payment, to: "ana" }, "luis")).toMatchObject({
+      title: "Luis canceló un pago",
+      details: ["Luis le pagó a Ana · $300.00"],
+    });
+  });
+
   it("copes with the app itself and with actions it does not know yet", () => {
     expect(tell("plan.archived", {}, null).title).toBe("Ya Quedamos archivó el Plan");
     expect(tell("something.new").title).toBe("Ana hizo un cambio");
