@@ -6,7 +6,7 @@ import { StepHeader } from "@/components/auth/auth-parts";
 import { useReturnPath } from "@/components/auth/use-return-path";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
-import { describeError } from "@/lib/auth/describe-error";
+import { describeError } from "@/lib/errors/describe-error";
 import { ProfileForm } from "./profile-form";
 
 /** The first time only: what friends call the person, and a photo if they want. */

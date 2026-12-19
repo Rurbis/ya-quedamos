@@ -13,7 +13,7 @@ export function cleanDisplayName(text: string): string {
 export type NameProblem = "empty" | "long";
 
 /** What is wrong with a name that cleanDisplayName() already cleaned, if anything. */
-export function findNameProblem(name: string): NameProblem | null {
+export function findNameProblem(name: string, longest = MAX_NAME_LENGTH): NameProblem | null {
   if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(name)) return "empty";
-  return [...name].length > MAX_NAME_LENGTH ? "long" : null;
+  return [...name].length > longest ? "long" : null;
 }

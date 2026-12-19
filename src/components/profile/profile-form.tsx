@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from "react";
 import { useAccount } from "@/components/auth/account-provider";
-import { FormError } from "@/components/auth/auth-parts";
-import { useTask, type Leaving } from "@/components/auth/use-task";
+import { FormError } from "@/components/ui/form-error";
+import { useTask, type Leaving } from "@/components/ui/use-task";
 import { currentTheme } from "@/components/theme/theme-store";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

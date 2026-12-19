@@ -9,13 +9,14 @@ import { TextLink } from "@/components/ui/text-link";
 import { parseEmail } from "@/lib/auth/credentials";
 import { rememberReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { createClient } from "@/lib/supabase/client";
-import { FormError, StepHeader } from "./auth-parts";
+import { StepHeader } from "./auth-parts";
+import { FormError } from "@/components/ui/form-error";
 import { BotCheck, type BotCheckHandle } from "./bot-check";
 import { CodeStep, sendCode } from "./code-step";
 import { PasswordField } from "./password-field";
 import { useEarlyText, useReady } from "./use-ready";
 import { useReturnPath } from "./use-return-path";
-import { useTask } from "./use-task";
+import { useTask } from "@/components/ui/use-task";
 
 function GoogleButton({ returnPath }: Readonly<{ returnPath: string }>) {
   const google = useTask();

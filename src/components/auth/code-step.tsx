@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { toast } from "@/components/ui/toaster";
 import { CODE_LENGTH, cleanCode } from "@/lib/auth/credentials";
-import { waitSeconds } from "@/lib/auth/describe-error";
+import { waitSeconds } from "@/lib/errors/describe-error";
 import { createClient } from "@/lib/supabase/client";
-import { FormError, StepHeader } from "./auth-parts";
+import { StepHeader } from "./auth-parts";
+import { FormError } from "@/components/ui/form-error";
 import type { BotCheckHandle } from "./bot-check";
-import { useTask, type Leaving } from "./use-task";
+import { useTask, type Leaving } from "@/components/ui/use-task";
 
 /** Supabase sends one email per minute to each address (max_frequency in its settings). */
 const RESEND_SECONDS = 60;

@@ -3,8 +3,8 @@
 import { KeyRound, LogOut, Pencil, UserX } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { useAccount } from "@/components/auth/account-provider";
-import { FormError } from "@/components/auth/auth-parts";
-import { useTask } from "@/components/auth/use-task";
+import { FormError } from "@/components/ui/form-error";
+import { useTask } from "@/components/ui/use-task";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { IconButton, Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";

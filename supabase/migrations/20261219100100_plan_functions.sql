@@ -190,19 +190,20 @@ begin
 end;
 $$;
 
--- The list of Plans with how the caller stands in each one. member_balances has the balance of everyone
--- who is in the Plan or still has something to settle, so the app can tell how many payments are left.
-create function public.my_plans()
+-- The Plans of the caller, or one of them, with everybody who is or was in it and how each one stands.
+-- One request draws the list, and opening a Plan from it needs no other.
+create function public.my_plans(only_plan uuid default null)
 returns table (
   id uuid,
   name text,
   emoji text,
   currency text,
   status text,
-  role text,
-  balance_minor bigint,
-  member_balances bigint[],
-  last_activity_at timestamptz
+  created_by uuid,
+  has_movements boolean,
+  last_activity_at timestamptz,
+  my_member_id uuid,
+  members jsonb
 )
 language sql
 stable
@@ -210,19 +211,29 @@ security definer
 set search_path = ''
 as $$
   select
-    plan.id, plan.name, plan.emoji, plan.currency, plan.status, me.role,
-    totals.mine, totals.everyone, plan.last_activity_at
+    plan.id, plan.name, plan.emoji, plan.currency, plan.status, plan.created_by,
+    private.has_movements(plan.id), plan.last_activity_at, me.id, everybody.members
   from public.plan_members as me
   join public.plans as plan on plan.id = me.plan_id
   cross join lateral (
-    select
-      coalesce(sum(balance.balance_minor) filter (where member.id = me.id), 0)::bigint as mine,
-      array_agg(balance.balance_minor order by member.position) as everyone
+    select jsonb_agg(
+      jsonb_build_object(
+        'id', member.id,
+        'user_id', member.user_id,
+        'name', member.display_name,
+        'photo', member.avatar_path,
+        'role', member.role,
+        'status', member.status,
+        'position', member.position,
+        'balance_minor', balance.balance_minor
+      )
+      order by member.position
+    ) as members
     from private.member_balances(plan.id) as balance
     join public.plan_members as member on member.id = balance.member_id
-    where member.status = 'active' or balance.balance_minor <> 0
-  ) as totals
+  ) as everybody
   where me.user_id = (select auth.uid()) and me.status = 'active'
+    and (only_plan is null or plan.id = only_plan)
   order by plan.status = 'archived', plan.last_activity_at desc, plan.id
 $$;
 
@@ -512,7 +523,7 @@ create trigger leave_plans_before_deletion
 revoke execute on all functions in schema private from public, anon;
 grant execute on function
   public.create_plan(text, text, text),
-  public.my_plans(),
+  public.my_plans(uuid),
   public.update_plan(uuid, text, text, text),
   public.archive_plan(uuid),
   public.reopen_plan(uuid),

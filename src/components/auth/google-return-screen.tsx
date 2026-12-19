@@ -4,7 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { describeError } from "@/lib/auth/describe-error";
+import { describeError } from "@/lib/errors/describe-error";
 import { takeReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { createClient } from "@/lib/supabase/client";
 import { StepHeader } from "./auth-parts";

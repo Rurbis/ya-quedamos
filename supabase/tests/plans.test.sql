@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(89);
+select plan(90);
 
 -- Ana creates the Plan, Luis and Sofía are in it, Beto is a stranger.
 insert into auth.users (id, email) values
@@ -48,8 +48,10 @@ set local role authenticated;
 select pg_temp.act_as('ana');
 select lives_ok($$ select public.create_plan('Playa', '🏖️', 'MXN') $$, 'anyone with a name creates a Plan');
 select results_eq(
-  'select name, emoji, currency, status, role, balance_minor, member_balances from public.my_plans()',
-  $$ values ('Playa', '🏖️', 'MXN', 'active', 'admin', 0::bigint, array[0]::bigint[]) $$,
+  $$ select name, emoji, currency, status, has_movements, members #- '{0,id}' from public.my_plans() $$,
+  $$ values ('Playa', '🏖️', 'MXN', 'active', false, jsonb_build_array(jsonb_build_object(
+    'user_id', 'aaaaaaaa-0000-4000-8000-000000000001', 'name', 'Ana', 'photo', null, 'role', 'admin',
+    'status', 'active', 'position', 0, 'balance_minor', 0))) $$,
   'it shows in their list, with them as admin'
 );
 select results_eq(
@@ -87,6 +89,7 @@ select is_empty('select * from public.plans', 'a stranger reads no Plan');
 select is_empty('select * from public.plan_members', 'a stranger reads no members');
 select is_empty('select * from public.activity_log', 'a stranger reads no activity');
 select is_empty('select * from public.my_plans()', 'a stranger has an empty list');
+select is_empty('select * from public.my_plans(pg_temp.the_plan())', 'even when they know the Plan');
 select throws_ok($$ select public.update_plan(pg_temp.the_plan(), 'X', '🏖️', 'MXN') $$, 'plan_not_found', 'a stranger does not edit it');
 select throws_ok($$ select public.archive_plan(pg_temp.the_plan()) $$, 'plan_not_found', 'nor archives it');
 select throws_ok($$ select public.reopen_plan(pg_temp.the_plan()) $$, 'plan_not_found', 'nor reopens it');
@@ -176,8 +179,9 @@ $$;
 set local role authenticated;
 select pg_temp.act_as('sofia');
 select results_eq(
-  $$ select balance_minor, member_balances from public.my_plans() $$,
-  $$ values (-500::bigint, array[500, 0, -500, 0]::bigint[]) $$, 'the list says how each member stands'
+  $$ select (member ->> 'balance_minor')::int, member ->> 'id' = my_member_id::text
+     from public.my_plans(), jsonb_array_elements(members) as member $$,
+  $$ values (500, false), (0, false), (-500, true), (0, false) $$, 'the list says how each member stands'
 );
 select throws_ok($$ select public.leave_plan(pg_temp.the_plan()) $$, 'balance_not_zero', 'whoever owes does not leave');
 select pg_temp.act_as('luis');
