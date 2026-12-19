@@ -50,8 +50,14 @@ test("a theme picked in the selector survives a reload without a flash of the ot
   await page.goto("/ajustes");
   const themes = page.getByRole("group", { name: "Tema" });
 
+  // The profile keeps it too, and decides when the page opens again: wait until it is there.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes("/rest/v1/profiles") && response.request().method() === "PATCH",
+  );
   await themes.getByText("Oscuro").click();
   await expect(page.locator("body")).toHaveCSS("background-color", DARK_CANVAS);
+  expect((await saved).ok()).toBe(true);
 
   // Every background the page paints from the first frame on, sampled once per frame.
   await page.addInitScript(() => {
