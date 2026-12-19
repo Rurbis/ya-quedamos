@@ -46,6 +46,13 @@ const BY_REFUSAL: Record<string, string> = {
   member_not_found: "Esa persona ya no está en el Plan.",
   member_has_account: "Esa persona ya tiene cuenta, y cada quien elige su nombre.",
   member_without_account: "Para ser admin hace falta tener cuenta.",
+  too_many_invites: "Este Plan ya tiene 10 links activos. Cancela alguno para crear otro.",
+  too_many_attempts: "Abriste demasiados links que no sirven. Espera una hora y vuelve a probar.",
+  too_many_requests: "Mucha gente está esperando entrar a este Plan. Inténtalo más tarde.",
+  request_rejected: "Un admin no aceptó tu solicitud. Pídele un link nuevo a quien te invitó.",
+  request_not_found: "Esa solicitud ya se atendió o la cancelaron.",
+  place_taken: "Ese lugar ya es de alguien con cuenta. Elige otro.",
+  has_own_place: "Esa persona ya tenía un lugar en el Plan. Acéptala sin elegir otro.",
 };
 
 const messageOf = (error: unknown) =>

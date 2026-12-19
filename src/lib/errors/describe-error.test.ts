@@ -13,6 +13,7 @@ const NEVER_SHOWN = [
   "photo_not_deleted",
   "profile_incomplete",
   "use_leave_plan",
+  "invite_duration_unknown",
 ];
 
 describe("describeError", () => {

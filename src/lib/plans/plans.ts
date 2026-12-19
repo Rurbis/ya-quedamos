@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import { settleUp } from "@/lib/money/settle-up";
+import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 
 /*
@@ -36,6 +37,24 @@ const memberSchema = z.pipe(
 
 export type Member = z.infer<typeof memberSchema>;
 
+const joinRequestSchema = z.pipe(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    photo: z.nullable(z.string()),
+    was_member: z.boolean(),
+  }),
+  z.transform(({ photo, was_member, ...request }) => ({
+    ...request,
+    photoPath: photo,
+    /** They were in the Plan before, so they get their own place back. */
+    wasMember: was_member,
+  })),
+);
+
+/** Somebody who opened a link and waits for an admin. */
+export type JoinRequest = z.infer<typeof joinRequestSchema>;
+
 export type Plan = {
   id: string;
   name: string;
@@ -49,12 +68,13 @@ export type Plan = {
   me: Member;
   /** Everybody who is or was in the Plan, in order of arrival. */
   members: Member[];
+  /** Who is asking to get in, the first one first. Always empty for those who are not admins. */
+  joinRequests: JoinRequest[];
 };
 
 async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
-  const { data, error } = await client.rpc("my_plans", { only_plan: planId });
-  if (error) throw error;
-  return data.map((row) => {
+  const rows = await answer(client.rpc("my_plans", { only_plan: planId }));
+  return rows.map((row) => {
     const members = z.array(memberSchema).parse(row.members);
     const me = members.find(({ id }) => id === row.my_member_id);
     if (!me) throw new Error("my_plans() returned a Plan without its reader");
@@ -68,6 +88,7 @@ async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
       hasMovements: row.has_movements,
       me,
       members,
+      joinRequests: z.array(joinRequestSchema).parse(row.join_requests),
     };
   });
 }
@@ -95,19 +116,9 @@ export const countMissingPayments = ({ members }: Pick<Plan, "members">): number
 
 export type PlanDetails = Pick<Plan, "name" | "emoji" | "currency">;
 
-/** Throws if the database refused, and returns what it answered. */
-async function answer<T>(request: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
-  const { data, error } = await request;
-  if (error) throw error;
-  return data;
-}
-
 /** Returns the id of the new Plan. */
-export async function createPlan(client: Client, details: PlanDetails): Promise<string> {
-  const id = await answer(client.rpc("create_plan", details));
-  if (!id) throw new Error("create_plan() returned no id");
-  return id;
-}
+export const createPlan = (client: Client, details: PlanDetails): Promise<string> =>
+  answer(client.rpc("create_plan", details));
 
 export async function updatePlan(client: Client, planId: string, details: PlanDetails) {
   await answer(client.rpc("update_plan", { plan_id: planId, ...details }));

@@ -68,6 +68,7 @@ const planRow = {
     memberRow("ana", { role: "admin", balance_minor: 500 }),
     memberRow("luis", { balance_minor: -500 }),
   ],
+  join_requests: [{ id: "request", name: "Sofía", photo: null, was_member: true }],
 };
 
 describe("loadPlans", () => {
@@ -93,6 +94,9 @@ describe("loadPlans", () => {
       balanceMinor: 500,
     });
     expect(plan?.members.map(({ id }) => id)).toEqual(["ana", "luis"]);
+    expect(plan?.joinRequests).toEqual([
+      { id: "request", name: "Sofía", photoPath: null, wasMember: true },
+    ]);
   });
 
   it("does not trust an answer with another shape", async () => {
@@ -159,7 +163,6 @@ describe("the changes to a Plan", () => {
     const { client } = fakeSupabase({ data: null, error });
     await expect(archivePlan(client, ID)).rejects.toBe(error);
     await expect(createPlan(client, details)).rejects.toBe(error);
-    await expect(createPlan(fakeSupabase().client, details)).rejects.toThrow("no id");
   });
 });
 
@@ -210,6 +213,7 @@ describe("summarizePlans", () => {
     hasMovements: true,
     me: member("ana", { balanceMinor }),
     members: [],
+    joinRequests: [],
   });
 
   it("never adds two currencies, nor what is owed with what is owing", () => {
