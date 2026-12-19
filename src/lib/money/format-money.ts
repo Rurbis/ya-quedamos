@@ -37,23 +37,36 @@ export function currencySymbol(currency: string): string {
 }
 
 /**
+ * The amount as a person would type it, to edit it: no currency, and no cents when there are none.
+ *
+ * decimalText(12_050, "MXN") → "120.50"
+ * decimalText(12_000, "MXN") → "120"
+ */
+export function decimalText(amountMinor: number, currency: string): string {
+  return exactDecimal(amountMinor, currency).replace(/\.0+$/, "");
+}
+
+/** All the decimals of the currency, as text, so that no float is involved. */
+function exactDecimal(amountMinor: number, currency: string): string {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError("amountMinor must be a safe integer number of minor units");
+  }
+  const digits = currencyFractionDigits(currency);
+  const sign = amountMinor < 0 ? "-" : "";
+  const units = Math.abs(amountMinor)
+    .toString()
+    .padStart(digits + 1, "0");
+  return digits === 0
+    ? `${sign}${units}`
+    : `${sign}${units.slice(0, -digits)}.${units.slice(-digits)}`;
+}
+
+/**
  * formatMoney(12_345, "MXN") → "$123.45"
  * formatMoney(-23_050, "MXN") → "-$230.50"
  * formatMoney(1_999, "USD") → "USD 19.99" (with a no-break space)
  */
 export function formatMoney(amountMinor: number, currency: string): string {
-  if (!Number.isSafeInteger(amountMinor)) {
-    throw new RangeError("amountMinor must be a safe integer number of minor units");
-  }
-  const formatter = formatterFor(currency);
-  const digits = currencyFractionDigits(currency);
-
-  const sign = amountMinor < 0 ? "-" : "";
-  const units = Math.abs(amountMinor)
-    .toString()
-    .padStart(digits + 1, "0");
-  const decimal =
-    digits === 0 ? `${sign}${units}` : `${sign}${units.slice(0, -digits)}.${units.slice(-digits)}`;
-
-  return formatter.format(decimal as Intl.StringNumericLiteral);
+  const decimal = exactDecimal(amountMinor, currency);
+  return formatterFor(currency).format(decimal as Intl.StringNumericLiteral);
 }

@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import {
   useId,
   useRef,
+  useState,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -61,14 +62,29 @@ type SheetProps = LayerState & {
   children: ReactNode;
   /** Actions pinned to the bottom, e.g. a full-width "Guardar". */
   footer?: ReactNode;
+  /** Only to read: with nothing to press inside, the keyboard needs the content itself to scroll it. */
+  readOnly?: boolean;
 };
 
-/** Rises from the bottom on phones and sits centered on wide screens. For forms and pickers. */
-export function Sheet({ open, onOpenChange, title, description, children, footer }: SheetProps) {
+/**
+ * Rises from the bottom on phones and sits centered on wide screens. For forms and pickers.
+ * What is inside is made the first time it opens, and stays so the sheet can leave with it.
+ */
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  readOnly = false,
+}: SheetProps) {
   const ref = useModalDialog({ open, onOpenChange });
   const drag = useDragToDismiss(ref);
   const titleId = useId();
   const descriptionId = useId();
+  const [wasOpened, setWasOpened] = useState(open);
+  if (open && !wasOpened) setWasOpened(true);
 
   return (
     <dialog
@@ -102,10 +118,13 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
             />
           </header>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-5 [--chip-bleed:1.25rem]">
-          {children}
+        <div
+          {...(readOnly ? { role: "group", "aria-labelledby": titleId, tabIndex: 0 } : {})}
+          className="flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-5 [--chip-bleed:1.25rem]"
+        >
+          {wasOpened ? children : null}
         </div>
-        {footer ? (
+        {footer && wasOpened ? (
           <div className="px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{footer}</div>
         ) : null}
       </div>

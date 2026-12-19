@@ -1,0 +1,203 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import * as z from "zod/mini";
+import { answer } from "@/lib/supabase/answer";
+import type { Database } from "@/lib/supabase/database.types";
+import { CATEGORY_IDS, type CategoryId } from "./categories";
+
+/*
+ * The expenses of a Plan. Reading goes straight to the tables, where each person only sees their Plans;
+ * changes go through functions of the database, which work out the split again and check that everything
+ * adds up (SPEC-ledger §5). All of these throw the library's error: describeError() puts it into words.
+ */
+
+type Client = SupabaseClient<Database>;
+
+export const SPLIT_METHODS = ["equal", "exact", "percent", "shares"] as const;
+export type SplitMethod = (typeof SPLIT_METHODS)[number];
+
+/** Mirror the rules of the table `expenses`. */
+export const MAX_AMOUNT_MINOR = 100_000_000_000;
+export const MAX_DESCRIPTION_LENGTH = 60;
+export const MAX_NOTE_LENGTH = 500;
+export const MAX_SHARES = 99;
+export const FIRST_DAY = "2000-01-01";
+
+const expenseSchema = z.pipe(
+  z.object({
+    id: z.string(),
+    description: z.string(),
+    amount_minor: z.int(),
+    spent_on: z.string(),
+    category: z.enum(CATEGORY_IDS),
+    notes: z.nullable(z.string()),
+    split_method: z.enum(SPLIT_METHODS),
+    created_by_member_id: z.string(),
+    version: z.int(),
+    created_at: z.string(),
+    deleted_at: z.nullable(z.string()),
+    deleted_by_member_id: z.nullable(z.string()),
+    expense_payers: z.array(z.object({ member_id: z.string(), amount_minor: z.int() })),
+    expense_splits: z.array(
+      z.object({
+        member_id: z.string(),
+        amount_minor: z.int(),
+        weight: z.nullable(z.int()),
+      }),
+    ),
+  }),
+  z.transform((row) => ({
+    id: row.id,
+    description: row.description,
+    amountMinor: row.amount_minor,
+    /** A day on the calendar, "2026-12-19". */
+    spentOn: row.spent_on,
+    category: row.category,
+    notes: row.notes,
+    method: row.split_method,
+    authorId: row.created_by_member_id,
+    /** Grows with each change. Sent back when editing, so that nobody overwrites somebody else. */
+    version: row.version,
+    createdAt: row.created_at,
+    /** When it went to the trash, and who sent it there. */
+    deletedAt: row.deleted_at,
+    deletedById: row.deleted_by_member_id,
+    payers: row.expense_payers.map(({ member_id, amount_minor }) => ({
+      memberId: member_id,
+      amountMinor: amount_minor,
+    })),
+    /** What each person has to pay, and the share or percentage it comes from. */
+    split: row.expense_splits.map(({ member_id, amount_minor, weight }) => ({
+      memberId: member_id,
+      amountMinor: amount_minor,
+      weight,
+    })),
+  })),
+);
+
+export type Expense = z.infer<typeof expenseSchema>;
+export type Payer = Expense["payers"][number];
+
+const COLUMNS =
+  "id, description, amount_minor, spent_on, category, notes, split_method, created_by_member_id, " +
+  "version, created_at, deleted_at, deleted_by_member_id, " +
+  "expense_payers (member_id, amount_minor), expense_splits (member_id, amount_minor, weight)";
+
+export type ExpenseList = { expenses: Expense[]; hasMore: boolean };
+
+/** The latest expenses of a Plan, by the day they were made. */
+export async function loadExpenses(
+  client: Client,
+  planId: string,
+  limit: number,
+): Promise<ExpenseList> {
+  const rows = await answer(
+    client
+      .from("expenses")
+      .select(COLUMNS)
+      .eq("plan_id", planId)
+      .is("deleted_at", null)
+      .order("spent_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(limit + 1),
+  );
+  const expenses = z.array(expenseSchema).parse(rows);
+  return { expenses: expenses.slice(0, limit), hasMore: expenses.length > limit };
+}
+
+/** The last hundred that went to the trash, the latest one first. */
+export async function loadTrash(client: Client, planId: string): Promise<Expense[]> {
+  const rows = await answer(
+    client
+      .from("expenses")
+      .select(COLUMNS)
+      .eq("plan_id", planId)
+      .not("deleted_at", "is", null)
+      .order("deleted_at", { ascending: false })
+      .limit(100),
+  );
+  return z.array(expenseSchema).parse(rows);
+}
+
+/** What an expense means for one person. */
+export function stakeOf({ payers, split }: Pick<Expense, "payers" | "split">, memberId: string) {
+  const paidMinor = payers.find((payer) => payer.memberId === memberId)?.amountMinor ?? 0;
+  const part = split.find((share) => share.memberId === memberId);
+  return {
+    paidMinor,
+    partMinor: part?.amountMinor ?? 0,
+    /** Positive: they lent it. Negative: they owe it. */
+    netMinor: paidMinor - (part?.amountMinor ?? 0),
+    takesPart: paidMinor > 0 || part !== undefined,
+  };
+}
+
+// ── Changes ─────────────────────────────────────────────────────────────────────────────────────
+
+export type ExpenseDetails = {
+  description: string;
+  amountMinor: number;
+  spentOn: string;
+  category: CategoryId;
+  notes: string | null;
+  method: SplitMethod;
+  payers: readonly Payer[];
+  /** 1 in equal parts, minor units, hundredths of a percent or shares, depending on the method. */
+  split: readonly { memberId: string; value: number }[];
+};
+
+const toArguments = (details: ExpenseDetails) => ({
+  description: details.description,
+  amount_minor: details.amountMinor,
+  spent_on: details.spentOn,
+  category: details.category,
+  // Leaving it out is how the generated types say "none".
+  ...(details.notes !== null && { notes: details.notes }),
+  split_method: details.method,
+  payers: details.payers.map(({ memberId, amountMinor }) => ({
+    member_id: memberId,
+    amount_minor: amountMinor,
+  })),
+  split: details.split.map(({ memberId, value }) => ({ member_id: memberId, value })),
+});
+
+/** The caller chooses the id: sending the same one again does not repeat the expense. */
+export async function createExpense(
+  client: Client,
+  planId: string,
+  expenseId: string,
+  details: ExpenseDetails,
+) {
+  await answer(
+    client.rpc("create_expense", {
+      plan_id: planId,
+      expense_id: expenseId,
+      ...toArguments(details),
+    }),
+  );
+}
+
+/** Refuses if somebody else changed it after that version. */
+export async function updateExpense(
+  client: Client,
+  planId: string,
+  { id, version }: Pick<Expense, "id" | "version">,
+  details: ExpenseDetails,
+) {
+  await answer(
+    client.rpc("update_expense", {
+      plan_id: planId,
+      expense_id: id,
+      version,
+      ...toArguments(details),
+    }),
+  );
+}
+
+export async function deleteExpense(client: Client, planId: string, expenseId: string) {
+  await answer(client.rpc("delete_expense", { plan_id: planId, expense_id: expenseId }));
+}
+
+export async function restoreExpense(client: Client, planId: string, expenseId: string) {
+  await answer(client.rpc("restore_expense", { plan_id: planId, expense_id: expenseId }));
+}

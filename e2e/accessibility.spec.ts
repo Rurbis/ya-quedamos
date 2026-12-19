@@ -156,6 +156,63 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page, "dialog[open]");
     });
 
+    test("the layers of the expenses have no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]");
+      const layer = (name: string) => page.getByRole("dialog", { name, exact: true });
+
+      await page.getByRole("button", { name: "Agregar gasto" }).click();
+      const form = layer("Nuevo gasto");
+      await form.getByRole("button", { name: "Guardar gasto" }).click();
+      await expect(form.getByText("Escribe cuánto fue")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await form.getByLabel("Monto del gasto").fill("480.50");
+      await form.getByLabel("¿En qué se fue?").fill("Gasolina");
+
+      await form.getByRole("button", { name: /Cambiar quién pagó/ }).click();
+      const payers = layer("¿Quién pagó?");
+      await expect(payers).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await payers.getByText("Varias", { exact: true }).click();
+      await payers.getByLabel("Cuánto pagaste tú").fill("nada");
+      await expectNoViolations(page, "dialog[open]");
+      await payers.getByLabel("Cuánto pagaste tú").fill("200");
+      await expectNoViolations(page, "dialog[open]");
+      await payers.getByRole("button", { name: "Listo" }).click();
+
+      await form.getByRole("button", { name: /Cambiar cómo se divide/ }).click();
+      const split = layer("¿Cómo se divide?");
+      for (const method of ["Iguales", "Montos", "Por %", "Porciones"]) {
+        await split.getByText(method, { exact: true }).click();
+        await expectNoViolations(page, "dialog[open]");
+      }
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await expect(form).toBeHidden();
+
+      await page.getByRole("button", { name: /Cabaña/ }).click();
+      await expect(page.getByText("Lo registraste hoy")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.getByRole("button", { name: "Eliminar" }).click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+
+      await openScreen("/planes/[plan]/actividad");
+      await page.getByRole("tab", { name: "Papelera" }).click();
+      await page.getByRole("button", { name: /repetido/ }).click();
+      await expect(page.getByRole("button", { name: "Restaurar" })).toBeVisible();
+      await expectNoViolations(page);
+
+      await openScreen("/planes");
+      await page.getByRole("button", { name: "Agregar", exact: true }).click();
+      await expectNoViolations(page);
+      await page.getByRole("button", { name: "Agregar gasto" }).click();
+      await expect(layer("¿En qué Plan?")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
     test("the layers of a sample Plan have no accessibility violations", async ({ page }) => {
       await page.goto("/diseno/planes");
       await page.getByRole("button", { name: "Agregar", exact: true }).click();

@@ -1,0 +1,314 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { cleanNote, draftOf, newDraft, parsePercent, readDraft, type ExpenseDraft } from "./draft";
+import { MAX_AMOUNT_MINOR, type Expense } from "./expenses";
+
+const PEOPLE = ["ana", "luis", "sofia"] as const;
+const TODAY = "2026-12-19";
+
+const read = (changes: Partial<ExpenseDraft>, currency = "MXN") =>
+  readDraft({ ...newDraft("ana", PEOPLE, TODAY), ...changes }, PEOPLE, currency, TODAY);
+
+describe("a new expense", () => {
+  it("only needs an amount: you paid, for everybody, today", () => {
+    expect(read({ amount: "100" }).details).toEqual({
+      description: "Otros",
+      amountMinor: 10_000,
+      spentOn: TODAY,
+      category: "other",
+      notes: null,
+      method: "equal",
+      payers: [{ memberId: "ana", amountMinor: 10_000 }],
+      split: PEOPLE.map((memberId) => ({ memberId, value: 1 })),
+    });
+  });
+
+  it("takes its category from the description until you choose one", () => {
+    expect(read({ amount: "100", description: " Tacos  al pastor " }).details).toMatchObject({
+      description: "Tacos al pastor",
+      category: "food",
+    });
+    expect(read({ amount: "100", description: "Tacos", category: "fun" }).details?.category).toBe(
+      "fun",
+    );
+    expect(read({ amount: "100", category: "rent" }).details?.description).toBe("Renta");
+  });
+
+  it("is not ready without an amount that makes sense", () => {
+    expect(read({}).problems.amount).toBe("missing");
+    expect(read({ amount: "0.00" }).problems.amount).toBe("missing");
+    expect(read({ amount: "mil" }).problems.amount).toBe("unreadable");
+    expect(read({ amount: "10.999" }).problems.amount).toBe("unreadable");
+    expect(read({ amount: "1000000000" }).amountMinor).toBe(MAX_AMOUNT_MINOR);
+    expect(read({ amount: "1000000000.01" }).problems.amount).toBe("too_large");
+    for (const amount of ["", "0", "mil", "1000000000.01"]) {
+      expect(read({ amount }).details).toBeNull();
+    }
+  });
+
+  it("is not for a day to come, nor without a day", () => {
+    for (const spentOn of ["", "2026-12-20", "1999-12-31", "ayer"]) {
+      expect(read({ amount: "100", spentOn }).problems.day, spentOn).toBe(true);
+      expect(read({ amount: "100", spentOn }).details).toBeNull();
+    }
+    expect(read({ amount: "100", spentOn: "2000-01-01" }).details).not.toBeNull();
+  });
+});
+
+describe("several people who paid", () => {
+  const several = { amount: "100", severalPayers: true };
+
+  it("have to add up to the amount", () => {
+    const reading = read({ ...several, paid: { luis: "40", ana: "60.00", sofia: "" } });
+    expect(reading.problems.payers).toBeNull();
+    expect(reading.details?.payers).toEqual([
+      { memberId: "ana", amountMinor: 6_000 },
+      { memberId: "luis", amountMinor: 4_000 },
+    ]);
+  });
+
+  it("say what is missing or left over", () => {
+    expect(read({ ...several, paid: { ana: "60" } }).problems.payers).toEqual({
+      kind: "gap",
+      gap: 4_000,
+    });
+    expect(read({ ...several, paid: { ana: "160" } }).problems.payers).toEqual({
+      kind: "gap",
+      gap: -6_000,
+    });
+    expect(read({ ...several, paid: { ana: "60" } }).details).toBeNull();
+  });
+
+  it("point at whoever has something that is not an amount", () => {
+    expect(read({ ...several, paid: { ana: "100", luis: "x" } }).problems.payers).toEqual({
+      kind: "unreadable",
+      memberIds: ["luis"],
+    });
+  });
+
+  it("leave out whoever is not in the Plan", () => {
+    expect(read({ ...several, paid: { beto: "100" } }).problems.payers).toEqual({
+      kind: "gap",
+      gap: 10_000,
+    });
+  });
+});
+
+describe("the ways to split", () => {
+  const parts = (changes: Partial<ExpenseDraft>) => [...read(changes).parts.values()];
+
+  // The same cases as supabase/tests/ledger.test.sql: the browser draws what the database saves.
+  it("gives the extra centavos to whoever arrived first", () => {
+    expect(parts({ amount: "100" })).toEqual([3_334, 3_333, 3_333]);
+    expect(parts({ amount: "0.01", included: ["ana", "luis"] })).toEqual([1, 0]);
+    expect(
+      parts({ amount: "10", method: "shares", shares: { ana: 2, luis: 1, sofia: 1 } }),
+    ).toEqual([500, 250, 250]);
+    expect(
+      parts({
+        amount: "99.99",
+        method: "percent",
+        percent: { ana: "33.33", luis: "33.33", sofia: "33.34" },
+      }),
+    ).toEqual([3_333, 3_333, 3_333]);
+  });
+
+  it("is in the order of the Plan, not in the one people were chosen", () => {
+    expect(read({ amount: "100", included: ["sofia", "ana"] }).parts).toEqual(
+      new Map([
+        ["ana", 5_000],
+        ["sofia", 5_000],
+      ]),
+    );
+  });
+
+  it("needs somebody", () => {
+    expect(read({ amount: "100", included: [] }).problems.split).toEqual({ kind: "nobody" });
+    expect(read({ amount: "100", method: "shares", shares: { ana: 0 } }).problems.split).toEqual({
+      kind: "nobody",
+    });
+  });
+
+  it("says what is left to assign with exact amounts", () => {
+    const exact = { amount: "300", method: "exact" } as const;
+    expect(read({ ...exact, exact: { luis: "100" } }).problems.split).toEqual({
+      kind: "gap",
+      gap: 20_000,
+    });
+    expect(read({ ...exact, exact: { luis: "100", ana: "250" } }).problems.split).toEqual({
+      kind: "gap",
+      gap: -5_000,
+    });
+    expect(read({ ...exact, exact: { luis: "100", sofia: "200" } }).details?.split).toEqual([
+      { memberId: "luis", value: 10_000 },
+      { memberId: "sofia", value: 20_000 },
+    ]);
+  });
+
+  it("says what is left to reach 100 %, and draws the parts so far", () => {
+    const percent = { amount: "200", method: "percent" } as const;
+    const halfway = read({ ...percent, percent: { ana: "25", luis: "12.5" } });
+    expect(halfway.problems.split).toEqual({ kind: "gap", gap: 6_250 });
+    expect([...halfway.parts.values()]).toEqual([5_000, 2_500]);
+
+    const beyond = read({ ...percent, percent: { ana: "60", luis: "41" } });
+    expect(beyond.problems.split).toEqual({ kind: "gap", gap: -100 });
+    expect(beyond.parts.size).toBe(0);
+
+    expect(read({ ...percent, percent: { ana: "150" } }).problems.split).toEqual({
+      kind: "unreadable",
+      memberIds: ["ana"],
+    });
+  });
+
+  it("always adds up to the amount, however it is split", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: MAX_AMOUNT_MINOR }),
+        fc.array(fc.integer({ min: 0, max: 99 }), { minLength: 1, maxLength: 50 }),
+        (amountMinor, weights) => {
+          fc.pre(weights.some((weight) => weight > 0));
+          const people = weights.map((_, index) => `m${index}`);
+          const shares = Object.fromEntries(weights.map((weight, index) => [`m${index}`, weight]));
+          const { details, parts } = readDraft(
+            {
+              ...newDraft("m0", people, TODAY),
+              amount: `${Math.floor(amountMinor / 100)}.${String(amountMinor % 100).padStart(2, "0")}`,
+              method: "shares",
+              shares,
+            },
+            people,
+            "MXN",
+            TODAY,
+          );
+          expect(details?.amountMinor).toBe(amountMinor);
+          expect([...parts.values()].reduce((total, part) => total + part, 0)).toBe(amountMinor);
+        },
+      ),
+    );
+  });
+});
+
+describe("parsePercent", () => {
+  it("reads up to two decimals, with a dot or a comma", () => {
+    expect(parsePercent("33.33")).toBe(3_333);
+    expect(parsePercent("33,3")).toBe(3_330);
+    expect(parsePercent(" 50 % ")).toBe(5_000);
+    expect(parsePercent(".5")).toBe(50);
+    expect(parsePercent("100")).toBe(10_000);
+  });
+
+  it("refuses the rest", () => {
+    for (const text of ["", "%", ".", "100.01", "33.333", "-5", "1e2", "mitad"]) {
+      expect(parsePercent(text), text).toBeNull();
+    }
+  });
+});
+
+describe("cleanNote", () => {
+  it("keeps the lines and tidies up each one", () => {
+    expect(cleanNote("  Con  propina \r\n\r\n\tPagó Dani\u200b ")).toBe("Con propina\n\nPagó Dani");
+  });
+
+  it("is nothing when there is nothing to read", () => {
+    expect(cleanNote(" \n\u200b \n")).toBeNull();
+  });
+});
+
+describe("editing", () => {
+  const saved: Expense = {
+    id: "e1",
+    description: "Cena",
+    amountMinor: 12_050,
+    spentOn: "2026-12-01",
+    category: "food",
+    notes: "Con propina",
+    method: "equal",
+    authorId: "ana",
+    version: 3,
+    createdAt: "2026-12-01T20:00:00Z",
+    deletedAt: null,
+    deletedById: null,
+    payers: [{ memberId: "luis", amountMinor: 12_050 }],
+    split: [
+      { memberId: "ana", amountMinor: 6_025, weight: 1 },
+      { memberId: "luis", amountMinor: 6_025, weight: 1 },
+    ],
+  };
+  const details = {
+    description: "Cena",
+    amountMinor: 12_050,
+    spentOn: "2026-12-01",
+    category: "food",
+    notes: "Con propina",
+  };
+
+  it.each<[string, Partial<Expense>, object]>([
+    [
+      "equal parts",
+      {},
+      {
+        method: "equal",
+        payers: [{ memberId: "luis", amountMinor: 12_050 }],
+        split: [
+          { memberId: "ana", value: 1 },
+          { memberId: "luis", value: 1 },
+        ],
+      },
+    ],
+    [
+      "exact amounts and several payers",
+      {
+        method: "exact",
+        payers: [
+          { memberId: "ana", amountMinor: 50 },
+          { memberId: "sofia", amountMinor: 12_000 },
+        ],
+        split: [{ memberId: "sofia", amountMinor: 12_050, weight: null }],
+      },
+      {
+        method: "exact",
+        payers: [
+          { memberId: "ana", amountMinor: 50 },
+          { memberId: "sofia", amountMinor: 12_000 },
+        ],
+        split: [{ memberId: "sofia", value: 12_050 }],
+      },
+    ],
+    [
+      "percentages",
+      {
+        method: "percent",
+        split: [
+          { memberId: "ana", amountMinor: 4_016, weight: 3_333 },
+          { memberId: "luis", amountMinor: 8_034, weight: 6_667 },
+        ],
+      },
+      {
+        method: "percent",
+        split: [
+          { memberId: "ana", value: 3_333 },
+          { memberId: "luis", value: 6_667 },
+        ],
+      },
+    ],
+    [
+      "shares",
+      { method: "shares", split: [{ memberId: "luis", amountMinor: 12_050, weight: 4 }] },
+      { method: "shares", split: [{ memberId: "luis", value: 4 }] },
+    ],
+  ])("leaves an expense with %s as it was when nothing changes", (_, expense, expected) => {
+    const draft = draftOf({ ...saved, ...expense }, "MXN");
+    expect(readDraft(draft, PEOPLE, "MXN", TODAY).details).toMatchObject({
+      ...details,
+      ...expected,
+    });
+  });
+
+  it("starts the other ways to split with the people who were in it", () => {
+    const draft = draftOf(saved, "MXN");
+    expect(draft.included).toEqual(["ana", "luis"]);
+    expect(draft.shares).toEqual({ ana: 1, luis: 1 });
+    expect(draftOf({ ...saved, notes: null }, "MXN").notes).toBe("");
+  });
+});

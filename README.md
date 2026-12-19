@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Modules 1 to 5 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell), `identity` (sign-in, profile, account deletion), `plans` (Plans, members and roles) and `invitations` (links to join, approved by an admin). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Status: in development.** Modules 1 to 6 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell), `identity` (sign-in, profile, account deletion), `plans` (Plans, members and roles), `invitations` (links to join, approved by an admin) and `ledger` (expenses, four ways to split them, history and trash). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -108,7 +108,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 5 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles) e `invitations` (links para unirse, que aprueba un admin). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 6 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles), `invitations` (links para unirse, que aprueba un admin) y `ledger` (gastos, cuatro formas de dividirlos, historial y papelera). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 

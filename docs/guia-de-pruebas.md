@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de una hora y cuarto. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `invitations`.
+- **Cuánto toma:** alrededor de una hora y media. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 19 de diciembre de 2026, módulo `ledger`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -72,17 +72,17 @@ Solo sale la primera vez.
 
 - [ ] **7.1** Toca **Planes** en la barra de abajo. **Debe pasar:** como no tienes ninguno, el ticket te invita a "Crea tu primer Plan".
 - [ ] **7.2** Toca **Nuevo Plan** y luego **Crear Plan** sin escribir nada. **Debe pasar:** te pide "Ponle un nombre al Plan".
-- [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y tú como "Tú · Creó el Plan".
+- [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00 y "Sin gastos todavía".
 - [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
 - [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
-- [ ] **7.6** En Miembros toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. **Debe pasar:** aparece con un círculo punteado y "Sin cuenta".
+- [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta".
 - [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
 - [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
-- [ ] **7.9** Toca el botón de arriba a la derecha (Ajustes del Plan) y luego el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
+- [ ] **7.9** En esos mismos ajustes toca el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
 - [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Invitar**. En "Tus Planes" ahora está en "Archivados".
 - [ ] **7.11** Ábrelo y toca **Reabrir**. **Debe pasar:** todo vuelve a poderse cambiar.
 - [ ] **7.12** Crea otro Plan, entra a sus ajustes, toca **Eliminar Plan** y confirma. **Debe pasar:** regresas a la lista y ya no está.
-- [ ] **7.13** Cambia tu nombre en Ajustes y regresa al Plan. **Debe pasar:** tu nombre nuevo también sale ahí.
+- [ ] **7.13** Cambia tu nombre en Ajustes y abre los ajustes del Plan. **Debe pasar:** tu nombre nuevo también sale ahí.
 - [ ] **7.14** Con un Plan abierto, pon el celular en modo avión, toca **Invitar**, luego **Agregar a alguien sin cuenta**, escribe un nombre y guarda. **Debe pasar:** dice que no hay conexión y lo que escribiste sigue ahí. Quita el modo avión y guarda: ahora sí se agrega.
 - [ ] **7.15** Escribe una dirección inventada, por ejemplo `/hola`. **Debe pasar:** "Esta página no existe", con un botón a tus Planes.
 
@@ -105,6 +105,54 @@ Solo sale la primera vez.
 - [ ] **8.13** Sácala otra vez y que vuelva a pedir. Ahora toca **Rechazar**. **Debe pasar:** al abrir el link, ve "No te aceptaron en el Plan".
 - [ ] **8.14** Toca **Invitar** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
+
+## 9. Gastos
+
+Usa un Plan con al menos dos personas más; pueden ser sin cuenta (como en 7.6). Aquí les decimos Luis y Sofía.
+
+**Agregar**
+
+- [ ] **9.1** Abre el Plan y toca **Agregar gasto**. **Debe pasar:** sube una hoja con el monto listo para escribir. Dice "Pagaste tú, entre 3".
+- [ ] **9.2** Toca **Guardar gasto** sin escribir nada. **Debe pasar:** te pide "Escribe cuánto fue, por ejemplo 150.50".
+- [ ] **9.3** Escribe 100 y guarda. **Debe pasar:** la hoja se cierra, sale "Gasto guardado" y el gasto cae en la lista, en "Hoy", con el nombre "Otros". A la derecha dice "prestaste $66.66", y la tarjeta de arriba "Te deben $66.66".
+- [ ] **9.4** Agrega otro de 300 y en "¿En qué se fue?" escribe "Tacos". **Debe pasar:** la categoría **Comida** se marca sola. Cambia el texto a "Gasolina": ahora se marca **Gasolina**.
+- [ ] **9.5** En el mismo gasto, toca tú la categoría **Transporte** y cambia otra vez el texto. **Debe pasar:** se queda la que tú elegiste.
+- [ ] **9.6** Cambia la fecha a ayer, escribe una nota y guarda. **Debe pasar:** el gasto sale en la sección "Ayer".
+- [ ] **9.7** Toca **Agregar gasto**, escribe un monto y cierra la hoja con la **X**. Ábrela otra vez. **Debe pasar:** lo que escribiste sigue ahí. Después de guardar, la siguiente empieza en blanco.
+
+**Quién pagó**
+
+- [ ] **9.8** En un gasto nuevo de 300, toca **Pagaste tú**, elige a Luis y **Listo**. **Debe pasar:** el renglón dice "Pagó Luis". Al guardarlo, en la lista dice "debes $100.00".
+- [ ] **9.9** En otro de 300, toca **Pagaste tú** y luego **Varias**. Pon 100 para ti. **Debe pasar:** abajo dice "Falta asignar $200.00". Pon 200 a Sofía: cambia a "Suma completa".
+
+**Cómo se divide** (en un gasto nuevo de 100, toca **Todos, en partes iguales**)
+
+- [ ] **9.10** **Iguales:** quita a Sofía. **Debe pasar:** ella dice "no participa" y a los otros dos les tocan $50.00.
+- [ ] **9.11** **Montos:** pon 30 para ti y 80 a Luis. **Debe pasar:** dice "Sobran $10.00". Toca **Listo** y **Guardar gasto**: no se guarda y te regresa a esta parte. Corrige a 70 y guarda.
+- [ ] **9.12** **Por %:** pon 33.33, 33.33 y 33.34. **Debe pasar:** cada quien ve cuánto le toca y abajo dice "Suman 100 %".
+- [ ] **9.13** **Porciones:** ponte 2. **Debe pasar:** a ti te toca el doble que a los demás, y las tres partes suman justo 100.
+
+**Ver, cambiar y eliminar**
+
+- [ ] **9.14** Toca un gasto de la lista. **Debe pasar:** ves el monto, la categoría, la fecha, quién pagó, cuánto le toca a cada quien, la nota y quién lo registró.
+- [ ] **9.15** Toca **Editar**, cambia el monto y guarda. **Debe pasar:** se actualizan el detalle, la lista y el saldo.
+- [ ] **9.16** Toca **Eliminar** y primero **Cancelar**. Repite y confirma. **Debe pasar:** la segunda vez sale de la lista y el saldo vuelve a como estaba sin él.
+
+**Actividad y papelera**
+
+- [ ] **9.17** En el Plan toca **Actividad**. **Debe pasar:** está todo lo que hiciste, con la hora. En los cambios dice qué era y qué es ahora, por ejemplo "Monto: $300.00 → $350.00".
+- [ ] **9.18** Toca **Papelera** y abre el gasto eliminado. Toca **Restaurar**. **Debe pasar:** desaparece de la papelera, vuelve al Plan y cuenta otra vez.
+
+**Desde "Tus Planes"**
+
+- [ ] **9.19** En **Planes** toca el botón **+** y **Agregar gasto**. **Debe pasar:** si tienes varios Planes abiertos, pregunta en cuál. Al guardar llegas a ese Plan, con tu gasto en la lista.
+
+**Con otra persona** (como en la sección 8, que no sea admin)
+
+- [ ] **9.20** Ella abre un gasto que registraste tú. **Debe pasar:** lo ve completo, pero no tiene **Editar** ni **Eliminar**. En uno que registró ella, sí.
+- [ ] **9.21** Tú abres un gasto de ella. **Debe pasar:** como eres admin, sí lo puedes cambiar.
+- [ ] **9.22** Los dos abren **Editar** en el mismo gasto. Tú guardas primero y luego ella. **Debe pasar:** a ella le avisa que el gasto cambió, y lo tuyo no se pierde.
+- [ ] **9.23** Con un gasto sin pagar, intenta sacarla del Plan. **Debe pasar:** no se puede, porque tiene cuentas pendientes.
 
 ## A. Cómo se ve
 

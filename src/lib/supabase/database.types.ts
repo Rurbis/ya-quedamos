@@ -52,6 +52,171 @@ export type Database = {
           },
         ];
       };
+      expense_payers: {
+        Row: {
+          amount_minor: number;
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+        };
+        Update: {
+          amount_minor?: number;
+          expense_id?: string;
+          member_id?: string;
+          plan_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_payers_expense";
+            columns: ["plan_id", "expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_payers_member";
+            columns: ["plan_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_payers_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expense_splits: {
+        Row: {
+          amount_minor: number;
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+          weight: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+          weight?: number | null;
+        };
+        Update: {
+          amount_minor?: number;
+          expense_id?: string;
+          member_id?: string;
+          plan_id?: string;
+          weight?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_splits_expense";
+            columns: ["plan_id", "expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_splits_member";
+            columns: ["plan_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_splits_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_minor: number;
+          category: string;
+          created_at: string;
+          created_by_member_id: string;
+          deleted_at: string | null;
+          deleted_by_member_id: string | null;
+          description: string;
+          id: string;
+          notes: string | null;
+          plan_id: string;
+          spent_on: string;
+          split_method: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          category: string;
+          created_at?: string;
+          created_by_member_id: string;
+          deleted_at?: string | null;
+          deleted_by_member_id?: string | null;
+          description: string;
+          id: string;
+          notes?: string | null;
+          plan_id: string;
+          spent_on: string;
+          split_method: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          amount_minor?: number;
+          category?: string;
+          created_at?: string;
+          created_by_member_id?: string;
+          deleted_at?: string | null;
+          deleted_by_member_id?: string | null;
+          description?: string;
+          id?: string;
+          notes?: string | null;
+          plan_id?: string;
+          spent_on?: string;
+          split_method?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_creator_in_plan";
+            columns: ["plan_id", "created_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_deleter_in_plan";
+            columns: ["plan_id", "deleted_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       join_requests: {
         Row: {
           created_at: string;
@@ -308,8 +473,24 @@ export type Database = {
       };
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
       cancel_join_request: { Args: { request_id: string }; Returns: undefined };
+      create_expense: {
+        Args: {
+          amount_minor: number;
+          category: string;
+          description: string;
+          expense_id: string;
+          notes?: string;
+          payers: Json;
+          plan_id: string;
+          spent_on: string;
+          split: Json;
+          split_method: string;
+        };
+        Returns: undefined;
+      };
       create_invite: { Args: { days: number; plan_id: string }; Returns: string };
       create_plan: { Args: { currency: string; emoji: string; name: string }; Returns: string };
+      delete_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
@@ -364,9 +545,26 @@ export type Database = {
       };
       reopen_plan: { Args: { plan_id: string }; Returns: undefined };
       request_to_join: { Args: { token: string }; Returns: boolean };
+      restore_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       revoke_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
       set_member_role: {
         Args: { member_id: string; plan_id: string; role: string };
+        Returns: undefined;
+      };
+      update_expense: {
+        Args: {
+          amount_minor: number;
+          category: string;
+          description: string;
+          expense_id: string;
+          notes?: string;
+          payers: Json;
+          plan_id: string;
+          spent_on: string;
+          split: Json;
+          split_method: string;
+          version: number;
+        };
         Returns: undefined;
       };
       update_plan: {

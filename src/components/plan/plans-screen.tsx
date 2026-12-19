@@ -3,6 +3,7 @@
 import { HandCoins, Plus, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useQuery } from "@/components/data/use-query";
+import { AddExpenseMenu } from "@/components/expenses/add-expense-menu";
 import { WaitingList } from "@/components/invitations/waiting-list";
 import { ProfilePhoto } from "@/components/profile/profile-photo";
 import { TopBar } from "@/components/shell/top-bar";
@@ -143,6 +144,7 @@ function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
           <ArchivedPlans plans={archived} />
         </div>
       ) : null}
+      {open.length > 0 ? <AddExpenseMenu plans={open} /> : null}
     </>
   );
 }
