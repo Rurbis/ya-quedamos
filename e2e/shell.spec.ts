@@ -16,14 +16,16 @@ test.describe("on a 360 px phone", () => {
 
     await expect(nav.getByRole("link")).toHaveText(["Planes", "Avisos", "Ajustes"]);
     await expect(nav.getByRole("link", { name: "Planes" })).toHaveAttribute("aria-current", "page");
-    // 16 px from each side and from the bottom edge.
-    expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 328, y: 740 - 16 - 62 });
+    // 16 px from the side and from the bottom edge, with room for the + button.
+    expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 256, y: 740 - 16 - 62 });
 
     await nav.getByRole("link", { name: "Avisos" }).click();
     await expect(page).toHaveURL(/\/notificaciones$/);
     await expect(page.getByRole("heading", { level: 1, name: "Avisos" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Planes" })).not.toHaveAttribute("aria-current");
+    // Where there is nothing to add, it takes the whole width.
+    expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 328 });
   });
 
   test("no screen scrolls sideways", async ({ page, openScreen }) => {
