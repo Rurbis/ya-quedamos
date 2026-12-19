@@ -2,6 +2,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(90);
 
+-- The end-to-end tests leave Plans in the same database. The rollback brings them back.
+delete from public.plans;
+
 -- Ana creates the Plan, Luis and Sofía are in it, Beto is a stranger.
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'ana@example.com'),
