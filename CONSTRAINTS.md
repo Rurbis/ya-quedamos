@@ -29,6 +29,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Reglas del dinero | Las partes de una división siempre suman el total | pruebas de propiedades con fast-check en `npm test` | CI |
 | Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
 | Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
+| Planes y miembros | Cada recorrido de SPEC-plans §7 funciona contra un Supabase real: crear, editar, agregar y sacar personas, archivar y eliminar; un Plan ajeno no se distingue de uno que no existe | `npm run test:e2e` (`e2e/plans.spec.ts`) | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
@@ -45,7 +46,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 **Por qué estos números:**
 
 - **95 % en dinero.** Un error de redondeo hace que alguien pague de más. Es la parte del producto que no se puede equivocar (SPEC §18).
-- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 86.7 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
+- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 91.3 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
 - **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
 - **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.

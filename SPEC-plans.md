@@ -101,7 +101,7 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 | Que alguien adivine la dirección de un Plan | El identificador es aleatorio, y aun con él no se lee nada sin ser miembro |
 | Que dos admins se quiten el rol al mismo tiempo | Cada función bloquea el Plan antes de revisar |
 
-## 9. Cambios a SPEC.md
+## 9. Cambios a SPEC.md (hechos)
 
 1. `activity_log` guarda al **miembro** que actuó (`actor_member_id`) y no a su cuenta, para que el historial siga completo cuando alguien la elimina.
 2. `plan_members` gana `avatar_path`, `position` y el estado `deleted`.
