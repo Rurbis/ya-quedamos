@@ -21,7 +21,10 @@ const CROWD = {
     { id: "ana", name: "Ana" },
     { id: "ines", name: "Inés" },
     { id: "luis", name: "Luis" },
+    { id: "beto", name: "Beto" },
   ],
+  // Beto left the Plan.
+  current: ["me", "ana", "ines", "luis"],
 };
 const ids = (...list: string[]) => list.map((memberId) => ({ memberId }));
 
@@ -35,14 +38,15 @@ describe("names", () => {
 
   it("changes «y» for «e» before the sound of i", () => {
     expect(listNames(CROWD, ["ana", "ines"])).toBe("Ana e Inés");
-    const hielo = { me: "me", people: [...CROWD.people, { id: "h", name: "Hielo" }] };
+    const hielo = { ...CROWD, people: [...CROWD.people, { id: "h", name: "Hielo" }] };
     expect(listNames(hielo, ["ana", "h"])).toBe("Ana y Hielo");
   });
 
   it("counts people when there are many, and copes with none or with somebody unknown", () => {
     expect(listNames(CROWD, ["me", "ana", "luis", "ines"])).toBe("4 personas");
     expect(listNames(CROWD, [])).toBe("Nadie");
-    expect(nameOf(CROWD, "beto")).toBe("Alguien");
+    expect(nameOf(CROWD, "beto")).toBe("Beto");
+    expect(nameOf(CROWD, "nadie")).toBe("Alguien");
   });
 });
 
@@ -55,6 +59,9 @@ describe("who paid and how it is split", () => {
     expect(describeSplit(CROWD, "equal", ids("me", "ana", "ines", "luis"))).toBe(
       "Todos, en partes iguales",
     );
+    expect(describeSplit(CROWD, "equal", ids("me", "ana", "ines", "beto"))).toBe(
+      "4 personas, en partes iguales",
+    );
     expect(describeSplit(CROWD, "exact", ids("me", "ana"))).toBe("Ana y tú, con montos exactos");
     expect(describeSplit(CROWD, "percent", ids("ana", "luis"))).toBe("Ana y Luis, por porcentaje");
     expect(describeSplit(CROWD, "shares", ids("ana"))).toBe("Solo Ana");
@@ -64,7 +71,7 @@ describe("who paid and how it is split", () => {
 });
 
 describe("describeDraft", () => {
-  const people = CROWD.people.map(({ id }) => id);
+  const people = CROWD.current;
   const say = (changes: Partial<ExpenseDraft>) => {
     const draft = { ...newDraft("me", people, "2026-12-19"), ...changes };
     return describeDraft(

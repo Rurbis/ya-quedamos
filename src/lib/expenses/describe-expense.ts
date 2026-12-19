@@ -1,12 +1,22 @@
 import { formatMoney } from "@/lib/money/format-money";
+import { currentMembers, type Plan } from "@/lib/plans/plans";
 import type { DraftReading, ExpenseDraft, Problem } from "./draft";
 import type { Expense, Payer, SplitMethod } from "./expenses";
 
 /** The people of the Plan, from the point of view of whoever is looking. */
 export type Crowd = Readonly<{
   me: string;
+  /** Everybody who is or was in the Plan. */
   people: readonly { id: string; name: string }[];
+  /** Who is in it now: together they are "todos". */
+  current: readonly string[];
 }>;
+
+export const crowdOf = (plan: Pick<Plan, "me" | "members">): Crowd => ({
+  me: plan.me.id,
+  people: plan.members,
+  current: currentMembers(plan).map(({ id }) => id),
+});
 
 export const SPLIT_NAMES: Readonly<Record<SplitMethod, string>> = {
   equal: "Partes iguales",
@@ -54,7 +64,9 @@ export function describeSplit(
   if (ids.length === 1 && only !== undefined) {
     return only === crowd.me ? "Solo tú" : `Solo ${nameOf(crowd, only)}`;
   }
-  const who = ids.length >= crowd.people.length ? "Todos" : listNames(crowd, ids);
+  const isEverybody =
+    ids.length === crowd.current.length && crowd.current.every((id) => ids.includes(id));
+  const who = isEverybody ? "Todos" : listNames(crowd, ids);
   const how: Record<SplitMethod, string> = {
     equal: "en partes iguales",
     exact: "con montos exactos",

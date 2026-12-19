@@ -1,26 +1,53 @@
 "use client";
 
-import { Receipt, Settings2 } from "lucide-react";
+import { RotateCcwClock, Settings2, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { TicketPanel } from "@/components/brand/ticket";
+import { ExpenseList } from "@/components/expenses/expense-list";
+import { ExpenseSheet } from "@/components/expenses/expense-sheet";
+import { InviteSheet } from "@/components/invitations/invite-sheet";
 import { JoinRequests } from "@/components/invitations/join-requests";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
+import { ActionDock } from "@/components/shell/action-dock";
 import { TopBar } from "@/components/shell/top-bar";
-import { IconLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/screen-states";
+import { Button, IconLink } from "@/components/ui/button";
+import { Shortcut, ShortcutRow } from "@/components/ui/shortcut";
 import { planPath } from "@/lib/plans/plan-path";
-import { countedMembers } from "@/lib/plans/plans";
+import { MAX_MEMBERS, countedMembers, currentMembers } from "@/lib/plans/plans";
 import { ArchivedNotice } from "./archived-notice";
 import { BalanceCard } from "./balance-card";
 import { planFacts } from "./plan-balance";
 import { PlanTravel } from "./plan-card";
-import { PlanMembers } from "./plan-members";
 import { usePlan } from "./plan-provider";
+
+/** A row is new only for a moment: coming back later must not drop it in again. */
+const FRESH_MS = 4000;
 
 export function PlanScreen() {
   const plan = usePlan();
   const { mood, amountMinor, missingPayments, hasMovements } = planFacts(plan);
   const members = countedMembers(plan);
   const photos = usePhotoUrls(members.map(({ photoPath }) => photoPath));
+  const [inviting, setInviting] = useState(false);
+  const [freshId, setFreshId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (freshId === null) return;
+    const timer = window.setTimeout(() => setFreshId(null), FRESH_MS);
+    return () => window.clearTimeout(timer);
+  }, [freshId]);
+
+  // One that was closed halfway keeps what it had. After saving, the next one starts over.
+  const [form, setForm] = useState({ open: false, number: 0, saved: false });
+  const add = () =>
+    setForm(({ number, saved }) => ({
+      open: true,
+      number: saved ? number + 1 : number,
+      saved: false,
+    }));
+
+  const canInvite =
+    plan.me.role === "admin" && !plan.isArchived && currentMembers(plan).length < MAX_MEMBERS;
 
   return (
     <>
@@ -56,15 +83,37 @@ export function PlanScreen() {
         />
         <ArchivedNotice />
         <JoinRequests />
-        <EmptyState
-          icon={<Receipt />}
-          title="Aquí van los gastos"
-          description="Muy pronto podrás agregarlos y dividirlos entre todos."
-        />
-        <div className="pt-4">
-          <PlanMembers />
-        </div>
+        <ShortcutRow>
+          {canInvite ? (
+            <Shortcut icon={<UserPlus />} label="Invitar" onClick={() => setInviting(true)} />
+          ) : null}
+          <Shortcut
+            icon={<RotateCcwClock />}
+            label="Actividad"
+            href={planPath(plan.id, "actividad")}
+          />
+        </ShortcutRow>
+        <ExpenseList freshId={freshId} onAdd={add} />
       </div>
+
+      {plan.isArchived ? null : (
+        <>
+          <ActionDock>
+            <Button onClick={add}>Agregar gasto</Button>
+          </ActionDock>
+          <ExpenseSheet
+            key={form.number}
+            open={form.open}
+            onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+            plan={plan}
+            onSaved={(id) => {
+              setFreshId(id);
+              setForm((current) => ({ ...current, saved: true }));
+            }}
+          />
+        </>
+      )}
+      <InviteSheet open={inviting} onOpenChange={setInviting} />
     </>
   );
 }

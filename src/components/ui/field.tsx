@@ -161,6 +161,57 @@ export function MoneyField({
   );
 }
 
+type InlineFieldProps = Omit<ComponentProps<"input">, "type" | "prefix"> & {
+  /** Spoken name, e.g. "Cuánto pagó Ana": the row it is in shows whose it is. */
+  label: string;
+  /** What goes before or after the number, e.g. "$" or "%". */
+  prefix?: string;
+  suffix?: string;
+  invalid?: boolean;
+};
+
+/** A number at the end of a row, e.g. what each person pays. */
+export function InlineField({
+  label,
+  prefix,
+  suffix,
+  invalid = false,
+  className,
+  ...props
+}: InlineFieldProps) {
+  const sign = "pointer-events-none absolute inset-y-0 flex items-center text-body text-ink-muted";
+  return (
+    <span className={cx("relative flex w-34 shrink-0 max-xs:w-full", className)}>
+      {prefix ? (
+        <span aria-hidden className={cx(sign, "left-3.5")}>
+          {prefix}
+        </span>
+      ) : null}
+      <input
+        autoComplete="off"
+        enterKeyHint="done"
+        placeholder="0"
+        {...props}
+        type="text"
+        inputMode="decimal"
+        aria-label={label}
+        aria-invalid={invalid || undefined}
+        className={cx(
+          CONTROL,
+          "h-12 text-right font-semibold tabular-nums",
+          prefix ? (prefix.length > 1 ? "pl-14" : "pl-8") : undefined,
+          suffix ? "pr-9" : undefined,
+        )}
+      />
+      {suffix ? (
+        <span aria-hidden className={cx(sign, "right-3.5")}>
+          {suffix}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 type AmountEntryProps = Omit<ComponentProps<"input">, "id" | "type" | "inputMode"> & {
   id?: string;
   /** Spoken label: the size of the field already says what it is. */
