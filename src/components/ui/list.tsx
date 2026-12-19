@@ -90,6 +90,24 @@ export function ListRow({
   );
 }
 
+/** What a row does, e.g. "Cerrar sesión", in a soft circle. Decorative: the row's text says it. */
+export function RowIcon({
+  tone = "brand",
+  children,
+}: Readonly<{ tone?: "brand" | "danger"; children: ReactNode }>) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        "flex size-11 items-center justify-center rounded-full [&_svg]:size-5",
+        tone === "danger" ? "bg-danger/12 text-danger" : "bg-brand-tint text-brand-ink",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 /** Category icon in a tinted circle. Decorative: the row's text names the category. */
 export function CategoryIcon({ icon, color }: Readonly<{ icon: ReactNode; color: MemberColor }>) {
   const tint = {

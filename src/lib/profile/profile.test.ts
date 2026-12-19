@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { deleteAccount, loadProfile, savePhoto, saveProfile } from "./profile";
+import { deleteAccount, loadProfile, photoUrls, savePhoto, saveProfile } from "./profile";
 
 const ANA = "aaaaaaaa-0000-4000-8000-000000000001";
 
@@ -43,6 +43,14 @@ function fakeSupabase({ row = null, photos = [], broken = [], oldSession = false
           data: state.photos
             .filter((path) => path.startsWith(`${folder}/`))
             .map((path) => ({ name: path.slice(folder.length + 1) })),
+          error: null,
+        }),
+        createSignedUrls: async (paths: string[]) => ({
+          data: paths.map((path) =>
+            state.photos.includes(path)
+              ? { path, signedUrl: `https://photos.example/${path}`, error: null }
+              : { path: null, signedUrl: "", error: "Either the object does not exist" },
+          ),
           error: null,
         }),
         remove: async (paths: string[]) => {
@@ -137,6 +145,19 @@ describe("savePhoto", () => {
     await expect(savePhoto(client, ANA, new Blob(["photo"]))).rejects.toBeDefined();
     expect(state.row?.avatar_path).toBe(`${ANA}/old.jpg`);
     expect(state.photos).toEqual([`${ANA}/old.jpg`]);
+  });
+});
+
+describe("photoUrls", () => {
+  it("gives an address for each photo that can be seen", async () => {
+    const { client } = fakeSupabase({ photos: [`${ANA}/1.jpg`] });
+    await expect(photoUrls(client, [`${ANA}/1.jpg`, `${ANA}/gone.jpg`])).resolves.toEqual({
+      [`${ANA}/1.jpg`]: `https://photos.example/${ANA}/1.jpg`,
+    });
+  });
+
+  it("asks for nothing when there are no photos", async () => {
+    await expect(photoUrls({} as SupabaseClient<Database>, [])).resolves.toEqual({});
   });
 });
 

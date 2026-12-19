@@ -1,14 +1,15 @@
 "use client";
 
 import { KeyRound, LogOut, Pencil, UserX } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { FormError } from "@/components/ui/form-error";
 import { useTask } from "@/components/ui/use-task";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { IconButton, Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
-import { ListCard, ListRow } from "@/components/ui/list";
+import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
+import { Section } from "@/components/ui/section";
 import { toast } from "@/components/ui/toaster";
 import { withReturnPath } from "@/lib/auth/return-path";
 import { saveProfile } from "@/lib/profile/profile";
@@ -19,25 +20,6 @@ import { ProfileForm } from "./profile-form";
 import { ProfilePhoto } from "./profile-photo";
 
 const SETTINGS_PATH = "/ajustes";
-
-function Section({
-  title,
-  description,
-  children,
-}: Readonly<{ title: string; description?: string; children: ReactNode }>) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-title text-ink">
-          {title}
-        </h2>
-        {description ? <p className="text-body-sm text-ink-muted">{description}</p> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 function ProfileCard() {
   const { account } = useAccount();
@@ -115,8 +97,6 @@ function SignOutSheet({
   );
 }
 
-const rowIcon = "flex size-11 items-center justify-center rounded-full [&_svg]:size-5";
-
 export function SettingsScreen() {
   const { account, updateProfile } = useAccount();
   const [open, setOpen] = useState<"sign-out" | "delete" | null>(null);
@@ -144,9 +124,9 @@ export function SettingsScreen() {
           <ul className="divide-y divide-line">
             <ListRow
               leading={
-                <span className={`${rowIcon} bg-brand-tint text-brand-ink`}>
-                  <KeyRound aria-hidden />
-                </span>
+                <RowIcon>
+                  <KeyRound />
+                </RowIcon>
               }
               title="Contraseña"
               description="Crea una o cámbiala"
@@ -154,9 +134,9 @@ export function SettingsScreen() {
             />
             <ListRow
               leading={
-                <span className={`${rowIcon} bg-brand-tint text-brand-ink`}>
-                  <LogOut aria-hidden />
-                </span>
+                <RowIcon>
+                  <LogOut />
+                </RowIcon>
               }
               title="Cerrar sesión"
               description="Aquí o en todos tus dispositivos"
@@ -164,9 +144,9 @@ export function SettingsScreen() {
             />
             <ListRow
               leading={
-                <span className={`${rowIcon} bg-danger/12 text-danger`}>
-                  <UserX aria-hidden />
-                </span>
+                <RowIcon tone="danger">
+                  <UserX />
+                </RowIcon>
               }
               title={<span className="text-danger">Eliminar mi cuenta</span>}
               description="Borra tus datos para siempre"

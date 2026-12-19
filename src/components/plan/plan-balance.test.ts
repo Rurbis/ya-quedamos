@@ -20,6 +20,10 @@ describe("planMood", () => {
     expect(planMood(0, 0)).toBe("settled");
   });
 
+  it("does not celebrate a Plan that has no expenses", () => {
+    expect(planMood(0, 0, false)).toBe("calm");
+  });
+
   it("stays calm when others still owe each other", () => {
     expect(planMood(0, 2)).toBe("calm");
   });
@@ -33,5 +37,11 @@ describe("the words under a balance", () => {
     expect(describeSettled(3, 6)).toBe("3 de 6 ya quedaron");
     expect(describeSettled(1, 6)).toBe("1 de 6 ya quedó");
     expect(describeSettled(6, 6)).toBe("Todos están a mano");
+  });
+
+  it("say that there is nothing to settle yet", () => {
+    expect(describeMissing(0, false)).toBe("Sin gastos todavía");
+    expect(describeSettled(1, 1, false)).toBe("1 persona");
+    expect(describeSettled(6, 6, false)).toBe("6 personas");
   });
 });

@@ -113,7 +113,10 @@ export function AvatarGroup({ members, max = 4, size = "sm", className }: Avatar
   );
 }
 
-export type MemberStatus = AvatarMember & { settled: boolean };
+export type MemberStatus = AvatarMember & {
+  /** Leave it out while the Plan has no expenses: nobody owes and nobody has settled. */
+  settled?: boolean;
+};
 
 /**
  * Who is already even in the Plan: a check for those who are, a clock for those who are not. A member
@@ -141,18 +144,20 @@ export function MemberStatusList({
           )}
         >
           <Avatar {...member} />
-          <span
-            key={settled ? "settled" : "missing"}
-            className={cx(
-              "absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full border-[1.5px] [&_svg]:size-3 [&_svg]:stroke-3",
-              settled
-                ? "yq-pop-in border-surface bg-brand text-on-brand"
-                : "border-line-strong bg-surface-raised text-ink-muted",
-            )}
-          >
-            {settled ? <Check aria-hidden /> : <Clock aria-hidden />}
-            <span className="sr-only">{settled ? "ya quedó" : "le falta"}</span>
-          </span>
+          {settled === undefined ? null : (
+            <span
+              key={settled ? "settled" : "missing"}
+              className={cx(
+                "absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full border-[1.5px] [&_svg]:size-3 [&_svg]:stroke-3",
+                settled
+                  ? "yq-pop-in border-surface bg-brand text-on-brand"
+                  : "border-line-strong bg-surface-raised text-ink-muted",
+              )}
+            >
+              {settled ? <Check aria-hidden /> : <Clock aria-hidden />}
+              <span className="sr-only">{settled ? "ya quedó" : "le falta"}</span>
+            </span>
+          )}
         </li>
       ))}
       {hidden > 0 ? (

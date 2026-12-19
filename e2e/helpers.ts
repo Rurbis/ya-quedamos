@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
+import { callDatabase, newPlan } from "./plans";
 
 /** Who has to be signed in to see each screen of the app. */
 const SCREEN_VIEWERS = {
@@ -10,6 +11,10 @@ const SCREEN_VIEWERS = {
   "/contrasena": "visitor",
   "/bienvenida": "newcomer",
   "/planes": "member",
+  "/planes/nuevo": "member",
+  // [plan] is the sample Plan of the member (see samplePlan).
+  "/planes/[plan]": "member",
+  "/planes/[plan]/ajustes": "member",
   "/notificaciones": "member",
   "/ajustes": "member",
   "/diseno": "visitor",
@@ -30,6 +35,8 @@ type WorkerFixtures = {
   /** Shared by the tests of a worker: do not change them. Those that do use createPerson(). */
   member: Device;
   newcomer: Device;
+  /** Id of the member's Plan with the latest news. They have another one open and one archived. */
+  samplePlan: string;
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -45,13 +52,26 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
-  openScreen: async ({ page, context, member, newcomer }, provide) => {
+  samplePlan: [
+    async ({ member }, provide) => {
+      const old = await newPlan(member, { name: "Cena de Dani", emoji: "🌮" });
+      await callDatabase(member.client.rpc("archive_plan", { plan_id: old }));
+      await newPlan(member, { name: "Depa", emoji: "🏠" });
+      const id = await newPlan(member, { name: "Viaje a la playa de Puerto Escondido" });
+      for (const name of ["Luis Pérez", "Sofía", "María Fernanda Villaseñor Ruiz"]) {
+        await callDatabase(member.client.rpc("add_pending_member", { plan_id: id, name }));
+      }
+      await provide(id);
+    },
+    { scope: "worker" },
+  ],
+  openScreen: async ({ page, context, member, newcomer, samplePlan }, provide) => {
     await provide(async (path) => {
       const viewer = SCREEN_VIEWERS[path];
       await context.clearCookies();
       if (viewer === "member") await member.enter(context);
       if (viewer === "newcomer") await newcomer.enter(context);
-      await page.goto(path);
+      await page.goto(path.replace("[plan]", samplePlan));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // The forms to sign in turn their buttons on once the page reacts to the person.
       await expect(page.locator("form button:disabled")).toHaveCount(0);
