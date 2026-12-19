@@ -35,7 +35,7 @@
   - Archivos: `supabase/templates/`, `next.config.ts`.
 
 ### Checkpoint A
-- [ ] Todos los flujos pasan en Chrome, Android y iPhone, con accesibilidad y letra grande.
+- [x] Todos los flujos pasan en Chrome, Android y iPhone, con accesibilidad y letra grande.
 
 ## Fase 3: Servicios y cierre (rama `docs/identity-close`)
 
