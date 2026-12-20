@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de una hora y tres cuartos. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `balances`.
+- **Cuánto toma:** alrededor de dos horas y cuarto. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 19 de diciembre de 2026, módulo `receipts`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9 y la 10, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10 y la 11, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -192,6 +192,56 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 - [ ] **10.18** Registra o confirma los pagos que faltan hasta el último. **Debe pasar:** el saldo gira hasta cero y sale la pantalla violeta "¡Ya quedaron!" con confeti. **Listo** la cierra.
 - [ ] **10.19** Sal del Plan y vuelve a entrar. **Debe pasar:** la fiesta no se repite.
 - [ ] **10.20** Toca **Saldos** y **Archivar el Plan**. Confirma. **Debe pasar:** queda archivado, ya no hay botones abajo y los pagos se siguen viendo. Puedes reabrirlo.
+
+## 11. Tickets
+
+Usa el Plan de la sección 9. Ten a la mano un ticket de verdad, de preferencia de un restaurante y con varias cosas.
+
+**Mientras no estén puestas las llaves de la IA** (ver "Antes de probar los tickets con IA", abajo), al elegir la foto dice "Por ahora no podemos leer tickets" y te deja anotar el gasto a mano con ella. Puedes probar todo lo demás: "Dividir por artículo, a mano" y "La foto del ticket".
+
+**Antes de probar los tickets con IA (una sola vez)**
+
+Son dos llaves secretas. Nunca las pegues en el chat.
+
+- [ ] **11.1** Entra a https://aistudio.google.com/apikey con tu cuenta del plan Google AI Pro y crea una llave en un proyecto con **facturación activada**. **Debe pasar:** tienes una llave. Guárdala en tu bloc de notas.
+- [ ] **11.2** En la consola de Google Cloud, en **Facturación → Presupuestos y alertas**, crea un presupuesto de 5 USD con avisos al 50, 90 y 100 %. **Debe pasar:** aparece en la lista. (La app tiene sus propios topes; esto es por si acaso.)
+- [ ] **11.3** En el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys** y copia la **secret key**.
+- [ ] **11.4** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega dos de tipo **Secret**: `GEMINI_API_KEY` (la de Google) y `SUPABASE_SECRET_KEY` (la de Supabase). Toca **Deploy**. **Debe pasar:** las dos salen en la lista, con su valor oculto.
+
+**Escanear**
+
+- [ ] **11.5** En el Plan toca **Escanear**. **Debe pasar:** sube la hoja con el ticket sonriendo, cuántos tickets te quedan este mes y los botones **Tomar foto** y **Elegir una foto** (en computadora, solo el segundo).
+- [ ] **11.6** Toca **Tomar foto** y fotografía el ticket. **Debe pasar:** se abre la cámara de atrás. Al aceptar la foto, una luz la recorre mientras dice "Leyendo el ticket…". Tarda unos segundos.
+- [ ] **11.7** Cuando termina. **Debe pasar:** se abre "Nuevo gasto" ya lleno, con el aviso de que lo leyó una inteligencia artificial. Lo que no cuadra se dice en ámbar, junto al campo donde se corrige.
+- [ ] **11.8** Compara el monto, el lugar y la fecha con tu ticket. Anota lo que haya salido mal: sirve para mejorarla.
+- [ ] **11.9** Cierra sin guardar. **Debe pasar:** no se guardó ningún gasto.
+- [ ] **11.10** Escanea otra vez, pero fotografía algo que no sea un ticket. **Debe pasar:** dice que no encontró un ticket, y puedes intentar otra vez, elegir otra foto o **Anotarlo a mano**.
+- [ ] **11.11** Toca **Anotarlo a mano**. **Debe pasar:** se abre un gasto vacío que conserva la foto.
+- [ ] **11.12** Elige un ticket y toca **Cancelar** mientras lee. **Debe pasar:** vuelve al principio.
+- [ ] **11.13** En **Planes** toca **+** y **Escanear ticket**. **Debe pasar:** si tienes varios Planes, primero pregunta en cuál.
+
+**Dividir por artículo, con un ticket leído**
+
+- [ ] **11.14** Con un ticket leído toca "Toca para dividir por artículo" y elige **Artículos**. **Debe pasar:** están los artículos con su precio y, abajo, "Propina, impuestos y otros" si el ticket trae algo más.
+- [ ] **11.15** Toca tu nombre y marca lo que pediste; toca a otra persona y marca lo suyo. **Debe pasar:** debajo de cada nombre sube lo que le toca. Un artículo marcado por dos personas se parte a la mitad.
+- [ ] **11.16** Toca **Listo** con algo sin marcar y luego **Guardar gasto**. **Debe pasar:** no guarda; te regresa a lo que falta.
+- [ ] **11.17** Toca **Lo que falta, entre todos**, **Listo** y **Guardar gasto**. **Debe pasar:** se guarda. Al abrir el gasto ves cuánto le toca a cada quien, qué pidió y la foto del ticket. Todo suma el total.
+
+**Dividir por artículo, a mano**
+
+- [ ] **11.18** Toca **Agregar gasto**, escribe en qué se fue y, en cómo se divide, elige **Artículos**. Toca **Agregar artículo** y escribe "2 x Cerveza" por 90. **Debe pasar:** aparece en la lista, marcado para ti.
+- [ ] **11.19** Toca el lápiz de las cervezas y **Separar en 2**. **Debe pasar:** ahora son dos artículos de 45, para que cada quien tome la suya.
+- [ ] **11.20** Asigna todo, toca **Usar $90.00 como total**, **Listo** y guarda. **Debe pasar:** el gasto queda por 90.
+
+**La foto del ticket**
+
+- [ ] **11.21** Abre un gasto tuyo sin foto, toca **Editar** y **Agregar foto del ticket**. Elige una y guarda. **Debe pasar:** al abrir el gasto está la foto; tócala para verla en grande.
+- [ ] **11.22** Edítalo otra vez, toca la foto y **Quitar foto**. Guarda. **Debe pasar:** el gasto ya no la tiene, y **Actividad** dice que se quitó.
+- [ ] **11.23** La otra persona abre un gasto tuyo con foto. **Debe pasar:** también la ve.
+
+**Medir qué tan bien lee (cuando tengas tiempo)**
+
+- [ ] **11.24** Junta de 20 a 30 fotos de tickets distintos en una carpeta llamada `tickets-reales`, junto a la carpeta `ya-quedamos` (no dentro). Avísame: yo preparo lo demás y te digo qué porcentaje lee bien.
 
 ## A. Cómo se ve
 
