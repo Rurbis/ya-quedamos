@@ -24,6 +24,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "eval:receipts": "vitest run --config vitest.eval.config.mts",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
     "prepare": "husky"
   },
@@ -65,6 +66,7 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
