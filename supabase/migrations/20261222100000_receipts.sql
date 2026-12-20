@@ -584,7 +584,8 @@ as $$
   select date_trunc(unit, now() at time zone 'America/Mexico_City') at time zone 'America/Mexico_City'
 $$;
 
--- What the caller has left this month. Failures that are not theirs do not count.
+-- What the caller has left this month. Failures that are not theirs do not count, and neither does one
+-- that never ended, e.g. because they closed the app: reading takes less than a minute.
 create function private.scans_left()
 returns integer
 language sql
@@ -596,7 +597,10 @@ as $$
     select count(*)
     from private.receipt_scans
     where user_id = (select auth.uid()) and created_at >= private.start_of('month')
-      and (outcome is null or outcome in ('read', 'not_a_receipt'))
+      and (
+        outcome in ('read', 'not_a_receipt')
+        or (outcome is null and created_at > now() - interval '5 minutes')
+      )
   ))::integer
   from private.scan_settings
 $$;

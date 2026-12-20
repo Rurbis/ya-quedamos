@@ -402,7 +402,12 @@ select throws_ok(
   $$ insert into private.receipt_scans (outcome, finished_at) values ('great', now()) $$, '23514', null, 'an unknown ending'
 );
 
-select pg_temp.scans('ana', 14, 'busy');
+select pg_temp.scans('ana', 3, null, now() - interval '6 minutes');
+set local role authenticated;
+select is((select remaining from public.my_scans()), 30, 'and so does one that never ended');
+
+reset role;
+select pg_temp.scans('ana', 11, 'busy');
 set local role authenticated;
 select throws_ok(
   $$ select public.start_receipt_scan(pg_temp.plan_of('Playa')) $$, 'too_many_scans', 'failing is free, but not all day'
