@@ -111,6 +111,30 @@
   }
 }
 
+/* A band of light that goes down the photo of a ticket while the AI reads it. */
+@layer components {
+  .yq-scan {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 40%;
+    border-bottom: 3px solid var(--yq-magenta);
+    background: linear-gradient(
+      transparent,
+      color-mix(in oklab, var(--yq-magenta) 34%, transparent)
+    );
+    animation: yq-scan 1.9s ease-in-out infinite;
+  }
+
+  @keyframes yq-scan {
+    from {
+      transform: translateY(-105%);
+    }
+    to {
+      transform: translateY(255%);
+    }
+  }
+}
+
 /*
  * Small menus on the native Popover API (the "+" button): they spring out of the button's corner.
  * https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
@@ -481,6 +505,7 @@
     }
 
     .yq-enter .yq-enter-icon,
+    .yq-scan,
     .yq-ticket-body,
     .yq-ticket-eye,
     .yq-party::before {

@@ -9,6 +9,7 @@ import {
   describeStake,
   formatPercent,
   listNames,
+  nameGroup,
   nameOf,
 } from "./describe-expense";
 import { newDraft, readDraft, type ExpenseDraft } from "./draft";
@@ -44,6 +45,8 @@ describe("names", () => {
 
   it("counts people when there are many, and copes with none or with somebody unknown", () => {
     expect(listNames(CROWD, ["me", "ana", "luis", "ines"])).toBe("4 personas");
+    expect(nameGroup(CROWD, ["me", "ana", "luis", "ines"])).toBe("Todos");
+    expect(nameGroup(CROWD, ["ana", "me"])).toBe("Ana y tú");
     expect(listNames(CROWD, [])).toBe("Nadie");
     expect(nameOf(CROWD, "beto")).toBe("Beto");
     expect(nameOf(CROWD, "nadie")).toBe("Alguien");

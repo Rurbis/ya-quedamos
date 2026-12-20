@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcwClock, Settings2, UserPlus } from "lucide-react";
+import { RotateCcwClock, ScanLine, Settings2, UserPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TicketPanel } from "@/components/brand/ticket";
@@ -9,6 +9,7 @@ import { ExpenseSheet } from "@/components/expenses/expense-sheet";
 import { InviteSheet } from "@/components/invitations/invite-sheet";
 import { JoinRequests } from "@/components/invitations/join-requests";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
+import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
 import { BalancesTab } from "@/components/settlements/balances-tab";
 import { SettledParty } from "@/components/settlements/settled-party";
 import { SettlementNotices } from "@/components/settlements/settlement-notices";
@@ -59,13 +60,20 @@ export function PlanScreen() {
   }, [freshId]);
 
   // One that was closed halfway keeps what it had. After saving, the next one starts over.
-  const [form, setForm] = useState({ open: false, number: 0, saved: false });
+  const [form, setForm] = useState<{
+    open: boolean;
+    number: number;
+    saved: boolean;
+    start?: ExpenseStart;
+  }>({ open: false, number: 0, saved: false });
   const add = () =>
-    setForm(({ number, saved }) => ({
+    setForm(({ number, saved, start }) => ({
       open: true,
       number: saved ? number + 1 : number,
       saved: false,
+      start: saved ? undefined : start,
     }));
+  const [scanning, setScanning] = useState(false);
 
   const [tab, showTab] = useTab();
   const accounts = useRef<HTMLDivElement>(null);
@@ -118,6 +126,9 @@ export function PlanScreen() {
         <ArchivedNotice />
         <JoinRequests />
         <ShortcutRow>
+          {plan.isArchived ? null : (
+            <Shortcut icon={<ScanLine />} label="Escanear" onClick={() => setScanning(true)} />
+          )}
           {canInvite ? (
             <Shortcut icon={<UserPlus />} label="Invitar" onClick={() => setInviting(true)} />
           ) : null}
@@ -172,11 +183,21 @@ export function PlanScreen() {
               </Button>
             ) : null}
           </ActionDock>
+          <ScanSheet
+            open={scanning}
+            onOpenChange={setScanning}
+            plan={plan}
+            onDone={(start) => {
+              setScanning(false);
+              setForm(({ number }) => ({ open: true, number: number + 1, saved: false, start }));
+            }}
+          />
           <ExpenseSheet
             key={form.number}
             open={form.open}
             onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
             plan={plan}
+            start={form.start}
             onSaved={(id) => {
               setFreshId(id);
               showTab("expenses");

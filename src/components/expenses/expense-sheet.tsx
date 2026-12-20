@@ -1,7 +1,10 @@
 "use client";
 
-import { ChartPie, HandCoins } from "lucide-react";
-import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import { ChartPie, HandCoins, Sparkles, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
+import type { ExpenseStart } from "@/components/receipts/scan-sheet";
+import { TicketRow } from "@/components/receipts/ticket-row";
+import { useTicketScan } from "@/components/receipts/use-ticket-scan";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { AmountEntry, TextAreaField, TextField } from "@/components/ui/field";
@@ -41,6 +44,8 @@ import {
 } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
 import type { Plan } from "@/lib/plans/plans";
+import type { Hints } from "@/lib/receipts/review";
+import { removeTicket, uploadTicket } from "@/lib/receipts/tickets";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORY_OPTIONS } from "./expense-icon";
 import { PayersSheet, SplitSheet } from "./people-sheets";
@@ -72,10 +77,44 @@ function useChosenInView(category: string | null) {
   return ref;
 }
 
+/** What to check in what the AI read, next to where it is fixed. Goes away once it is changed. */
+function Hint({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <span className="flex items-start gap-1.5 text-body-sm text-warning">
+      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0 wrap-break-word">{children}</span>
+    </span>
+  );
+}
+
+/** Always there after the AI fills the form (SPEC §6), and the first thing that is read out loud. */
+function AiNotice({ takesFocus }: Readonly<{ takesFocus: boolean }>) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (takesFocus) ref.current?.focus();
+  }, [takesFocus]);
+  return (
+    <p
+      ref={ref}
+      tabIndex={-1}
+      data-autofocus
+      className="flex items-start gap-2.5 rounded-md bg-brand-tint px-4 py-3 text-body-sm text-ink outline-none"
+    >
+      <Sparkles aria-hidden className="mt-0.5 size-4.5 shrink-0 text-brand-ink" />
+      <span className="min-w-0">
+        Esta información fue leída por inteligencia artificial y puede contener errores, sobre todo
+        en precios y cantidades. Revísala antes de guardar.
+      </span>
+    </p>
+  );
+}
+
 type ExpenseSheetProps = LayerState & {
   plan: Plan;
   /** The one to change. Without it, the sheet adds a new one. */
   expense?: Expense;
+  /** The ticket that a new one starts from. */
+  start?: ExpenseStart;
   onSaved?: (expenseId: string) => void;
 };
 
@@ -83,7 +122,14 @@ type ExpenseSheetProps = LayerState & {
  * Adds an expense or changes one. What was typed lives as long as this component: give it another `key`
  * to start over.
  */
-export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: ExpenseSheetProps) {
+export function ExpenseSheet({
+  open,
+  onOpenChange,
+  plan,
+  expense,
+  start,
+  onSaved,
+}: ExpenseSheetProps) {
   const { currency } = plan;
   const formId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
@@ -102,10 +148,36 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
   const crowd = crowdOf(plan);
 
   const [draft, setDraft] = useState<ExpenseDraft>(() =>
-    expense ? draftOf(expense, currency) : newDraft(plan.me.id, ids, toDay()),
+    expense
+      ? draftOf(expense, currency)
+      : {
+          ...newDraft(plan.me.id, ids, toDay()),
+          ...start?.read?.draft,
+          ticket: start?.ticket ?? null,
+        },
   );
-  const change = (changes: Partial<ExpenseDraft>) =>
+  // Null: nothing here was read by the AI.
+  const [hints, setHints] = useState<Hints | null>(start?.read?.hints ?? null);
+  const [readTicket, setReadTicket] = useState(start?.read ? start.ticket : null);
+  function change(changes: Partial<ExpenseDraft>) {
     setDraft((current) => ({ ...current, ...changes }));
+    setHints(
+      (current) =>
+        current &&
+        Object.fromEntries(Object.entries(current).filter(([field]) => !(field in changes))),
+    );
+  }
+  const scan = useTicketScan(plan, (read, ticket) => {
+    setDraft((current) => ({
+      ...current,
+      ...read.draft,
+      // What could not be read does not erase what they had typed.
+      amount: read.draft.amount || current.amount,
+      description: read.draft.description || current.description,
+    }));
+    setHints(read.hints);
+    setReadTicket(ticket);
+  });
 
   // Where they wrote it down it may already be tomorrow.
   const today = toDay();
@@ -119,8 +191,14 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
   const showsAmountProblem =
     problems.amount !== null && (tried || problems.amount !== "missing") ? problems.amount : null;
 
-  async function save(ready: ExpenseDetails) {
+  async function save(read: Omit<ExpenseDetails, "receiptPath">) {
     const client = createClient();
+    const { ticket } = draft;
+    const receiptPath =
+      ticket === null || typeof ticket === "string"
+        ? ticket
+        : await uploadTicket(client, plan.id, ticket);
+    const ready = { ...read, receiptPath };
     if (expense) {
       try {
         await updateExpense(client, plan.id, expense, ready);
@@ -128,6 +206,10 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
         // Maybe somebody else changed it: leave the new version ready behind the sheet.
         void queryCache.refresh();
         throw cause;
+      }
+      if (expense.receiptPath !== null && expense.receiptPath !== receiptPath) {
+        // The expense is already saved: if this fails, the daily cleaning takes the old photo away.
+        await Promise.allSettled([removeTicket(client, expense.receiptPath)]);
       }
     } else {
       await createExpense(client, plan.id, newId, ready);
@@ -149,7 +231,11 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
     else if (problems.payers) setStep("payers");
     else if (problems.split) setStep("split");
     else if (problems.day) dayRef.current?.focus();
-    else if (details) void task.run(() => save(details));
+    else if (details) {
+      // They already know what it says: no need to wait for the AI.
+      scan.cancel();
+      void task.run(() => save(details));
+    }
   }
 
   const stepState = (name: NonNullable<typeof step>) => ({
@@ -181,21 +267,27 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
         }
       >
         <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-5">
-          <AmountEntry
-            ref={amountRef}
-            data-autofocus
-            label="Monto del gasto"
-            currency={currency}
-            maxLength={16}
-            value={draft.amount}
-            onChange={(event) => change({ amount: event.target.value })}
-            help={
-              showsAmountProblem
-                ? undefined
-                : describeDraft(crowd, draft, reading, draft.payerId, currency)
-            }
-            error={showsAmountProblem ? AMOUNT_PROBLEMS[showsAmountProblem] : undefined}
-          />
+          {hints ? (
+            <AiNotice key={readTicket?.id} takesFocus={readTicket !== start?.ticket} />
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <AmountEntry
+              ref={amountRef}
+              data-autofocus={hints ? undefined : true}
+              label="Monto del gasto"
+              currency={currency}
+              maxLength={16}
+              value={draft.amount}
+              onChange={(event) => change({ amount: event.target.value })}
+              help={
+                showsAmountProblem
+                  ? undefined
+                  : describeDraft(crowd, draft, reading, draft.payerId, currency)
+              }
+              error={showsAmountProblem ? AMOUNT_PROBLEMS[showsAmountProblem] : undefined}
+            />
+            {hints?.amount ? <Hint>{hints.amount}</Hint> : null}
+          </div>
           <TextField
             label="¿En qué se fue?"
             placeholder="Tacos, gasolina, el súper…"
@@ -204,6 +296,7 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
             maxLength={MAX_DESCRIPTION_LENGTH}
             value={draft.description}
             onChange={(event) => change({ description: event.target.value })}
+            help={hints?.description && <Hint>{hints.description}</Hint>}
           />
           <div ref={chips}>
             <ChipGroup
@@ -251,11 +344,29 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
                       draft.method === "percent" ? formatPercent : money,
                     )}
                   </span>
+                ) : hints?.items ? (
+                  <span className="text-warning">{hints.items}</span>
+                ) : draft.items.length > 0 && draft.method !== "items" ? (
+                  "Toca para dividir por artículo"
                 ) : (
                   "Cambiar cómo se divide"
                 )
               }
               onSelect={() => setStep("split")}
+            />
+            <TicketRow
+              ticket={draft.ticket}
+              onChange={(ticket) => {
+                scan.cancel();
+                change({ ticket });
+              }}
+              onRead={
+                expense || draft.ticket === readTicket
+                  ? undefined
+                  : (ticket) => void scan.read(ticket)
+              }
+              reading={scan.reading}
+              error={scan.error}
             />
           </ul>
           <TextField
@@ -267,6 +378,7 @@ export function ExpenseSheet({ open, onOpenChange, plan, expense, onSaved }: Exp
             value={draft.spentOn}
             onChange={(event) => change({ spentOn: event.target.value })}
             error={problems.day ? "Elige la fecha de hoy o una anterior" : undefined}
+            help={hints?.spentOn && <Hint>{hints.spentOn}</Hint>}
           />
           <TextAreaField
             label="Nota"

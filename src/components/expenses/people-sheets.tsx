@@ -8,7 +8,7 @@ import { Button, IconButton } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { InlineField } from "@/components/ui/field";
 import { RadioList } from "@/components/ui/radio-list";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ChipGroup, SegmentedControl } from "@/components/ui/segmented-control";
 import type { LayerState } from "@/components/ui/use-modal-dialog";
 import {
   describeProblem,
@@ -21,6 +21,8 @@ import { MAX_SHARES, SPLIT_METHODS, type SplitMethod } from "@/lib/expenses/expe
 import { currencySymbol, formatMoney } from "@/lib/money/format-money";
 import type { Member } from "@/lib/plans/plans";
 import { cx } from "@/lib/cx";
+import { ItemsSplit } from "./items-split";
+import { PersonCheck } from "./person-check";
 
 /*
  * The two steps of an expense that hardly ever change: who paid and how it is split. Each one is a sheet
@@ -193,15 +195,21 @@ const METHOD_LABELS: Readonly<Record<SplitMethod, string>> = {
   exact: "Montos",
   percent: "Por %",
   shares: "Porciones",
+  items: "Artículos",
 };
 
-const METHODS = SPLIT_METHODS.map((value) => ({ value, label: METHOD_LABELS[value] }));
+/** The ones people use the most go first: not all of them fit at once on a phone. */
+const METHODS = (["equal", "items", "exact", "percent", "shares"] as const).map((value) => ({
+  value,
+  label: METHOD_LABELS[value],
+}));
 
 const METHOD_HELP: Readonly<Record<SplitMethod, string>> = {
   equal: "Quita a quien no participa.",
   exact: "Escribe cuánto le toca a cada quien.",
   percent: "Entre todos tienen que sumar 100 %.",
   shares: "Si alguien cuenta doble, ponle 2. Con 0 no participa.",
+  items: "Elige a una persona y toca lo que pidió. Lo que toquen varias se comparte.",
 };
 
 type ControlProps = Pick<PeopleSheetProps, "draft" | "crowd" | "currency" | "onChange"> & {
@@ -282,31 +290,22 @@ function EqualParts({
           const { id } = member;
           const takesPart = included.includes(id);
           return (
-            <li key={id}>
-              <label className="flex min-h-16.5 cursor-pointer items-center gap-3 py-2 max-xs:flex-wrap">
-                <input
-                  type="checkbox"
-                  checked={takesPart}
-                  onChange={() =>
-                    onChange({
-                      included: takesPart
-                        ? included.filter((other) => other !== id)
-                        : [...included, id],
-                    })
-                  }
-                  className="size-5.5 shrink-0 cursor-pointer accent-brand"
-                />
-                <span aria-hidden className="flex shrink-0 max-xs:hidden">
-                  <MemberAvatar member={member} photos={photos} />
-                </span>
-                <span className="min-w-0 flex-1 text-body font-semibold wrap-anywhere text-ink">
-                  {nameOf(crowd, id)}
-                </span>
-                <span className="text-body text-ink-muted tabular-nums">
-                  {partOf(id) ?? (takesPart ? null : "no participa")}
-                </span>
-              </label>
-            </li>
+            <PersonCheck
+              key={id}
+              member={member}
+              name={nameOf(crowd, id)}
+              photos={photos}
+              checked={takesPart}
+              onToggle={() =>
+                onChange({
+                  included: takesPart
+                    ? included.filter((other) => other !== id)
+                    : [...included, id],
+                })
+              }
+            >
+              {partOf(id) ?? (takesPart ? null : "no participa")}
+            </PersonCheck>
           );
         })}
       </ul>
@@ -350,6 +349,7 @@ export function SplitSheet({
     shares: total === 1 ? "1 porción" : `${total} porciones entre ${count}`,
     percent: "Suman 100 %",
     exact: amountMinor === null ? `Suman ${money(total)}` : "Suma completa",
+    items: `${draft.items.length === 1 ? "1 artículo" : `${draft.items.length} artículos`} entre ${count}`,
   };
 
   return (
@@ -369,7 +369,7 @@ export function SplitSheet({
       }
     >
       <div className="flex flex-col gap-3">
-        <SegmentedControl
+        <ChipGroup
           legend="Forma de dividir"
           hideLegend
           name="method"
@@ -383,6 +383,11 @@ export function SplitSheet({
         <p className="text-body-sm text-ink-muted">{METHOD_HELP[method]}</p>
         {method === "equal" ? (
           <EqualParts {...{ draft, people, crowd, photos, partOf, onChange }} />
+        ) : method === "items" ? (
+          <ItemsSplit
+            {...{ draft, people, crowd, currency, photos, partOf, onChange }}
+            amountMinor={amountMinor}
+          />
         ) : (
           <ul className="divide-y divide-line">
             {people.map((member) => (

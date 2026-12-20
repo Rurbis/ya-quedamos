@@ -4,6 +4,7 @@ import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { MemberAvatar } from "@/components/plan/plan-members";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
+import { SavedTicketRow } from "@/components/receipts/ticket-row";
 import { Amount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
@@ -20,6 +21,7 @@ import {
   canChange,
   crowdOf,
   formatPercent,
+  nameGroup,
   nameOf,
   type Crowd,
 } from "@/lib/expenses/describe-expense";
@@ -61,7 +63,8 @@ function People({ title, children }: Readonly<{ title: string; children: ReactNo
 
 function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense }>) {
   const { currency, members } = plan;
-  const { category, spentOn, payers, split, method, notes, deletedAt, deletedById } = expense;
+  const { category, spentOn, payers, split, items, method, notes, deletedAt, deletedById } =
+    expense;
   const photos = usePhotoUrls(members.map(({ photoPath }) => photoPath));
   const crowd = crowdOf(plan);
 
@@ -106,6 +109,29 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
           />
         ))}
       </People>
+      {items.length > 0 ? (
+        <People title={items.length === 1 ? "1 artículo" : `${items.length} artículos`}>
+          {items.map((item, place) => (
+            <ListRow
+              key={place}
+              title={item.name}
+              description={nameGroup(
+                crowd,
+                inOrder(item.memberIds.map((memberId) => ({ memberId }))).map(
+                  ({ member }) => member.id,
+                ),
+              )}
+              trailing={<Amount amountMinor={item.amountMinor} currency={currency} />}
+              wrap
+            />
+          ))}
+        </People>
+      ) : null}
+      {expense.receiptPath ? (
+        <ul className="border-y border-line">
+          <SavedTicketRow path={expense.receiptPath} />
+        </ul>
+      ) : null}
       {notes ? (
         <section>
           <h3 className="text-caption font-semibold text-ink-muted">Nota</h3>
