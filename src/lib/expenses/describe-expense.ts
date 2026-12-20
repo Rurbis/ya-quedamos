@@ -23,6 +23,7 @@ export const SPLIT_NAMES: Readonly<Record<SplitMethod, string>> = {
   exact: "Montos exactos",
   percent: "Porcentajes",
   shares: "Porciones",
+  items: "Por artículo",
 };
 
 /** "Tú" or their name. Who is no longer in the list still took part. */
@@ -72,6 +73,7 @@ export function describeSplit(
     exact: "con montos exactos",
     percent: "por porcentaje",
     shares: "por porciones",
+    items: "por artículo",
   };
   return `${who}, ${how[method]}`;
 }
@@ -106,6 +108,12 @@ export function describeProblem(
   format: (value: number) => string,
 ): string {
   if (problem.kind === "nobody") return "Elige al menos a una persona";
+  if (problem.kind === "no_items") return "Agrega al menos un artículo";
+  if (problem.kind === "unassigned") {
+    return problem.count === 1
+      ? "Falta decir quién pidió 1 artículo"
+      : `Falta decir quién pidió ${problem.count} artículos`;
+  }
   if (problem.kind === "unreadable") {
     const [first = ""] = problem.memberIds;
     const name = nameOf(crowd, first);

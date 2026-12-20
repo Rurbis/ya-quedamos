@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 import { CATEGORY_IDS, type CategoryId } from "./categories";
+import type { ExpenseItem } from "./items";
 
 /*
  * The expenses of a Plan. Reading goes straight to the tables, where each person only sees their Plans;
@@ -12,7 +13,7 @@ import { CATEGORY_IDS, type CategoryId } from "./categories";
 
 type Client = SupabaseClient<Database>;
 
-export const SPLIT_METHODS = ["equal", "exact", "percent", "shares"] as const;
+export const SPLIT_METHODS = ["equal", "exact", "percent", "shares", "items"] as const;
 export type SplitMethod = (typeof SPLIT_METHODS)[number];
 
 /** Mirror the rules of the table `expenses`. */
@@ -31,6 +32,7 @@ const expenseSchema = z.pipe(
     category: z.enum(CATEGORY_IDS),
     notes: z.nullable(z.string()),
     split_method: z.enum(SPLIT_METHODS),
+    receipt_path: z.nullable(z.string()),
     created_by_member_id: z.string(),
     version: z.int(),
     created_at: z.string(),
@@ -44,6 +46,14 @@ const expenseSchema = z.pipe(
         weight: z.nullable(z.int()),
       }),
     ),
+    expense_items: z.array(
+      z.object({
+        position: z.int(),
+        name: z.string(),
+        amount_minor: z.int(),
+        expense_item_members: z.array(z.object({ member_id: z.string() })),
+      }),
+    ),
   }),
   z.transform((row) => ({
     id: row.id,
@@ -54,6 +64,8 @@ const expenseSchema = z.pipe(
     category: row.category,
     notes: row.notes,
     method: row.split_method,
+    /** The photo of the ticket, if it has one. */
+    receiptPath: row.receipt_path,
     authorId: row.created_by_member_id,
     /** Grows with each change. Sent back when editing, so that nobody overwrites somebody else. */
     version: row.version,
@@ -71,6 +83,14 @@ const expenseSchema = z.pipe(
       amountMinor: amount_minor,
       weight,
     })),
+    /** Only when it is split by item, as they are on the ticket. */
+    items: row.expense_items
+      .toSorted((a, b) => a.position - b.position)
+      .map(({ name, amount_minor, expense_item_members }) => ({
+        name,
+        amountMinor: amount_minor,
+        memberIds: expense_item_members.map(({ member_id }) => member_id),
+      })),
   })),
 );
 
@@ -78,9 +98,10 @@ export type Expense = z.infer<typeof expenseSchema>;
 export type Payer = Expense["payers"][number];
 
 const COLUMNS =
-  "id, description, amount_minor, spent_on, category, notes, split_method, created_by_member_id, " +
-  "version, created_at, deleted_at, deleted_by_member_id, " +
-  "expense_payers (member_id, amount_minor), expense_splits (member_id, amount_minor, weight)";
+  "id, description, amount_minor, spent_on, category, notes, split_method, receipt_path, " +
+  "created_by_member_id, version, created_at, deleted_at, deleted_by_member_id, " +
+  "expense_payers (member_id, amount_minor), expense_splits (member_id, amount_minor, weight), " +
+  "expense_items (position, name, amount_minor, expense_item_members (member_id))";
 
 export type ExpenseList = { expenses: Expense[]; hasMore: boolean };
 
@@ -142,8 +163,11 @@ export type ExpenseDetails = {
   notes: string | null;
   method: SplitMethod;
   payers: readonly Payer[];
-  /** 1 in equal parts, minor units, hundredths of a percent or shares, depending on the method. */
+  /** 1 in equal parts, minor units, hundredths of a percent or shares. Nothing when it is by item. */
   split: readonly { memberId: string; value: number }[];
+  /** Who had what. Only when it is by item. */
+  items: readonly ExpenseItem[];
+  receiptPath: string | null;
 };
 
 const toArguments = (details: ExpenseDetails) => ({
@@ -159,6 +183,14 @@ const toArguments = (details: ExpenseDetails) => ({
     amount_minor: amountMinor,
   })),
   split: details.split.map(({ memberId, value }) => ({ member_id: memberId, value })),
+  ...(details.method === "items" && {
+    items: details.items.map(({ name, amountMinor, memberIds }) => ({
+      name,
+      amount_minor: amountMinor,
+      member_ids: [...memberIds],
+    })),
+  }),
+  ...(details.receiptPath !== null && { receipt_path: details.receiptPath }),
 });
 
 /** The caller chooses the id: sending the same one again does not repeat the expense. */

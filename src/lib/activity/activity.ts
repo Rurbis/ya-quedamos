@@ -79,6 +79,8 @@ const expenseChanges = z.object({
   split_method: z.optional(pair(z.enum(SPLIT_METHODS))),
   payers: z.optional(pair(people)),
   split: z.optional(pair(people)),
+  receipt_path: z.optional(pair(z.nullable(text))),
+  items: z.optional(pair(z.nullable(z.object({ count: z.int() })))),
 });
 
 const expenseFacts = z.object({ description: text, amount_minor: z.int() });
@@ -118,13 +120,23 @@ function describeExpenseChanges(changes: unknown, crowd: Crowd, currency: string
   add("División", read.split_method, (value) => SPLIT_NAMES[value]);
   if (read.split && changed(read.split)) add("Entre", read.split, names);
   else if (read.split && !read.split_method) details.push("Cambió cuánto le toca a cada quien");
+  // Going to or from this way to split already says it.
+  if (read.items && !read.split_method) details.push("Cambió los artículos o quién los pidió");
 
-  if (read.notes) {
-    const [before, after] = read.notes;
+  const addThing = (
+    what: string,
+    [before, after]: readonly [string | null, string | null],
+    article: "una" | "la",
+  ) =>
     details.push(
-      after === null ? "Quitó la nota" : before === null ? "Agregó una nota" : "Cambió la nota",
+      after === null
+        ? `Quitó la ${what}`
+        : before === null
+          ? `Agregó ${article} ${what}`
+          : `Cambió la ${what}`,
     );
-  }
+  if (read.notes) addThing("nota", read.notes, "una");
+  if (read.receipt_path) addThing("foto del ticket", read.receipt_path, "la");
   return { topic: "edited", title: `«${read.title}»`, details };
 }
 

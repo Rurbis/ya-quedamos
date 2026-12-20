@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cleanNote, draftOf, newDraft, parsePercent, readDraft, type ExpenseDraft } from "./draft";
 import { MAX_AMOUNT_MINOR, type Expense } from "./expenses";
+import { newItem } from "./items";
 
 const PEOPLE = ["ana", "luis", "sofia"] as const;
 const TODAY = "2026-12-19";
@@ -20,6 +21,7 @@ describe("a new expense", () => {
       method: "equal",
       payers: [{ memberId: "ana", amountMinor: 10_000 }],
       split: PEOPLE.map((memberId) => ({ memberId, value: 1 })),
+      items: [],
     });
   });
 
@@ -189,6 +191,51 @@ describe("the ways to split", () => {
   });
 });
 
+describe("splitting by item", () => {
+  const item = (amountMinor: number, ...memberIds: string[]) =>
+    newItem({ name: "Tacos", amountMinor, memberIds });
+  const byItem = (amount: string, ...items: ReturnType<typeof item>[]) =>
+    read({ amount, method: "items", items });
+
+  it("is ready when every item has an owner", () => {
+    const reading = byItem("230", item(12_000, "ana"), item(8_000, "luis"));
+    expect(reading.problems.split).toBeNull();
+    expect([...reading.parts]).toEqual([
+      ["ana", 13_800],
+      ["luis", 9_200],
+    ]);
+    expect(reading.details).toMatchObject({
+      method: "items",
+      split: [],
+      items: [
+        { name: "Tacos", amountMinor: 12_000, memberIds: ["ana"] },
+        { name: "Tacos", amountMinor: 8_000, memberIds: ["luis"] },
+      ],
+    });
+    expect(reading.details?.items[0]).not.toHaveProperty("id");
+  });
+
+  it("says how many are left, and draws what is already somebody's", () => {
+    const reading = byItem("200", item(12_000, "ana"), item(5_000), item(3_000));
+    expect(reading.problems.split).toEqual({ kind: "unassigned", count: 2 });
+    expect([...reading.parts]).toEqual([["ana", 12_000]]);
+    expect(reading.details).toBeNull();
+  });
+
+  it("needs items", () => {
+    expect(byItem("200").problems.split).toEqual({ kind: "no_items" });
+    expect(byItem("200").parts.size).toBe(0);
+    expect(byItem("200", item(20_000)).parts.size).toBe(0);
+  });
+
+  it("does not save the items of a draft that is split another way", () => {
+    expect(read({ amount: "200", items: [item(20_000, "ana")] }).details).toMatchObject({
+      method: "equal",
+      items: [],
+    });
+  });
+});
+
 describe("parsePercent", () => {
   it("reads up to two decimals, with a dot or a comma", () => {
     expect(parsePercent("33.33")).toBe(3_333);
@@ -234,6 +281,8 @@ describe("editing", () => {
       { memberId: "ana", amountMinor: 6_025, weight: 1 },
       { memberId: "luis", amountMinor: 6_025, weight: 1 },
     ],
+    receiptPath: null,
+    items: [],
   };
   const details = {
     description: "Cena",
@@ -297,6 +346,19 @@ describe("editing", () => {
       { method: "shares", split: [{ memberId: "luis", amountMinor: 12_050, weight: 4 }] },
       { method: "shares", split: [{ memberId: "luis", value: 4 }] },
     ],
+    [
+      "items",
+      {
+        method: "items",
+        split: [{ memberId: "luis", amountMinor: 12_050, weight: null }],
+        items: [{ name: "Tacos", amountMinor: 10_000, memberIds: ["luis"] }],
+      },
+      {
+        method: "items",
+        split: [],
+        items: [{ name: "Tacos", amountMinor: 10_000, memberIds: ["luis"] }],
+      },
+    ],
   ])("leaves an expense with %s as it was when nothing changes", (_, expense, expected) => {
     const draft = draftOf({ ...saved, ...expense }, "MXN");
     expect(readDraft(draft, PEOPLE, "MXN", TODAY).details).toMatchObject({
@@ -310,5 +372,10 @@ describe("editing", () => {
     expect(draft.included).toEqual(["ana", "luis"]);
     expect(draft.shares).toEqual({ ana: 1, luis: 1 });
     expect(draftOf({ ...saved, notes: null }, "MXN").notes).toBe("");
+  });
+
+  it("keeps the ticket it had", () => {
+    expect(draftOf({ ...saved, receiptPath: "playa/1.jpg" }, "MXN").ticket).toBe("playa/1.jpg");
+    expect(draftOf(saved, "MXN").ticket).toBeNull();
   });
 });

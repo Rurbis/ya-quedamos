@@ -59,6 +59,10 @@ const BY_REFUSAL: Record<string, string> = {
     "Alguien más cambió este gasto mientras lo editabas. Ciérralo y ábrelo otra vez para ver cómo quedó.",
   payers_do_not_add_up: "Lo que pagó cada quien no suma el total. Revísalo y vuelve a guardar.",
   split_does_not_add_up: "Las partes no suman el total. Revísalas y vuelve a guardar.",
+  items_do_not_add_up:
+    "Falta decir quién pidió alguno de los artículos. Revísalos y vuelve a guardar.",
+  receipt_not_found:
+    "La foto del ticket no se guardó. Quítala, agrégala otra vez y vuelve a guardar.",
   day_out_of_range: "Esa fecha no se puede usar. Elige la de hoy o una anterior.",
   too_many_expenses: "Registraste muchos gastos hoy en este Plan. Mañana puedes agregar más.",
   settlement_not_found: "Ese pago ya no está en el Plan.",
@@ -66,6 +70,21 @@ const BY_REFUSAL: Record<string, string> = {
   not_your_settlement:
     "Ese pago no te toca a ti: lo registra quien pagó o quien recibió, y lo confirma quien recibió.",
   too_many_settlements: "Registraste muchos pagos hoy en este Plan. Mañana puedes agregar más.",
+  ticket_refused:
+    "No se pudo guardar la foto del ticket. Quítala y guarda el gasto sin ella, o inténtalo mañana.",
+  scan_off:
+    "Por ahora no podemos leer tickets. Anota el gasto a mano: lo puedes guardar con la foto.",
+  scans_full_today:
+    "Hoy ya se leyeron todos los tickets que podíamos. Anota este a mano, o vuelve mañana.",
+  scan_limit_reached:
+    "Ya usaste tus tickets de este mes. Puedes anotar el gasto a mano con la foto del ticket.",
+  too_many_scans: "Van muchos intentos seguidos. Espera una hora o anota el gasto a mano.",
+  // These come from /api/receipts/scan.
+  session_expired: "Tu sesión se cerró. Vuelve a entrar para leer el ticket.",
+  scan_busy: "La IA está muy ocupada en este momento. Inténtalo otra vez o anota el gasto a mano.",
+  scan_failed: "No pudimos leer este ticket. Inténtalo con otra foto o anota el gasto a mano.",
+  not_a_receipt:
+    "No encontramos un ticket en la foto. Tómala de cerca, con buena luz y con todo el ticket dentro.",
 };
 
 const messageOf = (error: unknown) =>
