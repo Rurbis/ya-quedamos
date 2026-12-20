@@ -29,8 +29,8 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono: si la persona se arrepiente, no queda nada guardado |
 | Quién lee | `gemini-3.5-flash-lite` ◆, el modelo estable que Google recomienda para leer documentos. Cuesta cerca de 0.0025 USD por ticket. El modelo se cambia con una variable |
 | Cómo se le pide | Con la API Interactions por HTTP directo y sin la librería oficial ◆: es una sola petición y así el Worker no crece. Con `store: false`, para que Google no guarde la foto |
-| Qué se le manda | La foto y la moneda del Plan. Nunca nombres, correos ni nada más |
-| Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (±1), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
+| Qué se le manda | La foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
+| Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (menos de un peso de diferencia no importa), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
 | Fecha imposible o ilegible | Se pone la de hoy y se avisa |
 | Propina, impuestos y descuentos | Son la diferencia entre el total y los artículos ◆. Se reparten solos, en proporción a lo que pidió cada quien |
 | Cantidad | Va en el nombre: "3 × Cerveza" ◆. "Separar" la convierte en tres artículos, para que cada uno tome los suyos |
@@ -100,7 +100,7 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 | Leer la respuesta de la IA, revisarla y repartir | Vitest, con propiedades (fast-check) para el dinero |
 | De punta a punta | Playwright, con un Gemini de mentira que contesta por HTTP: ticket bueno, que no suma, que no es ticket y sin crédito |
 | Accesibilidad | axe en cada hoja, en claro y oscuro |
-| Qué tan bien lee | `npm run eval:receipts` con tickets reales. A mano, porque gasta crédito |
+| Qué tan bien lee | `npm run eval:receipts` con tickets reales ([cómo se usa](evals/receipts/README.md)). A mano, porque gasta crédito |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 11 |
 
 ## 8. Criterios de aceptación
@@ -124,5 +124,5 @@ Consultadas el 19 de diciembre de 2026.
 - Imágenes y resolución: https://ai.google.dev/gemini-api/docs/image-understanding y https://ai.google.dev/gemini-api/docs/media-resolution
 - Modelos y precios: https://ai.google.dev/gemini-api/docs/pricing
 - Errores: https://ai.google.dev/gemini-api/docs/api-errors
-- Uso de los datos: https://ai.google.dev/gemini-api/terms
+- Uso de los datos: https://ai.google.dev/gemini-api/terms. También piden que las apps que usan la API no se dirijan a menores de 18 años: lo recogen los términos de `landing`.
 - Permisos de Supabase Storage: https://supabase.com/docs/guides/storage/security/access-control

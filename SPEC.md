@@ -90,14 +90,14 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - Si el link es inválido, ya venció o fue revocado, se muestra siempre el mismo mensaje genérico, sin revelar si el Plan existe.
 
 ### 4.4 Gastos (`ledger`)
-- Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría y nota. La foto opcional del ticket llega con el módulo de tickets.
+- Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría y nota. Puede llevar la foto del ticket.
 - **Varios pagadores:** un gasto lo puede pagar una persona o varias (Ana puso $500 y Luis $300 de la misma cuenta de $800). Lo que puso cada pagador debe sumar exactamente el total; la app muestra cuánto falta.
 - Formas de dividir:
   - **Iguales.**
   - **Montos exactos:** la app muestra cuánto falta por asignar.
   - **Porcentajes:** deben sumar 100 %.
   - **Porciones:** por ejemplo, Luis cuenta 2 y los demás 1.
-  - La división **por artículo** llega con el módulo de tickets.
+  - **Por artículo:** cada quien paga lo que pidió. Los artículos vienen del ticket o se escriben a mano (sección 6).
 - **Redondeo:** las partes siempre suman exactamente el total. Los centavos que sobran se reparten con el método del residuo mayor, siempre en el mismo orden.
 - **Permisos:** edita o borra quien registró el gasto o un admin. Lo que se borra va a una papelera dentro del historial y un admin lo puede restaurar.
 - **Historial de actividad:** todos los miembros lo ven. Registra quién creó, editó (con el cambio, por ejemplo "$300 → $350"), borró o restauró cada gasto, además de los pagos y los cambios de miembros. Nadie lo puede editar ni borrar.
@@ -125,7 +125,7 @@ Se describe en la sección 6.
 - Son plantillas de gasto que se repiten cada semana, cada quincena o cada mes en un día fijo.
 - Se crean solas a las 06:00 (hora del centro de México) con una tarea programada (Cron Trigger de Cloudflare), y se avisa a los miembros.
 - Quien la creó o un admin la puede pausar, editar o eliminar.
-- Esa misma tarea diaria evita que Supabase pause el proyecto por inactividad.
+- Esa misma tarea diaria evita que Supabase pause el proyecto por inactividad y borra las fotos de tickets que ya no son de ningún gasto.
 
 ### 4.9 Notificaciones (`notifications`)
 - **Campanita en la app**, en tiempo real con Supabase Realtime. Avisa de:
@@ -173,9 +173,8 @@ Se describe en la sección 6.
 | `/bienvenida` | Nombre y foto, la primera vez |
 | `/planes` | Mis Planes |
 | `/planes/nuevo` | Crear un Plan |
-| `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad. Agregar, ver y editar un gasto son hojas sobre esta pantalla |
+| `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad. Escanear un ticket y agregar, ver y editar un gasto son hojas sobre esta pantalla |
 | `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |
-| `/planes/[id]/escanear` | Tomar o subir la foto y revisar lo que leyó la IA |
 | `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
 | `/unirse/[token]` | Aceptar una invitación |
 | `/notificaciones` | Centro de notificaciones |
@@ -195,7 +194,7 @@ Se describe en la sección 6.
 - **Las operaciones de varios pasos van en una sola transacción** (funciones de Postgres): crear un gasto con su división, aprobar una solicitud o reclamar un lugar. La base de datos verifica que la división sume el total.
 - **Tokens de invitación:** 32 bytes aleatorios, y en la base de datos solo se guarda su hash SHA-256. Vencen, se pueden revocar y cada usuario tiene un límite de intentos por hora.
 - **Fotos de tickets:**
-  - Se guardan en un bucket privado bajo `plans/{planId}/…`.
+  - Se guardan en un bucket privado, en `{planId}/{id}.jpg`.
   - Solo los miembros las ven, y siempre con URLs firmadas de corta duración.
   - Antes de subirlas se borran los metadatos EXIF, que pueden traer la ubicación GPS.
   - El servidor valida el tipo real del archivo y su tamaño.
@@ -210,7 +209,7 @@ Se describe en la sección 6.
 - **Dinero:** siempre se guarda como entero en la unidad mínima (centavos), nunca como decimal de punto flotante.
 - **Privacidad:**
   - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini y Resend.
-  - A Gemini solo se le manda la foto sin metadatos, nunca nombres ni correos.
+  - A Gemini solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
   - Al eliminar la cuenta se borran los datos personales.
 - **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Habrá uno semanal y cifrado (GitHub Action + Supabase CLI) que se guarda en un almacenamiento privado, **nunca** en el repo público.
 
@@ -219,30 +218,29 @@ Se describe en la sección 6.
 **Cómo funciona:**
 
 1. **Capturar:** el botón "Escanear ticket" abre la cámara trasera en el celular; en computadora se sube un archivo. Acepta JPG, PNG, WebP y HEIC (los HEIC se convierten en el navegador).
-2. **Preparar, en el navegador:** se reduce la imagen a ~1600 px en su lado mayor, se comprime a ~150–250 KB y se le quitan los metadatos EXIF.
-3. **Subir** la foto al bucket privado del Plan.
-4. **Analizar, en el servidor:** una ruta del servidor manda la imagen a Gemini y le pide la respuesta en un formato JSON estricto. La llave de la API nunca llega al navegador.
-5. **Validar:** la respuesta se revisa contra el esquema (con Zod) y se comprueba que cuadre:
-   - artículos + impuestos + propina − descuentos ≈ total (±$1);
+2. **Preparar, en el navegador:** se reduce la imagen a unos 2.4 millones de puntos (así un ticket largo se sigue leyendo), se comprime a menos de 400 KB y se le quitan los metadatos EXIF.
+3. **Analizar, en el servidor:** una ruta del servidor manda la imagen a Gemini y le pide la respuesta en un formato JSON estricto. La llave de la API nunca llega al navegador.
+4. **Validar:** la respuesta se revisa contra el esquema (con Zod) y se comprueba que cuadre:
+   - artículos + impuestos + propina − descuentos ≈ total (menos de un peso de diferencia no importa);
    - la fecha no está en el futuro;
    - la moneda coincide con la del Plan.
 
-   Los campos dudosos o que no cuadran se marcan en amarillo.
-6. **Revisar:** aparece un formulario ya lleno que se puede editar, con este aviso: *"Esta información fue leída por inteligencia artificial y puede contener errores, sobre todo en precios y cantidades. Revísala antes de guardar."* **Nada se guarda sin que el usuario confirme.**
-7. **Dividir:** se puede usar cualquiera de las formas (iguales, montos, porcentajes, porciones) o **por artículo**:
+   Lo dudoso o que no cuadra se dice con palabras, junto al campo donde se corrige.
+5. **Revisar:** aparece un formulario ya lleno que se puede editar, con este aviso: *"Esta información fue leída por inteligencia artificial y puede contener errores, sobre todo en precios y cantidades. Revísala antes de guardar."* **Nada se guarda sin que el usuario confirme**; la foto se sube al bucket privado hasta ese momento.
+6. **Dividir:** se puede usar cualquiera de las formas (iguales, montos, porcentajes, porciones) o **por artículo**:
    - cada miembro marca lo que consumió;
    - un artículo compartido se divide entre quienes lo marcaron;
    - impuestos, propina y descuentos se reparten según el subtotal de cada quien;
    - no se puede guardar con artículos sin asignar; se asignan a alguien o a "todos".
 
-**Datos que se extraen:** tienda, fecha, hora, moneda, artículos (nombre, cantidad, precio unitario, importe), subtotal, impuestos, propina, descuentos, total y categoría sugerida.
+**Datos que se extraen:** tienda, fecha, moneda, artículos (nombre, cantidad e importe), impuestos que se suman, propina, descuentos, total, categoría sugerida y qué no se leía bien.
 
 **Proveedor y costos:**
 - Se usa la API de Gemini en un proyecto de Google Cloud con facturación activada. Así cuenta como servicio de pago y Google no usa las fotos para entrenar. Los créditos mensuales del plan Google AI Pro del autor cubren el consumo.
-- El modelo exacto (de la familia "Flash" o el que convenga) se elige al implementar, comparando precio y precisión con la documentación vigente.
+- El modelo es `gemini-3.5-flash-lite`: cuesta unos 0.0025 USD por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
 - **Protecciones contra cobros sorpresa:**
   1. un límite de 30 escaneos por usuario al mes;
-  2. un tope diario global dentro de la app;
+  2. un tope diario global de 100 lecturas dentro de la app;
   3. un tope de cuota de la API en Google Cloud;
   4. una alerta de presupuesto en la facturación de Google Cloud;
   5. un interruptor en `/admin` para apagar el escaneo.
@@ -280,7 +278,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | Interfaz | Tailwind CSS + componentes accesibles (Radix / shadcn/ui) muy personalizados | Para que no parezca plantilla |
 | Formularios y validación | React Hook Form + Zod, con el mismo esquema en el navegador y en las rutas del Worker | Lo que llega a la base de datos lo validan además las restricciones y funciones de Postgres |
 | Base de datos y login | Supabase (Postgres, Auth, Storage, Realtime) | Migraciones SQL versionadas con la CLI de Supabase |
-| IA | SDK oficial de Google Gen AI, detrás de la interfaz `ReceiptParser` | |
+| IA | API Interactions de Gemini por HTTP, detrás de la interfaz `ReceiptParser` | Sin la librería oficial: es una sola petición y así el Worker no crece |
 | Correo | Resend + React Email; también como SMTP de Supabase Auth | |
 | Push | Web Push (VAPID) + service worker | Hay que verificar que funcione en Workers |
 | Gráficas | Una librería de gráficas para React | Se elige en el módulo `insights` |
@@ -318,21 +316,21 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
-| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`. `receipt_id` y `recurring_id` llegan con sus módulos |
+| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket). `recurring_id` llega con su módulo |
 | `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
 | `expense_splits` | `plan_id`, `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
-| `receipts` | `id`, `plan_id`, `storage_path`, `uploaded_by`, `provider`, `model`, `raw_result` (jsonb), `status` |
-| `receipt_items` | `id`, `receipt_id`, `name`, `quantity`, `unit_price_minor`, `total_minor` |
-| `receipt_item_assignments` | `item_id`, `member_id` |
+| `expense_items` | `plan_id`, `expense_id`, `position`, `name`, `amount_minor`: los artículos de un gasto que se divide así |
+| `expense_item_members` | `plan_id`, `expense_id`, `position`, `member_id`: quién tomó cada artículo |
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
 | `recurring_expenses` | `id`, `plan_id`, `template` (jsonb), `frequency`, `next_run_at`, `paused` |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
 | `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
 | `notification_preferences` | `user_id` y las preferencias por canal y tipo |
 | `push_subscriptions` | `id`, `user_id`, `endpoint`, `keys` |
-| `ai_usage` | `user_id`, `month`, `scans_used` |
+| `private.receipt_scans` | `user_id`, `outcome`, `model`, tokens y fechas de cada lectura con IA; nunca la foto ni lo que decía |
+| `private.scan_settings` | Si el escaneo está encendido, sus límites y la pausa cuando se acaba el crédito |
 | `entitlements` | `user_id`, `tier` (free/premium), `valid_until`; queda listo para el cobro futuro |
-| `platform_alerts` | `id`, `kind`, `message`, `created_at`, `resolved_at` |
+| `private.platform_alerts` | `id`, `kind`, `times`, `created_at`, `last_seen_at`, `resolved_at` |
 
 Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos confirmados.
 
