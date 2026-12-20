@@ -52,6 +52,90 @@ export type Database = {
           },
         ];
       };
+      expense_item_members: {
+        Row: {
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          expense_id: string;
+          member_id: string;
+          plan_id: string;
+          position: number;
+        };
+        Update: {
+          expense_id?: string;
+          member_id?: string;
+          plan_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_item_members_item";
+            columns: ["plan_id", "expense_id", "position"];
+            isOneToOne: false;
+            referencedRelation: "expense_items";
+            referencedColumns: ["plan_id", "expense_id", "position"];
+          },
+          {
+            foreignKeyName: "expense_item_members_member";
+            columns: ["plan_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_item_members_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expense_items: {
+        Row: {
+          amount_minor: number;
+          expense_id: string;
+          name: string;
+          plan_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          expense_id: string;
+          name: string;
+          plan_id: string;
+          position: number;
+        };
+        Update: {
+          amount_minor?: number;
+          expense_id?: string;
+          name?: string;
+          plan_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_items_expense";
+            columns: ["plan_id", "expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "expense_items_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       expense_payers: {
         Row: {
           amount_minor: number;
@@ -155,6 +239,7 @@ export type Database = {
           id: string;
           notes: string | null;
           plan_id: string;
+          receipt_path: string | null;
           spent_on: string;
           split_method: string;
           updated_at: string;
@@ -172,6 +257,7 @@ export type Database = {
           id: string;
           notes?: string | null;
           plan_id: string;
+          receipt_path?: string | null;
           spent_on: string;
           split_method: string;
           updated_at?: string;
@@ -188,6 +274,7 @@ export type Database = {
           id?: string;
           notes?: string | null;
           plan_id?: string;
+          receipt_path?: string | null;
           spent_on?: string;
           split_method?: string;
           updated_at?: string;
@@ -560,9 +647,11 @@ export type Database = {
           category: string;
           description: string;
           expense_id: string;
+          items?: Json;
           notes?: string;
           payers: Json;
           plan_id: string;
+          receipt_path?: string;
           spent_on: string;
           split: Json;
           split_method: string;
@@ -574,6 +663,16 @@ export type Database = {
       delete_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
+      finish_receipt_scan: {
+        Args: {
+          input_tokens?: number;
+          model?: string;
+          outcome: string;
+          output_tokens?: number;
+          scan_id: string;
+        };
+        Returns: undefined;
+      };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
       list_invites: {
         Args: { plan_id: string };
@@ -624,6 +723,14 @@ export type Database = {
           status: string;
         }[];
       };
+      my_scans: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          monthly: number;
+          refusal: string;
+          remaining: number;
+        }[];
+      };
       open_invite: {
         Args: { token: string };
         Returns: {
@@ -658,15 +765,18 @@ export type Database = {
         Args: { member_id: string; plan_id: string; role: string };
         Returns: undefined;
       };
+      start_receipt_scan: { Args: { plan_id: string }; Returns: string };
       update_expense: {
         Args: {
           amount_minor: number;
           category: string;
           description: string;
           expense_id: string;
+          items?: Json;
           notes?: string;
           payers: Json;
           plan_id: string;
+          receipt_path?: string;
           spent_on: string;
           split: Json;
           split_method: string;
