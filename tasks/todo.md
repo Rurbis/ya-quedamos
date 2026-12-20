@@ -1,23 +1,27 @@
-# Tareas: módulo `balances`
+# Tareas: módulo `receipts`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-balances.md](../SPEC-balances.md) · Módulo anterior: [archive/ledger-todo.md](archive/ledger-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-receipts.md](../SPEC-receipts.md) · Módulo anterior: [archive/balances-todo.md](archive/balances-todo.md)
 
-- [x] **Tarea 1: tabla, saldos y funciones**
-  - Aceptación: criterios 2, 3, 5 y 6, con pruebas de lo permitido y lo prohibido.
+- [ ] **Tarea 1: base de datos**
+  - Aceptación: criterios 4 y 5; artículos, foto, límites y alertas con pruebas de lo permitido y lo prohibido.
   - Verificar: `npx supabase test db`.
-- [x] **Tarea 2: lógica en el navegador**
-  - Aceptación: criterio 4; leer pagos, decidir quién confirma, proponer el monto y ponerlo en palabras, todo con pruebas.
+- [ ] **Tarea 2: reparto y lectura en el navegador**
+  - Aceptación: repartir por artículo igual que la base de datos, leer la respuesta de la IA y decir qué conviene revisar.
   - Verificar: `npm test`.
-- [x] **Tarea 3: pestaña "Saldos" y detalle por persona**
-  - Aceptación: quién le paga a quién, cómo va cada quien y los pagos, con su detalle.
-- [x] **Tarea 4: registrar, confirmar, rechazar y cancelar**
-  - Aceptación: criterios 1 y 2 en la pantalla, con dos cuentas.
-  - Verificar: `npx playwright test balances`.
-- [x] **Tarea 5: celebración y archivar**
-  - Aceptación: criterio 7.
-- [x] **Tarea 6: cierre**
-  - Aceptación: criterio 8, migración publicada, guía de pruebas, README y SPEC al día.
+- [ ] **Tarea 3: ruta del Worker y adaptador de Gemini**
+  - Aceptación: criterio 6 en la ruta; cada error de Gemini termina en uno de los casos conocidos.
+  - Verificar: `npm test`.
+- [ ] **Tarea 4: dividir por artículo en la pantalla**
+  - Aceptación: criterio 4 en la pantalla, con artículos escritos a mano.
+- [ ] **Tarea 5: foto del ticket en el gasto**
+  - Aceptación: agregar, ver y quitar; el historial lo cuenta.
+- [ ] **Tarea 6: escanear**
+  - Aceptación: criterios 1, 2, 3 y 6.
+  - Verificar: `npx playwright test receipts`.
+- [ ] **Tarea 7: medición y cierre**
+  - Aceptación: criterios 7 y 8, `npm run eval:receipts`, migración publicada, guía de pruebas, README y SPEC al día.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 8 de SPEC-balances §7.
-- [ ] Criterio 9: el autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
+- [ ] Se cumplen los criterios 1 a 8 de SPEC-receipts §8.
+- [ ] Criterio 9: el autor pone las llaves, junta tickets reales y se mide (pendiente para su regreso).
+- [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
