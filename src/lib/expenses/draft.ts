@@ -1,6 +1,7 @@
 import { allocate } from "@/lib/money/allocate";
 import { decimalText } from "@/lib/money/format-money";
 import { parseMoney } from "@/lib/money/parse-money";
+import { splitByItem } from "@/lib/money/split-items";
 import { cleanDisplayName } from "@/lib/profile/display-name";
 import { CATEGORY_NAMES, guessCategory, type CategoryId } from "./categories";
 import {
@@ -11,6 +12,7 @@ import {
   type Payer,
   type SplitMethod,
 } from "./expenses";
+import { newItem, type DraftItem } from "./items";
 
 /*
  * The form of an expense before it is saved: what the person typed, as they typed it, and pure functions
@@ -19,6 +21,9 @@ import {
 
 /** What was typed next to each person, by the id of the member. */
 export type Entries = Readonly<Record<string, string>>;
+
+/** A photo that is only on this device: it is uploaded when the expense is saved. */
+export type NewTicket = Readonly<{ id: string; photo: Blob }>;
 
 export type ExpenseDraft = Readonly<{
   amount: string;
@@ -37,6 +42,9 @@ export type ExpenseDraft = Readonly<{
   exact: Entries;
   percent: Entries;
   shares: Readonly<Record<string, number>>;
+  items: readonly DraftItem[];
+  /** The photo of the ticket: one just taken, or the path of the one it already had. */
+  ticket: NewTicket | string | null;
 }>;
 
 /** You paid, for everybody, today: the expense that only needs an amount. */
@@ -55,6 +63,8 @@ export function newDraft(me: string, people: readonly string[], today: string): 
     exact: {},
     percent: {},
     shares: Object.fromEntries(people.map((id) => [id, 1])),
+    items: [],
+    ticket: null,
   };
 }
 
@@ -85,6 +95,8 @@ export function draftOf(expense: Expense, currency: string): ExpenseDraft {
     shares: Object.fromEntries(
       split.map(({ memberId, weight }) => [memberId, method === "shares" ? (weight ?? 1) : 1]),
     ),
+    items: expense.items.map(newItem),
+    ticket: expense.receiptPath,
   };
 }
 
@@ -107,7 +119,10 @@ export function parsePercent(text: string): number | null {
 export type Problem =
   | { kind: "nobody" }
   | { kind: "unreadable"; memberIds: readonly string[] }
-  | { kind: "gap"; gap: number };
+  | { kind: "gap"; gap: number }
+  | { kind: "no_items" }
+  /** How many items still belong to nobody. */
+  | { kind: "unassigned"; count: number };
 
 export type DraftReading = {
   /** Null when there is no amount yet, or it cannot be read. */
@@ -122,11 +137,14 @@ export type DraftReading = {
     split: Problem | null;
     day: boolean;
   };
-  /** What to save. Null while something does not add up. */
-  details: ExpenseDetails | null;
+  /** What to save, except for the photo. Null while something does not add up. */
+  details: Omit<ExpenseDetails, "receiptPath"> | null;
 };
 
 type Value = { memberId: string; value: number };
+
+/** Stands for whoever will take what is still unassigned. */
+const NOBODY = "";
 
 /** Reads one text per person. A zero is the same as leaving it empty: that person does not take part. */
 function readEntries(
@@ -176,21 +194,43 @@ function readSplit(draft: ExpenseDraft, people: readonly string[], currency: str
       .filter(({ value }) => value > 0),
     unreadable: [],
   });
+  if (method === "items") {
+    const had = (id: string) => draft.items.some(({ memberIds }) => memberIds.includes(id));
+    return weigh((id) => (had(id) ? 1 : 0));
+  }
   if (method === "equal") return weigh((id) => (included.includes(id) ? 1 : 0));
   if (method === "shares") return weigh((id) => shares[id] ?? 0);
   if (method === "percent") return readEntries(draft.percent, people, parsePercent);
   return readEntries(draft.exact, people, (text) => parseMoney(text, currency));
 }
 
-/** The same parts that the database will work out. While percentages do not reach 100, the ones so far. */
+function findItemsProblem(items: readonly DraftItem[]): Problem | null {
+  if (items.length === 0) return { kind: "no_items" };
+  const count = items.filter(({ memberIds }) => memberIds.length === 0).length;
+  return count === 0 ? null : { kind: "unassigned", count };
+}
+
+/**
+ * The same parts that the database will work out. While percentages do not reach 100, the ones so far.
+ * By item, each person's share of what is already theirs: the rest belongs to nobody yet.
+ */
 function drawParts(
   amountMinor: number | null,
-  method: SplitMethod,
+  { method, items }: ExpenseDraft,
   values: readonly Value[],
+  people: readonly string[],
 ): ReadonlyMap<string, number> {
   const total = sum(values);
   if (amountMinor === null || values.length === 0 || (method === "percent" && total > 10_000)) {
     return new Map();
+  }
+  if (method === "items") {
+    const left = items.map((item) =>
+      item.memberIds.length > 0 ? item : { ...item, memberIds: [NOBODY] },
+    );
+    const parts = new Map(splitByItem(amountMinor, left, [...people, NOBODY]));
+    parts.delete(NOBODY);
+    return parts;
   }
   if (method === "exact") return new Map(values.map(({ memberId, value }) => [memberId, value]));
   const weights = values.map(({ value }) => value);
@@ -238,7 +278,7 @@ export function readDraft(
   const problems = {
     amount: amountProblem,
     payers: draft.severalPayers ? findProblem(paid, amountMinor) : null,
-    split: findProblem(shared, total),
+    split: draft.method === "items" ? findItemsProblem(draft.items) : findProblem(shared, total),
     day: !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < FIRST_DAY || day > lastDay,
   };
 
@@ -248,7 +288,7 @@ export function readDraft(
     amountMinor,
     payers,
     split: shared.values,
-    parts: drawParts(amountMinor, draft.method, shared.values),
+    parts: drawParts(amountMinor, draft, shared.values, people),
     problems,
     details:
       amountMinor !== null && isReady
@@ -260,7 +300,15 @@ export function readDraft(
             notes: cleanNote(draft.notes),
             method: draft.method,
             payers,
-            split: shared.values,
+            split: draft.method === "items" ? [] : shared.values,
+            items:
+              draft.method === "items"
+                ? draft.items.map(({ name, amountMinor: price, memberIds }) => ({
+                    name,
+                    amountMinor: price,
+                    memberIds,
+                  }))
+                : [],
           }
         : null,
   };

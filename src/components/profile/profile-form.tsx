@@ -8,13 +8,14 @@ import { currentTheme } from "@/components/theme/theme-store";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { PHOTO_TYPES, describePhotoProblem } from "@/lib/photos/jpeg";
 import {
   MAX_NAME_LENGTH,
   cleanDisplayName,
   findNameProblem,
   type NameProblem,
 } from "@/lib/profile/display-name";
-import { PhotoError, preparePhoto } from "@/lib/profile/photo";
+import { preparePhoto } from "@/lib/profile/photo";
 import { savePhoto, saveProfile, type Profile } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/client";
 import { usePhotoUrl } from "./profile-photo";
@@ -22,11 +23,6 @@ import { usePhotoUrl } from "./profile-photo";
 const NAME_PROBLEMS: Record<NameProblem, string> = {
   empty: "Escribe tu nombre o tu apodo",
   long: `Es muy largo: usa hasta ${MAX_NAME_LENGTH} caracteres`,
-};
-
-const PHOTO_PROBLEMS: Record<PhotoError["reason"], string> = {
-  unreadable: "No pudimos abrir ese archivo. Elige una foto JPG, PNG o WebP.",
-  "too-big": "Esa foto pesa demasiado. Elige una de menos de 25 MB.",
 };
 
 /** A photo chosen but not saved yet, or "removed". Null means that nothing changed. */
@@ -72,7 +68,7 @@ export function ProfileForm({ submitLabel, withTheme = false, onSaved }: Profile
       const blob = await preparePhoto(file);
       setPhoto({ blob, url: URL.createObjectURL(blob) });
     } catch (error) {
-      setPhotoProblem(PHOTO_PROBLEMS[error instanceof PhotoError ? error.reason : "unreadable"]);
+      setPhotoProblem(describePhotoProblem(error));
     } finally {
       setPreparing(false);
     }
@@ -112,8 +108,7 @@ export function ProfileForm({ submitLabel, withTheme = false, onSaved }: Profile
         <input
           ref={fileInput}
           type="file"
-          // Without HEIC in the list, an iPhone turns its photos into JPEG by itself.
-          accept="image/jpeg,image/png,image/webp"
+          accept={PHOTO_TYPES}
           onChange={(event) => void choosePhoto(event)}
           hidden
         />

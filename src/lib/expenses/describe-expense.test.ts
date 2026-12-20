@@ -64,6 +64,7 @@ describe("who paid and how it is split", () => {
     );
     expect(describeSplit(CROWD, "exact", ids("me", "ana"))).toBe("Ana y tú, con montos exactos");
     expect(describeSplit(CROWD, "percent", ids("ana", "luis"))).toBe("Ana y Luis, por porcentaje");
+    expect(describeSplit(CROWD, "items", ids("me", "ana"))).toBe("Ana y tú, por artículo");
     expect(describeSplit(CROWD, "shares", ids("ana"))).toBe("Solo Ana");
     expect(describeSplit(CROWD, "shares", ids("me"))).toBe("Solo tú");
     expect(describeSplit(CROWD, "equal", [])).toBe("Falta elegir entre quiénes");
@@ -122,6 +123,14 @@ describe("describeProblem", () => {
     const unreadable = (id: string) => ({ kind: "unreadable", memberIds: [id] }) as const;
     expect(describeProblem(CROWD, unreadable("ana"), money)).toContain("Ana");
     expect(describeProblem(CROWD, unreadable("me"), money)).toContain("para ti");
+  });
+
+  it("says how many items are left", () => {
+    expect(describeProblem(CROWD, { kind: "no_items" }, money)).toBe("Agrega al menos un artículo");
+    const unassigned = (count: number) =>
+      describeProblem(CROWD, { kind: "unassigned", count }, money);
+    expect(unassigned(1)).toBe("Falta decir quién pidió 1 artículo");
+    expect(unassigned(3)).toBe("Falta decir quién pidió 3 artículos");
   });
 });
 

@@ -3,11 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { loadActivity } from "@/lib/activity/activity";
 import type { Database } from "@/lib/supabase/database.types";
+import { MAX_ITEMS, MAX_ITEM_NAME_LENGTH } from "./items";
 import {
   MAX_AMOUNT_MINOR,
   MAX_DESCRIPTION_LENGTH,
   MAX_NOTE_LENGTH,
   MAX_SHARES,
+  SPLIT_METHODS,
   createExpense,
   deleteExpense,
   loadExpenses,
@@ -45,6 +47,7 @@ const row = (id: string, changes: object = {}) => ({
   category: "food",
   notes: null,
   split_method: "equal",
+  receipt_path: null,
   created_by_member_id: "ana",
   version: 1,
   created_at: "2026-12-19T20:00:00Z",
@@ -52,6 +55,7 @@ const row = (id: string, changes: object = {}) => ({
   deleted_by_member_id: null,
   expense_payers: [{ member_id: "ana", amount_minor: 10_000 }],
   expense_splits: [{ member_id: "luis", amount_minor: 10_000, weight: 1 }],
+  expense_items: [],
   ...changes,
 });
 
@@ -69,6 +73,7 @@ describe("loadExpenses", () => {
           category: "food",
           notes: null,
           method: "equal",
+          receiptPath: null,
           authorId: "ana",
           version: 1,
           createdAt: "2026-12-19T20:00:00Z",
@@ -76,11 +81,40 @@ describe("loadExpenses", () => {
           deletedById: null,
           payers: [{ memberId: "ana", amountMinor: 10_000 }],
           split: [{ memberId: "luis", amountMinor: 10_000, weight: 1 }],
+          items: [],
         },
       ],
     });
     expect(calls).toContainEqual(["eq", "plan_id", "playa"]);
     expect(calls).toContainEqual(["is", "deleted_at", null]);
+  });
+
+  it("brings what was bought in the order of the ticket", async () => {
+    const item = (position: number, name: string, ...members: string[]) => ({
+      position,
+      name,
+      amount_minor: position * 100,
+      expense_item_members: members.map((member_id) => ({ member_id })),
+    });
+    const { client } = fakeSupabase({
+      data: [
+        row("e1", {
+          split_method: "items",
+          receipt_path: "playa/1.jpg",
+          expense_items: [item(2, "Agua", "ana", "luis"), item(1, "Tacos", "ana")],
+        }),
+      ],
+      error: null,
+    });
+    const { expenses } = await loadExpenses(client, "playa", 60);
+    expect(expenses[0]).toMatchObject({
+      method: "items",
+      receiptPath: "playa/1.jpg",
+      items: [
+        { name: "Tacos", amountMinor: 100, memberIds: ["ana"] },
+        { name: "Agua", amountMinor: 200, memberIds: ["ana", "luis"] },
+      ],
+    });
   });
 
   it("asks for one more than it shows, to know whether there are more", async () => {
@@ -160,6 +194,8 @@ describe("the changes", () => {
     method: "shares",
     payers: [{ memberId: "ana", amountMinor: 10_000 }],
     split: [{ memberId: "luis", value: 2 }],
+    items: [],
+    receiptPath: null,
   };
   const sent = {
     description: "Tacos",
@@ -183,6 +219,26 @@ describe("the changes", () => {
         { plan_id: "playa", expense_id: "e1", version: 3, ...sent, notes: "Rica" },
       ],
     ]);
+  });
+
+  it("send the items and the photo only when there are any", async () => {
+    const { client, calls } = fakeSupabase();
+    await createExpense(client, "playa", "e1", {
+      ...details,
+      method: "items",
+      split: [],
+      items: [{ name: "Tacos", amountMinor: 9_000, memberIds: ["ana", "luis"] }],
+      receiptPath: "playa/1.jpg",
+    });
+    expect(calls[0]?.[2]).toEqual({
+      plan_id: "playa",
+      expense_id: "e1",
+      ...sent,
+      split_method: "items",
+      split: [],
+      items: [{ name: "Tacos", amount_minor: 9_000, member_ids: ["ana", "luis"] }],
+      receipt_path: "playa/1.jpg",
+    });
   });
 
   it("delete and restore by id", async () => {
@@ -209,4 +265,9 @@ it("has the same limits as the database", () => {
   expect(migration).toContain(`is_clean_line(description, ${MAX_DESCRIPTION_LENGTH})`);
   expect(migration).toContain(`char_length(notes) between 1 and ${MAX_NOTE_LENGTH}`);
   expect(migration).toContain(`'shares' and part.value > ${MAX_SHARES}`);
+
+  const receipts = readFileSync("supabase/migrations/20261222100000_receipts.sql", "utf8");
+  expect(receipts).toContain(`is_clean_line(name, ${MAX_ITEM_NAME_LENGTH})`);
+  expect(receipts).toContain(`not between 1 and ${MAX_ITEMS}`);
+  expect(receipts).toContain(`in (${SPLIT_METHODS.map((method) => `'${method}'`).join(", ")})`);
 });

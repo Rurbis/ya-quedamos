@@ -5,32 +5,35 @@
  *
  * allocate(10_000, [1, 1, 1]) → [3334, 3333, 3333]
  */
-export function allocate(totalMinor: number, weights: readonly number[]): number[] {
+export function allocate(totalMinor: number, weights: readonly (number | bigint)[]): number[] {
   if (!Number.isSafeInteger(totalMinor) || totalMinor < 0) {
     throw new RangeError("totalMinor must be a non-negative safe integer");
   }
-  if (weights.length === 0 || weights.some((w) => !Number.isSafeInteger(w) || w < 0)) {
+  const isWhole = (weight: number | bigint) =>
+    typeof weight === "bigint" || Number.isSafeInteger(weight);
+  if (weights.length === 0 || weights.some((weight) => !isWhole(weight) || weight < 0)) {
     throw new RangeError("weights must be a non-empty list of non-negative integers");
   }
-  const weightSum = weights.reduce((sum, w) => sum + w, 0);
-  if (weightSum === 0) {
+  // Integer math only: money never goes through floating point. An amount times another one does not
+  // fit in a number, so this counts with integers of any size.
+  const total = BigInt(totalMinor);
+  const sizes = weights.map(BigInt);
+  const weightSum = sizes.reduce((sum, size) => sum + size, 0n);
+  if (weightSum === 0n) {
     throw new RangeError("at least one weight must be positive");
   }
 
-  // Integer math only: money never goes through floating point.
-  const shares = weights.map((weight, index) => {
-    const product = totalMinor * weight;
-    if (!Number.isSafeInteger(product)) {
-      throw new RangeError("amount too large to split safely");
-    }
-    const rest = product % weightSum;
-    return { index, part: (product - rest) / weightSum, rest };
+  const shares = sizes.map((size, index) => {
+    const product = total * size;
+    return { index, part: Number(product / weightSum), rest: product % weightSum };
   });
 
   let leftover = totalMinor - shares.reduce((sum, share) => sum + share.part, 0);
 
   // The sorted copy holds the same share objects, so bumping one updates `shares`.
-  const byLargestRest = [...shares].sort((a, b) => b.rest - a.rest || a.index - b.index);
+  const byLargestRest = [...shares].sort((a, b) =>
+    a.rest === b.rest ? a.index - b.index : a.rest < b.rest ? 1 : -1,
+  );
   for (const share of byLargestRest) {
     if (leftover === 0) break;
     share.part += 1;

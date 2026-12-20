@@ -103,6 +103,23 @@ describe("describeActivity", () => {
     expect(note(["a", "b"])).toEqual(["Cambió la nota"]);
   });
 
+  it("tells what happens to the ticket and to its items", () => {
+    const items = (count: number, mark: string) => ({ count, mark });
+    const changed = (changes: object) =>
+      tell("expense.updated", { title: "Tacos", ...changes }).details;
+    expect(changed({ receipt_path: [null, "playa/1.jpg"] })).toEqual(["Agregó la foto del ticket"]);
+    expect(changed({ receipt_path: ["playa/1.jpg", "playa/2.jpg"] })).toEqual([
+      "Cambió la foto del ticket",
+    ]);
+    expect(changed({ receipt_path: ["playa/1.jpg", null] })).toEqual(["Quitó la foto del ticket"]);
+    expect(changed({ items: [items(2, "a"), items(2, "b")] })).toEqual([
+      "Cambió los artículos o quién los pidió",
+    ]);
+    expect(changed({ split_method: ["equal", "items"], items: [null, items(2, "a")] })).toEqual([
+      "División: Partes iguales → Por artículo",
+    ]);
+  });
+
   it("tells what happens to the Plan", () => {
     expect(tell("plan.created").title).toBe("Ana creó el Plan");
     expect(tell("plan.archived", {}, "me").title).toBe("Archivaste el Plan");
