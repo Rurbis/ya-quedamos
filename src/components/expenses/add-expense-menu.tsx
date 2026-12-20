@@ -1,8 +1,9 @@
 "use client";
 
-import { Layers, Receipt } from "lucide-react";
+import { Layers, Receipt, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
 import { AddMenu, AddMenuItem } from "@/components/shell/add-menu";
 import { Sheet } from "@/components/ui/dialog";
 import { ListRow } from "@/components/ui/list";
@@ -10,29 +11,46 @@ import { planPath } from "@/lib/plans/plan-path";
 import { currentMembers, type Plan } from "@/lib/plans/plans";
 import { ExpenseSheet } from "./expense-sheet";
 
+type Way = "by-hand" | "scan";
+
 /** The "+" of "Tus Planes". With several Plans open, it asks first which one the expense is for. */
 export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   const router = useRouter();
   const [choosing, setChoosing] = useState(false);
+  const [way, setWay] = useState<Way>("by-hand");
   const [planId, setPlanId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [form, setForm] = useState<{ open: boolean; number: number; start?: ExpenseStart }>({
+    open: false,
+    number: 0,
+  });
   const plan = plans.find(({ id }) => id === planId);
   const [onlyPlan] = plans;
 
-  function addTo({ id }: Plan) {
+  function addTo({ id }: Plan, how: Way) {
     setChoosing(false);
     setPlanId(id);
-    setAdding(true);
+    if (how === "scan") setScanning(true);
+    // One that was closed halfway keeps what it had, unless it came from a ticket.
+    else {
+      setForm(({ number, start }) => ({ open: true, number: start ? number + 1 : number }));
+    }
+  }
+
+  function begin(how: Way) {
+    setWay(how);
+    if (onlyPlan && plans.length === 1) addTo(onlyPlan, how);
+    else setChoosing(true);
   }
 
   return (
     <>
       <AddMenu>
-        <AddMenuItem
-          icon={<Receipt />}
-          onSelect={() => (onlyPlan && plans.length === 1 ? addTo(onlyPlan) : setChoosing(true))}
-        >
+        <AddMenuItem icon={<Receipt />} onSelect={() => begin("by-hand")}>
           Agregar gasto
+        </AddMenuItem>
+        <AddMenuItem icon={<ScanLine />} onSelect={() => begin("scan")}>
+          Escanear ticket
         </AddMenuItem>
         <AddMenuItem icon={<Layers />} onSelect={() => router.push("/planes/nuevo")}>
           Crear un Plan
@@ -55,20 +73,33 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
                 }
                 title={option.name}
                 description={count === 1 ? "1 persona" : `${count} personas`}
-                onSelect={() => addTo(option)}
+                onSelect={() => addTo(option, way)}
               />
             );
           })}
         </ul>
       </Sheet>
       {plan ? (
-        <ExpenseSheet
-          key={plan.id}
-          open={adding}
-          onOpenChange={setAdding}
-          plan={plan}
-          onSaved={() => router.push(planPath(plan.id))}
-        />
+        <>
+          <ScanSheet
+            key={`scan-${plan.id}`}
+            open={scanning}
+            onOpenChange={setScanning}
+            plan={plan}
+            onDone={(start) => {
+              setScanning(false);
+              setForm(({ number }) => ({ open: true, number: number + 1, start }));
+            }}
+          />
+          <ExpenseSheet
+            key={`${plan.id}-${form.number}`}
+            open={form.open}
+            onOpenChange={(open) => setForm((current) => ({ ...current, open }))}
+            plan={plan}
+            start={form.start}
+            onSaved={() => router.push(planPath(plan.id))}
+          />
+        </>
       ) : null}
     </>
   );

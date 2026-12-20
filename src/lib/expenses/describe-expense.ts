@@ -53,6 +53,15 @@ export function describePayers(crowd: Crowd, payers: readonly Pick<Payer, "membe
   return `Pagaron ${names}`;
 }
 
+/** Who shares something: "Todos", "Ana y tú" or "4 personas". */
+export function nameGroup(crowd: Crowd, memberIds: readonly string[]): string {
+  const isEverybody =
+    memberIds.length > 1 &&
+    memberIds.length === crowd.current.length &&
+    crowd.current.every((id) => memberIds.includes(id));
+  return isEverybody ? "Todos" : listNames(crowd, memberIds);
+}
+
 /** "Todos, en partes iguales", "Ana y tú, en partes iguales" or "4 personas, por porciones". */
 export function describeSplit(
   crowd: Crowd,
@@ -65,9 +74,6 @@ export function describeSplit(
   if (ids.length === 1 && only !== undefined) {
     return only === crowd.me ? "Solo tú" : `Solo ${nameOf(crowd, only)}`;
   }
-  const isEverybody =
-    ids.length === crowd.current.length && crowd.current.every((id) => ids.includes(id));
-  const who = isEverybody ? "Todos" : listNames(crowd, ids);
   const how: Record<SplitMethod, string> = {
     equal: "en partes iguales",
     exact: "con montos exactos",
@@ -75,7 +81,7 @@ export function describeSplit(
     shares: "por porciones",
     items: "por artículo",
   };
-  return `${who}, ${how[method]}`;
+  return `${nameGroup(crowd, ids)}, ${how[method]}`;
 }
 
 /** What somebody reads under the amount while typing: who paid, and what it costs them. */

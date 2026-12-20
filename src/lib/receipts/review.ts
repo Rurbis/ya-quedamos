@@ -143,7 +143,7 @@ export function reviewReceipt(receipt: Receipt, currency: string, today: string)
     hints.description = "El nombre del lugar no se leía bien.";
   }
   if (items.length > 0 && (amount.isOff || receipt.doubtful.includes("items"))) {
-    hints.items = "Revisa los nombres y precios de los artículos: algo no se leía bien.";
+    hints.items = "Revisa los artículos y sus precios.";
   }
 
   return {
