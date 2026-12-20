@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
 import { SCREENS, expect, skipEntrance, test } from "./helpers";
+import { ticketPhoto } from "./tickets";
 
 // CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
 // every test here on a desktop browser and on an emulated phone.
@@ -34,6 +35,9 @@ async function expectNoViolations(page: Page, scope?: string) {
     })),
   ).toEqual([]);
 }
+
+// Each one checks many sheets, and axe takes its time when every browser runs at once.
+test.describe.configure({ timeout: 60_000 });
 
 test.beforeEach(async ({ page }) => {
   await skipEntrance(page);
@@ -184,7 +188,7 @@ for (const colorScheme of THEMES) {
 
       await form.getByRole("button", { name: /Cambiar cómo se divide/ }).click();
       const split = layer("¿Cómo se divide?");
-      for (const method of ["Iguales", "Montos", "Por %", "Porciones"]) {
+      for (const method of ["Iguales", "Artículos", "Montos", "Por %", "Porciones"]) {
         await split.getByText(method, { exact: true }).click();
         await expectNoViolations(page, "dialog[open]");
       }
@@ -210,6 +214,45 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page);
       await page.getByRole("button", { name: "Agregar gasto" }).click();
       await expect(layer("¿En qué Plan?")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
+    test("the layers of the tickets have no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]");
+      const layer = (name: string) => page.getByRole("dialog", { name, exact: true });
+      const scan = layer("Escanear ticket");
+      const form = layer("Nuevo gasto");
+      const split = layer("¿Cómo se divide?");
+      const choose = async (kind: Parameters<typeof ticketPhoto>[1]) =>
+        scan.locator('input[type="file"]').setInputFiles(await ticketPhoto(page, kind));
+
+      await page.getByRole("button", { name: "Escanear", exact: true }).click();
+      await expect(scan.getByText(/tickets este mes/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await choose("busy");
+      await expect(scan.getByRole("alert")).toContainText("muy ocupada");
+      await expectNoViolations(page, "dialog[open]");
+      await choose("doesNotAddUp");
+      await expect(form.getByText(/Lo que leímos suma/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+
+      await form.getByRole("button", { name: /Foto del ticket/ }).click();
+      await expect(layer("Foto del ticket").getByRole("img")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await form.getByRole("button", { name: /en partes iguales/ }).click();
+      await split.getByText("Artículos", { exact: true }).first().click();
+      await split.getByRole("checkbox", { name: /Guacamole/ }).check();
+      await expectNoViolations(page, "dialog[open]");
+      await split.getByRole("button", { name: /Editar 3 × Tacos/ }).click();
+      const item = layer("Editar artículo");
+      await item.getByLabel("¿Qué fue?").fill("");
+      await item.getByRole("button", { name: "Guardar artículo" }).click();
+      await expect(item.getByText(/Escribe qué fue/)).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
     });
 
@@ -483,59 +526,92 @@ test("every control of the catalog shows when it has the keyboard focus", async 
 test.describe("with the text at 200 % on a 360 px phone", () => {
   test.use({ viewport: { width: 180, height: 370 }, deviceScaleFactor: 2 });
 
+  async function textProblems(page: Page) {
+    await settle(page);
+    return page.evaluate(() => {
+      const root = document.documentElement;
+      const found: string[] = [];
+      if (root.scrollWidth > root.clientWidth) {
+        found.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth} px`);
+      }
+      for (const element of document.querySelectorAll<HTMLElement>("body *")) {
+        // Only its own text: each child is checked by itself, and some are only for screen readers.
+        const own = [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+          .map((node) => {
+            const range = document.createRange();
+            range.selectNode(node);
+            return range.getBoundingClientRect();
+          });
+        if (
+          own.length === 0 ||
+          !element.checkVisibility() ||
+          element.closest(".sr-only, .yq-roll")
+        ) {
+          continue;
+        }
+        const name = `"${element.textContent?.trim()}"`;
+        const text = {
+          left: Math.min(...own.map(({ left }) => left)),
+          right: Math.max(...own.map(({ right }) => right)),
+        };
+        const box = element.getBoundingClientRect();
+        const scroller = element.closest(".overflow-x-auto");
+        if (!scroller && (text.left < -1 || text.right > root.clientWidth + 1)) {
+          found.push(`${name} leaves the screen`);
+        } else if (text.left < box.left - 1 || text.right > box.right + 1) {
+          found.push(`${name} is wider than its box`);
+        }
+        // The card, pill or button drawn behind the text must hold all of it.
+        let card: HTMLElement | null = element;
+        while (card && getComputedStyle(card).backgroundColor === "rgba(0, 0, 0, 0)") {
+          card = card.parentElement;
+        }
+        const edge = card?.getBoundingClientRect();
+        if (!scroller && edge && (text.left < edge.left - 1 || text.right > edge.right + 1)) {
+          found.push(`${name} leaves its card`);
+        }
+        // Text hidden by an ellipsis: on one line it overflows sideways, clamped lines downwards.
+        const { overflowX, display } = getComputedStyle(element);
+        if (
+          overflowX === "hidden" &&
+          display !== "inline" &&
+          (element.scrollWidth > element.clientWidth + 1 ||
+            element.scrollHeight > element.clientHeight + 4)
+        ) {
+          found.push(`${name} is cut`);
+        }
+      }
+      return found;
+    });
+  }
+
   for (const path of SCREENS) {
     test(`${path} neither clips nor scrolls sideways`, async ({ page, openScreen }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openScreen(path);
-      await settle(page);
-
-      const problems = await page.evaluate(() => {
-        const root = document.documentElement;
-        const found: string[] = [];
-        if (root.scrollWidth > root.clientWidth) {
-          found.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth} px`);
-        }
-        for (const element of document.querySelectorAll<HTMLElement>("body *")) {
-          const hasText = [...element.childNodes].some(
-            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
-          );
-          if (!hasText || !element.checkVisibility() || element.closest(".sr-only, .yq-roll")) {
-            continue;
-          }
-          const name = `"${element.textContent?.trim()}"`;
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const text = range.getBoundingClientRect();
-          const box = element.getBoundingClientRect();
-          const scroller = element.closest(".overflow-x-auto");
-          if (!scroller && (text.left < -1 || text.right > root.clientWidth + 1)) {
-            found.push(`${name} leaves the screen`);
-          } else if (text.left < box.left - 1 || text.right > box.right + 1) {
-            found.push(`${name} is wider than its box`);
-          }
-          // The card, pill or button drawn behind the text must hold all of it.
-          let card: HTMLElement | null = element;
-          while (card && getComputedStyle(card).backgroundColor === "rgba(0, 0, 0, 0)") {
-            card = card.parentElement;
-          }
-          const edge = card?.getBoundingClientRect();
-          if (!scroller && edge && (text.left < edge.left - 1 || text.right > edge.right + 1)) {
-            found.push(`${name} leaves its card`);
-          }
-          // Text hidden by an ellipsis: on one line it overflows sideways, clamped lines downwards.
-          const { overflowX, display } = getComputedStyle(element);
-          if (
-            overflowX === "hidden" &&
-            display !== "inline" &&
-            (element.scrollWidth > element.clientWidth + 1 ||
-              element.scrollHeight > element.clientHeight + 4)
-          ) {
-            found.push(`${name} is cut`);
-          }
-        }
-        return found;
-      });
-      expect(problems).toEqual([]);
+      expect(await textProblems(page)).toEqual([]);
     });
   }
+
+  test("the sheets to scan and to split by item fit too", async ({ page, openScreen }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openScreen("/planes/[plan]");
+    await page.getByRole("button", { name: "Escanear", exact: true }).click();
+    const scan = page.getByRole("dialog", { name: "Escanear ticket" });
+    await expect(scan.getByText(/tickets este mes/)).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await scan.locator('input[type="file"]').setInputFiles(await ticketPhoto(page, "doesNotAddUp"));
+    const form = page.getByRole("dialog", { name: "Nuevo gasto" });
+    await expect(form.getByText(/Lo que leímos suma/)).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await form.getByRole("button", { name: /en partes iguales/ }).click();
+    const split = page.getByRole("dialog", { name: "¿Cómo se divide?" });
+    await split.getByText("Artículos", { exact: true }).first().click();
+    await split.getByRole("checkbox", { name: /Guacamole/ }).check();
+    expect(await textProblems(page)).toEqual([]);
+    await split.getByRole("button", { name: /Editar 3 × Tacos/ }).click();
+    await expect(page.getByRole("button", { name: "Separar en 3" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+  });
 });
