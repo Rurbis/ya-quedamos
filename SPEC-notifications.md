@@ -25,13 +25,13 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 
 | Tema | Decisión |
 |---|---|
-| Qué avisa | Gasto nuevo, gasto recurrente que se anotó solo, alguien pide unirse, un pago que te toca confirmar, tu pago se confirmó o se rechazó, y un recordatorio de que debes |
-| A quién | Solo a personas con cuenta y activas en el Plan, nunca a quien lo hizo. Gasto nuevo: a todos los demás ◆. Pide unirse: a los admins. Pago por confirmar: a quien lo recibe. Pago confirmado o rechazado: a quien pagó y a quien lo registró, si no fue quien respondió. Recordatorio: a quien debe |
+| Qué avisa | Gasto nuevo, gasto recurrente que se anotó solo, alguien pide unirse, te aceptaron en un Plan ◆, un pago que te toca confirmar, tu pago se confirmó o se rechazó, y un recordatorio de que debes |
+| A quién | Solo a personas con cuenta y activas en el Plan, nunca a quien lo hizo. Gasto nuevo: a todos los demás ◆. Pide unirse: a los admins. Te aceptaron: a quien pidió unirse; si lo rechazan no hay aviso, lo ve al abrir el link ◆. Pago por confirmar: a quien lo recibe. Pago confirmado o rechazado: a quien pagó y a quien lo registró, si no fue quien respondió. Recordatorio: a quien debe |
 | Qué dice | Quién, qué, cuánto y en qué Plan: "Ana agregó «Tacos» · $480.00 en Viaje a Oaxaca". Se guarda como era en ese momento ◆, aunque después cambien los nombres |
-| Grupos para elegir | Cuatro ◆: **Gastos nuevos** (también los recurrentes), **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse**. Cada uno con dos canales: campanita y push. Todo viene encendido |
+| Grupos para elegir | Cuatro ◆: **Gastos nuevos** (también los recurrentes), **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse** (también cuando te aceptan). Cada uno con dos canales: campanita y push. Todo viene encendido |
 | Leídos | Se marcan todos como leídos al abrir Avisos ◆. Los nuevos se distinguen de los ya vistos |
 | Cuánto duran | 60 días ◆. La tarea diaria borra los más viejos. La pantalla muestra los 50 más recientes |
-| Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y el Plan para una solicitud, que ahí se acepta o rechaza |
+| Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y el Plan para una solicitud, que ahí se acepta o rechaza, o si te aceptaron |
 | Push | Web Push estándar (RFC 8030, 8291 y 8292) con WebCrypto en el Worker, sin librerías ◆. El texto va cifrado de punta a punta: el servicio de push del navegador no lo puede leer |
 | Activar push | En Ajustes, "Avisos en este dispositivo". Se pide permiso solo al tocarlo, nunca al abrir la app. Cada dispositivo se activa por separado, hasta 10 por persona ◆. Si no se puede, dice por qué: faltan las llaves, iPhone fuera de la pantalla de inicio, un navegador sin push o notificaciones bloqueadas ◆ |
 | Cerrar sesión | Apaga el push de ese dispositivo; "En todos mis dispositivos" lo apaga en todos ◆, así un celular perdido deja de mostrar avisos |

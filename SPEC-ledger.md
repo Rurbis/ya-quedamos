@@ -26,7 +26,7 @@ Anotar un gasto en la mesa, con una mano, en menos de 15 segundos: monto, en qu�
 | Tema | Decisión |
 |---|---|
 | Lo mínimo | Solo el monto es obligatorio. Sin descripción, el gasto se llama como su categoría ◆ |
-| Al abrir | Pagaste tú, entre todos los del Plan, en partes iguales y hoy. Cambiar cualquiera de esas cosas es un toque |
+| Al abrir | Pagaste tú, entre todos los del Plan, en partes iguales y hoy. Cambiar cualquiera de esas cosas es un toque. Quien entra al Plan mientras la hoja está a medias también participa, salvo que ya hayas elegido entre quiénes ◆ |
 | Categoría | Se sugiere al escribir ("uber" → Transporte), con una lista de palabras en la propia app ◆. En cuanto eliges una a mano, ya no cambia sola |
 | Quién calcula las partes | La base de datos, con el mismo método del residuo mayor que el navegador usa para mostrarlas. Nadie puede guardar una división que no sume |
 | Centavos que sobran | Uno por uno a quien tenga el residuo más grande; si empatan, a quien llegó primero al Plan |

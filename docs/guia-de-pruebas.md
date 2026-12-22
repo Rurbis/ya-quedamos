@@ -92,7 +92,7 @@ Solo sale la primera vez.
 - [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y las pestañas **Gastos** y **Saldos**.
 - [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
 - [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
-- [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta".
+- [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta". Regresa y toca **Agregar gasto**: ya dice "Pagaste tú, entre 2". Ciérralo sin guardar.
 - [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
 - [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
 - [ ] **7.9** En esos mismos ajustes toca el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
@@ -113,12 +113,12 @@ Solo sale la primera vez.
 - [ ] **8.4** Regresa y toca **Copiar** y, en celular, **Compartir**. **Debe pasar:** el primero avisa "Link copiado"; el segundo abre el menú de tu celular.
 - [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan". Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
 - [ ] **8.6** Ahí ve quién la invita y el nombre del Plan. **Debe pasar:** no ve montos ni quién más está.
-- [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo.
+- [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo. Que deje esa pantalla abierta.
 - [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". Al tocarlo llegas al Plan, con la sección "Quieren unirse".
 - [ ] **8.9** Toca su nombre. **Debe pasar:** ves su nombre y su foto, y la pregunta "¿Es alguien que ya agregaste?".
 - [ ] **8.10** Elige **Sí, es Tío Juan** y toca **Aceptar**. **Debe pasar:** ya no hay "Tío Juan": en su lugar está la otra persona, con su nombre. El número de miembros no cambió.
-- [ ] **8.11** La otra persona abre **Planes**. **Debe pasar:** ya tiene el Plan y lo puede abrir. No ve el botón **Invitar**, porque no es admin.
-- [ ] **8.12** En los ajustes del Plan, sácala. Pídele que abra el mismo link y lo solicite otra vez. **Debe pasar:** te dice "Ya estuvo en este Plan" y al aceptarla recupera su lugar.
+- [ ] **8.11** Mira la pantalla de la otra persona. **Debe pasar:** sin recargar, el Plan ya no está en espera, sino entre sus Planes, y en **Avisos** salió un 1: "(tu nombre) te aceptó en el Plan". Lo puede abrir, y no ve el botón **Invitar**, porque no es admin.
+- [ ] **8.12** En los ajustes del Plan, sácala. Pídele que abra el mismo link, lo solicite otra vez y se quede en "Listo, ya pediste unirte". **Debe pasar:** a ti te dice "Ya estuvo en este Plan". Al aceptarla recupera su lugar, y su pantalla cambia sola a "Ya estás en el Plan".
 - [ ] **8.13** Sácala otra vez y que vuelva a pedir. Ahora toca **Rechazar**. **Debe pasar:** al abrir el link, ve "No te aceptaron en el Plan".
 - [ ] **8.14** Toca **Invitar** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
