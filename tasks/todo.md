@@ -1,27 +1,25 @@
-# Tareas: módulo `receipts`
+# Tareas: módulo `insights`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-receipts.md](../SPEC-receipts.md) · Módulo anterior: [archive/balances-todo.md](archive/balances-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-insights.md](../SPEC-insights.md) · Módulo anterior: [archive/receipts-todo.md](archive/receipts-todo.md)
 
-- [x] **Tarea 1: base de datos**
-  - Aceptación: criterios 4 y 5; artículos, foto, límites y alertas con pruebas de lo permitido y lo prohibido.
-  - Verificar: `npx supabase test db`.
-- [x] **Tarea 2: reparto y lectura en el navegador**
-  - Aceptación: repartir por artículo igual que la base de datos, leer la respuesta de la IA y decir qué conviene revisar.
+- [ ] **Tarea 1: cuentas de las gráficas**
+  - Aceptación: criterio 1 con propiedades; periodos y cubetas de día, semana y mes.
   - Verificar: `npm test`.
-- [x] **Tarea 3: ruta del Worker y adaptador de Gemini**
-  - Aceptación: criterio 6 en la ruta; cada error de Gemini termina en uno de los casos conocidos.
+- [ ] **Tarea 2: pantalla de gráficas**
+  - Aceptación: criterios 2 y 7; acceso desde el Plan; estados vacío, cargando y error.
+  - Verificar: `npx playwright test insights`.
+- [ ] **Tarea 3: reporte y Excel**
+  - Aceptación: criterios 3 y 5; texto como texto; abre en Microsoft Excel.
   - Verificar: `npm test`.
-- [x] **Tarea 4: dividir por artículo en la pantalla**
-  - Aceptación: criterio 4 en la pantalla, con artículos escritos a mano.
-- [x] **Tarea 5: foto del ticket en el gasto**
-  - Aceptación: agregar, ver y quitar; el historial lo cuenta.
-- [x] **Tarea 6: escanear**
-  - Aceptación: criterios 1, 2, 3 y 6.
-  - Verificar: `npx playwright test receipts`.
-- [x] **Tarea 7: medición y cierre**
-  - Aceptación: criterios 7 y 8, `npm run eval:receipts`, migración publicada, guía de pruebas, README y SPEC al día.
+- [ ] **Tarea 4: PDF**
+  - Aceptación: criterios 4 y 5; letras limpias; varias páginas.
+  - Verificar: `npm test` y mirar el PDF como imagen.
+- [ ] **Tarea 5: descargar y compartir**
+  - Aceptación: criterios 6 y 8; botones en la pantalla y en Ajustes del Plan.
+  - Verificar: `npx playwright test insights`.
+- [ ] **Tarea 6: cierre**
+  - Aceptación: guía de pruebas, README, SPEC y CONSTRAINTS al día; Worker medido.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 8 de SPEC-receipts §8.
-- [ ] Criterio 9: el autor pone las llaves, junta tickets reales y se mide (pendiente para su regreso).
+- [ ] Se cumplen los criterios 1 a 8 de SPEC-insights §8.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
