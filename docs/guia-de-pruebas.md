@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de cuatro horas y media. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 22 de diciembre de 2026, módulo `landing`.
+- **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 22 de diciembre de 2026, módulo `launch`: es el último, ya está todo.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,9 +13,25 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15 y la 16, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16 y la 17, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
+
+## Por dónde empezar
+
+**Primero, lo que solo tú puedes poner** (una sola vez, alrededor de una hora). La app funciona sin esto, pero sin leer tickets, sin notificaciones en el celular y sin respaldos. Son llaves: guárdalas en tu bloc de notas y nunca las pegues en el chat.
+
+| Orden | Qué enciende | Pasos |
+|---|---|---|
+| 1 | Tu panel de autor | 15.1 |
+| 2 | Leer tickets con IA | 11.1 a 11.4 |
+| 3 | Notificaciones en el celular | 14.17 a 14.20 |
+| 4 | Correos cuando algo falla | 15.18 y 15.19 |
+| 5 | Respaldo semanal | 17.1 a 17.4 |
+
+**Después, las pruebas**, en el orden de las secciones: de la 1 a la 17, y luego A, B, C y Z. Si vas a encender las notificaciones de una vez, haz antes 14.16, que revisa cómo se ve sin ellas.
+
+**Al final, cuando tengas dominio:** 17.9 a 17.25, para abrir la app a todos.
 
 
 ## 1. Página principal
@@ -471,6 +487,55 @@ Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo dond
 
 - [ ] **16.26** Abre la dirección en Chrome o Edge. **Debe pasar:** arriba están los links a cada sección y te llevan a su lugar; el celular queda a un lado del título. Al bajar por las funciones, cada hoja de color tapa a la anterior y deja ver su nombre.
 - [ ] **16.27** Con la ventana angosta y luego muy ancha. **Debe pasar:** todo se acomoda sin cortarse.
+
+## 17. Respaldos, topes y abrir la app a todos
+
+Tiene tres partes. Las dos primeras se hacen ya. La tercera espera a que tengas un dominio.
+
+**Encender el respaldo semanal (una sola vez, unos 10 minutos).** El plan gratis de Supabase no guarda copias: sin esto, si algo se borra, no hay forma de recuperarlo. Cada domingo se hace una copia cifrada, se guarda 90 días en un repositorio privado tuyo y se recupera en una base vacía para comprobar que sirve. Todo está listo; faltan dos secretos que solo puedes poner tú. Nunca los pegues en el chat.
+
+- [ ] **17.1** Entra a https://supabase.com/dashboard/account/tokens y toca **Generate new token**. Llénalo así:
+  - **Name:** `ya-quedamos-dev-respaldo`.
+  - **Expires in:** **Never**. Si vence, los respaldos se detienen.
+  - **Resource access:** **Project**; elige tu organización y el proyecto `ya-quedamos-dev`. Solo ese.
+  - **Permissions:** **Project → Project settings** en **Read only**; **Database → Database** en **Read and write**; **Database → Connection pooling** en **Read only**. Todo lo demás, sin permiso.
+
+  Toca **Review access** y confirma. **Debe pasar:** te muestra el token una sola vez. Guárdalo en tu bloc de notas. En la lista ya hay otro que empieza con `cli_`: es el de esta computadora, no lo borres. Si algún día crees que alguien vio el tuyo, bórralo en esa misma lista y haz otro.
+- [ ] **17.2** Inventa una frase de 20 caracteres o más, que no uses en ningún otro lado, y guárdala en tu gestor de contraseñas **y** en otro lugar seguro. **Sin esa frase nadie puede abrir los respaldos, ni yo.**
+- [ ] **17.3** Entra a https://github.com/Rurbis/ya-quedamos-respaldos/settings/secrets/actions y toca **New repository secret** dos veces: `BACKUP_PASSPHRASE`, con la frase, y `SUPABASE_ACCESS_TOKEN`, con el token. **Debe pasar:** salen los dos en la lista, sin mostrar su valor.
+- [ ] **17.4** En el mismo repositorio abre **Actions → Respaldo semanal → Run workflow** y toca el botón verde. **Debe pasar:** en unos cuatro minutos queda en verde. Ábrelo: abajo, en **Artifacts**, hay un archivo `respaldo-` con la fecha, y ya no dice "El respaldo todavía no está encendido".
+- [ ] **17.5** El lunes siguiente entra otra vez a **Actions**. **Debe pasar:** hay una corrida nueva del domingo, en verde. Si un domingo falla, GitHub te manda un correo.
+
+**Que los cambios de la base de datos se apliquen solos** (opcional). Hoy los aplico yo desde esta computadora.
+
+- [ ] **17.6** Entra a https://github.com/Rurbis/ya-quedamos/settings/environments, abre **dev** y, en **Environment secrets**, toca **Add environment secret**: `SUPABASE_ACCESS_TOKEN`, con el mismo token de 17.1. **Debe pasar:** sale en la lista. En la siguiente publicación (**Actions → Deploy**) ya no aparece el aviso "Without SUPABASE_ACCESS_TOKEN…".
+
+**Los topes contra abusos.** Necesitas a la otra persona y un link de invitación de un Plan donde no esté.
+
+- [ ] **17.7** La otra persona abre el link, toca **Solicitar unirme** y cancela su solicitud. Que lo haga tres veces, y luego lo pida una cuarta. **Debe pasar:** la cuarta no se manda: "Pediste entrar y cancelaste varias veces hoy. Vuelve a pedirlo mañana, o dile a quien te invitó." En tu campanita hay como mucho tres avisos de ella.
+- [ ] **17.8** Usa la app normal durante tus pruebas. **Debe pasar:** nunca te topas con "Hiciste muchos cambios hoy en este Plan" (son 500 al día) ni con "Hoy ya leíste muchos tickets" (son 20 al día). Si te salen sin buscarlos, anótalo.
+
+### Abrir la app a todos (cuando tengas un dominio)
+
+Mientras no haya dominio, la app sigue cerrada y no hay nada que hacer aquí. El día que lo compres, avísame antes de empezar: lo que dice **(yo)** lo hago yo, y te acompaño en lo que dice **(tú)**. Lo único que cuesta es el dominio; lo demás sigue en planes gratis. Los detalles de cada ajuste están en [produccion.md](produccion.md).
+
+- [ ] **17.9 (tú)** Compra el dominio en https://dash.cloudflare.com, en **Domain Registration → Register Domains**, con la misma cuenta donde está el Worker. Uno `.com` cuesta alrededor de 10 USD al año. **Debe pasar:** sale en tu lista de dominios como **Active**.
+- [ ] **17.10 (yo)** Creo el segundo proyecto de Supabase, `ya-quedamos`, para que los datos de verdad no se mezclen con los de prueba. **(tú)** pones su contraseña cuando la pida y la guardas. **Debe pasar:** hay dos proyectos en tu organización, que es el máximo del plan gratis.
+- [ ] **17.11 (yo)** Creo en Cloudflare el Turnstile del dominio nuevo. **(tú)** copias su **Secret Key** en Supabase, en **Authentication → Attack Protection**, como la primera vez.
+- [ ] **17.12 (yo)** Doy de alta el dominio en https://resend.com/domains y pongo sus registros en Cloudflare. **(tú)** creas una llave con permiso **Sending access** y la pegas en Supabase, en **Authentication → Emails → SMTP Settings**. **Debe pasar:** el dominio sale como **Verified**.
+- [ ] **17.13 (yo)** En Google Cloud agrego la dirección del proyecto nuevo al cliente de acceso. **(tú)** pones el ID y el secreto del cliente en Supabase, en **Authentication → Providers → Google**.
+- [ ] **17.14 (yo)** Pongo en Supabase los ajustes de acceso y las plantillas de correo, iguales a los de hoy.
+- [ ] **17.15 (tú)** Genera otras llaves para las notificaciones con `npm run vapid`, como en 14.17. Las de desarrollo no se reutilizan.
+- [ ] **17.16 (tú)** Haz otro token de Supabase como en 17.1, pero del proyecto `ya-quedamos`. Ponlo en https://github.com/Rurbis/ya-quedamos/settings/environments, dentro de **production**, en **Environment secrets**, con el nombre `SUPABASE_ACCESS_TOKEN`.
+- [ ] **17.17 (yo)** Pongo ahí mismo, en **Environment variables**, las direcciones y llaves públicas. **(tú)** me dices qué correo y qué domicilio van en el aviso de privacidad (16.15): sin ellos la app se niega a publicarse.
+- [ ] **17.18 (tú)** En https://dash.cloudflare.com/profile/api-tokens abre el token que usa GitHub, toca **Edit** y agrégale **Zone → Workers Routes → Edit**, solo para el dominio nuevo. **Debe pasar:** se guarda sin cambiar el token.
+- [ ] **17.19 (yo)** Publico con **Actions → Deploy → Run workflow**, eligiendo **production**. **Debe pasar:** termina en verde y tu dominio abre la página principal.
+- [ ] **17.20 (tú)** En Cloudflare abre **Workers → ya-quedamos → Settings → Variables and Secrets** y agrega cuatro de tipo **Secret**: `GEMINI_API_KEY`, `SUPABASE_SECRET_KEY` (la del proyecto nuevo), `VAPID_PRIVATE_KEY` (la de 17.15) y `RESEND_API_KEY`. Toca **Deploy**. **Debe pasar:** salen las cuatro, con su valor oculto.
+- [ ] **17.21 (yo)** Pongo el tope de visitas: en Cloudflare, dentro del dominio, **Security → Security rules → Create rule → Rate limiting rules**, con la expresión `not starts_with(http.request.uri.path, "/_next/static/")`, 100 peticiones cada 10 segundos por IP y **Block** durante 10 segundos. Así nadie puede gastarse solo las visitas gratis del día.
+- [ ] **17.22 (tú)** Entra a la app nueva y date de alta como autor con el paso 15.1, ahora en el proyecto `ya-quedamos`. **Debe pasar:** **Ajustes** muestra **Panel de la plataforma**.
+- [ ] **17.23 (yo)** Cambio el respaldo semanal al proyecto nuevo. **(tú)** pones en el repositorio privado el token de 17.16 en lugar del anterior, y repites 17.4.
+- [ ] **17.24 (tú)** Antes de invitar a nadie, repite en el dominio nuevo, con otra persona que nunca haya entrado: las secciones 1 a 5, 7 a 11 y 14, y los pasos 16.17 a 16.25. **Debe pasar:** todo igual que en la versión de prueba. Fíjate en los correos: llegan desde tu dominio, a cualquier dirección y no a spam.
+- [ ] **17.25 (tú)** Con todo eso bien, y con la revisión legal de 16.16, publica la pantalla de Google: en https://console.cloud.google.com/auth/audience toca **Publish app**. **Debe pasar:** el estado dice **In production**. Desde ese momento cualquiera puede crear su cuenta.
 
 ## A. Cómo se ve
 

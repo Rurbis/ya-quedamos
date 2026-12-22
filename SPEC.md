@@ -217,7 +217,7 @@ Se describe en la sección 6.
   - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini, Resend, GitHub (solo el respaldo semanal, que guarda cifrado) y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
   - A Gemini solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
   - Al eliminar la cuenta se borran los datos personales.
-- **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Habrá uno semanal y cifrado (GitHub Action + Supabase CLI) que se guarda en un almacenamiento privado, **nunca** en el repo público.
+- **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Cada domingo se hace uno cifrado, en un repositorio privado y **nunca** en el público, y se recupera en una base vacía para comprobar que sirve ([ops/backup](ops/backup/README.md)).
 
 ## 6. Escaneo de tickets con IA
 
@@ -273,7 +273,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 
 1. **Pantallas.** Toda pantalla se prerenderiza (`force-static`) y el Worker la entrega desde la caché de assets estáticos sin arrancar Next.js. Los datos se leen en el navegador directamente de Supabase, y RLS es la frontera de seguridad.
 2. **Escrituras con reglas.** Las acciones de varios pasos o con reglas (crear un gasto con su división, aceptar una invitación, confirmar un pago) son funciones de Postgres que el navegador llama por RPC, no rutas del Worker.
-3. **Rutas del Worker.** Solo para lo que usa llaves secretas: escaneo con IA, push, cron y alertas. Validan la sesión con `getClaims()`.
+3. **Rutas del Worker.** Solo para lo que usa llaves secretas: escaneo con IA, push, cron y alertas. Las dos que llama el navegador (`/api/push` y `/api/receipts/scan`) las atiende el Worker sin despertar a Next.js, y es Supabase quien valida la sesión en cada una.
 4. **Sin `proxy.ts` global.** El cliente de Supabase del navegador renueva la sesión.
 5. **Volver a medir.** En el módulo `launch` se mide de nuevo con las pantallas reales. Si aparecen errores 1102, se propone Workers Paid.
 
@@ -281,15 +281,15 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 |---|---|---|
 | Framework | Next.js (App Router) + TypeScript estricto | La versión estable vigente al empezar |
 | Despliegue | Cloudflare Workers con `@opennextjs/cloudflare` | Ver la sección 8 y ADR-0001 |
-| Interfaz | Tailwind CSS + componentes accesibles (Radix / shadcn/ui) muy personalizados | Para que no parezca plantilla |
-| Formularios y validación | React Hook Form + Zod, con el mismo esquema en el navegador y en las rutas del Worker | Lo que llega a la base de datos lo validan además las restricciones y funciones de Postgres |
+| Interfaz | Tailwind CSS + componentes accesibles propios, sobre `<dialog>` y los controles del navegador | Sin librería de componentes, para que no parezca plantilla |
+| Formularios y validación | Formularios de React y Zod para lo que llega de fuera (la IA, las rutas del Worker, los links) | Lo que llega a la base de datos lo validan además las restricciones y funciones de Postgres |
 | Base de datos y login | Supabase (Postgres, Auth, Storage, Realtime) | Migraciones SQL versionadas con la CLI de Supabase |
 | IA | API Interactions de Gemini por HTTP, detrás de la interfaz `ReceiptParser` | Sin la librería oficial: es una sola petición y así el Worker no crece |
-| Correo | Resend + React Email; también como SMTP de Supabase Auth | |
-| Push | Web Push (VAPID) + service worker | Hay que verificar que funcione en Workers |
+| Correo | Resend, como SMTP de Supabase Auth y para las alertas del autor | Plantillas en HTML (`supabase/templates/`), sin librería |
+| Push | Web Push (VAPID) + service worker | Cifrado y firma propios con WebCrypto: funciona en Workers y no agrega librerías ([SPEC-notifications](SPEC-notifications.md)) |
 | Gráficas | HTML y CSS con los colores del sistema, sin librería | Son barras: así pesan casi nada ([SPEC-insights](SPEC-insights.md)) |
 | Avisos en pantalla | Sonner | |
-| Animación | Motion | Respetando `prefers-reduced-motion` |
+| Animación | CSS (resortes con `linear()`) y `<ViewTransition>` de React, sin librería | Respetando `prefers-reduced-motion` |
 | Excel/PDF | Se generan en el navegador: jsPDF + jsPDF-AutoTable y un escritor propio de .xlsx sobre fflate | Se descargan solo al pedir un archivo |
 | Pruebas | Vitest, Playwright, pgTAP | |
 | CI | GitHub Actions | |
@@ -468,57 +468,72 @@ Desde el 19 de diciembre de 2026 el autor pidió avanzar módulo por módulo sin
 
 (`claude-api` solo se usaría si algún día el escaneo se cambia a un modelo de Claude.)
 
-## 15. Comandos (propuestos; se confirman al crear el proyecto)
+## 15. Comandos
 
 ```bash
-npm install                         # instalar dependencias
+npm ci                              # instalar dependencias
+npx supabase start                  # Supabase local (requiere Docker)
 npm run dev                         # servidor local de desarrollo
-npm run build                       # build de producción
+npm run build                       # build de producción, con la lista de scripts de cada página
 npm run preview                     # build + correrlo local en el runtime de Cloudflare
-npm run deploy                      # desplegar a Cloudflare Workers
 npm run lint                        # ESLint
 npm run format                      # Prettier
 npm run typecheck                   # tsc --noEmit
 npm test                            # pruebas unitarias (Vitest)
 npm run test:coverage               # pruebas con cobertura
 npm run test:e2e                    # pruebas de punta a punta (Playwright)
+npm run test:worker                 # las rutas con llaves, en el runtime de Cloudflare
+npm run lighthouse                  # Lighthouse en celular (después de build)
+npm run eval:receipts               # precisión de la IA con tickets reales (gasta créditos)
+npm run cpu                         # CPU del Worker publicado, durante un minuto
+npm run captures                    # capturas y video de la página principal
+npm run vapid                       # un par de llaves nuevas para los avisos push
 npx supabase migration new <nombre> # nueva migración SQL
 npx supabase db push                # aplicar migraciones al proyecto enlazado
-npx supabase test db                # pruebas de RLS (pgTAP, requiere Docker)
+npx supabase test db                # pruebas de la base de datos (pgTAP, requiere Docker)
+npm run db:types                    # tipos de TypeScript a partir de las migraciones
 ```
 
-## 16. Estructura del proyecto (propuesta)
+Se publica desde GitHub, no con un comando: [docs/produccion.md](docs/produccion.md).
+
+## 16. Estructura del proyecto
 
 ```
 ya-quedamos/
 ├─ src/
 │  ├─ app/
-│  │  ├─ (marketing)/            # landing, privacidad, términos
-│  │  ├─ (auth)/entrar/          # login y registro
-│  │  ├─ (app)/planes/           # panel: planes, gastos, saldos, ajustes
-│  │  ├─ (app)/admin/            # panel de la plataforma
-│  │  ├─ unirse/[token]/         # aceptar invitación
-│  │  └─ api/                    # escaneo IA, push, cron, alertas
+│  │  ├─ (site)/                 # página principal, privacidad y términos
+│  │  ├─ (auth)/                 # entrar, bienvenida, contraseña y unirse con un link
+│  │  ├─ (app)/                  # planes, notificaciones, ajustes y admin
+│  │  ├─ api/                    # push y lectura de tickets, para `next start` y las pruebas
+│  │  └─ diseno/                 # catálogo de componentes y Planes de ejemplo
 │  ├─ components/
-│  │  ├─ ui/                     # botones, inputs, hojas, diálogos
-│  │  └─ <dominio>/              # plan/, expense/, balance/, receipt/...
-│  ├─ lib/
-│  │  ├─ money/                  # división, redondeo, saldos, simplificación (funciones puras y probadas)
-│  │  ├─ ai/                     # ReceiptParser + adaptadores (gemini.ts)
-│  │  ├─ supabase/               # clientes de servidor y de navegador
-│  │  ├─ notifications/          # in-app, push, correo
-│  │  └─ validation/             # esquemas Zod compartidos
+│  │  ├─ ui/                     # botones, campos, hojas, diálogos, ticket, celebración
+│  │  └─ <dominio>/              # plan/, expenses/, settlements/, receipts/, recurring/...
+│  ├─ lib/                       # la lógica, en funciones puras con su prueba al lado (`*.test.ts`)
+│  │  ├─ money/                  # división, redondeo, saldos y simplificación
+│  │  ├─ ai/                     # ReceiptParser y su adaptador de Gemini
+│  │  ├─ worker/                 # las rutas con llaves secretas, que atiende el Worker
+│  │  ├─ daily/                  # la tarea diaria
+│  │  ├─ supabase/               # cliente del navegador y tipos de la base de datos
+│  │  └─ <dominio>/              # plans/, invitations/, expenses/, push/, export/...
 │  └─ styles/                    # tokens y estilos globales
+├─ worker.js                     # lo que corre en Cloudflare: rutas con llaves, Next.js y tarea diaria
 ├─ supabase/
 │  ├─ migrations/                # SQL: tablas, RLS, funciones
+│  ├─ templates/                 # los correos de entrada
 │  ├─ seed.sql                   # datos de prueba (nunca reales)
-│  └─ tests/                     # pruebas pgTAP de RLS
-├─ tests/                        # pruebas unitarias y de integración
-├─ e2e/                          # Playwright
-├─ docs/adr/                     # decisiones de arquitectura
-├─ public/                       # manifest, íconos, imágenes
-├─ .github/workflows/            # CI
-└─ SPEC.md · PRODUCT.md · DESIGN.md · CONSTRAINTS.md · README.md · LICENSE
+│  └─ tests/                     # pruebas pgTAP de RLS y de cada función
+├─ e2e/                          # Playwright, con una IA y un servicio de push de mentira
+├─ evals/receipts/               # precisión de la IA; las fotos reales viven fuera del repo
+├─ captures/                     # las capturas y el video de la página principal
+├─ scripts/                      # scripts estrictos, ajustes de publicación, íconos, llaves VAPID, CPU
+├─ ops/backup/                   # respaldo semanal cifrado y cómo recuperarlo
+├─ docs/                         # ADRs, auditoría, producción y guía de pruebas
+├─ tasks/                        # plan y tareas de cada módulo
+├─ public/                       # service worker, íconos, imágenes
+├─ .github/workflows/            # CI y publicación
+└─ SPEC.md · SPEC-<id>.md · PRODUCT.md · DESIGN.md · CONSTRAINTS.md · README.md · LICENSE
 ```
 
 ## 17. Estilo de código

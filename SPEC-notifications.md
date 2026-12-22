@@ -79,7 +79,7 @@ Cron diario ─► también manda lo que quedó pendiente
 
 - `public/sw.js` es un service worker mínimo: solo muestra el aviso y abre la app al tocarlo. No guarda nada sin conexión.
 - Llaves VAPID: la pública es una variable de compilación (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`) y la privada un secreto del Worker (`VAPID_PRIVATE_KEY`). `npm run vapid` las genera. Sin ellas, Ajustes dice que los avisos en el dispositivo todavía no están listos y todo lo demás funciona.
-- `/api/push` pide sesión y solo manda lo que ya está pendiente: no recibe textos ni destinos de nadie.
+- `/api/push` pide sesión y solo manda lo que ya está pendiente: no recibe textos ni destinos de nadie. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)).
 - Cada push lleva `TTL` de un día y la firma VAPID dice quién lo manda: la página pública del proyecto (`sub`), sin correos ◆. Con llaves que no sirven no se aparta ningún push.
 - Lo que responde el servicio de push: 201 entregado; 404 y 410 el dispositivo ya no existe y se olvida; 408, 429 y 5xx se reintenta en la siguiente vuelta; lo demás falla. Un aviso cuenta como enviado si llegó a alguno de los dispositivos.
 - La tarea diaria del Worker lee la llave pública de la variable `VAPID_PUBLIC_KEY` (el despliegue la toma de `NEXT_PUBLIC_VAPID_PUBLIC_KEY`) y la privada del mismo secreto.
