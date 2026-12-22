@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { FormError } from "@/components/ui/form-error";
 import { useTask, type Leaving } from "@/components/ui/use-task";
@@ -32,11 +39,13 @@ type ProfileFormProps = {
   submitLabel: string;
   /** The first time, the theme of this device becomes the theme of the account. */
   withTheme?: boolean;
+  /** What pressing the button means, right above it. */
+  note?: ReactNode;
   onSaved: () => Leaving | void;
 };
 
 /** Name and photo. The same form welcomes new people and edits the profile in Ajustes. */
-export function ProfileForm({ submitLabel, withTheme = false, onSaved }: ProfileFormProps) {
+export function ProfileForm({ submitLabel, withTheme = false, note, onSaved }: ProfileFormProps) {
   const { account, updateProfile } = useAccount();
   const { profile } = account;
   const nameInput = useRef<HTMLInputElement>(null);
@@ -149,6 +158,7 @@ export function ProfileForm({ submitLabel, withTheme = false, onSaved }: Profile
         error={nameProblem ? NAME_PROBLEMS[nameProblem] : undefined}
       />
       <FormError>{form.error}</FormError>
+      {note}
       <Button type="submit" block loading={form.busy}>
         {submitLabel}
       </Button>

@@ -14,6 +14,7 @@ import { StepHeader } from "./auth-parts";
 import { FormError } from "@/components/ui/form-error";
 import { BotCheck, type BotCheckHandle } from "./bot-check";
 import { CodeStep, sendCode } from "./code-step";
+import { SignInNote } from "./legal-notes";
 import { PasswordField } from "./password-field";
 import { useEarlyText, useReady } from "./use-ready";
 import { useReturnPath } from "./use-return-path";
@@ -177,6 +178,7 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
           </p>
         ) : null}
       </div>
+      <SignInNote />
     </div>
   );
 }

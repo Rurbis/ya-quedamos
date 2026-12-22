@@ -1,6 +1,6 @@
 "use client";
 
-import { Gauge, KeyRound, LogOut, Pencil, UserX } from "lucide-react";
+import { Gauge, KeyRound, LogOut, Pencil, ScrollText, ShieldCheck, UserX } from "lucide-react";
 import { useState } from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { useQuery } from "@/components/data/use-query";
@@ -15,6 +15,7 @@ import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
 import { Section } from "@/components/ui/section";
 import { toast } from "@/components/ui/toaster";
 import { withReturnPath } from "@/lib/auth/return-path";
+import { PRIVACY_PATH, TERMS_PATH } from "@/lib/landing/legal-contact";
 import { saveProfile } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/client";
 import type { ThemePreference } from "@/lib/theme/theme";
@@ -180,6 +181,34 @@ export function SettingsScreen() {
               title={<span className="text-danger">Eliminar mi cuenta</span>}
               description="Borra tus datos para siempre"
               onSelect={() => setOpen("delete")}
+            />
+          </ul>
+        </ListCard>
+      </Section>
+      <Section title="Acerca de Ya Quedamos">
+        <ListCard>
+          <ul className="divide-y divide-line">
+            <ListRow
+              leading={
+                <RowIcon>
+                  <ShieldCheck />
+                </RowIcon>
+              }
+              title="Aviso de privacidad"
+              description="Qué se guarda y quién lo ve"
+              href={PRIVACY_PATH}
+              prefetch={false}
+            />
+            <ListRow
+              leading={
+                <RowIcon>
+                  <ScrollText />
+                </RowIcon>
+              }
+              title="Términos"
+              description="Las reglas para usar la app"
+              href={TERMS_PATH}
+              prefetch={false}
             />
           </ul>
         </ListCard>

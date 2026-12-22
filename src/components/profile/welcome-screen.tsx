@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useAccount } from "@/components/auth/account-provider";
 import { StepHeader } from "@/components/auth/auth-parts";
+import { ConsentNote } from "@/components/auth/legal-notes";
 import { useReturnPath } from "@/components/auth/use-return-path";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
@@ -23,6 +24,7 @@ export function WelcomeScreen() {
       <ProfileForm
         withTheme
         submitLabel="Listo"
+        note={<ConsentNote />}
         onSaved={() => {
           router.replace(returnPath);
           return "leaving";

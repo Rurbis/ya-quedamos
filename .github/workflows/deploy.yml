@@ -77,6 +77,9 @@ jobs:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           # Optional: without it the app works without push and says so in Ajustes.
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          # What the privacy notice has to say before the app opens; without them it says it is not open.
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+          NEXT_PUBLIC_LEGAL_ADDRESS: ${{ vars.NEXT_PUBLIC_LEGAL_ADDRESS }}
           # Optional: who the email to the author comes from, once there is a domain of our own.
           ALERT_EMAIL_FROM: ${{ vars.ALERT_EMAIL_FROM }}
           WRANGLER_SEND_METRICS: "false"
