@@ -19,7 +19,9 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 ## Por dónde empezar
 
-**Primero, lo que solo tú puedes poner** (una sola vez, alrededor de una hora). La app funciona sin esto, pero sin leer tickets, sin notificaciones en el celular y sin respaldos. Son llaves: guárdalas en tu bloc de notas y nunca las pegues en el chat.
+**Primero entra a la app una vez** con tu cuenta de Google: son las secciones 1, 2 y 3, unos cinco minutos.
+
+**Luego, lo que solo tú puedes poner** (una sola vez, alrededor de una hora). La app funciona sin esto, pero sin leer tickets, sin notificaciones en el celular y sin respaldos. Son llaves: guárdalas en tu bloc de notas y nunca las pegues en el chat.
 
 | Orden | Qué enciende | Pasos |
 |---|---|---|
@@ -29,10 +31,9 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 | 4 | Correos cuando algo falla | 15.18 y 15.19 |
 | 5 | Respaldo semanal | 17.1 a 17.4 |
 
-**Después, las pruebas**, en el orden de las secciones: de la 1 a la 17, y luego A, B, C y Z. Si vas a encender las notificaciones de una vez, haz antes 14.16, que revisa cómo se ve sin ellas.
+**Después, las pruebas**, en el orden de las secciones: de la 4 a la 17, y luego A, B, C, D y Z. Si vas a encender las notificaciones de una vez, haz antes 14.16, que revisa cómo se ve sin ellas.
 
 **Al final, cuando tengas dominio:** 17.9 a 17.25, para abrir la app a todos.
-
 
 ## 1. Página principal
 
@@ -565,6 +566,14 @@ Son datos inventados para ver cómo se sentirá la app. No se guardan: al recarg
 - [ ] **C.8** Toca **Agregar gasto**, escribe 180 y guarda. **Debe pasar:** el saldo de arriba gira hasta el número nuevo.
 - [ ] **C.9** Toca **Confirmar** en el pago de Luis, luego **Registrar pago** y elige a Sofía. Si falta alguien más, repite. **Debe pasar:** cuando nadie debe nada sale la fiesta "¡Ya quedaron!" con confeti. **Listo** la cierra.
 - [ ] **C.10** Toca **Empezar de nuevo**. **Debe pasar:** el Plan vuelve al principio.
+
+## D. Contra reloj y en la vida real
+
+Son las metas del proyecto. Para las dos primeras usa un cronómetro.
+
+- [ ] **D.1** Pide a alguien que nunca haya visto la app (y cuyo correo esté en la lista de prueba) que entre con Google, cree un Plan, te mande la invitación por WhatsApp, te acepte y anote un gasto. No le ayudes. **Debe pasar:** lo logra en menos de 2 minutos. Anota dónde se detuvo a pensar: ahí es donde hay que mejorar.
+- [ ] **D.2** Toma el tiempo desde que tocas **Agregar gasto** hasta que se guarda, con monto, concepto y todos por partes iguales. **Debe pasar:** menos de 30 segundos en el celular.
+- [ ] **D.3** Usa la app en una salida o una compra de verdad con dos o tres personas. **Debe pasar:** al final todos están de acuerdo con lo que dice **Saldos**. Haz la cuenta aparte una vez: debe dar lo mismo, al centavo.
 
 ## Z. Eliminar la cuenta (al final)
 
