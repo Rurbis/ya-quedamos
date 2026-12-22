@@ -422,7 +422,7 @@ Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo dond
 
 **La página**
 
-- [ ] **16.1** Abre la dirección en tu celular y baja despacio hasta el final. **Debe pasar:** en este orden: la portada, "Así funciona", cinco funciones en hojas de color que se van tapando una a otra, "¿Con quién compartes gastos?", lo que cuidamos, diez preguntas, "Empieza por el nombre" y el nombre de la app a todo lo ancho. Nada se corta ni se encima.
+- [ ] **16.1** Abre la dirección en tu celular y baja despacio hasta el final. **Debe pasar:** en este orden: la portada, "Así funciona", cinco funciones, cada una en su hoja de color, "¿Con quién compartes gastos?", lo que cuidamos, diez preguntas, "Empieza por el nombre" y el nombre de la app a todo lo ancho. Nada se corta ni se encima.
 - [ ] **16.2** Fíjate en las pantallas dentro de los celulares. **Debe pasar:** son de la app real, con personas inventadas (Ana, Luis, Sofía y Diego).
 - [ ] **16.3** Cambia tu celular entre tema claro y oscuro y recarga. **Debe pasar:** la página y las pantallas dentro de los celulares cambian juntas.
 - [ ] **16.4** En el ticket "Viaje a la playa" toca **Ya pagó** en los tres renglones. **Debe pasar:** el ticket se va poniendo contento, el monto de abajo baja de $3,500.00 hasta cero y al final dice "¡Ya quedaron!" y "Nadie le debe nada a nadie."
@@ -468,7 +468,7 @@ Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo dond
 
 **En la computadora**
 
-- [ ] **16.26** Abre la dirección en Chrome o Edge. **Debe pasar:** arriba están los links a cada sección y te llevan a su lugar; el celular queda a un lado del título.
+- [ ] **16.26** Abre la dirección en Chrome o Edge. **Debe pasar:** arriba están los links a cada sección y te llevan a su lugar; el celular queda a un lado del título. Al bajar por las funciones, cada hoja de color tapa a la anterior y deja ver su nombre.
 - [ ] **16.27** Con la ventana angosta y luego muy ancha. **Debe pasar:** todo se acomoda sin cortarse.
 
 ## A. Cómo se ve
