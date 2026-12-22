@@ -9,6 +9,8 @@ const PORT = 3000;
 /** Where e2e/fake-gemini.ts waits: the tests never reach the real one. */
 const GEMINI_URL = "http://127.0.0.1:3901";
 const isCI = Boolean(process.env.CI);
+/** The tests that change what every other test shares (SPEC-platform-admin §8). */
+const SHARED_SWITCH = /platform-controls\.spec\.ts/;
 
 // The app is built and started with test keys for push, and sends only to e2e/fake-push.ts.
 const vapid = testVapidKeys();
@@ -27,10 +29,18 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: SHARED_SWITCH },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: SHARED_SWITCH },
     // Safari's engine: every browser on an iPhone uses it.
-    { name: "iphone", use: { ...devices["iPhone 15"] } },
+    { name: "iphone", use: { ...devices["iPhone 15"] }, testIgnore: SHARED_SWITCH },
+    // Turning off the reading of tickets stops it for every test: these wait for all the others.
+    // Alone: `npx playwright test --project platform --no-deps`.
+    {
+      name: "platform",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: SHARED_SWITCH,
+      dependencies: ["desktop", "mobile", "iphone"],
+    },
   ],
   webServer: [
     { command: "node e2e/fake-gemini.ts", url: GEMINI_URL, reuseExistingServer: !isCI },

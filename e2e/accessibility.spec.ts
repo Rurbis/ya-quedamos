@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
+import { asOwner } from "./database";
 import { SCREENS, expect, skipEntrance, test } from "./helpers";
 import { ticketPhoto } from "./tickets";
 
@@ -128,6 +129,31 @@ for (const colorScheme of THEMES) {
         await page.keyboard.press("Escape");
         await expect(sheet).toBeHidden();
       }
+    });
+
+    test("the panel of the platform and its limits have no accessibility violations", async ({
+      page,
+      context,
+      author,
+    }) => {
+      // Something in every part of the panel: an open alert and a chart.
+      asOwner(
+        `insert into private.receipt_scans (user_id, created_at, finished_at, outcome)
+         values ('${author.userId}', now() - interval '1 day', now() - interval '1 day', 'read')`,
+      );
+      await author.enter(context);
+      await page.goto("/admin");
+      await page.getByRole("button", { name: /^Límites/ }).click();
+      const sheet = page.getByRole("dialog", { name: "Límites de la lectura" });
+      // With its errors showing: a wrong number never reaches the database, so nothing changes.
+      await sheet.getByLabel("Tickets por persona al mes").fill("101");
+      await sheet.getByRole("button", { name: "Guardar" }).click();
+      await expect(sheet.getByText("Escribe un número entero de 0 a 100.")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await page.getByText("Ver como tabla").click();
+      await expectNoViolations(page);
     });
 
     test("the layers of the settings of a Plan have no accessibility violations", async ({

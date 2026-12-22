@@ -1,9 +1,11 @@
 "use client";
 
-import { KeyRound, LogOut, Pencil, UserX } from "lucide-react";
+import { Gauge, KeyRound, LogOut, Pencil, UserX } from "lucide-react";
 import { useState } from "react";
 import { useAccount } from "@/components/auth/account-provider";
+import { useQuery } from "@/components/data/use-query";
 import { NoticeSettingsSection } from "@/components/notifications/notice-settings";
+import { platformAdminQuery } from "@/components/platform/platform-queries";
 import { FormError } from "@/components/ui/form-error";
 import { useTask } from "@/components/ui/use-task";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
@@ -98,6 +100,30 @@ function SignOutSheet({
   );
 }
 
+/** Only for the author of the app (SPEC-platform-admin §4). The database answers for everybody else. */
+function PlatformSection() {
+  const { data: isAdmin } = useQuery(platformAdminQuery);
+  if (!isAdmin) return null;
+  return (
+    <Section title="Plataforma">
+      <ListCard>
+        <ul className="divide-y divide-line">
+          <ListRow
+            leading={
+              <RowIcon>
+                <Gauge />
+              </RowIcon>
+            }
+            title="Panel de la plataforma"
+            description="Uso de la IA, alertas y límites"
+            href="/admin"
+          />
+        </ul>
+      </ListCard>
+    </Section>
+  );
+}
+
 export function SettingsScreen() {
   const { account, updateProfile } = useAccount();
   const [open, setOpen] = useState<"sign-out" | "delete" | null>(null);
@@ -121,6 +147,7 @@ export function SettingsScreen() {
         <ThemeSwitcher onChoose={(theme) => void saveTheme(theme)} />
       </Section>
       <NoticeSettingsSection />
+      <PlatformSection />
       <Section title="Cuenta">
         <ListCard>
           <ul className="divide-y divide-line">

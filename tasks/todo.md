@@ -5,10 +5,10 @@
 - [x] **Tarea 1: base de datos**
   - Aceptación: autor, panel, interruptor, límites, alertas, correo una vez cada 24 horas y corridas de la tarea diaria; criterios 1 a 5 en pgTAP.
   - Verificar: `npx supabase test db`.
-- [ ] **Tarea 2: el panel**
+- [x] **Tarea 2: el panel**
   - Aceptación: `/admin` con todos los números, la gráfica compartida, la fila en Ajustes y "no existe" para los demás; criterios 1, 2 y 6.
   - Verificar: `npx playwright test platform-admin accessibility insights`.
-- [ ] **Tarea 3: los controles**
+- [x] **Tarea 3: los controles**
   - Aceptación: interruptor, límites, reanudar y cerrar alertas, en el proyecto que corre al final; criterio 3 de punta a punta.
   - Verificar: `npx playwright test --project platform`.
 - [ ] **Tarea 4: correo al autor y la tarea diaria**

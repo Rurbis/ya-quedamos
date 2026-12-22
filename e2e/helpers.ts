@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
+import { makeAuthor } from "./database";
 import {
   callDatabase,
   daysAgo,
@@ -31,6 +32,7 @@ const SCREEN_VIEWERS = {
   "/unirse/cortado": "member",
   "/notificaciones": "member",
   "/ajustes": "member",
+  "/admin": "author",
   "/una-que-no-existe": "visitor",
   "/diseno": "visitor",
   "/diseno/planes": "visitor",
@@ -50,6 +52,8 @@ type WorkerFixtures = {
   /** Shared by the tests of a worker: do not change them. Those that do use createPerson(). */
   member: Device;
   newcomer: Device;
+  /** The author of the app, who sees the panel of the platform. */
+  author: Device;
   /** Id of the member's Plan with the latest news. They have another one open and one archived. */
   samplePlan: string;
   /** Token of a link that the member has not used. They wait to be let into another Plan. */
@@ -66,6 +70,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   newcomer: [
     async ({}, provide) => {
       await provide(await createPerson(null));
+    },
+    { scope: "worker" },
+  ],
+  author: [
+    async ({}, provide) => {
+      const author = await createPerson("Autora");
+      makeAuthor(author);
+      await provide(author);
     },
     { scope: "worker" },
   ],
@@ -139,18 +151,22 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
-  openScreen: async ({ page, context, member, newcomer, samplePlan, sampleInvite }, provide) => {
+  openScreen: async (
+    { page, context, member, newcomer, author, samplePlan, sampleInvite },
+    provide,
+  ) => {
     await provide(async (path) => {
       const viewer = SCREEN_VIEWERS[path];
       await context.clearCookies();
       if (viewer === "member") await member.enter(context);
       if (viewer === "newcomer") await newcomer.enter(context);
+      if (viewer === "author") await author.enter(context);
       await page.goto(path.replace("[plan]", samplePlan).replace("[invite]", sampleInvite));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // The forms to sign in turn their buttons on once the page reacts to the person.
       await expect(page.locator("form button:disabled")).toHaveCount(0);
       // What a member sees loads in the browser: check it once it is there, not its placeholders.
-      if (viewer === "member") {
+      if (viewer === "member" || viewer === "author") {
         await expect(page.getByRole("status").filter({ hasText: /^Cargando/ })).toHaveCount(0);
       }
     });
