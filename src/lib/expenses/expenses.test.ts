@@ -12,6 +12,7 @@ import {
   SPLIT_METHODS,
   createExpense,
   deleteExpense,
+  loadAllExpenses,
   loadExpenses,
   loadTrash,
   restoreExpense,
@@ -140,6 +141,22 @@ describe("loadExpenses", () => {
     await expect(loadExpenses(client, "playa", 60)).rejects.toMatchObject({
       message: "Failed to fetch",
     });
+  });
+});
+
+describe("loadAllExpenses", () => {
+  it("brings every expense that is not in the trash, by pages", async () => {
+    const { client, calls } = fakeSupabase({ data: [row("e1"), row("e2")], error: null });
+    const expenses = await loadAllExpenses(client, "playa");
+    expect(expenses.map(({ id }) => id)).toEqual(["e1", "e2"]);
+    expect(calls).toContainEqual(["eq", "plan_id", "playa"]);
+    expect(calls).toContainEqual(["is", "deleted_at", null]);
+    expect(calls).toContainEqual(["range", 0, 999]);
+  });
+
+  it("does not trust an answer with another shape", async () => {
+    const { client } = fakeSupabase({ data: [row("e1", { amount_minor: "10" })], error: null });
+    await expect(loadAllExpenses(client, "playa")).rejects.toThrow();
   });
 });
 
