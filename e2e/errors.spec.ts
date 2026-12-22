@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { createPerson } from "./accounts";
-import { expect, skipEntrance, test } from "./helpers";
+import { expect, publishAfterOpening, skipEntrance, test } from "./helpers";
 import { newExpense, newPlan } from "./plans";
 
 // What somebody sees when a screen cannot be drawn. The app stays open for days, and each new version
@@ -19,33 +19,25 @@ test.beforeEach(async ({ page, context }) => {
 });
 
 test("with a new version published, the app reloads by itself and goes on", async ({ page }) => {
-  let isOldVersion = true;
-  await page.route("**/graficas*", (route) => {
-    // The reload asks for the whole page: from here on, everything is of the new version.
-    if (route.request().isNavigationRequest()) isOldVersion = false;
-    return route.continue();
-  });
-  let missing = 0;
-  await page.route("**/_next/static/chunks/**", (route) => {
-    if (!isOldVersion) return route.continue();
-    missing += 1;
-    return route.fulfill({ status: 404 });
-  });
+  const app = await publishAfterOpening(page);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Tacos/ })).toBeVisible();
+  expect(app.timesOpened()).toBe(1);
 
   await page.getByRole("link", { name: "Gráficas" }).click();
   await expect(heading(page, "Gráficas")).toBeVisible();
   await expect(page.getByText("$480.00").first()).toBeVisible();
-  expect(missing).toBeGreaterThan(0);
-  expect(isOldVersion).toBe(false);
+  expect(app.timesOpened()).toBe(2);
 });
 
 test("if reloading did not help, it says what to do, in Spanish", async ({ page }) => {
+  await publishAfterOpening(page);
+  await page.reload();
+  // As if it had just reloaded by itself, and the file were still missing.
   await page.evaluate(() => sessionStorage.setItem("yq-reloaded-at", String(Date.now())));
-  await page.route("**/_next/static/chunks/**", (route) => route.fulfill({ status: 404 }));
   await page.getByRole("link", { name: "Gráficas" }).click();
-
   await expect(heading(page, "Hay una versión nueva")).toBeVisible();
-  await page.unroute("**/_next/static/chunks/**");
+
   await page.getByRole("button", { name: "Recargar" }).click();
   await expect(heading(page, "Gráficas")).toBeVisible();
 });

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
 import { asOwner } from "./database";
-import { SCREENS, expect, skipEntrance, test } from "./helpers";
+import { SCREENS, expect, publishAfterOpening, skipEntrance, test } from "./helpers";
 import { ticketPhoto } from "./tickets";
 
 // CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
@@ -61,10 +61,10 @@ for (const colorScheme of THEMES) {
       page,
       openScreen,
     }) => {
+      await publishAfterOpening(page);
       await openScreen("/planes/[plan]");
       // As if it had just reloaded by itself, and the file were still missing.
       await page.evaluate(() => sessionStorage.setItem("yq-reloaded-at", String(Date.now())));
-      await page.route("**/_next/static/chunks/**", (route) => route.fulfill({ status: 404 }));
       await page.getByRole("link", { name: "Gráficas" }).click();
       await expect(page.getByRole("heading", { name: "Hay una versión nueva" })).toBeVisible();
       await expectNoViolations(page);
