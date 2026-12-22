@@ -1,29 +1,26 @@
-# Plan de implementación: módulo `landing`
+# Plan: módulo `launch`
 
-> Especificación: [SPEC-landing.md](../SPEC-landing.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/platform-admin-plan.md](archive/platform-admin-plan.md)
-
-## Decisiones de arquitectura
-
-- **Una página estática con islas pequeñas.** Todo es HTML del servidor; solo tienen JavaScript el ticket que se toca, las pestañas de "Para quién", el botón de instalar y el formulario del final.
-- **Las cuentas del ticket las hace `src/lib/money`,** la misma lógica de la app, no números escritos a mano.
-- **Las capturas son un comando, no un archivo suelto.** `npm run captures` crea personas y Planes ficticios en el Supabase local, toma las pantallas en los dos temas y las convierte a WebP; el video sale de los cuadros de Chrome con ffmpeg.
-- **El tema decide la captura con CSS.** Hay dos `<img>` y se esconde una; con `loading="lazy"` el navegador solo pide la que se ve.
-- **El nombre del Plan viaja en `sessionStorage`,** no en la dirección: la dirección no lleva datos de nadie.
-- **El contacto y el domicilio son variables al construir,** para que no queden en el repositorio.
+> Especificación: [SPEC-launch.md](../SPEC-launch.md) · Tareas: [todo.md](todo.md) · Plan anterior: [archive/landing-plan.md](archive/landing-plan.md)
 
 ## Orden
 
-1. Capturas y video, porque el diseño se hace alrededor de ellos.
-2. La página principal.
-3. Legales, y dónde se aceptan.
-4. Instalar la app, íconos y buscadores.
-5. Lighthouse, pruebas y cierre.
+```
+1. Auditoría y topes ─► 2. Scripts estrictos ─► 3. Producción ─► 4. Respaldo ─► 5. Medir ─► 6. README y cierre
+```
+
+La auditoría va primero porque puede cambiar la base de datos. Los scripts van antes de medir, porque cambian lo que se entrega. El respaldo necesita la base de datos en su forma final.
+
+## Decisiones técnicas
+
+- **Topes en la base de datos.** El de los cambios vive en `private.enter_plan()`, por donde ya pasa todo lo que cambia un Plan. No hay que recordarlo en cada función.
+- **Huellas después de construir.** `next build` deja el HTML de cada página; `scripts/strict-scripts.ts` le agrega la lista de sus scripts. OpenNext copia ese HTML, así que vale igual en Cloudflare y en `next start`, donde corren las pruebas.
+- **Producción como entorno de GitHub.** Un entorno puede tener sus propios valores, pero si le falta uno GitHub usa el del repositorio, que es el de desarrollo. Por eso el flujo compara las dos bases de datos antes de publicar.
+- **El respaldo es una carpeta que se copia.** `ops/respaldo/` tiene el flujo y las instrucciones; el autor lo pone en un repositorio privado.
 
 ## Riesgos
 
-| Riesgo | Qué tanto | Qué hacemos |
-|---|---|---|
-| Las capturas pesan y bajan el rendimiento | Alto | WebP a la medida, carga diferida fuera de la portada, y Lighthouse en el CI |
-| Las capturas quedan viejas | Medio | Un comando las rehace; se anota en `launch` |
-| Un aviso de privacidad que promete algo que el código no hace | Alto | Cada frase se revisa contra la base de datos y las rutas; revisión legal antes de abrir |
-| Las hojas que se apilan tapan texto con letra grande o pantallas bajas | Medio | Solo se apilan si la pantalla es alta y ancha; en celular van una tras otra |
+| Riesgo | Qué se hace |
+|---|---|
+| La lista de scripts bloquea algo que solo pasa en una pantalla | Playwright falla con cualquier bloqueo, en todas las pantallas y navegadores |
+| Una versión nueva de Next.js cambia cómo escribe el HTML | El script se detiene si una página no tiene `<head>` o si se queda sin lista |
+| Un respaldo que nadie ha recuperado | Se recupera uno de verdad antes de darlo por bueno, y los pasos quedan escritos |
