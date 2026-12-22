@@ -11,7 +11,7 @@
 - [x] **Tarea 3: reporte y Excel**
   - Aceptación: criterios 3 y 5; texto como texto; abre en Microsoft Excel.
   - Verificar: `npm test`.
-- [ ] **Tarea 4: PDF**
+- [x] **Tarea 4: PDF**
   - Aceptación: criterios 4 y 5; letras limpias; varias páginas.
   - Verificar: `npm test` y mirar el PDF como imagen.
 - [ ] **Tarea 5: descargar y compartir**
