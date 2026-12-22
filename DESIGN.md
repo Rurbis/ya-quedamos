@@ -317,7 +317,7 @@ La única pantalla que quiere convencer. Usa los mismos colores, letra y ticket 
 
 - **La página es el ticket.** El ticket con cara sostiene el celular en la portada, se deja saldar en "Así funciona" y asoma sobre el formulario del final.
 - **Letras:** tres tamaños más, que siguen el ancho de la pantalla. `poster` (40 a 96 px, 700) solo en el título de la portada; `headline` (34 a 68 px, 700) en el título de cada sección; `lead` (18 a 22 px, 400) en el texto que lo acompaña. Ningún título pasa de dos líneas a 360, 768 y 1440 px, y lo revisa una prueba.
-- **Hojas de color:** cada función ocupa una hoja lisa (lila, arena, violeta, violeta hondo o crema) que se pega arriba mientras la siguiente la tapa. Aquí no hay degradados: los tres de la app solo salen dentro de las capturas.
+- **Hojas de color:** cada función ocupa una hoja lisa (lila, arena, violeta, violeta hondo o crema) que en computadora se pega arriba mientras la siguiente la tapa y deja ver su nombre. En el celular van una tras otra. Aquí no hay degradados: los tres de la app solo salen dentro de las capturas.
 - **Papel cortado:** la orilla en zigzag del ticket separa la portada, el ticket que se toca y el final.
 - **Capturas:** son de la app real con personas inventadas, dentro de un celular dibujado en CSS. Las hace `npm run captures`, en claro y en oscuro, y siguen al tema de la página. Si una pantalla cambia, se vuelven a hacer.
 - **Movimiento:** lo que entra al deslizar sube 3 rem, sin transparencia, para que el texto tenga su contraste en todo momento. Con `prefers-reduced-motion` nada se mueve y el video se queda en una imagen. Sin JavaScript se lee completa.

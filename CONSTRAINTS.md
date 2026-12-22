@@ -57,7 +57,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 **Por qué estos números:**
 
 - **95 % en dinero.** Un error de redondeo hace que alguien pague de más. Es la parte del producto que no se puede equivocar (SPEC §18).
-- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 96.5 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
+- **80 % en lo demás.** Es la meta de SPEC §18. Hoy está en 96.1 %; lo que falta solo existe dentro de un navegador (reducir la foto, cargar Turnstile) y lo recorren las pruebas de Playwright.
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
 - **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
 - **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.
