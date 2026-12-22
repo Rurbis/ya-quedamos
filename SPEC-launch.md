@@ -51,7 +51,7 @@ Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona
 | Una persona podía acabarse sola las 100 lecturas de tickets del día de todos | 20 al día por persona, terminen como terminen (`too_many_scans_today`) |
 | Un script ajeno que se colara en una página se habría ejecutado | El navegador solo ejecuta los de la app y el de Turnstile |
 
-Medir y recorrer la app completa encontró otras cinco cosas:
+Medir y recorrer la app completa encontró otras seis cosas:
 
 | Antes | Ahora |
 |---|---|
@@ -59,6 +59,7 @@ Medir y recorrer la app completa encontró otras cinco cosas:
 | Nada avisaba que el espacio gratis de Supabase se acababa | La tarea diaria lo mide y al 80 % abre una alerta en el panel y manda un correo |
 | Quien entraba a un Plan mientras otra persona ya tenía la app abierta quedaba fuera del siguiente gasto, sin aviso | Participa como todos, salvo que ya se haya elegido entre quiénes |
 | Con la app abierta desde ayer, un gasto nuevo salía con la fecha de ayer | Si no habías escrito nada, sale con la de hoy |
+| Al publicar una versión nueva, la app que alguien tenía abierta fallaba al cambiar de pantalla, con un mensaje de Next.js en inglés | Se recarga sola y sigue donde iba. Cualquier otro error tiene su pantalla en español |
 | Quien pedía unirse no se enteraba de que lo aceptaron | Le llega un aviso y su pantalla cambia sola |
 
 ## 5. Cómo se prueba

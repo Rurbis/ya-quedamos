@@ -577,6 +577,7 @@ Son las metas del proyecto. Para las dos primeras usa un cronómetro.
 - [ ] **D.2** Toma el tiempo desde que tocas **Agregar gasto** hasta que se guarda, con monto, concepto y todos por partes iguales. **Debe pasar:** menos de 30 segundos en el celular.
 - [ ] **D.3** Usa la app en una salida o una compra de verdad con dos o tres personas. **Debe pasar:** al final todos están de acuerdo con lo que dice **Saldos**. Haz la cuenta aparte una vez: debe dar lo mismo, al centavo.
 - [ ] **D.4** Deja la app abierta en tu Plan toda la noche, sin cerrarla. Al día siguiente vuelve a ella y toca **Agregar gasto**. **Debe pasar:** la fecha es la de hoy, no la de ayer. Ciérralo sin guardar.
+- [ ] **D.5** Deja la app abierta en tu Plan y publica otra vez la misma versión: en GitHub, **Actions → Deploy → Run workflow**, con `main` y `dev` (como en 14.20). Cuando termine en verde, regresa a la app y, sin recargar, toca **Gráficas**, **Actividad** y **Ajustes**. **Debe pasar:** todas se abren. Si alguna parpadea y se recarga sola, está bien.
 
 ## Z. Eliminar la cuenta (al final)
 

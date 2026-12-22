@@ -1,8 +1,10 @@
 import { isAuthApiError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { BotCheckError } from "@/lib/auth/bot-check";
+import { isMissingFile } from "./old-version";
 
 const GENERIC = "Algo falló de nuestro lado. Inténtalo de nuevo en un momento.";
 const OFFLINE = "No hay conexión. Revisa tu internet e inténtalo de nuevo.";
+const NEW_VERSION = "Hay una versión nueva de la app. Recarga la página e inténtalo de nuevo.";
 const EMAIL_NOT_SENT =
   "No pudimos mandar el correo. Inténtalo en unos minutos o entra de otra forma.";
 const WRONG_PASSWORD =
@@ -121,6 +123,8 @@ const isOffline = (error: unknown) =>
 export function describeError(error: unknown): string {
   if (error instanceof BotCheckError) return BOT_CHECK;
   if (isOffline(error)) return OFFLINE;
+  // Part of the app loads only when it is used, like the one that makes the Excel file.
+  if (isMissingFile(error)) return navigator.onLine ? NEW_VERSION : OFFLINE;
   if (isAuthApiError(error)) {
     if (/^error sending .*email/i.test(error.message)) return EMAIL_NOT_SENT;
     return BY_CODE[error.code ?? ""] ?? GENERIC;
