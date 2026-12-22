@@ -210,6 +210,16 @@ for (const colorScheme of THEMES) {
         await expectNoViolations(page, "dialog[open]");
       }
       await page.keyboard.press("Escape");
+
+      await form.getByRole("button", { name: /No se repite/ }).click();
+      const repeat = layer("¿Se repite?");
+      await expect(repeat).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await repeat.getByText("Cada mes", { exact: true }).click();
+      await expect(repeat.getByText(/Este gasto es el primero/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await repeat.getByRole("button", { name: "Listo" }).click();
+      await expect(form.getByRole("button", { name: /Se repite cada mes/ })).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(form).toBeHidden();
 
