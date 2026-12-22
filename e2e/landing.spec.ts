@@ -184,3 +184,101 @@ test.describe("before giving a piece of data", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("installing the app", () => {
+  test("the manifest has what a phone asks for, and its files exist", async ({ page, request }) => {
+    await page.goto("/");
+    const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+    const manifest = (await (await request.get(href ?? "")).json()) as {
+      name: string;
+      start_url: string;
+      display: string;
+      icons: { src: string; sizes: string; purpose: string }[];
+      screenshots: { src: string }[];
+    };
+    expect(manifest).toMatchObject({
+      name: "Ya Quedamos",
+      start_url: "/planes",
+      display: "standalone",
+    });
+    expect(manifest.icons.map(({ sizes, purpose }) => `${sizes} ${purpose}`)).toEqual([
+      "192x192 any",
+      "512x512 any",
+      "512x512 maskable",
+    ]);
+    const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+    const files = [...manifest.icons, ...manifest.screenshots].map(({ src }) => src);
+    for (const file of [...files, apple ?? ""]) {
+      expect((await request.get(file)).ok(), file).toBe(true);
+    }
+  });
+
+  test("the button opens the dialog that the browser offers, once", async ({ page }) => {
+    // An iPhone never offers it: here it is treated like the rest.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "userAgent", { value: "Android Chrome" });
+    });
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Instalar la app" })).toHaveCount(0);
+    await page.evaluate(() => {
+      const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+        prompt: () => {
+          document.body.dataset["installs"] = String(
+            Number(document.body.dataset["installs"] ?? 0) + 1,
+          );
+          return Promise.resolve();
+        },
+        userChoice: Promise.resolve({ outcome: "accepted" }),
+      });
+      window.dispatchEvent(offer);
+    });
+    await page.getByRole("button", { name: "Instalar la app" }).click();
+    await expect(page.getByRole("button", { name: "Instalar la app" })).toHaveCount(0);
+    await expect(page.locator("body")).toHaveAttribute("data-installs", "1");
+  });
+
+  test("on an iPhone it explains the steps, here and in Ajustes", async ({
+    page,
+    openScreen,
+  }, info) => {
+    test.skip(info.project.name !== "iphone", "Only Apple's browsers need the steps");
+    await skipEntrance(page);
+    for (const path of ["/", "/ajustes"] as const) {
+      await openScreen(path);
+      await page.getByRole("button", { name: /Instalar la app/ }).click();
+      const steps = page.getByRole("dialog", { name: "Instala la app" });
+      await expect(steps.getByText("Elige «Agregar a Inicio»")).toBeVisible();
+      await steps.getByRole("button", { name: "Entendido" }).click();
+      await expect(steps).toBeHidden();
+    }
+  });
+});
+
+test.describe("search engines and shared links", () => {
+  test("only the public pages may be in search results", async ({ page, request }) => {
+    for (const path of PUBLIC_PAGES) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(new URL(canonical ?? "").pathname).toBe(path);
+    }
+    for (const path of ["/entrar", "/planes", "/unirse", "/diseno", "/admin", "/no-existe"]) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).toMatch(/<meta name="robots" content="noindex/);
+    }
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap.match(/<loc>/g)).toHaveLength(PUBLIC_PAGES.length);
+    expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
+  });
+
+  for (const path of ["/", "/unirse/abc"]) {
+    test(`sharing ${path} shows a title, a text and a picture`, async ({ request }) => {
+      const html = await (await request.get(path)).text();
+      expect(html).toMatch(/<meta property="og:title" content="[^"]*Ya Quedamos/);
+      expect(html).toMatch(/<meta property="og:description" content="[^"]{40,}"/);
+      const image = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+      const answer = await request.get(new URL(image ?? "").pathname);
+      expect(answer.headers()["content-type"]).toBe("image/png");
+    });
+  }
+});

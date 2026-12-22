@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { ContactAddress, ContactEmail } from "@/components/legal/contact-lines";
 import { Clause, LegalPage } from "@/components/legal/legal-page";
 import { TextLink } from "@/components/ui/text-link";
+import { PRIVACY_PATH } from "@/lib/landing/legal-contact";
 import { OWNER } from "@/lib/landing/site";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidad · Ya Quedamos",
+  alternates: { canonical: PRIVACY_PATH },
   description:
     "Qué datos guarda Ya Quedamos, para qué los usa, quién los procesa y cómo corregirlos o borrarlos.",
 };

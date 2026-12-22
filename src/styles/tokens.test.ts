@@ -126,14 +126,17 @@ describe("tokens.css matches DESIGN.md", () => {
 describe("components", () => {
   it("only use colors from the tokens", () => {
     const src = fileURLToPath(new URL("..", import.meta.url));
+    const OUTSIDE_CSS = /^app[\\/](layout\.tsx|manifest\.ts)$/;
+    const repeated = [color(light, "canvas"), color(dark, "canvas"), color(light, "brand")];
     const loose = globSync("**/*.{ts,tsx,css}", { cwd: src })
       .filter((file) => !/tokens\.(css|test\.ts)$/.test(file))
       .flatMap((file) =>
         readFileSync(`${src}/${file}`, "utf8")
           .split("\n")
           .filter((line) => /["'[ :(]#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i.test(line))
-          // A <meta> tag cannot read CSS variables: those two must repeat the canvas of each theme.
-          .filter((line) => ![light, dark].some((theme) => line.includes(color(theme, "canvas"))))
+          // A <meta> tag and the manifest cannot read CSS variables: they repeat the canvas of each
+          // theme and the violet of the entrance.
+          .filter((line) => !OUTSIDE_CSS.test(file) || !repeated.some((hex) => line.includes(hex)))
           .map((line) => `${file}: ${line.trim()}`),
       );
     expect(loose).toEqual([]);

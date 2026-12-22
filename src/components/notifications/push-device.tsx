@@ -2,6 +2,8 @@
 
 import { BellOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { InstallApp } from "@/components/install/install-app";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toaster";
 import { describeError } from "@/lib/errors/describe-error";
@@ -24,7 +26,7 @@ const TITLE = "Avisos en este dispositivo";
 const UNAVAILABLE: Record<Exclude<PushSupport, "ready">, string> = {
   not_ready: "Todavía no están listos. Mientras, te avisamos aquí en la app.",
   needs_home_screen:
-    "En iPhone y iPad llegan solo con Ya Quedamos en tu pantalla de inicio, y pronto podrás agregarla. Mientras, te avisamos aquí en la app.",
+    "En iPhone y iPad llegan solo con Ya Quedamos en tu pantalla de inicio. Mientras, te avisamos aquí en la app.",
   unsupported:
     "Este navegador no puede recibirlos. Prueba con Chrome, Edge, Firefox o Safari al día.",
   blocked:
@@ -118,12 +120,23 @@ export function PushDeviceRow() {
       <div className="flex min-h-11 gap-3 py-2.5">
         {/* With very large text the icon gives its room to the words. */}
         <BellOff aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-muted max-xs:hidden" />
-        <p className="flex min-w-0 flex-col">
-          <span className="text-body text-ink">{TITLE}</span>
-          <span className="text-body-sm wrap-anywhere text-ink-muted">
-            {UNAVAILABLE[state.why]}
-          </span>
-        </p>
+        <div className="flex min-w-0 flex-col items-start">
+          <p className="flex flex-col">
+            <span className="text-body text-ink">{TITLE}</span>
+            <span className="text-body-sm wrap-anywhere text-ink-muted">
+              {UNAVAILABLE[state.why]}
+            </span>
+          </p>
+          {state.why === "needs_home_screen" ? (
+            <InstallApp>
+              {(start) => (
+                <Button variant="quiet" size="sm" className="-ml-4" onClick={start}>
+                  Cómo agregarla
+                </Button>
+              )}
+            </InstallApp>
+          ) : null}
+        </div>
       </div>
     );
   }
