@@ -1,6 +1,7 @@
 "use client";
 
 import { ChartColumn, RotateCw } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { allExpensesQuery } from "@/components/expenses/expense-queries";
@@ -22,9 +23,16 @@ import {
 } from "@/lib/insights/insights";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
-import { ExportCard } from "./export-card";
 import { CategoryChart, PeopleChart } from "./rank-chart";
 import { TimelineChart } from "./timeline-chart";
+
+/**
+ * Only in the browser: the server never renders it, so the code that writes the files (jsPDF and the rest)
+ * stays out of the Worker. It sits below the charts, so nobody sees it arrive.
+ */
+const ExportCard = dynamic(() => import("./export-card").then(({ ExportCard }) => ExportCard), {
+  ssr: false,
+});
 
 const LEADS: Readonly<Record<Period, string>> = {
   all: "En todo el Plan gastaron",
