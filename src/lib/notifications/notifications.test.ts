@@ -67,7 +67,11 @@ const row = (kind: string, id = 1) => ({
 
 describe("NOTICE_KINDS", () => {
   it("are the kinds the database writes", () => {
-    const migration = readFileSync("supabase/migrations/20261224100000_notifications.sql", "utf8");
+    // The last migration that says which ones there are.
+    const migration = readFileSync(
+      "supabase/migrations/20261228100000_join_accepted_notice.sql",
+      "utf8",
+    );
     const known = /notifications_kind_known check \(kind in \(([^)]*)\)/.exec(migration)?.[1] ?? "";
     expect([...known.matchAll(/'([a-z_]+)'/g)].map(([, kind]) => kind)).toEqual([...NOTICE_KINDS]);
   });
@@ -181,6 +185,15 @@ describe("describeNotice", () => {
       topic: "request",
       title: "Beto quiere unirse",
       detail: "🏠 Depa · Acéptalo o recházalo en el Plan",
+      href: `/planes/${PLAN}`,
+    });
+  });
+
+  it("whoever was let in is taken to the Plan", () => {
+    expect(describeNotice(notice("join_accepted", { actor: "Ana" }))).toEqual({
+      topic: "request",
+      title: "Ana te aceptó en el Plan",
+      detail: "🏠 Depa",
       href: `/planes/${PLAN}`,
     });
   });

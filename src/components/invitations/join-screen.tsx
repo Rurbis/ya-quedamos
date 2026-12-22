@@ -111,8 +111,8 @@ function InvitationSteps({ token }: Readonly<{ token: string }>) {
   if (state === "pending") {
     return (
       <Outcome title="Listo, ya pediste unirte">
-        En cuanto un admin te acepte, <b>{planName}</b> aparece en tus Planes. Puedes avisarle a{" "}
-        {invitedBy}.
+        En cuanto un admin te acepte te avisamos, y <b>{planName}</b> aparece en tus Planes. Puedes
+        decirle a {invitedBy} que ya pediste entrar.
       </Outcome>
     );
   }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AccountProvider } from "@/components/auth/account-provider";
 import { JoinScreen } from "@/components/invitations/join-screen";
+import { LiveNotices } from "@/components/notifications/live-notices";
 import { ListSkeleton } from "@/components/ui/screen-states";
 
 // WhatsApp shows these under the link, with the picture of the app (src/app/layout.tsx). They are the
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <AccountProvider fallback={<ListSkeleton rows={2} />}>
+      {/* The screen changes by itself when an admin lets them in. */}
+      <LiveNotices />
       <JoinScreen />
     </AccountProvider>
   );
