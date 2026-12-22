@@ -8,10 +8,10 @@
 - [x] **Tarea 2: scripts estrictos**
   - Aceptación: cada página lleva la lista de sus scripts y ninguna pantalla se rompe; criterio 2 y ADR-0004.
   - Verificar: `npm test` y `npx playwright test security`.
-- [ ] **Tarea 3: publicar en producción**
+- [x] **Tarea 3: publicar en producción**
   - Aceptación: el flujo aplica las migraciones y se niega a publicar si falta algo; criterio 4.
   - Verificar: `npx wrangler deploy --dry-run` en los dos entornos y las comprobaciones con ajustes incompletos.
-- [ ] **Tarea 4: respaldo semanal cifrado**
+- [x] **Tarea 4: respaldo semanal cifrado**
   - Aceptación: el flujo, las instrucciones, una recuperación real y el aviso de privacidad; criterio 3.
   - Verificar: respaldar la base local, recuperarla en una vacía y comparar.
 - [ ] **Tarea 5: medir**

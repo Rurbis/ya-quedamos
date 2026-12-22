@@ -15,7 +15,7 @@ La auditoría va primero porque puede cambiar la base de datos. Los scripts van 
 - **Topes en la base de datos.** El de los cambios vive en `private.enter_plan()`, por donde ya pasa todo lo que cambia un Plan. No hay que recordarlo en cada función.
 - **Huellas después de construir.** `next build` deja el HTML de cada página; `scripts/strict-scripts.ts` le agrega la lista de sus scripts. OpenNext copia ese HTML, así que vale igual en Cloudflare y en `next start`, donde corren las pruebas.
 - **Producción como entorno de GitHub.** Un entorno puede tener sus propios valores, pero si le falta uno GitHub usa el del repositorio, que es el de desarrollo. Por eso el flujo compara las dos bases de datos antes de publicar.
-- **El respaldo es una carpeta que se copia.** `ops/respaldo/` tiene el flujo y las instrucciones; el autor lo pone en un repositorio privado.
+- **El respaldo es una carpeta que se copia.** `ops/backup/` tiene los programas, el flujo y las instrucciones. El flujo y las instrucciones van en un repositorio privado; los programas se leen de este, así mejoran con la app.
 
 ## Riesgos
 

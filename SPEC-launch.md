@@ -33,8 +33,9 @@ Que la app se pueda abrir a otras personas con tranquilidad: revisada por dentro
 | Qué frena a producción | Falta un ajuste o un dato de contacto del aviso, la base de datos es la misma de desarrollo, o el CI de ese commit no pasó |
 | Migraciones | Se aplican antes de publicar, en el mismo flujo. En desarrollo esperan a que el autor ponga la llave; en producción son obligatorias |
 | Respaldo | Cada domingo, en un repositorio **privado** aparte ◆: ahí viven sus llaves y sus registros, y GitHub no apaga las tareas programadas por falta de actividad, como sí hace en los públicos |
-| Qué se respalda | Las cuentas y todos los datos de la app. Las fotos no ◆: son hasta 1 GB, y sin ellas las cuentas de los Planes quedan completas |
+| Qué se respalda | Las cuentas y todos los datos de la app, sin las sesiones abiertas ni las direcciones IP. Las fotos no ◆: son hasta 1 GB, y sin ellas las cuentas de los Planes quedan completas |
 | Cifrado | GPG con AES-256 y una frase que solo tiene el autor. Se cifra antes de guardarse |
+| Cómo se sabe que sirve | Cada domingo, después de guardar la copia, el mismo flujo la recupera en una base vacía y cuenta las filas ◆. Si algo no llega, GitHub manda un correo |
 | Cuánto dura | 90 días ◆. Quien borra su cuenta desaparece también de los respaldos en ese plazo, y el aviso de privacidad lo dice |
 | `/diseno` | Se queda, sin links desde la app y sin que los buscadores la guarden ◆: es parte del portafolio |
 
@@ -73,6 +74,7 @@ Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona
 
 ## 7. Fuentes
 
+- Cómo se publica y cómo se abre producción: [docs/produccion.md](docs/produccion.md). Cómo se recupera un respaldo: [ops/backup](ops/backup/README.md)
 - Política de seguridad de contenido: https://www.w3.org/TR/CSP3/ y `node_modules/next/dist/docs/app/guides/content-security-policy.md`
 - Turnstile y CSP: https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 - Respaldar y recuperar con la CLI de Supabase: https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore

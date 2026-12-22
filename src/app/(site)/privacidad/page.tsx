@@ -124,6 +124,11 @@ export default function PrivacyPage() {
             <strong className="font-semibold">Resend</strong> manda los correos.
           </li>
           <li>
+            <strong className="font-semibold">GitHub</strong> hace y guarda, en un espacio privado,
+            una copia semanal de la base de datos por si algo falla. La copia se guarda cifrada y no
+            lleva las fotos.
+          </li>
+          <li>
             <strong className="font-semibold">El servicio de avisos de tu navegador</strong> (de
             Google, Apple, Mozilla o Microsoft) entrega las notificaciones que actives. Van
             cifradas: no puede leerlas.
@@ -153,6 +158,10 @@ export default function PrivacyPage() {
             Planes compartidos quedas como «Usuario eliminado» y los gastos siguen ahí, porque
             también son las cuentas de los demás. Si alguien te había agregado por tu nombre, ese
             nombre puede seguir en el historial del Plan.
+          </li>
+          <li>
+            Las copias de respaldo, 90 días. Lo que borras deja de estar en ellas al terminar ese
+            plazo.
           </li>
         </ul>
       </Clause>
