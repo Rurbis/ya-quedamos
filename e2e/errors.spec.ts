@@ -42,6 +42,21 @@ test("if reloading did not help, it says what to do, in Spanish", async ({ page 
   await expect(heading(page, "Gráficas")).toBeVisible();
 });
 
+test("without a connection it says so, and goes on when it comes back", async ({
+  page,
+  context,
+}) => {
+  await publishAfterOpening(page);
+  // The app asks for the other screens ahead of time: all but their files are here already.
+  await page.reload({ waitUntil: "networkidle" });
+  await context.setOffline(true);
+  await page.getByRole("link", { name: "Gráficas" }).click();
+  await expect(heading(page, "No hay conexión")).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(heading(page, "Gráficas")).toBeVisible();
+});
+
 test("a mistake of ours does not leave the screen blank, nor in English", async ({ page }) => {
   await page.evaluate(() => {
     const fail = () => {
