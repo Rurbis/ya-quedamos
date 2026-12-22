@@ -50,8 +50,9 @@ jobs:
         env:
           VARS: ${{ toJSON(vars) }}
 
+      # The daily task of worker.js reads the address of Supabase from the Worker.
       - name: Build with OpenNext and deploy with Wrangler
-        run: npm run deploy
+        run: npm run deploy -- --var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

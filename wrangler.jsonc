@@ -4,7 +4,8 @@
 // (SPEC-foundation §4; they are added when a module needs them).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  // The app of OpenNext plus the daily task (worker.js).
+  "main": "worker.js",
   "name": "ya-quedamos-dev",
   // Latest date supported by the bundled workerd runtime when this was set up.
   "compatibility_date": "2026-12-10",
@@ -14,6 +15,11 @@
     // fetch() always goes to the public internet, never back into this zone.
     "global_fetch_strictly_public",
   ],
+  // The daily task: 12:00 UTC is 06:00 in central Mexico, which has no summer time since 2022.
+  // https://developers.cloudflare.com/workers/configuration/cron-triggers/
+  "triggers": {
+    "crons": ["0 12 * * *"],
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
