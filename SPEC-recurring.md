@@ -68,7 +68,7 @@ Sin gastos recurrentes, la sección explica cómo hacer uno. Quien no puede camb
 | `frequency` | `weekly`, `fortnightly` o `monthly` |
 | `anchor_on` | La fecha que marca el día: el de la semana o el del mes |
 | `next_on` | La siguiente fecha que toca |
-| `paused_at`, `pause_reason` | `paused` (alguien la pausó), `member_gone` o `plan_archived` |
+| `paused_at`, `pause_reason` | `paused` (alguien la pausó), `member_gone`, `plan_archived` o `failed` (otro error, que queda en los registros) |
 
 `expenses` gana `recurring_id`: de qué gasto recurrente salió. Si este se elimina, queda vacío.
 
