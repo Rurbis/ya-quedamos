@@ -223,7 +223,11 @@ begin
   );
   if new.action = 'settlement.created' then
     -- Whoever has to confirm it: who receives it, or the admins when they cannot.
-    perform private.notify(member.user_id, new.plan_id, 'payment_to_confirm', payment.id, facts)
+    -- `yours`: the money was for them, not for somebody an admin answers for.
+    perform private.notify(
+      member.user_id, new.plan_id, 'payment_to_confirm', payment.id,
+      facts || jsonb_build_object('yours', member.id = payment.to_member_id)
+    )
     from private.reachable_members(new.plan_id) as member
     where member.id is distinct from new.actor_member_id
       and private.answers_for(member, payment.to_member_id);
@@ -231,7 +235,8 @@ begin
     perform private.notify(
       member.user_id, new.plan_id,
       case new.action when 'settlement.confirmed' then 'payment_confirmed' else 'payment_rejected' end,
-      payment.id, facts
+      -- `yours`: they paid it, rather than wrote it down for somebody else.
+      payment.id, facts || jsonb_build_object('yours', member.id = payment.from_member_id)
     )
     from private.reachable_members(new.plan_id) as member
     where member.id is distinct from new.actor_member_id
@@ -379,7 +384,7 @@ begin
     raise exception 'nothing_to_remind';
   end if;
   if debtor.user_id is null then
-    raise exception 'member_without_account';
+    raise exception 'reminder_needs_account';
   end if;
   select balance_minor into my_balance from private.member_balances(plan_id) where member_balances.member_id = me.id;
   select -balance_minor into owed from private.member_balances(plan_id) where member_balances.member_id = debtor.id;

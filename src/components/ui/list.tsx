@@ -32,6 +32,8 @@ type ListRowProps = {
   trailing?: ReactNode;
   /** Makes the whole row a link to the detail. */
   href?: string;
+  /** False for long lists of links that all lead to the same screen, such as Avisos. */
+  prefetch?: boolean;
   /** Makes the whole row a button, e.g. to pick a person in a sheet. */
   onSelect?: () => void;
   /** Just added: the row drops into place and its icon pops. */
@@ -46,6 +48,7 @@ export function ListRow({
   description,
   trailing,
   href,
+  prefetch,
   onSelect,
   fresh = false,
   wrap = false,
@@ -78,7 +81,7 @@ export function ListRow({
   return (
     <li className={fresh ? "yq-enter" : undefined}>
       {href ? (
-        <Link href={href} className={cx(row, pressable)}>
+        <Link href={href} prefetch={prefetch} className={cx(row, pressable)}>
           {content}
         </Link>
       ) : onSelect ? (

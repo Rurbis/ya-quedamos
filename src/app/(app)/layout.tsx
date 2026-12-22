@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AccountProvider } from "@/components/auth/account-provider";
+import { LiveAppNav } from "@/components/notifications/live-app-nav";
+import { LiveNotices } from "@/components/notifications/live-notices";
 import { AppShell } from "@/components/shell/app-shell";
 import { ListSkeleton } from "@/components/ui/screen-states";
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <AppShell>
+    <AppShell nav={<LiveAppNav />}>
       <AccountProvider
         fallback={
           <div className="px-4 pt-20">
@@ -19,6 +21,7 @@ export default function AppLayout({ children }: Readonly<{ children: ReactNode }
           </div>
         }
       >
+        <LiveNotices />
         {children}
       </AccountProvider>
     </AppShell>

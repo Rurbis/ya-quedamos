@@ -92,7 +92,7 @@ jobs:
 
       # The tests sign in for real, against a Supabase of their own and its test inbox.
       - name: Start Supabase
-        run: npx supabase start --exclude realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start --exclude imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor
 
       - name: Point the app to it
         run: |

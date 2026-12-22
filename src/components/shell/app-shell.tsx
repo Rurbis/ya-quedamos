@@ -2,14 +2,19 @@ import type { ComponentProps, ReactNode } from "react";
 import { Splash } from "@/components/brand/splash";
 import { AppNav } from "./app-nav";
 
-type AppShellProps = Readonly<{ children: ReactNode }> & ComponentProps<typeof AppNav>;
+type AppShellProps = Readonly<{
+  children: ReactNode;
+  /** Takes the place of the navigation, e.g. one that knows how many notices wait. */
+  nav?: ReactNode;
+}> &
+  ComponentProps<typeof AppNav>;
 
 /**
  * Frame of every logged-in screen: the entrance (once per visit), skip link, main navigation and the
  * content column, centered at 640 px on wide screens. The bottom padding on phones clears the floating
  * bar or the Plan's dock, which are taller when their buttons stack.
  */
-export function AppShell({ children, ...nav }: AppShellProps) {
+export function AppShell({ children, nav, ...navProps }: AppShellProps) {
   return (
     <>
       <Splash once />
@@ -19,7 +24,7 @@ export function AppShell({ children, ...nav }: AppShellProps) {
       >
         Saltar al contenido
       </a>
-      <AppNav {...nav} />
+      {nav ?? <AppNav {...navProps} />}
       <main
         id="contenido"
         tabIndex={-1}
