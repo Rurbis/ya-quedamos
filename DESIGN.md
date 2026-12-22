@@ -213,7 +213,7 @@ Los tres degradados son iguales en los dos temas y viven en `tokens.css`:
 
 | Token | Dónde | Colores |
 |---|---|---|
-| `--yq-hero` | Tarjeta principal y portada provisional | `#B04BD2` → `#6A1FC9` → `#6F27CE` → `#B94BD3`, a 118° |
+| `--yq-hero` | Tarjeta principal | `#B04BD2` → `#6A1FC9` → `#6F27CE` → `#B94BD3`, a 118° |
 | `--yq-splash` | Entrada | `#7A22E2` → `#6119C4`, de arriba abajo |
 | `--yq-party` | Celebración | `#5E17BE` → `#7C27DF` → `magenta`, a 165° |
 
@@ -310,6 +310,20 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
 - **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. Se cierra con "Listo".
 - Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.
+
+## Página principal
+
+La única pantalla que quiere convencer. Usa los mismos colores, letra y ticket que la app, con más tamaño. Vive en `src/app/(site)`, sus estilos en `src/styles/landing.css` y nada de esto se usa dentro de la app.
+
+- **La página es el ticket.** El ticket con cara sostiene el celular en la portada, se deja saldar en "Así funciona" y asoma sobre el formulario del final.
+- **Letras:** tres tamaños más, que siguen el ancho de la pantalla. `poster` (40 a 96 px, 700) solo en el título de la portada; `headline` (34 a 68 px, 700) en el título de cada sección; `lead` (18 a 22 px, 400) en el texto que lo acompaña. Ningún título pasa de dos líneas a 360, 768 y 1440 px, y lo revisa una prueba.
+- **Hojas de color:** cada función ocupa una hoja lisa (lila, arena, violeta, violeta hondo o crema) que se pega arriba mientras la siguiente la tapa. Aquí no hay degradados: los tres de la app solo salen dentro de las capturas.
+- **Papel cortado:** la orilla en zigzag del ticket separa la portada, el ticket que se toca y el final.
+- **Capturas:** son de la app real con personas inventadas, dentro de un celular dibujado en CSS. Las hace `npm run captures`, en claro y en oscuro, y siguen al tema de la página. Si una pantalla cambia, se vuelven a hacer.
+- **Movimiento:** lo que entra al deslizar sube 3 rem, sin transparencia, para que el texto tenga su contraste en todo momento. Con `prefers-reduced-motion` nada se mueve y el video se queda en una imagen. Sin JavaScript se lee completa.
+- **Lo que no lleva:** etiquetas chicas sobre los títulos, pasos con número, filas de tarjetas iguales con ícono, testimonios ni cifras de uso.
+- **Ícono de la app:** `src/app/icon.svg` es el original. `npm run icons` saca de ahí los del celular: normal, recortable (el dibujo cabe en el círculo del 80 %), el de Apple y la silueta de las notificaciones.
+- **Imagen para compartir:** `src/app/opengraph-image.png` (1200 × 630) es la portada, hecha con `npm run captures`.
 
 ## Do's and Don'ts
 

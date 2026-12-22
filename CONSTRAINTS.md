@@ -2,7 +2,7 @@
 
 La barra mínima para que un cambio entre a `main`. Cada número dice por qué está ahí y qué comando lo revisa. Si una regla no tiene comando, todavía no es una restricción: está en "Planeado".
 
-- **Última revisión:** 18 de diciembre de 2026.
+- **Última revisión:** 22 de diciembre de 2026.
 - **De dónde salen los números:** SPEC.md §17 a §20, SPEC-foundation §5 y ADR-0001.
 - **Regla de oro:** este archivo no se relaja para que pase un cambio. Subir la barra es libre; bajarla necesita su propio PR que explique por qué.
 
@@ -39,6 +39,8 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Gastos recurrentes | Cada uno se anota una sola vez por fecha que toca aunque la tarea corra dos veces; editar no toca lo ya anotado; se pausa solo y dice por qué; nunca se borra la foto de un gasto; las fechas que tocan son las mismas en la base de datos y en el navegador | `npx supabase test db` (`recurring.test.sql`), `npm test` (`src/lib/recurring`, `src/lib/daily`) y `npm run test:e2e` (`e2e/recurring.spec.ts`, con la tarea diaria contra el Supabase local) | CI |
 | Avisos | Cada aviso le llega solo a quien debe y por los canales que eligió, nunca a quien lo causó; la campanita se enciende sola; un push sale cifrado para su dispositivo, firmado con VAPID y solo a los servicios de push de los navegadores; recordar, una vez cada 24 horas | `npx supabase test db` (`notifications.test.sql`), `npm test` (`src/lib/push` con los vectores de RFC 8291, `src/lib/notifications`, `src/lib/daily`) y `npm run test:e2e` (`e2e/notifications.spec.ts`, con un servicio de push de mentira que revisa la firma) | CI |
 | Panel de la plataforma | Solo el autor ve `/admin` y la base de datos le niega cada función a cualquier otra persona; el panel solo da conteos, sin nombres, correos ni Planes; el interruptor y los límites cambian la lectura para todos; el correo de una alerta sale una vez cada 24 horas como máximo y se regresa si Resend falla; cada vuelta de la tarea diaria queda registrada | `npx supabase test db` (`platform_admin.test.sql`), `npm test` (`src/lib/platform`, `src/lib/daily`, `src/lib/receipts`, con un Resend de mentira) y `npm run test:e2e` (`e2e/platform-admin.spec.ts` y, al final, `e2e/platform-controls.spec.ts`) | CI |
+| Página principal y legales | El ticket se salda hasta "¡Ya quedaron!" con las cuentas de la app; el nombre escrito llega a "Nuevo Plan"; todo se lee sin JavaScript; ningún título pasa de dos líneas; el aviso de privacidad y los términos están donde se aceptan; el manifest y sus archivos existen; solo las tres páginas públicas se pueden indexar | `npm test` (`src/lib/landing`, `src/lib/install`) y `npm run test:e2e` (`e2e/landing.spec.ts`) | CI |
+| Rendimiento | Lighthouse en celular, mediana de tres vueltas en `/`, `/privacidad` y `/terminos`: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | `npm run lighthouse` (límites en `lighthouserc.json`) | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
@@ -59,13 +61,14 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 - **Vulnerabilidad alta o crítica.** Debajo de eso casi todo es ruido. Las moderadas las sigue avisando Dependabot.
 - **axe en cero, no solo lo grave.** La app ya cumple así, y aceptar una violación "leve" abre la puerta a las demás.
 - **44 px.** Es el tamaño que recomiendan Apple y WCAG (2.5.5) para tocar con el dedo sin fallar.
-- **Revisiones externas.** axe, `npm audit`, el escaneo de secretos y el `curl` al Worker no dependen de pruebas que escribimos nosotros, así que no se pueden "convencer".
+- **Lighthouse.** Son los números de SPEC §20. El 22 de diciembre de 2026 las tres páginas sacan 100 en las cuatro notas, con LCP de 1.1 s y CLS de 0; el margen es para que una máquina lenta del CI no tire un cambio bueno.
+- **Revisiones externas.** axe, Lighthouse, `npm audit`, el escaneo de secretos y el `curl` al Worker no dependen de pruebas que escribimos nosotros, así que no se pueden "convencer".
 
 ## Medido, todavía no obligatorio (no puede empeorar)
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 6,194.3 KiB sin comprimir (9.5 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 6,458.5 KiB sin comprimir (9.9 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 | Cálculo de una vuelta de push | 1.8 ms de mediana y 2.5 ms como máximo para 10 dispositivos (cifrar y firmar, sin red, en Node) | ≤ 5 ms, para que `/api/push` quepa en 10 ms | Se mide con `wrangler tail` en el Worker cuando las llaves VAPID estén puestas; se repite en `launch` |
 
@@ -73,9 +76,7 @@ Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa e
 
 ## Planeado (se instala en su módulo)
 
-| Dimensión | Regla | Herramienta | Módulo |
-| --- | --- | --- | --- |
-| Rendimiento | Lighthouse en celular: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | Lighthouse CI | `landing` |
+Nada por ahora.
 
 ## Excepciones
 

@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de cuatro horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 22 de diciembre de 2026, módulo `platform-admin`.
+- **Cuánto toma:** alrededor de cuatro horas y media. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 22 de diciembre de 2026, módulo `landing`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,14 +13,14 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14 y la 15, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15 y la 16, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
 
 ## 1. Página principal
 
-- [ ] **1.1** Abre la dirección. **Debe pasar:** fondo violeta, el ticket animado, el nombre "Ya Quedamos" con mayúsculas y "En construcción.".
+- [ ] **1.1** Abre la dirección. **Debe pasar:** fondo violeta, el título "Cuentas claras, amistades largas", el botón **Crear mi primer Plan** y un ticket con cara que sostiene un celular con la app. La página completa se prueba en la sección 16.
 
 ## 2. Entrar con Google
 
@@ -36,7 +36,7 @@ Solo sale la primera vez.
 - [ ] **3.2** Escribe tu apodo. **Debe pasar:** el círculo cambia a tus iniciales mientras escribes.
 - [ ] **3.3** Toca **Agregar foto** y elige una. **Debe pasar:** se ve en el círculo, centrada y sin deformarse. El botón ahora dice **Cambiar foto** y aparece **Quitar foto**.
 - [ ] **3.4** Toca **Quitar foto**. **Debe pasar:** regresan tus iniciales. Vuelve a agregarla si la quieres.
-- [ ] **3.5** Toca **Listo**. **Debe pasar:** llegas a Ajustes, que es la pantalla que pediste en 2.1, con tu nombre y tu foto.
+- [ ] **3.5** Lee la línea de abajo: dice que al tocar "Listo" confirmas que tienes 18 años o más, aceptas los Términos y das tu consentimiento como dice el Aviso de privacidad. Toca **Listo**. **Debe pasar:** llegas a Ajustes, que es la pantalla que pediste en 2.1, con tu nombre y tu foto.
 
 ## 4. Ajustes
 
@@ -359,7 +359,7 @@ Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:*
 - [ ] **14.28** Enciéndelo, y en Chrome bloquea las notificaciones del sitio (candado junto a la dirección → **Permisos** → **Notificaciones** → **Bloquear**). Vuelve a Ajustes. **Debe pasar:** ya no hay interruptor: explica que las bloqueaste y cómo permitirlas.
 - [ ] **14.29** Con las notificaciones permitidas otra vez y encendidas, cierra sesión **En este dispositivo** y vuelve a entrar. **Debe pasar:** "Avisos en este dispositivo" está apagado: al salir se apagan.
 - [ ] **14.30** Enciéndelas en el celular y en la computadora. Cierra sesión **En todos mis dispositivos**. La otra persona agrega un gasto. **Debe pasar:** no llega notificación a ninguno de los dos.
-- [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad llegan solo con Ya Quedamos en la pantalla de inicio. Eso llega con la página principal; mientras, te avisamos en la app.
+- [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad llegan solo con Ya Quedamos en la pantalla de inicio, y **Cómo agregarla** abre los pasos. Con la app ya instalada (16.22), ábrela desde su ícono y activa los avisos ahí.
 
 ## 15. Panel de la plataforma
 
@@ -415,6 +415,61 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 - [ ] **15.23** Escanea otra vez. **Debe pasar:** no se lee (está en pausa) y no llega un segundo correo.
 - [ ] **15.24** Regresa en Cloudflare la llave verdadera de Gemini (está en tu bloc de notas) y toca **Deploy**. En el panel toca **Reanudar ahora**. **Debe pasar:** "Listo. El siguiente ticket vuelve a probar." y el siguiente ticket se lee.
 - [ ] **15.25** Toca **Ya lo resolví** en la alerta. **Debe pasar:** "Alerta cerrada" y **Alertas** vuelve a "Todo en orden".
+
+## 16. Página principal, privacidad e instalar la app
+
+Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo donde lo dice.
+
+**La página**
+
+- [ ] **16.1** Abre la dirección en tu celular y baja despacio hasta el final. **Debe pasar:** en este orden: la portada, "Así funciona", cinco funciones en hojas de color que se van tapando una a otra, "¿Con quién compartes gastos?", lo que cuidamos, diez preguntas, "Empieza por el nombre" y el nombre de la app a todo lo ancho. Nada se corta ni se encima.
+- [ ] **16.2** Fíjate en las pantallas dentro de los celulares. **Debe pasar:** son de la app real, con personas inventadas (Ana, Luis, Sofía y Diego).
+- [ ] **16.3** Cambia tu celular entre tema claro y oscuro y recarga. **Debe pasar:** la página y las pantallas dentro de los celulares cambian juntas.
+- [ ] **16.4** En el ticket "Viaje a la playa" toca **Ya pagó** en los tres renglones. **Debe pasar:** el ticket se va poniendo contento, el monto de abajo baja de $3,500.00 hasta cero y al final dice "¡Ya quedaron!" y "Nadie le debe nada a nadie."
+- [ ] **16.5** Toca otra vez uno de esos botones. **Debe pasar:** el pago regresa y vuelve a decir "Falta 1 pago".
+- [ ] **16.6** En "El pago lo confirma quien lo recibe" mira el video. **Debe pasar:** se repite solo, sin sonido, y su botón lo pausa y lo sigue.
+- [ ] **16.7** En "¿Con quién compartes gastos?" toca **Viajes**, **Roomies**, **Parejas** y **Fiestas**. **Debe pasar:** cambian el texto y la pantalla.
+- [ ] **16.8** Abajo, toca **Código en GitHub**. **Debe pasar:** abre el repositorio del proyecto.
+- [ ] **16.9** Lee la página con calma, como si no conocieras la app. **Debe pasar:** todo lo que promete es verdad y suena a ti. Si una frase no te gusta, anótala y la cambio.
+
+**Del nombre al primer Plan**
+
+- [ ] **16.10** Con la sesión cerrada, escribe un nombre en "Nombre del Plan" y toca **Crear mi primer Plan**. **Debe pasar:** te pide entrar y, al entrar, "Nuevo Plan" ya tiene ese nombre escrito.
+- [ ] **16.11** Con tu sesión abierta, toca **Entrar** arriba a la derecha. **Debe pasar:** abre tus Planes sin pedirte nada.
+
+**Privacidad y términos**
+
+- [ ] **16.12** Abre **Aviso de privacidad** al final de la página. **Debe pasar:** arriba un resumen "En corto" y luego el aviso completo. Mientras falten tus datos (16.15), una nota dice que la app todavía está en pruebas.
+- [ ] **16.13** Abre **Términos**. **Debe pasar:** dicen que la app no es un banco, que la inteligencia artificial se puede equivocar y qué te toca a ti.
+- [ ] **16.14** Busca los dos links en `/entrar` y en **Ajustes → Acerca de Ya Quedamos**. **Debe pasar:** están y abren las mismas páginas.
+
+**Tus datos de contacto (una sola vez, antes de abrir la app al público).** La ley pide que el aviso diga a dónde escribirte y tu domicilio. Los dos quedan **a la vista de cualquiera**: conviene un correo solo para esto y un domicilio que no te moleste publicar. No hace falta para seguir probando.
+
+- [ ] **16.15** Entra a https://github.com/Rurbis/ya-quedamos/settings/variables/actions, toca **New repository variable** y crea dos: `NEXT_PUBLIC_CONTACT_EMAIL`, con el correo, y `NEXT_PUBLIC_LEGAL_ADDRESS`, con el domicilio. **Debe pasar:** salen en la lista. Se publican con el siguiente cambio que entre a `main`: entonces la nota de "en pruebas" desaparece y el aviso los muestra.
+- [ ] **16.16** Pide a alguien con conocimiento legal que lea `/privacidad` y `/terminos`. **Debe pasar:** te dice qué cambiar, o que están bien.
+
+**Compartir el link**
+
+- [ ] **16.17** Mándate la dirección por WhatsApp. **Debe pasar:** sale una imagen violeta con el ticket y "Cuentas claras, amistades largas", y abajo el título y una descripción. La primera vez puede tardar unos segundos.
+- [ ] **16.18** Manda el link de invitación de un Plan. **Debe pasar:** dice "Te invitaron a un Plan · Ya Quedamos", con la misma imagen y sin el nombre del Plan ni montos.
+
+**Instalar en Android** (con Chrome)
+
+- [ ] **16.19** Abre la página, úsala medio minuto y baja al final. **Debe pasar:** abajo del formulario sale **Instalar la app**. También está en **Ajustes → Acerca de Ya Quedamos**.
+- [ ] **16.20** Tócalo y acepta. **Debe pasar:** aparece el ícono violeta con el ticket en tu pantalla de inicio, sin orillas blancas, y el botón desaparece de la página.
+- [ ] **16.21** Abre la app desde el ícono. **Debe pasar:** abre en tus Planes, a pantalla completa y sin la barra del navegador. Deja el dedo sobre el ícono: sale **Nuevo Plan**.
+
+**Instalar en iPhone** (con Safari)
+
+- [ ] **16.22** Baja al final de la página y toca **Instalar la app**. **Debe pasar:** se abre una hoja con tres pasos: "Toca Compartir", "Elige «Agregar a Inicio»" y "Toca «Agregar»". Síguelos. Si un nombre no es igual en tu iPhone, anótalo.
+- [ ] **16.23** Abre la app desde el ícono. **Debe pasar:** a pantalla completa y sin la barra de Safari. La primera vez te pide entrar, aunque ya hubieras entrado en Safari: el iPhone guarda aparte la sesión de cada app.
+- [ ] **16.24** Dentro de la app instalada, escanea un ticket. **Debe pasar:** la cámara abre y regresa con la foto.
+- [ ] **16.25** En **Ajustes**, dentro de la app instalada. **Debe pasar:** ya no sale **Instalar la app**, y **Avisos en este dispositivo** se puede encender.
+
+**En la computadora**
+
+- [ ] **16.26** Abre la dirección en Chrome o Edge. **Debe pasar:** arriba están los links a cada sección y te llevan a su lugar; el celular queda a un lado del título.
+- [ ] **16.27** Con la ventana angosta y luego muy ancha. **Debe pasar:** todo se acomoda sin cortarse.
 
 ## A. Cómo se ve
 

@@ -126,14 +126,40 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # The check that `main` asks for: green only if every browser is.
+  # SPEC §20: how the public pages do on a phone. The limits live in lighthouserc.json.
+  lighthouse:
+    name: Lighthouse (phone)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lighthouse
+
+      # Kept here: the reports are not sent to the public storage of Lighthouse CI.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          include-hidden-files: true
+          retention-days: 7
+
+  # The check that `main` asks for: green only if every browser and Lighthouse are.
   e2e:
     name: End-to-end smoke tests
     if: always()
-    needs: browsers
+    needs: [browsers, lighthouse]
     runs-on: ubuntu-latest
     steps:
-      - name: Check the result of every browser
-        run: test "$RESULT" = "success"
+      - name: Check the result of every browser and of Lighthouse
+        run: test "$BROWSERS $LIGHTHOUSE" = "success success"
         env:
-          RESULT: ${{ needs.browsers.result }}
+          BROWSERS: ${{ needs.browsers.result }}
+          LIGHTHOUSE: ${{ needs.lighthouse.result }}

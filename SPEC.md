@@ -155,7 +155,7 @@ Se describe en la sección 6.
 
 ### 4.11 Página principal y legales (`landing`)
 - **Secciones:**
-  - un hero con el mockup del celular y el botón "Crear mi primer plan";
+  - una portada con la app dentro de un celular y el botón "Crear mi primer Plan";
   - cómo funciona, en 3 pasos;
   - las funciones (tickets con IA, cinco formas de dividir, saldos simplificados, pagos confirmados, historial);
   - para quién es (viajes, roomies, parejas, fiestas);
@@ -165,7 +165,8 @@ Se describe en la sección 6.
   - un pie de página con el aviso de privacidad, los términos y el link al repo de GitHub.
 - Aviso de privacidad conforme a la ley mexicana de datos personales (LFPDPPP) y Términos de uso. Conviene que alguien con conocimiento legal los revise antes del lanzamiento.
 - SEO: metadatos, imagen para compartir en redes (Open Graph) y sitemap. La landing se genera como página estática.
-- PWA: manifest, íconos y un botón "Instalar app".
+- PWA: manifest, íconos y un botón "Instalar la app". En iPhone, el botón enseña los pasos del menú Compartir.
+- El detalle y las decisiones están en [SPEC-landing.md](SPEC-landing.md).
 
 ### 4.12 Pantallas (las URLs en español, el código en inglés)
 
@@ -586,7 +587,7 @@ export function allocate(totalMinor: number, weights: readonly number[]): number
 | Precisión de la IA | Script manual con 20–30 tickets reales | Precisión por campo y comparación entre modelos | Se corre a mano porque consume créditos |
 | Accesibilidad y rendimiento | Lighthouse CI + axe | La landing y las pantallas principales | Ver la sección 20 |
 
-En cada PR el CI corre lint, typecheck, pruebas unitarias y build. Las pruebas de punta a punta y Lighthouse corren al integrar a `main`.
+En cada PR y al integrar a `main` el CI corre lint, typecheck, pruebas unitarias, build, pgTAP, las pruebas de punta a punta y Lighthouse.
 
 ## 19. Límites para Claude
 
