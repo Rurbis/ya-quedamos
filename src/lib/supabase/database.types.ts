@@ -240,6 +240,7 @@ export type Database = {
           notes: string | null;
           plan_id: string;
           receipt_path: string | null;
+          recurring_id: string | null;
           spent_on: string;
           split_method: string;
           updated_at: string;
@@ -258,6 +259,7 @@ export type Database = {
           notes?: string | null;
           plan_id: string;
           receipt_path?: string | null;
+          recurring_id?: string | null;
           spent_on: string;
           split_method: string;
           updated_at?: string;
@@ -275,6 +277,7 @@ export type Database = {
           notes?: string | null;
           plan_id?: string;
           receipt_path?: string | null;
+          recurring_id?: string | null;
           spent_on?: string;
           split_method?: string;
           updated_at?: string;
@@ -301,6 +304,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "plans";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_recurring_in_plan";
+            columns: ["plan_id", "recurring_id"];
+            isOneToOne: false;
+            referencedRelation: "recurring_expenses";
+            referencedColumns: ["plan_id", "id"];
           },
         ];
       };
@@ -548,6 +558,88 @@ export type Database = {
         };
         Relationships: [];
       };
+      recurring_expenses: {
+        Row: {
+          amount_minor: number;
+          anchor_on: string;
+          category: string;
+          created_at: string;
+          created_by_member_id: string;
+          description: string;
+          frequency: string;
+          id: string;
+          items: Json | null;
+          next_on: string;
+          notes: string | null;
+          pause_reason: string | null;
+          paused_at: string | null;
+          payers: NonNullable<Json>;
+          plan_id: string;
+          split: NonNullable<Json>;
+          split_method: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          anchor_on: string;
+          category: string;
+          created_at?: string;
+          created_by_member_id: string;
+          description: string;
+          frequency: string;
+          id?: string;
+          items?: Json | null;
+          next_on: string;
+          notes?: string | null;
+          pause_reason?: string | null;
+          paused_at?: string | null;
+          payers: NonNullable<Json>;
+          plan_id: string;
+          split: NonNullable<Json>;
+          split_method: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          amount_minor?: number;
+          anchor_on?: string;
+          category?: string;
+          created_at?: string;
+          created_by_member_id?: string;
+          description?: string;
+          frequency?: string;
+          id?: string;
+          items?: Json | null;
+          next_on?: string;
+          notes?: string | null;
+          pause_reason?: string | null;
+          paused_at?: string | null;
+          payers?: NonNullable<Json>;
+          plan_id?: string;
+          split?: NonNullable<Json>;
+          split_method?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recurring_expenses_creator_in_plan";
+            columns: ["plan_id", "created_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "recurring_expenses_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       settlements: {
         Row: {
           amount_minor: number;
@@ -652,6 +744,7 @@ export type Database = {
           payers: Json;
           plan_id: string;
           receipt_path?: string;
+          repeats?: string;
           spent_on: string;
           split: Json;
           split_method: string;
@@ -663,6 +756,10 @@ export type Database = {
       delete_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
+      delete_recurring_expense: {
+        Args: { plan_id: string; recurring_id: string };
+        Returns: undefined;
+      };
       finish_receipt_scan: {
         Args: {
           input_tokens?: number;
@@ -741,6 +838,10 @@ export type Database = {
           state: string;
         }[];
       };
+      pause_recurring_expense: {
+        Args: { plan_id: string; recurring_id: string };
+        Returns: undefined;
+      };
       record_settlement: {
         Args: {
           amount_minor: number;
@@ -760,7 +861,12 @@ export type Database = {
       reopen_plan: { Args: { plan_id: string }; Returns: undefined };
       request_to_join: { Args: { token: string }; Returns: boolean };
       restore_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
+      resume_recurring_expense: {
+        Args: { plan_id: string; recurring_id: string };
+        Returns: undefined;
+      };
       revoke_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
+      run_daily_tasks: { Args: Record<PropertyKey, never>; Returns: Json };
       set_member_role: {
         Args: { member_id: string; plan_id: string; role: string };
         Returns: undefined;
@@ -786,6 +892,24 @@ export type Database = {
       };
       update_plan: {
         Args: { currency: string; emoji: string; name: string; plan_id: string };
+        Returns: undefined;
+      };
+      update_recurring_expense: {
+        Args: {
+          amount_minor: number;
+          category: string;
+          description: string;
+          frequency: string;
+          items?: Json;
+          next_on: string;
+          notes?: string;
+          payers: Json;
+          plan_id: string;
+          recurring_id: string;
+          split: Json;
+          split_method: string;
+          version: number;
+        };
         Returns: undefined;
       };
     };

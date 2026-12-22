@@ -2,7 +2,7 @@
 
 > Plan: [plan.md](plan.md) · Especificación: [SPEC-recurring.md](../SPEC-recurring.md) · Módulo anterior: [archive/insights-todo.md](archive/insights-todo.md)
 
-- [ ] **Tarea 1: base de datos**
+- [x] **Tarea 1: base de datos**
   - Aceptación: tabla, `recurring_id`, funciones y `run_daily_tasks()`; criterios 1, 2, 4, 5 y 6 en pgTAP.
   - Verificar: `npx supabase test db`.
 - [ ] **Tarea 2: fechas en TypeScript**
