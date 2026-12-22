@@ -50,6 +50,33 @@ test("somebody added a moment ago takes part in the next expense", async ({ page
   expect(await readExpenses(ana, id)).toMatchObject([{ parts: [5_000, 5_000] }]);
 });
 
+test("an app left open since yesterday writes down the expenses of today", async ({
+  page,
+  context,
+}) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana, "Luis");
+  await ana.enter(context);
+  const now = new Date();
+  await page.clock.setFixedTime(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+  await page.goto(`/planes/${id}`);
+  await expect(button(page, "Agregar gasto")).toBeVisible();
+
+  // Overnight somebody else came in: the app hears of both things at the same time.
+  await callDatabase(ana.client.rpc("add_pending_member", { plan_id: id, name: "Sofía" }));
+  await page.clock.setFixedTime(now);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("img", { name: /Sofía/ }).first()).toBeVisible();
+  await button(page, "Agregar gasto").click();
+  const form = sheet(page, "Nuevo gasto");
+  await form.getByLabel("Monto del gasto").fill("100");
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+  expect(await readExpenses(ana, id)).toMatchObject([
+    { spent_on: daysAgo(0), parts: [3_334, 3_333, 3_333] },
+  ]);
+});
+
 test("an expense only needs its amount", async ({ page, context }) => {
   const errors: string[] = [];
   page.on("pageerror", ({ message }) => errors.push(message));
