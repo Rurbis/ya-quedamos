@@ -5,7 +5,7 @@
 - [x] **Tarea 1: base de datos**
   - Aceptación: tabla, `recurring_id`, funciones y `run_daily_tasks()`; criterios 1, 2, 4, 5 y 6 en pgTAP.
   - Verificar: `npx supabase test db`.
-- [ ] **Tarea 2: fechas en TypeScript**
+- [x] **Tarea 2: fechas en TypeScript**
   - Aceptación: las mismas fechas que la base de datos, con los mismos casos.
   - Verificar: `npm test`.
 - [ ] **Tarea 3: crear desde el formulario**
