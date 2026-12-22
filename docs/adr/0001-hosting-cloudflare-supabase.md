@@ -1,6 +1,6 @@
 # ADR-0001: Hosting en Cloudflare Workers y Supabase
 
-- **Estado:** Aceptado: opción A. Se vuelve a revisar en el módulo `launch`.
+- **Estado:** Aceptado: opción A. Revisado el 22 de diciembre de 2026 en el módulo `launch`: se mantiene.
 - **Fecha:** 17 de diciembre de 2026
 - **Módulo:** `foundation`, tarea 10 (SPEC-foundation §5)
 - **Evidencia:** rama `spike/cloudflare-free-tier`, carpeta `docs/spike/2026-12-17/`
@@ -94,7 +94,7 @@ Reglas de arquitectura:
 1. **Pantallas.** Toda pantalla se prerenderiza (`force-static`) y se sirve desde la caché de assets estáticos. Los datos se leen en el navegador directamente de Supabase, y RLS es la frontera de seguridad. El diagrama de SPEC.md §7 ya conecta el navegador con Supabase.
 2. **Escrituras con reglas.** Las acciones con varias reglas, como aceptar una invitación o confirmar un pago, se hacen con funciones de Postgres que el navegador llama por RPC, no con rutas del Worker.
 3. **Rutas del Worker.** Solo para lo que necesita llaves secretas: escaneo con IA, push, cron y alertas. Tienen poco tráfico.
-4. **Sesión.** No hay un `proxy.ts` que corra en cada petición: el cliente del navegador renueva la sesión, y cada ruta del Worker la valida con `getClaims()`.
+4. **Sesión.** No hay un `proxy.ts` que corra en cada petición: el cliente del navegador renueva la sesión, y cada ruta del Worker la valida preguntándole a Supabase (en la prueba, con `getClaims()`).
 5. **Volver a medir.** En el módulo `launch` se mide de nuevo con las pantallas reales antes de abrir a usuarios. Si aparecen errores 1102, se pasa a la opción B.
 
 **A favor:**
@@ -143,3 +143,32 @@ Pendientes: Workers Metrics y Workers Logs del Worker `ya-quedamos-dev` en el pa
 - Fin del límite de tamaño comprimido: https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/
 - Precios de Workers Paid y assets estáticos gratis: https://developers.cloudflare.com/workers/platform/pricing/
 - Caché de OpenNext para Cloudflare: https://opennext.js.org/cloudflare/caching
+
+## Revisión en `launch` (22 de diciembre de 2026)
+
+Con la app terminada y publicada en el mismo Worker. `npm run cpu` abre las pantallas, unas cinco por segundo, y lee la CPU de cada visita con `wrangler tail`, que solo muestra una parte. Todas las cifras son de CPU, en ms.
+
+**Las dos rutas con llaves secretas no cabían.** `/api/push` y `/api/receipts/scan` eran rutas de Next.js: con el Worker en caliente tardaban 3 ms de mediana, pero despertar a Next.js para la primera costaba 128 y 81. Ahora las atiende el propio Worker antes de llegar a Next.js, con el mismo código (`worker.js` y `src/lib/worker/secret-routes.ts`):
+
+| Ruta, sin sesión | Antes: mediana / máximo / en frío | Ahora: mediana / máximo de 73 visitas |
+|---|---|---|
+| `/api/push` | 3 / 62 / 128 | 0 / 1 |
+| `/api/receipts/scan` | 3 / 8 / 81 | 0 / 2 |
+
+Falta medirlas con las llaves puestas, que solo tiene el autor. Una vuelta de push cuesta unos 2 ms más (cifrar y firmar para 10 dispositivos, medido en Node).
+
+**Las pantallas siguen igual que en la primera prueba.** Cinco corridas el mismo día, 1,120 visitas en total:
+
+| Corrida | Pantallas medidas | Mediana de cada pantalla | Máximo | Más de 10 ms |
+|---|---|---|---|---|
+| 4 s, después de un rato sin visitas | 8 | 2–10 | 10 | 0 |
+| 60 s | 48 | 2–4 | 15 | 1 |
+| 60 s | 47 | 2–3 | 8 | 0 |
+| 60 s | 85 | 3–5 | 20 | 11 |
+| 40 s | 36 | 1–3 | 7 | 0 |
+
+- Todas respondieron bien: 0 errores 1102.
+- Lo que pasa de 10 ms es la primera visita a un Worker recién despertado; las siguientes cuestan de 1 a 4 ms. Cloudflare permite pasarse de vez en cuando, no de forma constante.
+- El tamaño subió de 5,400.60 a 6,498.25 KiB: 9.9 % del límite.
+
+**Se mantiene la opción A.** La señal para pasar a la B sigue siendo la misma: que aparezcan errores 1102 en el panel de Cloudflare.

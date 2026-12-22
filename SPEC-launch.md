@@ -1,6 +1,6 @@
 # SPEC-launch: seguridad, rendimiento, respaldos y publicación
 
-> **Estado:** escrita el 22 de diciembre de 2026. Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 14 de 14 (`launch`) · **Depende de:** todos
+> **Estado:** construida el 22 de diciembre de 2026; falta que el autor la pruebe con la sección 17 de la [guía](docs/guia-de-pruebas.md). Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 14 de 14 (`launch`) · **Depende de:** todos
 > Especificación general: [SPEC.md](SPEC.md) §5, §7, §8 y §20 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md), [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) y [ADR-0004](docs/adr/0004-strict-scripts-in-static-pages.md)
 
 ## 1. Objetivo
@@ -51,6 +51,15 @@ Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona
 | Una persona podía acabarse sola las 100 lecturas de tickets del día de todos | 20 al día por persona, terminen como terminen (`too_many_scans_today`) |
 | Un script ajeno que se colara en una página se habría ejecutado | El navegador solo ejecuta los de la app y el de Turnstile |
 
+Medir y recorrer la app completa encontró otras cuatro cosas:
+
+| Antes | Ahora |
+|---|---|
+| Las dos rutas con llaves secretas gastaban hasta 128 ms de CPU al despertar a Next.js | Las atiende el propio Worker: 2 ms como máximo (ADR-0001) |
+| Nada avisaba que el espacio gratis de Supabase se acababa | La tarea diaria lo mide y al 80 % abre una alerta en el panel y manda un correo |
+| Quien entraba a un Plan mientras otra persona ya tenía la app abierta quedaba fuera del siguiente gasto, sin aviso | Participa como todos, salvo que ya se haya elegido entre quiénes |
+| Quien pedía unirse no se enteraba de que lo aceptaron | Le llega un aviso y su pantalla cambia sola |
+
 ## 5. Cómo se prueba
 
 | Qué | Cómo |
@@ -59,7 +68,9 @@ Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona
 | La lista de scripts | Vitest para las huellas; Playwright abre todas las pantallas en los tres navegadores sin que se bloquee nada propio, y comprueba que uno ajeno no corre |
 | El respaldo | Se hace uno de la base local, se cifra, se descifra y se recupera en una base vacía. Se compara tabla por tabla |
 | La publicación | Un ensayo (`wrangler deploy --dry-run`) para cada entorno, y las comprobaciones previas con ajustes incompletos |
-| CPU | `wrangler tail` mientras se abren las pantallas publicadas, como en ADR-0001 |
+| CPU | `npm run cpu`: `wrangler tail` mientras se abren las pantallas publicadas, como en ADR-0001 |
+| El Worker de verdad | `npm run test:worker`: tickets, avisos, encabezados y el recorrido completo contra lo que se publica, en workerd |
+| El recorrido de SPEC §18 | `e2e/journey.spec.ts`: dos personas nuevas en dos dispositivos, sin recargar |
 
 ## 6. Criterios de aceptación
 
@@ -67,7 +78,7 @@ Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona
 2. Ninguna página permite scripts que no son suyos, y todas las pantallas funcionan igual en Chrome, Android y iPhone.
 3. Un respaldo cifrado se recupera completo en una base vacía.
 4. El flujo de producción se niega a publicar sin ajustes, sin datos de contacto o con la base de datos de desarrollo.
-5. La CPU de las pantallas prerenderizadas sigue dentro de los 10 ms.
+5. La CPU de las pantallas prerenderizadas sigue dentro de los 10 ms. (Resultado: sí con el Worker en caliente; en frío llega a 20 ms de vez en cuando, sin un solo error. ADR-0001 explica por qué se acepta.)
 6. El README explica el proyecto a quien llega por primera vez, con capturas y demo, en español y en inglés.
 7. La guía de pruebas tiene, paso a paso, todo lo que le toca al autor.
 8. CI en verde y el Worker dentro de `CONSTRAINTS.md`.
