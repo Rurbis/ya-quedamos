@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { nameDayInside, nameTime, toDay } from "@/lib/dates/format-date";
 import { formatMoney } from "@/lib/money/format-money";
 import { answer } from "@/lib/supabase/answer";
+import { sendPushesSoon } from "@/lib/push/send-soon";
 import type { Database } from "@/lib/supabase/database.types";
 
 /*
@@ -44,7 +45,9 @@ export async function remindDebt(
   planId: string,
   memberId: string,
 ): Promise<string> {
-  return answer(client.rpc("remind_debt", { plan_id: planId, member_id: memberId }));
+  const sentAt = await answer(client.rpc("remind_debt", { plan_id: planId, member_id: memberId }));
+  sendPushesSoon(client);
+  return sentAt;
 }
 
 /** When that person can be reminded again, or null if now. */

@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de tres horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 22 de diciembre de 2026, módulo `recurring`.
+- **Cuánto toma:** alrededor de tres horas y media. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 22 de diciembre de 2026, módulo `notifications`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12 y la 13, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13 y la 14, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -305,6 +305,61 @@ Se anota todos los días a las 6 de la mañana, hora del centro de México. Nece
 - [ ] **13.15** Crea un gasto de prueba que se repita **Cada semana**. Al día que toca, después de las 6 de la mañana, abre el Plan. **Debe pasar:** el gasto se anotó solo, con la fecha de ese día, el mismo monto y dividido igual. En **Actividad** dice "«(nombre)» se anotó solo". Bórralo después si quieres.
 - [ ] **13.16** En otro Plan, crea un gasto que se repita **Cada semana** y archiva el Plan. Al día que toca, abre sus **Ajustes**. **Debe pasar:** no se anotó nada. El gasto dice "En pausa: el Plan está archivado" y en **Actividad** sale "«(nombre)» se pausó solo".
 - [ ] **13.17** (Opcional) En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Trigger Events**. **Debe pasar:** hay un horario (Cron) `0 12 * * *`, que son las 6 de la mañana en México.
+
+## 14. Avisos
+
+Usa el Plan de la sección 9, con la otra persona dentro. Ella usa su celular o la computadora.
+
+**La campanita**
+
+- [ ] **14.1** Abre **Planes**. La otra persona agrega un gasto en el Plan. **Debe pasar:** sin recargar, en **Avisos** (la barra de abajo) aparece un círculo con un 1.
+- [ ] **14.2** Toca **Avisos**. **Debe pasar:** "(nombre) agregó «(concepto)»", con el monto, el Plan y hace cuánto, marcado como nuevo. El círculo se quita.
+- [ ] **14.3** Con Avisos abierto, la otra persona agrega otro gasto. **Debe pasar:** aparece arriba sin recargar.
+- [ ] **14.4** Toca el primer aviso. **Debe pasar:** se abre el Plan con ese gasto abierto.
+- [ ] **14.5** Agrega tú un gasto. **Debe pasar:** a ti no te llega aviso; a la otra persona sí.
+- [ ] **14.6** La otra persona registra que te pagó (sección 10). **Debe pasar:** te llega "(nombre) dice que te pagó" con "Confirma si llegó". Al tocarlo se abre **Saldos**. Confírmalo: a ella le llega "(tu nombre) confirmó tu pago".
+- [ ] **14.7** Alguien pide unirse con un link de invitación (sección 8). **Debe pasar:** a los admins les llega "(nombre) quiere unirse". Al tocarlo se abre el Plan.
+- [ ] **14.8** Entra con una cuenta sin avisos y abre **Avisos**. **Debe pasar:** dice "No tienes avisos", qué llegará ahí y el link **Elegir qué avisos recibo**, que abre Ajustes justo en Avisos.
+
+**Elegir qué te avisamos**
+
+- [ ] **14.9** En **Ajustes** baja a **Avisos**. **Debe pasar:** dos tarjetas, **En la app** y **Como notificación**, cada una con **Gastos nuevos**, **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse**, todos encendidos.
+- [ ] **14.10** En **En la app** apaga **Gastos nuevos**. La otra persona agrega un gasto. **Debe pasar:** no aparece en Avisos. Recarga Ajustes: sigue apagado. Vuelve a encenderlo: el siguiente gasto sí llega.
+
+**Recordar un pago**
+
+- [ ] **14.11** Haz que la otra persona te deba: agrega un gasto que pagaste tú. En **Saldos**, en su deuda. **Debe pasar:** hay dos botones, **Recordar** y **Por WhatsApp**.
+- [ ] **14.12** Toca **Recordar**. **Debe pasar:** sale "Le avisamos a (nombre)" y la fila dice "Ya le recordaste. Puedes otra vez mañana a las (hora)". **Recordar** ya no está.
+- [ ] **14.13** La otra persona abre **Avisos**. **Debe pasar:** "(tu nombre) te recuerda lo que debes", con "Debes (monto)" y el Plan. Al tocarlo se abre **Saldos**.
+- [ ] **14.14** Toca **Por WhatsApp**. **Debe pasar:** se abre WhatsApp con el mensaje escrito: "Hola, (nombre). En (Plan) te toca pagarme (monto)." y el link del Plan. No tienes que mandarlo.
+- [ ] **14.15** Con alguien del Plan que no tiene cuenta (agregado solo con su nombre). **Debe pasar:** su deuda tiene **Por WhatsApp** pero no **Recordar**, y el mensaje no lleva link.
+
+**Notificaciones en el celular**
+
+Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:**
+
+- [ ] **14.16** En **Ajustes → Avisos → Como notificación**. **Debe pasar:** la primera fila, "Avisos en este dispositivo", dice "Todavía no están listos. Mientras, te avisamos aquí en la app." Todo lo demás funciona.
+
+**Preparar las llaves (una sola vez).** Nunca las pegues en el chat.
+
+- [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm run vapid`. **Debe pasar:** salen dos líneas, la pública (`NEXT_PUBLIC_VAPID_PUBLIC_KEY=...`) y la privada (`VAPID_PRIVATE_KEY=...`). Guarda las dos en tu bloc de notas.
+- [ ] **14.18** En GitHub abre el repositorio `ya-quedamos` → **Settings → Secrets and variables → Actions**, pestaña **Variables**, y toca **New repository variable**. Nombre: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`; valor: la pública, lo que va después del `=`. **Debe pasar:** sale en la lista. (Es pública: por eso va como variable y no como secreto.)
+- [ ] **14.19** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega una de tipo **Secret**: `VAPID_PRIVATE_KEY`, con la privada (lo que va después del `=`). Toca **Deploy**. **Debe pasar:** sale en la lista con su valor oculto.
+- [ ] **14.20** En GitHub abre **Actions → Deploy → Run workflow** y elige `main`. **Debe pasar:** termina en verde en unos minutos.
+
+**Probarlas** (en un Android con Chrome; en la computadora funciona igual con Chrome, Edge o Firefox)
+
+- [ ] **14.21** En **Ajustes → Avisos** mira "Avisos en este dispositivo". **Debe pasar:** está apagado y dice "Apagados aquí. Al activarlos, tu navegador te pedirá permiso." Abrir la app nunca pide permiso por sí sola.
+- [ ] **14.22** Enciéndelo. **Debe pasar:** el celular pide permiso para notificaciones. Al tocar **Permitir**, sale "Listo. Te llegarán aquí." y queda encendido.
+- [ ] **14.23** Cierra la app o bloquea el celular. La otra persona agrega un gasto. **Debe pasar:** en unos segundos llega la notificación con el ícono de la app, "(nombre) agregó «(concepto)»" y el monto con el Plan.
+- [ ] **14.24** Toca la notificación. **Debe pasar:** abre el Plan con ese gasto abierto.
+- [ ] **14.25** La otra persona te toca **Recordar** (14.12 al revés). **Debe pasar:** llega "(nombre) te recuerda lo que debes", y al tocarla abre **Saldos**.
+- [ ] **14.26** En **Como notificación** apaga **Gastos nuevos**. La otra persona agrega un gasto. **Debe pasar:** no llega notificación, pero sí sale en Avisos.
+- [ ] **14.27** Apaga "Avisos en este dispositivo". **Debe pasar:** sale "Ya no te llegarán aquí." y el siguiente gasto ya no llega como notificación.
+- [ ] **14.28** Enciéndelo, y en Chrome bloquea las notificaciones del sitio (candado junto a la dirección → **Permisos** → **Notificaciones** → **Bloquear**). Vuelve a Ajustes. **Debe pasar:** ya no hay interruptor: explica que las bloqueaste y cómo permitirlas.
+- [ ] **14.29** Con las notificaciones permitidas otra vez y encendidas, cierra sesión **En este dispositivo** y vuelve a entrar. **Debe pasar:** "Avisos en este dispositivo" está apagado: al salir se apagan.
+- [ ] **14.30** Enciéndelas en el celular y en la computadora. Cierra sesión **En todos mis dispositivos**. La otra persona agrega un gasto. **Debe pasar:** no llega notificación a ninguno de los dos.
+- [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad llegan solo con Ya Quedamos en la pantalla de inicio. Eso llega con la página principal; mientras, te avisamos en la app.
 
 ## A. Cómo se ve
 

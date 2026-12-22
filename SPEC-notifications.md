@@ -31,10 +31,11 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 | Grupos para elegir | Cuatro ◆: **Gastos nuevos** (también los recurrentes), **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse**. Cada uno con dos canales: campanita y push. Todo viene encendido |
 | Leídos | Se marcan todos como leídos al abrir Avisos ◆. Los nuevos se distinguen de los ya vistos |
 | Cuánto duran | 60 días ◆. La tarea diaria borra los más viejos. La pantalla muestra los 50 más recientes |
-| Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y Ajustes del Plan para una solicitud |
+| Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y el Plan para una solicitud, que ahí se acepta o rechaza |
 | Push | Web Push estándar (RFC 8030, 8291 y 8292) con WebCrypto en el Worker, sin librerías ◆. El texto va cifrado de punta a punta: el servicio de push del navegador no lo puede leer |
-| Activar push | En Ajustes, "Avisos en este dispositivo". Se pide permiso solo al tocarlo, nunca al abrir la app. Cada dispositivo se activa por separado, hasta 10 por persona ◆ |
-| Cuándo sale el push | Al terminar lo que lo causó, la app le pide al Worker que mande los pendientes; la tarea diaria manda lo que haya quedado. Cada vuelta del Worker manda hasta 10 ◆, para no pasar de los 10 ms de procesador ni de las 50 llamadas por vuelta del plan gratis |
+| Activar push | En Ajustes, "Avisos en este dispositivo". Se pide permiso solo al tocarlo, nunca al abrir la app. Cada dispositivo se activa por separado, hasta 10 por persona ◆. Si no se puede, dice por qué: faltan las llaves, iPhone fuera de la pantalla de inicio, un navegador sin push o notificaciones bloqueadas ◆ |
+| Cerrar sesión | Apaga el push de ese dispositivo; "En todos mis dispositivos" lo apaga en todos ◆, así un celular perdido deja de mostrar avisos |
+| Cuándo sale el push | Al terminar lo que lo causó, la app le pide al Worker que mande los pendientes; la tarea diaria manda lo que haya quedado. Cada vuelta del Worker manda hasta 10 ◆, para no pasar de los 10 ms de procesador ni de las 50 llamadas por vuelta del plan gratis; la tarea diaria da hasta 3 vueltas ◆. Un push que esperó un día ya no sale. Solo queda pendiente si quien lo recibe tiene un dispositivo activado |
 | Siempre visible | Cada push muestra un aviso: Safari y Chrome quitan el permiso a quien manda push silenciosos |
 | A dónde | Solo a los servicios de push de los navegadores ◆: `fcm.googleapis.com` (Chrome, Edge en Android, Samsung), `updates.push.services.mozilla.com` (Firefox), `*.push.apple.com` (Safari y iPhone) y `*.notify.windows.com` (Edge). Un dispositivo que ya no existe se olvida solo |
 | Recordar | Quien está a favor le recuerda a quien debe en el mismo Plan, una vez cada 24 horas por persona. Le llega a quien debe por campanita y push, con lo que debe en total. Solo si esa persona tiene cuenta |
@@ -62,7 +63,7 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 Los avisos los escribe la base de datos al mismo tiempo que la acción: un trigger sobre `activity_log` (gastos y pagos) y otro sobre `join_requests`. Así ninguna pantalla se puede saltar un aviso.
 
 **Funciones (RPC):**
-- `mark_notifications_read()`, `save_notification_settings(...)`, `save_push_subscription(...)` y `forget_push_subscription(endpoint)`: de cada quien.
+- `mark_notifications_read()`, `save_notification_settings(...)`, `save_push_subscription(...)` y `forget_push_subscription(endpoint)`: de cada quien. Sin `endpoint`, olvida todos los dispositivos de esa persona (cerrar sesión en todos).
 - `remind_debt(plan_id, member_id)`: revisa que quien llama esté a favor, que la otra persona deba y el límite.
 - `claim_pushes(max)` y `finish_pushes(...)`: solo con la llave secreta. Apartan los push pendientes con su destino y anotan cómo terminó cada uno.
 
@@ -79,6 +80,9 @@ Cron diario ─► también manda lo que quedó pendiente
 - `public/sw.js` es un service worker mínimo: solo muestra el aviso y abre la app al tocarlo. No guarda nada sin conexión.
 - Llaves VAPID: la pública es una variable de compilación (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`) y la privada un secreto del Worker (`VAPID_PRIVATE_KEY`). `npm run vapid` las genera. Sin ellas, Ajustes dice que los avisos en el dispositivo todavía no están listos y todo lo demás funciona.
 - `/api/push` pide sesión y solo manda lo que ya está pendiente: no recibe textos ni destinos de nadie.
+- Cada push lleva `TTL` de un día y la firma VAPID dice quién lo manda: la página pública del proyecto (`sub`), sin correos ◆. Con llaves que no sirven no se aparta ningún push.
+- Lo que responde el servicio de push: 201 entregado; 404 y 410 el dispositivo ya no existe y se olvida; 408, 429 y 5xx se reintenta en la siguiente vuelta; lo demás falla. Un aviso cuenta como enviado si llegó a alguno de los dispositivos.
+- La tarea diaria del Worker lee la llave pública de la variable `VAPID_PUBLIC_KEY` (el despliegue la toma de `NEXT_PUBLIC_VAPID_PUBLIC_KEY`) y la privada del mismo secreto.
 
 ## 7. Seguridad
 
@@ -93,8 +97,8 @@ Cron diario ─► también manda lo que quedó pendiente
 |---|---|
 | Quién recibe qué, preferencias, límite de recordatorios y permisos | pgTAP (`supabase/tests/notifications.test.sql`) |
 | Cifrado y firma del push | Vitest con los vectores de prueba de RFC 8291 y una firma VAPID que se verifica |
-| Lo que hace el Worker | Vitest con un Supabase y un servicio de push de mentira |
-| De punta a punta | Playwright: dos personas en un Plan, la campanita que se enciende sola, leer, preferencias, recordar, y un push que llega cifrado a un servicio de push de mentira y se descifra |
+| Lo que hace el Worker | Vitest con un Supabase y un servicio de push de mentira; el service worker (`public/sw.js`) con un `self` de mentira |
+| De punta a punta | Playwright: dos personas en un Plan, la campanita que se enciende sola, leer, preferencias, recordar, y un push que llega cifrado a un servicio de push de mentira (`e2e/fake-push.ts`, que revisa la firma VAPID) y se descifra con las llaves del dispositivo. El service worker recibe un push real por el protocolo de DevTools de Chrome. Las llaves VAPID de las pruebas se hacen en cada corrida |
 | Accesibilidad | axe en claro y oscuro, texto al 200 % y 360 px |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 14 |
 

@@ -8,3 +8,8 @@ SUPABASE_SECRET_KEY=
 
 # The daily task of recurring expenses (worker.js). The deploy sets it from NEXT_PUBLIC_SUPABASE_URL.
 SUPABASE_URL=http://127.0.0.1:54321
+
+# Push (SPEC-notifications §6): `npm run vapid` makes the pair. The deploy sets the public one from
+# NEXT_PUBLIC_VAPID_PUBLIC_KEY; the private one is a secret: `npx wrangler secret put VAPID_PRIVATE_KEY`.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=

@@ -348,6 +348,18 @@ select is(
   (select count(*) from public.push_subscriptions where endpoint = pg_temp.device(12))::integer, 0,
   'each one turns off their own'
 );
+set local role authenticated;
+select pg_temp.act_as('ana');
+select public.forget_push_subscription();
+reset role;
+select is(
+  (select count(*) from public.push_subscriptions where user_id = pg_temp.person('ana'))::integer, 0,
+  'signing out everywhere turns off every device of that person'
+);
+select isnt(
+  (select count(*) from public.push_subscriptions where user_id <> pg_temp.person('ana'))::integer, 0,
+  'and nobody else''s'
+);
 
 -- ── Sending ─────────────────────────────────────────────────────────────────────────────────────
 

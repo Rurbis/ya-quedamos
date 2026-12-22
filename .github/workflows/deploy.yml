@@ -50,9 +50,15 @@ jobs:
         env:
           VARS: ${{ toJSON(vars) }}
 
-      # The daily task of worker.js reads the address of Supabase from the Worker.
+      # The daily task of worker.js reads from the Worker the address of Supabase and, once the keys
+      # for push exist (SPEC-notifications §6), the public one. The private one is a Worker secret.
       - name: Build with OpenNext and deploy with Wrangler
-        run: npm run deploy -- --var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL"
+        run: |
+          settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL")
+          if [ -n "$NEXT_PUBLIC_VAPID_PUBLIC_KEY" ]; then
+            settings+=(--var "VAPID_PUBLIC_KEY:$NEXT_PUBLIC_VAPID_PUBLIC_KEY")
+          fi
+          npm run deploy -- "${settings[@]}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -60,6 +66,8 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          # Optional: without it the app works without push and says so in Ajustes.
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
           WRANGLER_SEND_METRICS: "false"
 
       - name: Check the deployed home page

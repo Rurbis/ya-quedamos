@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { FAKE_PUSH, testVapidKeys } from "./e2e/push";
 
 // The tests create accounts in the same Supabase as the app they open (e2e/accounts.ts).
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -8,6 +9,11 @@ const PORT = 3000;
 /** Where e2e/fake-gemini.ts waits: the tests never reach the real one. */
 const GEMINI_URL = "http://127.0.0.1:3901";
 const isCI = Boolean(process.env.CI);
+
+// The app is built and started with test keys for push, and sends only to e2e/fake-push.ts.
+const vapid = testVapidKeys();
+process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = vapid.publicKey;
+process.env.VAPID_PRIVATE_KEY = vapid.privateKey;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,13 +34,18 @@ export default defineConfig({
   ],
   webServer: [
     { command: "node e2e/fake-gemini.ts", url: GEMINI_URL, reuseExistingServer: !isCI },
+    { command: "node e2e/fake-push.ts", url: FAKE_PUSH, reuseExistingServer: !isCI },
     {
       // In CI the build already ran in an earlier step; locally build first so tests hit production output.
       command: isCI ? "npm run start" : "npm run build && npm run start",
       url: `http://localhost:${PORT}`,
       reuseExistingServer: !isCI,
       timeout: 180_000,
-      env: { GEMINI_API_KEY: "only-for-tests", GEMINI_API_URL: GEMINI_URL },
+      env: {
+        GEMINI_API_KEY: "only-for-tests",
+        GEMINI_API_URL: GEMINI_URL,
+        PUSH_TEST_ORIGIN: FAKE_PUSH,
+      },
     },
   ],
 });

@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { newVapidKeys } from "@/lib/push/vapid";
 import { readDailySettings, removePhotos, runDailyTasks, type DailySettings } from "./daily-task";
 
-const SETTINGS: DailySettings = { supabaseUrl: "https://db.example", secretKey: "sb_secret_test" };
+const SETTINGS: DailySettings = {
+  supabaseUrl: "https://db.example",
+  secretKey: "sb_secret_test",
+  push: null,
+};
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
@@ -25,6 +30,9 @@ function fakeSupabase(answers: Record<string, () => Response>) {
 
 const DAILY = "/rest/v1/rpc/run_daily_tasks";
 const PHOTOS = "/storage/v1/object/receipts";
+const NOTICES = "/rest/v1/rpc/forget_old_notifications";
+const CLAIM = "/rest/v1/rpc/claim_pushes";
+const FINISH = "/rest/v1/rpc/finish_pushes";
 
 let logs: MockInstance<typeof console.log>;
 let errors: MockInstance<typeof console.error>;
@@ -48,6 +56,19 @@ describe("readDailySettings", () => {
       }),
     ).toEqual(SETTINGS);
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("takes the VAPID keys too, when the Worker has them", () => {
+    const settings = readDailySettings({
+      SUPABASE_URL: "https://db.example",
+      SUPABASE_SECRET_KEY: "sb_secret_test",
+      VAPID_PUBLIC_KEY: "BPub",
+      VAPID_PRIVATE_KEY: "priv",
+    });
+    expect(settings?.push).toMatchObject({
+      supabaseUrl: "https://db.example",
+      vapid: { publicKey: "BPub", privateKey: "priv" },
+    });
   });
 
   it("says which setting is missing, and never its value", () => {
@@ -77,9 +98,16 @@ describe("runDailyTasks", () => {
     const { fetcher, calls } = fakeSupabase({
       [DAILY]: () => Response.json({ created: 4, paused: 1, receipts: loose }),
       [PHOTOS]: () => Response.json([{ name: loose[0] }, { name: loose[1] }]),
+      [NOTICES]: () => Response.json(7),
     });
 
-    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({ created: 4, paused: 1, photos: 2 });
+    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({
+      created: 4,
+      paused: 1,
+      photos: 2,
+      forgotten: 7,
+      pushed: 0,
+    });
     expect(calls).toEqual([
       {
         url: `${SETTINGS.supabaseUrl}${DAILY}`,
@@ -93,17 +121,32 @@ describe("runDailyTasks", () => {
         headers: { "Content-Type": "application/json", apikey: SETTINGS.secretKey },
         body: { prefixes: loose },
       },
+      {
+        url: `${SETTINGS.supabaseUrl}${NOTICES}`,
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SETTINGS.secretKey },
+        body: {},
+      },
     ]);
     // Only counts: not the photos, nor the key.
-    expect(printed(logs)).toEqual([{ event: "daily_task.done", created: 4, paused: 1, photos: 2 }]);
+    expect(printed(logs)).toEqual([
+      { event: "daily_task.done", created: 4, paused: 1, photos: 2, forgotten: 7, pushed: 0 },
+    ]);
   });
 
   it("does not call Storage when no photo is loose", async () => {
     const { fetcher, calls } = fakeSupabase({
       [DAILY]: () => Response.json({ created: 0, paused: 0, receipts: [] }),
+      [NOTICES]: () => Response.json(0),
     });
-    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({ created: 0, paused: 0, photos: 0 });
-    expect(calls).toHaveLength(1);
+    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({
+      created: 0,
+      paused: 0,
+      photos: 0,
+      forgotten: 0,
+      pushed: 0,
+    });
+    expect(calls.map(({ url }) => url.replace(SETTINGS.supabaseUrl, ""))).toEqual([DAILY, NOTICES]);
   });
 
   it("fails loudly when the database refuses, so the run shows up as failed", async () => {
@@ -124,9 +167,76 @@ describe("runDailyTasks", () => {
     const { fetcher } = fakeSupabase({
       [DAILY]: () => Response.json({ created: 2, paused: 0, receipts: ["plan-1/a.jpg"] }),
       [PHOTOS]: () => new Response("busy", { status: 503 }),
+      [NOTICES]: () => new Response("busy", { status: 503 }),
     });
-    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({ created: 2, paused: 0, photos: 0 });
-    expect(printed(errors)).toEqual([{ event: "daily_task.photos_failed", status: 503 }]);
+    expect(await runDailyTasks(SETTINGS, fetcher)).toEqual({
+      created: 2,
+      paused: 0,
+      photos: 0,
+      forgotten: 0,
+      pushed: 0,
+    });
+    expect(printed(errors)).toEqual([
+      { event: "daily_task.photos_failed", status: 503 },
+      { event: "daily_task.notices_failed", status: 503 },
+    ]);
+  });
+
+  it("sends the pushes that wait when it has the keys, and goes on if it cannot", async () => {
+    const push = {
+      supabaseUrl: SETTINGS.supabaseUrl,
+      secretKey: SETTINGS.secretKey,
+      vapid: { ...(await newVapidKeys()), subject: "https://example.com" },
+    };
+    const quiet = fakeSupabase({
+      [DAILY]: () => Response.json({ created: 0, paused: 0, receipts: [] }),
+      [NOTICES]: () => Response.json(0),
+      [CLAIM]: () => Response.json([]),
+    });
+    expect(await runDailyTasks({ ...SETTINGS, push }, quiet.fetcher)).toMatchObject({ pushed: 0 });
+    expect(quiet.calls.map(({ url }) => url.replace(SETTINGS.supabaseUrl, ""))).toEqual([
+      DAILY,
+      NOTICES,
+      CLAIM,
+    ]);
+
+    // A full round may leave more: up to three rounds of ten.
+    const waiting = Array.from({ length: 10 }, (_, index) => ({
+      notification_id: index,
+      endpoint: `https://example.com/not-a-push-service/${index}`,
+      p256dh: "",
+      auth: "",
+      kind: "expense_added",
+      plan_id: "plan",
+      entity_id: "expense",
+      facts: {},
+    }));
+    const busy = fakeSupabase({
+      [DAILY]: () => Response.json({ created: 30, paused: 0, receipts: [] }),
+      [NOTICES]: () => Response.json(0),
+      [CLAIM]: () => Response.json(waiting),
+      [FINISH]: () => new Response(null, { status: 204 }),
+    });
+    await runDailyTasks({ ...SETTINGS, push }, busy.fetcher);
+    const claims = busy.calls.filter(({ url }) => url.endsWith(CLAIM));
+    expect(claims.map(({ body }) => body)).toEqual([
+      { deliveries: 10 },
+      { deliveries: 10 },
+      { deliveries: 10 },
+    ]);
+
+    const failing = fakeSupabase({
+      [DAILY]: () => Response.json({ created: 1, paused: 0, receipts: [] }),
+      [NOTICES]: () => Response.json(0),
+      [CLAIM]: () => new Response("down", { status: 500 }),
+    });
+    expect(await runDailyTasks({ ...SETTINGS, push }, failing.fetcher)).toMatchObject({
+      created: 1,
+      pushed: 0,
+    });
+    expect(printed(errors)).toEqual([
+      { event: "daily_task.push_failed", detail: "claim_pushes answered 500" },
+    ]);
   });
 });
 

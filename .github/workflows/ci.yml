@@ -103,6 +103,8 @@ jobs:
             | grep -E '^(NEXT_PUBLIC_|SUPABASE_SECRET_KEY=)' | tr -d '"' >> "$GITHUB_ENV"
           # Cloudflare's public test key: always passes.
           echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA" >> "$GITHUB_ENV"
+          # Keys for push made for this run only: the app sends to e2e/fake-push.ts.
+          npm run --silent vapid -- --env >> "$GITHUB_ENV"
 
       - run: npm run build
       - run: npm run test:e2e

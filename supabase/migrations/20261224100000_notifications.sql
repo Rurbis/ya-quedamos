@@ -357,14 +357,17 @@ begin
 end;
 $$;
 
-create function public.forget_push_subscription(endpoint text)
+-- One device of this person, or all of them when signing out everywhere (endpoint null).
+create function public.forget_push_subscription(endpoint text default null)
 returns void
 language sql
 security definer
 set search_path = ''
 as $$
   delete from public.push_subscriptions
-  where user_id = auth.uid() and push_subscriptions.endpoint = forget_push_subscription.endpoint
+  where user_id = auth.uid()
+    and (forget_push_subscription.endpoint is null
+      or push_subscriptions.endpoint = forget_push_subscription.endpoint)
 $$;
 
 -- Who is owed reminds who owes, in the same Plan, once every 24 hours. Returns when it went out.

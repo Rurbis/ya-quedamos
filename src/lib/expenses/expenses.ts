@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import { answer } from "@/lib/supabase/answer";
+import { sendPushesSoon } from "@/lib/push/send-soon";
 import type { Frequency } from "@/lib/recurring/schedule";
 import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
@@ -240,6 +241,7 @@ export async function createExpense(
       ...(repeats && { repeats }),
     }),
   );
+  sendPushesSoon(client);
 }
 
 /** Refuses if somebody else changed it after that version. */
