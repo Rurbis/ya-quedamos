@@ -11,7 +11,7 @@
 - [x] **Tarea 3: preferencias en Ajustes**
   - Aceptación: cuatro grupos por canal; criterio 3 de punta a punta.
   - Verificar: `npx playwright test notifications`.
-- [ ] **Tarea 4: recordar en Saldos**
+- [x] **Tarea 4: recordar en Saldos**
   - Aceptación: "Recordar" y "Por WhatsApp"; criterio 5 de punta a punta.
   - Verificar: `npx playwright test notifications`.
 - [ ] **Tarea 5: cifrado y firma del push**

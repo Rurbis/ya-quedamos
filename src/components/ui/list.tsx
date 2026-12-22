@@ -40,6 +40,8 @@ type ListRowProps = {
   fresh?: boolean;
   /** Shows long texts whole, for rows that do not open anything that repeats them. */
   wrap?: boolean;
+  /** Buttons of their own under the row, such as "Recordar": never inside a row that opens. */
+  footer?: ReactNode;
 };
 
 export function ListRow({
@@ -52,6 +54,7 @@ export function ListRow({
   onSelect,
   fresh = false,
   wrap = false,
+  footer,
 }: ListRowProps) {
   const fit = wrap ? "wrap-anywhere" : "truncate max-xs:whitespace-normal";
   const content = (
@@ -91,6 +94,10 @@ export function ListRow({
       ) : (
         <div className={row}>{content}</div>
       )}
+      {footer ? (
+        // Under the text, past the icon; with no room for the icon, from the edge.
+        <div className="flex flex-wrap gap-2 pb-3 pl-14 max-xs:pl-0">{footer}</div>
+      ) : null}
     </li>
   );
 }

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createPerson } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { joinPlan, newExpense, newPlan } from "./plans";
+import { callDatabase, joinPlan, newExpense, newPlan } from "./plans";
 
 // SPEC-notifications.md §9. Who receives what is tested in supabase/tests/notifications.test.sql.
 
@@ -120,4 +120,45 @@ test("turning a group off in the app stops it there", async ({ page, context }) 
   await avisos(page).click();
   await expect(page.getByRole("link", { name: /Ana agregó «Pizza»/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ana agregó «Tacos»/ })).toHaveCount(0);
+});
+
+test("whoever is owed reminds whoever owes, once a day", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const luis = await createPerson("Luis");
+  const id = await newPlan(ana, { name: "Depa", emoji: "🏠" });
+  await joinPlan(ana, luis, id);
+  await callDatabase(ana.client.rpc("add_pending_member", { plan_id: id, name: "Pepe" }));
+  await newExpense(ana, id, { description: "Súper", amountMinor: 90_000 });
+
+  await ana.enter(context);
+  await page.goto(`/planes/${id}?ver=saldos`);
+  const missing = page.getByRole("listitem").filter({ hasText: "Luis te paga" });
+  await expect(missing).toContainText("$300.00");
+
+  // WhatsApp opens with the message written, for anyone; the app only reminds those with an account.
+  const whatsapp = missing.getByRole("link", { name: "Recordar a Luis por WhatsApp" });
+  const message = new URL((await whatsapp.getAttribute("href")) ?? "").searchParams.get("text");
+  expect(message).toContain("Hola, Luis. En 🏠 Depa te toca pagarme $300.00.");
+  expect(message).toContain(`/planes/${id}?ver=saldos`);
+  const pepe = page.getByRole("listitem").filter({ hasText: "Pepe te paga" });
+  await expect(pepe.getByRole("link", { name: "Recordar a Pepe por WhatsApp" })).toBeVisible();
+  await expect(pepe.getByRole("button", { name: /Recordar/ })).toHaveCount(0);
+
+  await missing.getByRole("button", { name: "Recordar a Luis" }).click();
+  await expect(page.getByText("Le avisamos a Luis")).toBeVisible();
+  await expect(missing).toContainText(/Ya le recordaste\. Puedes otra vez mañana a las/);
+  await expect(missing.getByRole("button", { name: "Recordar a Luis" })).toHaveCount(0);
+  await expect(whatsapp).toBeVisible();
+
+  // Luis gets it, with what he owes in the Plan, and it leads to Saldos.
+  await context.clearCookies();
+  await luis.enter(context);
+  await page.goto("/notificaciones");
+  const notice = page.getByRole("link", { name: /Ana te recuerda lo que debes/ });
+  await expect(notice).toContainText("Debes $300.00");
+  await notice.click();
+  await expect(page).toHaveURL(new RegExp(`/planes/${id}\\?ver=saldos$`));
+  const mine = page.getByRole("listitem").filter({ hasText: "Le pagas a Ana" });
+  await expect(mine).toContainText("$300.00");
+  await expect(mine.getByRole("button", { name: /Recordar/ })).toHaveCount(0);
 });

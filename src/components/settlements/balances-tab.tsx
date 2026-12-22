@@ -7,6 +7,7 @@ import { PAGE_SIZE } from "@/components/expenses/expense-queries";
 import { ArchivePlanDialog } from "@/components/plan/archive-plan-dialog";
 import { MemberAvatar } from "@/components/plan/plan-members";
 import { usePlan } from "@/components/plan/plan-provider";
+import { DebtReminder } from "@/components/notifications/debt-reminder";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
 import { Amount, RowAmount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,8 @@ function MissingPayments({ onPay }: Readonly<{ onPay: (transfer: Transfer) => vo
             ({ fromId, toId }) => fromId === from && toId === to,
           );
           const records = canRecord(plan, transfer);
+          // Owed to me and not paid yet: I can remind them.
+          const reminds = to === plan.me.id && !waits && !plan.isArchived && shown !== undefined;
           return (
             <ListRow
               key={`${from}-${to}`}
@@ -94,6 +97,9 @@ function MissingPayments({ onPay }: Readonly<{ onPay: (transfer: Transfer) => vo
                 />
               }
               onSelect={records ? () => onPay(transfer) : undefined}
+              footer={
+                reminds ? <DebtReminder debtor={shown} amountMinor={amountMinor} /> : undefined
+              }
             />
           );
         })}
