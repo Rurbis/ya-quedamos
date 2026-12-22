@@ -72,6 +72,7 @@ Medir y recorrer la app completa encontró otras seis cosas:
 | La publicación | Un ensayo (`wrangler deploy --dry-run`) para cada entorno, y las comprobaciones previas con ajustes incompletos |
 | CPU | `npm run cpu`: `wrangler tail` mientras se abren las pantallas publicadas, como en ADR-0001 |
 | El Worker de verdad | `npm run test:worker`: tickets, avisos, encabezados y el recorrido completo contra lo que se publica, en workerd |
+| Una pantalla que no se puede dibujar | `e2e/errors.spec.ts`: faltan los archivos de la versión anterior, falla el código de una pantalla y falla el marco de la app. En los tres navegadores y en workerd |
 | El recorrido de SPEC §18 | `e2e/journey.spec.ts`: dos personas nuevas en dos dispositivos, sin recargar |
 
 ## 6. Criterios de aceptación
