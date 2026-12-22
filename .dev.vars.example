@@ -5,3 +5,6 @@ NEXTJS_ENV=development
 # Reading tickets with AI: see .env.example.
 GEMINI_API_KEY=
 SUPABASE_SECRET_KEY=
+
+# The daily task of recurring expenses (worker.js). The deploy sets it from NEXT_PUBLIC_SUPABASE_URL.
+SUPABASE_URL=http://127.0.0.1:54321

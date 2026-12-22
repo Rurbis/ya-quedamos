@@ -1,4 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
+import { readDailySettings, removePhotos, runDailyTasks } from "../src/lib/daily/daily-task";
 import {
   addDays,
   firstOnOrAfter,
@@ -268,4 +271,94 @@ test("an expense that repeats leads to where it is changed", async ({ page, cont
   await link.click();
   await expect(page).toHaveURL(new RegExp(`/planes/${id}/ajustes#recurrentes$`));
   await expect(section.getByRole("button", { name: /Renta/ })).toBeInViewport();
+});
+
+/**
+ * Days only go by for real: nobody may move one back, not even the secret key. The tests do it in the
+ * database of the local Supabase (supabase/config.jsonc names it), as its owner.
+ */
+const travelInTime = (sql: string) =>
+  execFileSync(
+    "docker",
+    ["exec", "supabase_db_ya-quedamos", "psql", "-U", "postgres", "-tAc", sql],
+    {
+      encoding: "utf8",
+    },
+  );
+
+const dailySettings = () =>
+  readDailySettings({
+    SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  });
+
+test("the daily task writes down what is due, with the day it was due", async ({
+  page,
+  context,
+}) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana, "Luis");
+  const today = todayInMexico();
+  await newExpense(ana, id, {
+    description: "Internet",
+    amountMinor: 60_000,
+    category: "services",
+    spentOn: addDays(today, -14),
+    repeats: "weekly",
+  });
+  const [recurring] = await readRecurring(ana, id);
+  // It began two weeks ago, and the daily task has not run since.
+  travelInTime(
+    `update public.recurring_expenses set next_on = '${addDays(today, -7)}' where id = '${recurring?.id}'`,
+  );
+
+  await runDailyTasks(dailySettings());
+  const written = await callDatabase(
+    ana.client
+      .from("expenses")
+      .select("spent_on, amount_minor")
+      .eq("recurring_id", recurring?.id ?? "")
+      .order("spent_on"),
+  );
+  expect(written).toEqual(
+    [addDays(today, -14), addDays(today, -7), today].map((day) => ({
+      spent_on: day,
+      amount_minor: 60_000,
+    })),
+  );
+  expect((await readRecurring(ana, id))[0]?.next_on).toBe(addDays(today, 7));
+
+  // Running it again writes nothing more.
+  await runDailyTasks(dailySettings());
+  expect(
+    await callDatabase(
+      ana.client
+        .from("expenses")
+        .select("id")
+        .eq("recurring_id", recurring?.id ?? ""),
+    ),
+  ).toHaveLength(3);
+
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/actividad`);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "«Internet» se anotó solo" }),
+  ).toHaveCount(2);
+});
+
+test("the daily task deletes photos with the secret key", async () => {
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  const path = `${id}/${randomUUID()}.jpg`;
+  await callDatabase(
+    ana.client.storage
+      .from("receipts")
+      .upload(path, Buffer.from("photo"), { contentType: "image/jpeg" }),
+  );
+  const settings = dailySettings();
+  expect(settings).not.toBeNull();
+  if (!settings) return;
+
+  expect(await removePhotos(settings, [path, `${id}/${randomUUID()}.jpg`])).toBe(1);
+  expect(await callDatabase(ana.client.storage.from("receipts").list(id))).toEqual([]);
 });

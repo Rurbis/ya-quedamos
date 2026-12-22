@@ -14,7 +14,7 @@
 - [x] **Tarea 4: Ajustes, editar y el historial**
   - Aceptación: lista, pausar, reanudar, eliminar y editar; criterio 3 y 7.
   - Verificar: `npx playwright test recurring`.
-- [ ] **Tarea 5: la tarea diaria del Worker**
+- [x] **Tarea 5: la tarea diaria del Worker**
   - Aceptación: `scheduled()` a las 12:00 UTC; anota y borra fotos contra el Supabase local; criterio 8.
   - Verificar: `npm test` y `/cdn-cgi/local/scheduled` en el Worker local.
 - [ ] **Tarea 6: cierre**
