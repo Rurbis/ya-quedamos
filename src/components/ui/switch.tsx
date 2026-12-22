@@ -41,12 +41,13 @@ export function Switch({
   return (
     <label
       className={cx(
-        "flex min-h-11 cursor-pointer items-center justify-between gap-4",
+        // With very large text the switch goes under its label rather than squeezing it.
+        "flex min-h-11 cursor-pointer items-center justify-between gap-4 max-xs:flex-wrap max-xs:gap-y-1.5",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
     >
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col">
         <span id={labelId} className="text-body text-ink">
           {label}
         </span>

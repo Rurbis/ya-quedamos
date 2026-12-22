@@ -3,6 +3,7 @@
 import { KeyRound, LogOut, Pencil, UserX } from "lucide-react";
 import { useState } from "react";
 import { useAccount } from "@/components/auth/account-provider";
+import { NoticeSettingsSection } from "@/components/notifications/notice-settings";
 import { FormError } from "@/components/ui/form-error";
 import { useTask } from "@/components/ui/use-task";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
@@ -119,6 +120,7 @@ export function SettingsScreen() {
       >
         <ThemeSwitcher onChoose={(theme) => void saveTheme(theme)} />
       </Section>
+      <NoticeSettingsSection />
       <Section title="Cuenta">
         <ListCard>
           <ul className="divide-y divide-line">

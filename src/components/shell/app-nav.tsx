@@ -69,12 +69,13 @@ export function AppNav({ current, plansHref, unread = 0 }: Readonly<AppNavProps>
                 <span className="relative flex">
                   <Icon aria-hidden />
                   {waiting > 0 ? (
+                    // The number is drawn, not written: the visible label stays "Avisos", the start of
+                    // the link's name, for those who say it to their phone (WCAG 2.5.3).
                     <span
                       aria-hidden
-                      className="yq-pop-in absolute -top-1.5 left-3 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] leading-none font-bold text-on-danger tabular-nums ring-2 ring-surface"
-                    >
-                      {countLabel(waiting)}
-                    </span>
+                      data-count={countLabel(waiting)}
+                      className="yq-pop-in absolute -top-1.5 left-3 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] leading-none font-bold text-on-danger tabular-nums ring-2 ring-surface before:content-[attr(data-count)]"
+                    />
                   ) : null}
                 </span>
                 {label}
