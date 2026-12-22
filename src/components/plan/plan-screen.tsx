@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcwClock, ScanLine, Settings2, UserPlus } from "lucide-react";
+import { ChartColumn, RotateCcwClock, ScanLine, Settings2, UserPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TicketPanel } from "@/components/brand/ticket";
@@ -132,6 +132,7 @@ export function PlanScreen() {
           {canInvite ? (
             <Shortcut icon={<UserPlus />} label="Invitar" onClick={() => setInviting(true)} />
           ) : null}
+          <Shortcut icon={<ChartColumn />} label="Gráficas" href={planPath(plan.id, "graficas")} />
           <Shortcut
             icon={<RotateCcwClock />}
             label="Actividad"

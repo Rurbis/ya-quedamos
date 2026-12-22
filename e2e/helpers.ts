@@ -24,6 +24,7 @@ const SCREEN_VIEWERS = {
   "/planes/[plan]": "member",
   "/planes/[plan]?ver=saldos": "member",
   "/planes/[plan]/actividad": "member",
+  "/planes/[plan]/graficas": "member",
   "/planes/[plan]/ajustes": "member",
   // [invite] is a link to a Plan of somebody else (see sampleInvite).
   "/unirse/[invite]": "member",

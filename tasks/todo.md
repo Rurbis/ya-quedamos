@@ -2,10 +2,10 @@
 
 > Plan: [plan.md](plan.md) · Especificación: [SPEC-insights.md](../SPEC-insights.md) · Módulo anterior: [archive/receipts-todo.md](archive/receipts-todo.md)
 
-- [ ] **Tarea 1: cuentas de las gráficas**
+- [x] **Tarea 1: cuentas de las gráficas**
   - Aceptación: criterio 1 con propiedades; periodos y cubetas de día, semana y mes.
   - Verificar: `npm test`.
-- [ ] **Tarea 2: pantalla de gráficas**
+- [x] **Tarea 2: pantalla de gráficas**
   - Aceptación: criterios 2 y 7; acceso desde el Plan; estados vacío, cargando y error.
   - Verificar: `npx playwright test insights`.
 - [ ] **Tarea 3: reporte y Excel**
