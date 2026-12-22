@@ -5,7 +5,7 @@
 [![CI](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Rurbis/ya-quedamos/actions/workflows/deploy.yml)
 
-> 🚧 **Status: in development.** Modules 1 to 8 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell), `identity` (sign-in, profile, account deletion), `plans` (Plans, members and roles), `invitations` (links to join, approved by an admin), `ledger` (expenses, four ways to split them, history and trash), `balances` (who pays whom, with the fewest payments, confirmed by whoever receives them) and `receipts` (tickets read by AI and reviewed by a person, split by item). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Status: in development.** Modules 1 to 11 of 14 are done: `foundation` (tooling, CI/CD, hosting decision), `design-system` (tokens, accessible components, app shell), `identity` (sign-in, profile, account deletion), `plans` (Plans, members and roles), `invitations` (links to join, approved by an admin), `ledger` (expenses, four ways to split them, history and trash), `balances` (who pays whom, with the fewest payments, confirmed by whoever receives them), `receipts` (tickets read by AI and reviewed by a person, split by item), `insights` (charts of a Plan and its accounts in Excel and PDF), `recurring` (expenses that write themselves down every week, fortnight or month, with a daily Worker task) and `notifications` (a bell that updates live, push notifications encrypted for each device with Web Push written in WebCrypto, and payment reminders through the app or WhatsApp). Sign-up is limited to a short list of invited people until launch. Everybody can try [the sample Plans](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) and [the component catalog](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 [English](#english) · [Español](#español)
 
@@ -22,7 +22,7 @@ Ya Quedamos ("we're settled" in Mexican Spanish) is a free, mobile-first web app
 - Expenses with one or more payers, categories, history and recurring expenses
 - Simplified balances and payments confirmed by the person who receives them
 - AI receipt scanning (Gemini) with a mandatory human review step
-- In-app, email and push notifications
+- In-app and push notifications, and payment reminders (email notices wait for the custom domain)
 - Light and dark themes
 
 ### Stack
@@ -74,6 +74,7 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 - Sign in with Google, with a six-digit code sent by email, or with a password. Answers never tell whether an email has an account.
 - Photos are cropped to 256 px on the device, which also removes where they were taken.
 - Row Level Security decides who reads what, and pgTAP tests prove it on every pull request. The browser tests run against a Supabase of their own and read the codes from its inbox.
+- Push notices are encrypted on the server for each device (RFC 8291): the browser's push service cannot read them. They go only to the push services of the browsers.
 - Anyone can delete their account and all their data from the app.
 
 ### How it is built
@@ -88,13 +89,13 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 ### Roadmap
 
-`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` ✅ → `invitations` ✅ → `ledger` ✅ → `balances` ✅ → `receipts` ✅ → `insights` ✅ → `recurring` ✅ → `notifications` → `platform-admin` → `landing` → `launch`
+`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` ✅ → `invitations` ✅ → `ledger` ✅ → `balances` ✅ → `receipts` ✅ → `insights` ✅ → `recurring` ✅ → `notifications` ✅ → `platform-admin` → `landing` → `launch`
 
 ### Documentation
 
 - [Product specification](SPEC.md) (Spanish)
 - [Design system](DESIGN.md) (Spanish): colors, type, components and motion
-- [Module 1: foundation](SPEC-foundation.md), [module 2: design-system](SPEC-design-system.md), [module 3: identity](SPEC-identity.md) and [module 4: plans](SPEC-plans.md) (Spanish)
+- Modules (Spanish): [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md) and [notifications](SPEC-notifications.md)
 - [Manual testing guide](docs/guia-de-pruebas.md) (Spanish)
 - [Implementation plan](tasks/plan.md) (Spanish)
 
@@ -108,7 +109,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 10 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles), `invitations` (links para unirse, que aprueba un admin), `ledger` (gastos, cuatro formas de dividirlos, historial y papelera), `balances` (quién le paga a quién, con los menos pagos posibles, que confirma quien recibe), `receipts` (tickets que lee la IA y revisa una persona, y división por artículo), `insights` (gráficas del Plan y sus cuentas en Excel y PDF) y `recurring` (gastos que se anotan solos cada semana, quincena o mes, con una tarea diaria del Worker). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 11 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles), `invitations` (links para unirse, que aprueba un admin), `ledger` (gastos, cuatro formas de dividirlos, historial y papelera), `balances` (quién le paga a quién, con los menos pagos posibles, que confirma quien recibe), `receipts` (tickets que lee la IA y revisa una persona, y división por artículo), `insights` (gráficas del Plan y sus cuentas en Excel y PDF), `recurring` (gastos que se anotan solos cada semana, quincena o mes, con una tarea diaria del Worker) y `notifications` (una campanita que se actualiza sola, avisos push cifrados para cada dispositivo con Web Push hecho en WebCrypto, y recordatorios de pago por la app o por WhatsApp). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 
@@ -117,7 +118,7 @@ Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para div
 - Gastos con uno o varios pagadores, categorías, historial y gastos recurrentes
 - Saldos simplificados y pagos que confirma quien los recibe
 - Escaneo de tickets con IA (Gemini), siempre con revisión del usuario
-- Notificaciones en la app, por correo y push
+- Avisos en la app y push, y recordatorios de pago (los avisos por correo esperan al dominio propio)
 - Tema claro y oscuro
 
 ### Stack
@@ -154,6 +155,7 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 - Se entra con Google, con un código de seis números por correo o con contraseña. La app nunca dice si un correo tiene cuenta.
 - La foto se recorta a 256 px en el celular, lo que también borra el lugar donde se tomó.
 - Row Level Security decide quién lee qué, y las pruebas de pgTAP lo demuestran en cada pull request. Las pruebas de navegador usan un Supabase propio y leen los códigos de su buzón.
+- Los avisos push se cifran en el servidor para cada dispositivo (RFC 8291): el servicio de push del navegador no los puede leer. Solo van a los servicios de push de los navegadores.
 - Cualquiera puede eliminar su cuenta y todos sus datos desde la app.
 
 ### Cómo se construye
@@ -167,7 +169,7 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 
 - [Especificación del producto](SPEC.md)
 - [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
-- Módulos: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md) y [recurring](SPEC-recurring.md)
+- Módulos: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md) y [notifications](SPEC-notifications.md)
 - [Guía de pruebas manuales](docs/guia-de-pruebas.md)
 - [Plan de implementación](tasks/plan.md)
 

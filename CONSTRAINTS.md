@@ -37,6 +37,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Tickets | De la foto al gasto: nada se guarda sin que alguien lo confirme, lo que no cuadra se dice, cada quien paga lo que pidió y nadie ve ni borra fotos de un Plan ajeno ni pasa del límite de lecturas | `npx supabase test db` (`receipts.test.sql`) y `npm run test:e2e` (`e2e/receipts.spec.ts`, con una IA de mentira) | CI |
 | Gráficas y archivos | Las gráficas suman al centavo y cada monto se lee sin pasar el mouse; el Excel abre sin reparar, con montos y fechas que se suman y filtran; el PDF lleva todo en letras que se pueden dibujar; los saldos de los archivos son los de "Saldos" y su código llega solo al pedir un archivo | `npm test` (`src/lib/insights`, `src/lib/export`) y `npm run test:e2e` (`e2e/insights.spec.ts`) | CI |
 | Gastos recurrentes | Cada uno se anota una sola vez por fecha que toca aunque la tarea corra dos veces; editar no toca lo ya anotado; se pausa solo y dice por qué; nunca se borra la foto de un gasto; las fechas que tocan son las mismas en la base de datos y en el navegador | `npx supabase test db` (`recurring.test.sql`), `npm test` (`src/lib/recurring`, `src/lib/daily`) y `npm run test:e2e` (`e2e/recurring.spec.ts`, con la tarea diaria contra el Supabase local) | CI |
+| Avisos | Cada aviso le llega solo a quien debe y por los canales que eligió, nunca a quien lo causó; la campanita se enciende sola; un push sale cifrado para su dispositivo, firmado con VAPID y solo a los servicios de push de los navegadores; recordar, una vez cada 24 horas | `npx supabase test db` (`notifications.test.sql`), `npm test` (`src/lib/push` con los vectores de RFC 8291, `src/lib/notifications`, `src/lib/daily`) y `npm run test:e2e` (`e2e/notifications.spec.ts`, con un servicio de push de mentira que revisa la firma) | CI |
 | Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
@@ -63,8 +64,9 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 6,007.4 KiB sin comprimir (9.2 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 6,117.9 KiB sin comprimir (9.3 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
+| Cálculo de una vuelta de push | 1.8 ms de mediana y 2.5 ms como máximo para 10 dispositivos (cifrar y firmar, sin red, en Node) | ≤ 5 ms, para que `/api/push` quepa en 10 ms | Se mide con `wrangler tail` en el Worker cuando las llaves VAPID estén puestas; se repite en `launch` |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.
 
