@@ -1,28 +1,22 @@
-# Tareas: módulo `notifications`
+# Tareas: módulo `platform-admin`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-notifications.md](../SPEC-notifications.md) · Módulo anterior: [archive/recurring-todo.md](archive/recurring-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Módulo anterior: [archive/notifications-todo.md](archive/notifications-todo.md)
 
-- [x] **Tarea 1: base de datos**
-  - Aceptación: tablas, triggers, preferencias, recordatorios y push pendientes; criterios 1, 3 y 5 en pgTAP.
+- [ ] **Tarea 1: base de datos**
+  - Aceptación: autor, panel, interruptor, límites, alertas, correo una vez cada 24 horas y corridas de la tarea diaria; criterios 1 a 5 en pgTAP.
   - Verificar: `npx supabase test db`.
-- [x] **Tarea 2: la campanita y Avisos**
-  - Aceptación: cuenta sin leer en la barra, lista, leídos y Realtime; criterio 2.
-  - Verificar: `npx playwright test notifications`.
-- [x] **Tarea 3: preferencias en Ajustes**
-  - Aceptación: cuatro grupos por canal; criterio 3 de punta a punta.
-  - Verificar: `npx playwright test notifications`.
-- [x] **Tarea 4: recordar en Saldos**
-  - Aceptación: "Recordar" y "Por WhatsApp"; criterio 5 de punta a punta.
-  - Verificar: `npx playwright test notifications`.
-- [x] **Tarea 5: cifrado y firma del push**
-  - Aceptación: RFC 8291 con sus vectores y VAPID que se verifica; `npm run vapid`.
+- [ ] **Tarea 2: el panel**
+  - Aceptación: `/admin` con todos los números, la gráfica compartida, la fila en Ajustes y "no existe" para los demás; criterios 1, 2 y 6.
+  - Verificar: `npx playwright test platform-admin accessibility insights`.
+- [ ] **Tarea 3: los controles**
+  - Aceptación: interruptor, límites, reanudar y cerrar alertas, en el proyecto que corre al final; criterio 3 de punta a punta.
+  - Verificar: `npx playwright test --project platform`.
+- [ ] **Tarea 4: correo al autor y la tarea diaria**
+  - Aceptación: el correo sale por la ruta de escaneo y la tarea diaria, se regresa si falla, y cada corrida queda registrada; criterios 4 y 5.
   - Verificar: `npm test`.
-- [x] **Tarea 6: push de punta a punta**
-  - Aceptación: service worker, activar en Ajustes, `/api/push`, la tarea diaria; criterios 4 y 6.
-  - Verificar: `npx playwright test notifications` con un servicio de push de mentira.
-- [x] **Tarea 7: cierre**
-  - Aceptación: guía de pruebas, README, SPEC, CONSTRAINTS, Realtime en CI, migración en Supabase, Worker medido.
+- [ ] **Tarea 5: cierre**
+  - Aceptación: guía de pruebas, README, SPEC, CONSTRAINTS, migración en Supabase, el autor dado de alta, variables del despliegue y el Worker medido.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 8 de SPEC-notifications §9.
+- [ ] Se cumplen los criterios 1 a 7 de SPEC-platform-admin §9.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
