@@ -204,6 +204,51 @@ describe("describeActivity", () => {
     });
   });
 
+  it("tells what happens to a recurring expense", () => {
+    const rent = { description: "Renta", amount_minor: 900_000, frequency: "monthly" };
+    expect(tell("recurring.created", rent, "me")).toEqual({
+      topic: "repeats",
+      title: "Hiciste que «Renta» se repita",
+      details: ["Cada mes", "$9,000.00"],
+    });
+    expect(tell("recurring.updated", { ...rent, frequency: "weekly" }).title).toBe(
+      "Ana cambió el gasto recurrente «Renta»",
+    );
+    expect(tell("recurring.paused", { description: "Renta" }, "me")).toEqual({
+      topic: "repeats",
+      title: "Pausaste el gasto recurrente «Renta»",
+      details: [],
+    });
+    expect(tell("recurring.resumed", { description: "Renta" }).title).toBe(
+      "Ana reanudó el gasto recurrente «Renta»",
+    );
+    expect(tell("recurring.deleted", { description: "Renta" }, "luis")).toEqual({
+      topic: "deleted",
+      title: "Luis eliminó el gasto recurrente «Renta»",
+      details: ["Los gastos que ya se anotaron se quedan"],
+    });
+  });
+
+  it("tells what the daily task did on its own", () => {
+    const rent = { description: "Renta", amount_minor: 900_000, frequency: "fortnightly" };
+    expect(tell("recurring.ran", rent, null)).toEqual({
+      topic: "added",
+      title: "«Renta» se anotó solo",
+      details: ["$9,000.00", "Se repite cada quincena"],
+    });
+    const stopped = (reason: string) =>
+      tell("recurring.stopped", { description: "Renta", reason }, null).details;
+    expect(
+      tell("recurring.stopped", { description: "Renta", reason: "member_gone" }, null),
+    ).toEqual({
+      topic: "repeats",
+      title: "«Renta» se pausó solo",
+      details: ["Alguien que paga o participa ya no está en el Plan"],
+    });
+    expect(stopped("plan_archived")).toEqual(["El Plan está archivado"]);
+    expect(stopped("failed")).toEqual(["No se pudo anotar. Revísalo en los ajustes y reanúdalo"]);
+  });
+
   it("copes with the app itself and with actions it does not know yet", () => {
     expect(tell("plan.archived", {}, null).title).toBe("Ya Quedamos archivó el Plan");
     expect(tell("something.new").title).toBe("Ana hizo un cambio");

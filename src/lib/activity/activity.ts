@@ -6,6 +6,7 @@ import { listNames, nameOf, SPLIT_NAMES, type Crowd } from "@/lib/expenses/descr
 import { SPLIT_METHODS } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
 import { currencyName } from "@/lib/plans/currencies";
+import { FREQUENCIES, FREQUENCY_NAMES } from "@/lib/recurring/schedule";
 import { describePayment } from "@/lib/settlements/describe-settlement";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
@@ -55,7 +56,7 @@ export async function loadActivity(
 
 /** What the entry is about, to pick its icon. */
 export type ActivityTopic =
-  "plan" | "member" | "invite" | "added" | "edited" | "deleted" | "back" | "payment";
+  "plan" | "member" | "invite" | "added" | "edited" | "deleted" | "back" | "payment" | "repeats";
 
 export type ActivityText = { topic: ActivityTopic; title: string; details: string[] };
 
@@ -85,6 +86,18 @@ const expenseChanges = z.object({
 
 const expenseFacts = z.object({ description: text, amount_minor: z.int() });
 const settlementFacts = z.object({ from: text, to: text, amount_minor: z.int() });
+const recurringFacts = z.object({
+  description: text,
+  amount_minor: z.optional(z.int()),
+  frequency: z.optional(z.enum(FREQUENCIES)),
+  reason: z.optional(text),
+});
+
+/** Why the daily task paused one on its own (pause_reason). */
+const STOPPED_BECAUSE: Readonly<Record<string, string>> = {
+  member_gone: "Alguien que paga o participa ya no está en el Plan",
+  plan_archived: "El Plan está archivado",
+};
 
 const fromTo = (label: string, [before, after]: readonly [string, string]) =>
   `${label}: ${before} → ${after}`;
@@ -287,6 +300,53 @@ export function describeActivity(
         ],
       };
     }
+    case "recurring.created":
+    case "recurring.updated":
+    case "recurring.paused":
+    case "recurring.resumed":
+    case "recurring.deleted": {
+      const { description, amount_minor, frequency } = recurringFacts.parse(changes);
+      const titles = {
+        "recurring.created": say("Hiciste", "hizo", `que «${description}» se repita`),
+        "recurring.updated": say("Cambiaste", "cambió", `el gasto recurrente «${description}»`),
+        "recurring.paused": say("Pausaste", "pausó", `el gasto recurrente «${description}»`),
+        "recurring.resumed": say("Reanudaste", "reanudó", `el gasto recurrente «${description}»`),
+        "recurring.deleted": say("Eliminaste", "eliminó", `el gasto recurrente «${description}»`),
+      } as const;
+      const details = [
+        ...(frequency ? [FREQUENCY_NAMES[frequency]] : []),
+        ...(amount_minor === undefined ? [] : [formatMoney(amount_minor, currency)]),
+      ];
+      return {
+        topic: action === "recurring.deleted" ? "deleted" : "repeats",
+        title: titles[action],
+        details:
+          action === "recurring.deleted" ? ["Los gastos que ya se anotaron se quedan"] : details,
+      };
+    }
+    // The daily task: nobody in particular did these.
+    case "recurring.ran": {
+      const { description, amount_minor, frequency } = recurringFacts.parse(changes);
+      return {
+        topic: "added",
+        title: `«${description}» se anotó solo`,
+        details: [
+          ...(amount_minor === undefined ? [] : [formatMoney(amount_minor, currency)]),
+          ...(frequency ? [`Se repite ${FREQUENCY_NAMES[frequency].toLowerCase()}`] : []),
+        ],
+      };
+    }
+    case "recurring.stopped": {
+      const { description, reason = "" } = recurringFacts.parse(changes);
+      return {
+        topic: "repeats",
+        title: `«${description}» se pausó solo`,
+        details: [
+          STOPPED_BECAUSE[reason] ?? "No se pudo anotar. Revísalo en los ajustes y reanúdalo",
+        ],
+      };
+    }
+
     default:
       return { topic: "plan", title: say("Hiciste", "hizo", "un cambio"), details: [] };
   }

@@ -65,6 +65,14 @@ const BY_REFUSAL: Record<string, string> = {
     "La foto del ticket no se guardó. Quítala, agrégala otra vez y vuelve a guardar.",
   day_out_of_range: "Esa fecha no se puede usar. Elige la de hoy o una anterior.",
   too_many_expenses: "Registraste muchos gastos hoy en este Plan. Mañana puedes agregar más.",
+  frequency_unknown: "Elige cada cuándo se repite: cada semana, cada quincena o cada mes.",
+  too_many_recurring:
+    "Este Plan ya tiene 20 gastos recurrentes, el máximo. Elimina uno que ya no se use en Ajustes.",
+  recurring_not_found: "Ese gasto recurrente ya no está en el Plan.",
+  not_your_recurring: "Solo quien creó el gasto recurrente o un admin lo puede cambiar.",
+  recurring_changed:
+    "Alguien más cambió este gasto recurrente mientras lo editabas. Ciérralo y ábrelo otra vez para ver cómo quedó.",
+  next_day_out_of_range: "La siguiente vez tiene que ser después de hoy y antes de un año.",
   settlement_not_found: "Ese pago ya no está en el Plan.",
   settlement_already_answered: "Ese pago ya se había respondido o cancelado. Mira cómo quedó.",
   not_your_settlement:

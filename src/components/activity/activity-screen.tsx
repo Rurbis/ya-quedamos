@@ -7,6 +7,7 @@ import {
   Link2,
   Pencil,
   Receipt,
+  Repeat,
   RotateCcw,
   RotateCw,
   Trash2,
@@ -39,6 +40,7 @@ const ICONS: Readonly<Record<ActivityTopic, ReactNode>> = {
   deleted: <Trash2 />,
   back: <RotateCcw />,
   payment: <HandCoins />,
+  repeats: <Repeat />,
 };
 
 function LoadFailed<T>({ error, query }: Readonly<{ error: unknown; query: Query<T> }>) {
