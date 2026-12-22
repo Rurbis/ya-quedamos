@@ -71,8 +71,8 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
 | Tamaño del Worker | 6,498.3 KiB sin comprimir (9.9 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
-| CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
-| Cálculo de una vuelta de push | 1.8 ms de mediana y 2.5 ms como máximo para 10 dispositivos (cifrar y firmar, sin red, en Node) | ≤ 5 ms, para que `/api/push` quepa en 10 ms | Se mide con `wrangler tail` en el Worker cuando las llaves VAPID estén puestas; se repite en `launch` |
+| CPU por petición | Pantallas: mediana de 1 a 5 ms; máximo de 7 a 20 ms según la corrida, por el Worker en frío (ADR-0001, revisión en `launch`). Rutas con llaves secretas: 2 ms como máximo, sin sesión | p99 ≤ 8 ms. Hoy se cumple con el Worker en caliente, no siempre en frío; 0 errores 1102 | Solo se mide con el sitio publicado: `npm run cpu` |
+| Cálculo de una vuelta de push | 1.8 ms de mediana y 2.5 ms como máximo para 10 dispositivos (cifrar y firmar, sin red, en Node) | ≤ 5 ms, para que `/api/push` quepa en 10 ms | Falta medirlo en el Worker con `npm run cpu`, cuando las llaves VAPID estén puestas |
 
 Tolerancia: 0.5 puntos, para que un archivo que no tiene nada que ver no rompa el trinquete.
 

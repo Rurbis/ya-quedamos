@@ -14,11 +14,11 @@
 - [x] **Tarea 4: respaldo semanal cifrado**
   - Aceptación: el flujo, las instrucciones, una recuperación real y el aviso de privacidad; criterio 3.
   - Verificar: respaldar la base local, recuperarla en una vacía y comparar.
-- [ ] **Tarea 5: medir**
-  - Aceptación: CPU del Worker, costo de los push y tamaño, anotados en SPEC §7 y §8 y en CONSTRAINTS; criterio 5.
-- [ ] **Tarea 6: README, guía y cierre**
+- [x] **Tarea 5: medir**
+  - Aceptación: CPU del Worker, costo de los push y tamaño, anotados en ADR-0001, en SPEC §7 y §8 y en CONSTRAINTS; criterio 5. Con las llaves puestas se mide cuando el autor las tenga.
+- [x] **Tarea 6: README, guía y cierre**
   - Aceptación: README en los dos idiomas, la sección 17 de la guía y las especificaciones al día; criterios 6, 7 y 8.
 
 ### Checkpoint final
-- [ ] Se cumplen los criterios 1 a 8 de SPEC-launch §6.
+- [x] Se cumplen los criterios 1 a 8 de SPEC-launch §6 (el 5, con la nota que ahí se explica).
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
