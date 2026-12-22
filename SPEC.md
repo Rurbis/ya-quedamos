@@ -214,7 +214,7 @@ Se describe en la sección 6.
 - **Límites contra abusos:** en escaneos (por usuario y un tope global diario), recordatorios, intentos de invitación y creación de Planes.
 - **Dinero:** siempre se guarda como entero en la unidad mínima (centavos), nunca como decimal de punto flotante.
 - **Privacidad:**
-  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini, Resend y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
+  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini, Resend, GitHub (solo el respaldo semanal, que guarda cifrado) y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
   - A Gemini solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
   - Al eliminar la cuenta se borran los datos personales.
 - **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Habrá uno semanal y cifrado (GitHub Action + Supabase CLI) que se guarda en un almacenamiento privado, **nunca** en el repo público.
