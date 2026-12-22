@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { describeAlert } from "./alerts";
+import { describeAlert, isAboutScans } from "./alerts";
 
 /*
  * The email to the author when an alert opens (SPEC-platform-admin §6). The database sets the alerts
@@ -81,7 +81,7 @@ export function writeAlertEmail(
   const subject =
     alerts.length === 1 && first
       ? `Ya Quedamos: ${inSentence(describeAlert(first.kind).title)}`
-      : `Ya Quedamos: ${alerts.length} alertas de la lectura de tickets`;
+      : `Ya Quedamos: ${alerts.length} alertas por revisar`;
   const items = alerts.map(({ kind, times, created_at }) => {
     const { title, check } = describeAlert(kind);
     const since = MOMENT.format(new Date(created_at));
@@ -93,9 +93,13 @@ export function writeAlertEmail(
     : "Revisa el panel: en la app, Ajustes > Panel de la plataforma.";
   const text = [
     "Hola.",
-    "La lectura de tickets de Ya Quedamos tuvo un problema:",
+    "Ya Quedamos necesita que revises algo:",
     items.join("\n\n"),
-    "Mientras tanto, la app pausó la lectura una hora y después vuelve a probar sola. La gente puede seguir anotando sus gastos a mano.",
+    ...(alerts.some(({ kind }) => isAboutScans(kind))
+      ? [
+          "Mientras tanto, la app pausó la lectura de tickets una hora y después vuelve a probar sola. La gente puede seguir anotando sus gastos a mano.",
+        ]
+      : []),
     panel,
     "Cuando lo resuelvas, cierra la alerta en el panel con «Ya lo resolví». Este correo sale como mucho una vez cada 24 horas.",
   ].join("\n\n");

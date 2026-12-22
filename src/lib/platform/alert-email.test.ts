@@ -97,7 +97,7 @@ describe("writeAlertEmail", () => {
     expect(text).toContain("- Se acabó el crédito de la IA (2 veces desde el 22 de diciembre");
     expect(text).toContain("3:05 p.m."); // 21:05 UTC is 15:05 in central Mexico.
     expect(text).toContain("Revisa la facturación y las cuotas del proyecto en Google Cloud.");
-    expect(text).toContain("pausó la lectura una hora y después vuelve a probar sola");
+    expect(text).toContain("pausó la lectura de tickets una hora y después vuelve a probar sola");
     expect(text).toContain("Revisa el panel: https://app.example/admin");
   });
 
@@ -106,9 +106,21 @@ describe("writeAlertEmail", () => {
       [OUT_OF_CREDIT, { ...OUT_OF_CREDIT, id: 4, kind: "scan_misconfigured", times: 1 }],
       null,
     );
-    expect(subject).toBe("Ya Quedamos: 2 alertas de la lectura de tickets");
+    expect(subject).toBe("Ya Quedamos: 2 alertas por revisar");
     expect(text).toContain("- La llave de la IA no funciona (el 22 de diciembre");
     expect(text).toContain("Ajustes > Panel de la plataforma");
+  });
+});
+
+describe("writeAlertEmail about the space", () => {
+  it("does not say that the reading of tickets is paused", () => {
+    const { subject, text } = writeAlertEmail(
+      [{ ...OUT_OF_CREDIT, kind: "photos_almost_full", times: 1 }],
+      "https://app.example",
+    );
+    expect(subject).toBe("Ya Quedamos: las fotos están por llenar su espacio");
+    expect(text).toContain("80 % del GB");
+    expect(text).not.toContain("pausó");
   });
 });
 

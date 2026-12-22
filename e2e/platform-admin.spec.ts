@@ -16,6 +16,7 @@ const SECTIONS = [
   "Uso de la IA",
   "Personas y Planes",
   "Avisos push",
+  "Espacio",
   "Tarea diaria",
 ];
 
@@ -72,6 +73,10 @@ test("the author goes from Ajustes to the numbers of the whole platform", async 
   }
   await expect(page.getByRole("switch", { name: "Lectura de tickets con IA" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Tickets por día, últimos 30 días" })).toBeVisible();
+
+  const space = page.getByRole("region", { name: "Espacio" });
+  await expect(space.getByText(/^\d+\s% de 500 MB$/)).toBeVisible();
+  await expect(space.getByText(/^\d+\s% de 1 GB$/)).toBeVisible();
 
   // The same numbers the database counts, and nothing that says who anybody is.
   const overview = await callDatabase(ana.client.rpc("platform_overview"));

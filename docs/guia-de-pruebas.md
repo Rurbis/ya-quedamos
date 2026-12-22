@@ -380,13 +380,14 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 **Entrar al panel**
 
 - [ ] **15.2** Abre **Ajustes** y baja. **Debe pasar:** antes de **Cuenta** hay una sección **Plataforma** con la fila **Panel de la plataforma** ("Uso de la IA, alertas y límites").
-- [ ] **15.3** Tócala. **Debe pasar:** arriba dice "Panel de la plataforma", con una flecha que regresa a Ajustes. Debajo: **Alertas**, **Lectura de tickets**, **Uso de la IA**, **Personas y Planes**, **Avisos push** y **Tarea diaria**. Hasta abajo, "Actualizado hoy a las (hora)." y el botón **Actualizar**.
+- [ ] **15.3** Tócala. **Debe pasar:** arriba dice "Panel de la plataforma", con una flecha que regresa a Ajustes. Debajo: **Alertas**, **Lectura de tickets**, **Uso de la IA**, **Personas y Planes**, **Avisos push**, **Espacio** y **Tarea diaria**. Hasta abajo, "Actualizado hoy a las (hora)." y el botón **Actualizar**.
 - [ ] **15.4** En **Alertas**. **Debe pasar:** "Todo en orden. No hay alertas abiertas."
 - [ ] **15.5** En **Lectura de tickets**. **Debe pasar:** el interruptor "Lectura de tickets con IA" encendido, con "Encendida: cualquiera con cuenta puede escanear tickets.", y la fila **Límites** con "30 por persona al mes · 100 al día".
 - [ ] **15.6** En **Uso de la IA**. **Debe pasar:** cuatro tarjetas (**Hoy**, **Este mes**, **Costo estimado del mes** en dólares y **Tokens del mes**), la gráfica de los últimos 30 días (o "Nadie ha escaneado tickets en los últimos 30 días.") y **Errores este mes** con cuatro renglones.
 - [ ] **15.7** Con las llaves de la sección 11 puestas, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
 - [ ] **15.8** En **Personas y Planes** y **Avisos push**. **Debe pasar:** solo números (cuentas, personas activas, Planes abiertos y archivados, dispositivos y push enviados). Ningún nombre ni correo.
 - [ ] **15.9** En **Tarea diaria**, al día siguiente de publicarse el panel. **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Antes de su primera vuelta dice "Todavía no ha corrido."
+- [ ] **15.9b** En **Espacio**. **Debe pasar:** dos tarjetas, **Base de datos** (de 500 MB) y **Fotos** (de 1 GB), con cuánto ocupan, el porcentaje y una barra. Hoy casi vacías: la base ronda los 15 MB. Si un día llegan al 80 %, te llega un correo y sale la alerta en el panel.
 
 **Para cualquier otra persona.** Necesitas a la otra persona.
 

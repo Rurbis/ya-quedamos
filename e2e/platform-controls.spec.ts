@@ -123,6 +123,19 @@ test("a pause for the credit ends with a tap, and an alert is closed by hand", a
   await expect(alerts.getByText("Todo en orden")).toBeVisible();
 });
 
+test("the panel says when the photos are about to fill their space", async ({ page }) => {
+  asOwner("insert into private.platform_alerts (kind) values ('photos_almost_full');");
+  await openPanel(page);
+  const alerts = page.getByRole("region", { name: "Alertas" });
+  await expect(alerts.getByText("Las fotos están por llenar su espacio")).toBeVisible();
+  await expect(alerts.getByText(/80 % del GB/)).toBeVisible();
+
+  // The daily task measures again, and there is room.
+  asOwner("select private.watch_free_space();");
+  await page.getByRole("button", { name: "Actualizar" }).click();
+  await expect(alerts.getByText("Todo en orden")).toBeVisible();
+});
+
 test("the panel says when the daily task stopped running, and what failed the last time", async ({
   page,
 }) => {

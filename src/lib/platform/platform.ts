@@ -50,6 +50,11 @@ const overviewSchema = z.object({
   people: z.object({ accounts: count, new: count, active: count }),
   plans: z.object({ open: count, moving: count, archived: count }),
   push: z.object({ devices: count, sent: count, failed: count }),
+  // In bytes, out of what the free plan of Supabase gives.
+  space: z.object({
+    database: z.object({ used: count, limit: count }),
+    photos: z.object({ used: count, limit: count }),
+  }),
   daily: z.nullable(
     z.object({
       ran_at: when,
@@ -67,6 +72,7 @@ const overviewSchema = z.object({
 export type Overview = z.infer<typeof overviewSchema>;
 export type Alert = Overview["alerts"][number];
 export type ScanUsage = Overview["scans"];
+export type Space = Overview["space"]["database"];
 export type DailyRun = NonNullable<Overview["daily"]>;
 
 /** Whether the person signed in is the author. Only about themselves. */
@@ -142,6 +148,20 @@ export const USD_PER_ANSWER = 0.0025;
 export function estimatedCost({ read, not_a_receipt, bad_answer }: ScanUsage["month"]): number {
   return (read + not_a_receipt + bad_answer) * USD_PER_ANSWER;
 }
+
+const MEGABYTE = 1024 * 1024;
+const WHOLE = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 0 });
+
+/** "menos de 1 MB", "412 MB" or "1 GB". */
+export function nameSpace(bytes: number): string {
+  const megabytes = bytes / MEGABYTE;
+  if (megabytes < 1) return bytes === 0 ? "0 MB" : "menos de 1 MB";
+  if (megabytes < 1024) return `${WHOLE.format(Math.floor(megabytes))} MB`;
+  return `${(megabytes / 1024).toLocaleString("es-MX", { maximumFractionDigits: 1 })} GB`;
+}
+
+/** The part in use, from 0 to 100. Rounded down: 80 is when the alert opens, not before. */
+export const percentUsed = ({ used, limit }: Space) => Math.floor((used / limit) * 100);
 
 /** The steps of the daily task that can fail, as the panel names them. */
 export const DAILY_STEPS: Readonly<Record<string, string>> = {
