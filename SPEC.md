@@ -145,11 +145,13 @@ Se describe en la sección 6.
 - El detalle está en [SPEC-notifications](SPEC-notifications.md).
 
 ### 4.10 Panel de la plataforma (`platform-admin`)
-- Solo lo ve el autor. Muestra los escaneos de IA por día y por mes, los errores, los usuarios y Planes activos, y las alertas abiertas.
-- **Alerta de cuota de IA:** si Gemini responde que se acabó la cuota o el crédito:
-  - le llega un correo al autor (máximo uno cada 24 h);
-  - aparece un aviso en este panel;
-  - el escaneo se apaga con un mensaje amable para los usuarios, y registrar gastos a mano sigue funcionando.
+- Solo lo ve el autor; para cualquier otra persona `/admin` es una página que no existe ◆. Muestra los escaneos de IA por día y por mes, los errores, los tokens y el costo estimado, las personas y Planes activos, los push, la tarea diaria y las alertas abiertas. Todo son conteos: nada dice quién es una persona ni de qué Plan se trata ◆.
+- Desde ahí el autor apaga o enciende la lectura de tickets para todos y cambia sus límites (de 0 a 100 tickets por persona al mes y de 0 a 500 lecturas al día ◆).
+- **Alerta de cuota de IA:** si Gemini responde que se acabó la cuota o el crédito, o que su llave no sirve:
+  - le llega un correo al autor (máximo uno cada 24 h), con Resend desde su dirección de prueba hasta que haya dominio ◆;
+  - aparece un aviso en este panel, que el autor cierra con "Ya lo resolví";
+  - la lectura se pausa una hora con un mensaje amable para los usuarios, y registrar gastos a mano sigue funcionando. El autor la puede reanudar antes.
+- El detalle está en [SPEC-platform-admin](SPEC-platform-admin.md).
 
 ### 4.11 Página principal y legales (`landing`)
 - **Secciones:**
@@ -193,7 +195,7 @@ Se describe en la sección 6.
   - solo quien creó el gasto o un admin lo pueden editar;
   - solo quien recibe un pago lo puede confirmar;
   - el historial no se puede editar ni borrar;
-  - nadie puede cambiar su propio rol (`role`, `is_platform_admin`).
+  - nadie puede cambiar su propio rol (`role`), ni darse de alta como autor de la plataforma.
 - **Las operaciones de varios pasos van en una sola transacción** (funciones de Postgres): crear un gasto con su división, aprobar una solicitud o reclamar un lugar. La base de datos verifica que la división sume el total.
 - **Tokens de invitación:** 32 bytes aleatorios, y en la base de datos solo se guarda su hash SHA-256. Vencen, se pueden revocar y cada usuario tiene un límite de intentos por hora.
 - **Fotos de tickets:**
@@ -314,7 +316,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 
 | Tabla | Campos principales |
 |---|---|
-| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme`; `is_platform_admin` llega con `platform-admin` |
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme` |
 | `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `last_activity_at`; sin gastos se borra de verdad, con gastos se archiva |
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
@@ -332,9 +334,11 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `push_subscriptions` | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `created_at`, `last_sent_at`; hasta 10 por persona |
 | `debt_reminders` | `plan_id`, `from_member_id`, `to_member_id`, `created_at`: para recordar una vez cada 24 horas |
 | `private.receipt_scans` | `user_id`, `outcome`, `model`, tokens y fechas de cada lectura con IA; nunca la foto ni lo que decía |
-| `private.scan_settings` | Si el escaneo está encendido, sus límites y la pausa cuando se acaba el crédito |
+| `private.scan_settings` | Si el escaneo está encendido, sus límites, la pausa cuando se acaba el crédito y cuándo cambió |
 | `entitlements` | `user_id`, `tier` (free/premium), `valid_until`; queda listo para el cobro futuro |
-| `private.platform_alerts` | `id`, `kind`, `times`, `created_at`, `last_seen_at`, `resolved_at` |
+| `private.platform_alerts` | `id`, `kind`, `times`, `created_at`, `last_seen_at`, `resolved_at`, `emailed_at` |
+| `private.platform_admins` | `user_id`: quién ve el panel de la plataforma. En una tabla privada y no en `profiles` ◆, para que nadie pueda darse de alta desde la app ([SPEC-platform-admin](SPEC-platform-admin.md)) |
+| `private.daily_runs` | `ran_at` y lo que hizo cada vuelta de la tarea diaria, con los pasos que fallaron; duran 60 días |
 
 Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos confirmados.
 
@@ -414,7 +418,7 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 | 9 | `insights` | Gráficas, exportar Excel/PDF | ledger, balances |
 | 10 | `recurring` | Gastos recurrentes, Cron Trigger | ledger |
 | 11 | `notifications` | Campanita, push, recordatorios (el correo espera al dominio) | balances, invitations |
-| 12 | `platform-admin` | Panel del autor, alertas de IA | receipts, notifications |
+| 12 | `platform-admin` | Panel del autor, interruptor y límites de la IA, alertas por correo, registro de la tarea diaria | receipts, notifications |
 | 13 | `landing` | Página principal, legales, SEO, instalar la PWA | design-system y capturas reales |
 | 14 | `launch` | Dominio, auditoría de seguridad, rendimiento, README final, publicación | todos |
 

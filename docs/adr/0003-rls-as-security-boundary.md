@@ -22,7 +22,7 @@ El requisito original lo pide así: que no cualquiera pueda entrar a un Plan y q
    - solo quien creó un gasto o un admin del Plan lo edita;
    - solo quien recibe un pago lo confirma;
    - el historial (`activity_log`) solo admite inserciones;
-   - nadie cambia su propio rol ni `is_platform_admin`.
+   - nadie cambia su propio rol ni se da de alta como autor de la plataforma (`private.platform_admins`, que llegó con `platform-admin`).
 4. **Lo que tiene varias reglas o varios pasos es una función de Postgres** que el navegador llama por RPC: crear un gasto con su división, aprobar una solicitud, confirmar un pago. La función revisa quién la llama con `auth.uid()` y hace todo en una sola transacción.
 5. **La llave secreta de Supabase solo existe en el Worker**, para el cron y las alertas. Nunca en el navegador ni en el repo.
 6. **Cada política tiene su prueba en pgTAP** (`npx supabase test db`), que comprueba tanto lo permitido como lo prohibido.
