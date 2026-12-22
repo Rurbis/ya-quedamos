@@ -15,8 +15,8 @@ VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 
 # The email to the author of an alert (SPEC-platform-admin §6): a secret,
-# `npx wrangler secret put RESEND_API_KEY`. The deploy sets SITE_URL, and ALERT_EMAIL_FROM if the
-# repository has that variable.
+# `npx wrangler secret put RESEND_API_KEY`. The deploy sets SITE_URL, and ALERT_EMAIL_FROM if its
+# environment in GitHub has that variable (docs/produccion.md).
 RESEND_API_KEY=
 SITE_URL=http://localhost:8787
 # ALERT_EMAIL_FROM=

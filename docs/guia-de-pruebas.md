@@ -343,9 +343,9 @@ Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:*
 **Preparar las llaves (una sola vez).** Nunca las pegues en el chat.
 
 - [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm run vapid`. **Debe pasar:** salen dos líneas, la pública (`NEXT_PUBLIC_VAPID_PUBLIC_KEY=...`) y la privada (`VAPID_PRIVATE_KEY=...`). Guarda las dos en tu bloc de notas.
-- [ ] **14.18** En GitHub abre el repositorio `ya-quedamos` → **Settings → Secrets and variables → Actions**, pestaña **Variables**, y toca **New repository variable**. Nombre: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`; valor: la pública, lo que va después del `=`. **Debe pasar:** sale en la lista. (Es pública: por eso va como variable y no como secreto.)
+- [ ] **14.18** En GitHub abre https://github.com/Rurbis/ya-quedamos/settings/environments, entra a **dev** y, en **Environment variables**, toca **Add environment variable**. Nombre: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`; valor: la pública, lo que va después del `=`. **Debe pasar:** sale en la lista. (Es pública: por eso va como variable y no como secreto.)
 - [ ] **14.19** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega una de tipo **Secret**: `VAPID_PRIVATE_KEY`, con la privada (lo que va después del `=`). Toca **Deploy**. **Debe pasar:** sale en la lista con su valor oculto.
-- [ ] **14.20** En GitHub abre **Actions → Deploy → Run workflow** y elige `main`. **Debe pasar:** termina en verde en unos minutos.
+- [ ] **14.20** En GitHub abre **Actions → Deploy → Run workflow**, deja `main` y `dev`, y toca el botón verde **Run workflow**. **Debe pasar:** termina en verde en unos minutos.
 
 **Probarlas** (en un Android con Chrome; en la computadora funciona igual con Chrome, Edge o Firefox)
 
@@ -445,7 +445,7 @@ Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo dond
 
 **Tus datos de contacto (una sola vez, antes de abrir la app al público).** La ley pide que el aviso diga a dónde escribirte y tu domicilio. Los dos quedan **a la vista de cualquiera**: conviene un correo solo para esto y un domicilio que no te moleste publicar. No hace falta para seguir probando.
 
-- [ ] **16.15** Entra a https://github.com/Rurbis/ya-quedamos/settings/variables/actions, toca **New repository variable** y crea dos: `NEXT_PUBLIC_CONTACT_EMAIL`, con el correo, y `NEXT_PUBLIC_LEGAL_ADDRESS`, con el domicilio. **Debe pasar:** salen en la lista. Se publican con el siguiente cambio que entre a `main`: entonces la nota de "en pruebas" desaparece y el aviso los muestra.
+- [ ] **16.15** Entra a https://github.com/Rurbis/ya-quedamos/settings/environments, abre **dev** y, en **Environment variables**, toca **Add environment variable** para crear dos: `NEXT_PUBLIC_CONTACT_EMAIL`, con el correo, y `NEXT_PUBLIC_LEGAL_ADDRESS`, con el domicilio. **Debe pasar:** salen en la lista. Para publicarlas toca **Actions → Deploy → Run workflow**, con `main` y `dev`: entonces la nota de "en pruebas" desaparece y el aviso los muestra.
 - [ ] **16.16** Pide a alguien con conocimiento legal que lea `/privacidad` y `/terminos`. **Debe pasar:** te dice qué cambiar, o que están bien.
 
 **Compartir el link**

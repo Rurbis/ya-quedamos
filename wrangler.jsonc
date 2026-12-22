@@ -6,6 +6,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // The app of OpenNext plus the daily task (worker.js).
   "main": "worker.js",
+  // Development. Production is at the end: `--env production`.
   "name": "ya-quedamos-dev",
   // Latest date supported by the bundled workerd runtime when this was set up.
   "compatibility_date": "2026-12-10",
@@ -20,6 +21,13 @@
   "triggers": {
     "crons": ["0 12 * * *"],
   },
+  // Keeps what the app itself writes ({"event":"daily_task.done",…}), which never has personal data. The
+  // record of each visit stays off: its address can carry the token of an invitation.
+  // https://developers.cloudflare.com/workers/observability/logs/workers-logs/
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
@@ -31,4 +39,14 @@
       "service": "ya-quedamos-dev",
     },
   ],
+  "env": {
+    // It takes everything above except what is here. The deploy adds its domain, from SITE_URL.
+    // https://developers.cloudflare.com/workers/wrangler/environments/
+    "production": {
+      "name": "ya-quedamos",
+      // Only on its own domain: a second address would split the sessions and the installed apps.
+      "workers_dev": false,
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ya-quedamos" }],
+    },
+  },
 }
