@@ -14,7 +14,7 @@
 - [x] **Tarea 4: PDF**
   - Aceptación: criterios 4 y 5; letras limpias; varias páginas.
   - Verificar: `npm test` y mirar el PDF como imagen.
-- [ ] **Tarea 5: descargar y compartir**
+- [x] **Tarea 5: descargar y compartir**
   - Aceptación: criterios 6 y 8; botones en la pantalla y en Ajustes del Plan.
   - Verificar: `npx playwright test insights`.
 - [ ] **Tarea 6: cierre**

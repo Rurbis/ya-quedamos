@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, LogOut, Pencil, Trash2 } from "lucide-react";
+import { Archive, Download, LogOut, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { JoinRequests } from "@/components/invitations/join-requests";
@@ -184,6 +184,29 @@ function PlanEndings() {
   );
 }
 
+/** The files of the Plan are made on its charts screen, where the money is already counted. */
+function PlanFiles() {
+  const { id } = usePlan();
+  return (
+    <Section title="Las cuentas">
+      <ListCard>
+        <ul>
+          <ListRow
+            leading={
+              <RowIcon tone="brand">
+                <Download />
+              </RowIcon>
+            }
+            title="Descargar las cuentas"
+            description="Todo el Plan en Excel o en PDF"
+            href={`${planPath(id, "graficas")}#descargar`}
+          />
+        </ul>
+      </ListCard>
+    </Section>
+  );
+}
+
 export function PlanSettingsScreen() {
   const { id, name } = usePlan();
   return (
@@ -196,6 +219,7 @@ export function PlanSettingsScreen() {
         </div>
         <JoinRequests />
         <PlanMembers />
+        <PlanFiles />
         <PlanEndings />
       </div>
     </>
