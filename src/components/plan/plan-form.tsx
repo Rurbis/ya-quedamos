@@ -7,7 +7,8 @@ import { FormError } from "@/components/ui/form-error";
 import { useTask, type Leaving } from "@/components/ui/use-task";
 import { CURRENCIES, DEFAULT_CURRENCY } from "@/lib/plans/currencies";
 import { DEFAULT_EMOJI } from "@/lib/plans/emojis";
-import { MAX_PLAN_NAME_LENGTH, type PlanDetails } from "@/lib/plans/plans";
+import { MAX_PLAN_NAME_LENGTH } from "@/lib/plans/plan-name";
+import type { PlanDetails } from "@/lib/plans/plans";
 import { cleanDisplayName, findNameProblem, type NameProblem } from "@/lib/profile/display-name";
 import { EmojiPicker } from "./emoji-picker";
 
@@ -16,7 +17,7 @@ const NAME_PROBLEMS: Record<NameProblem, string> = {
   long: `Es muy largo: usa hasta ${MAX_PLAN_NAME_LENGTH} caracteres`,
 };
 
-const NEW_PLAN: PlanDetails = { name: "", emoji: DEFAULT_EMOJI, currency: DEFAULT_CURRENCY };
+export const NEW_PLAN: PlanDetails = { name: "", emoji: DEFAULT_EMOJI, currency: DEFAULT_CURRENCY };
 
 type PlanFormProps = {
   details?: PlanDetails;

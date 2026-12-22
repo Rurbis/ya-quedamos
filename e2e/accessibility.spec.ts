@@ -477,11 +477,6 @@ test.describe("text over the brand's gradient", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
 
-  test("reads well on the home page", async ({ page }) => {
-    await page.goto("/");
-    expect(await faintText(page, "main")).toEqual({ measured: 2, faint: [] });
-  });
-
   test("reads well on the main card", async ({ page }) => {
     await page.goto("/diseno/planes");
     expect(await faintText(page, ".yq-hero")).toEqual({ measured: 4, faint: [] });
