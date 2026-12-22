@@ -31,6 +31,8 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 | 4 | Correos cuando algo falla | 15.18 y 15.19 |
 | 5 | Respaldo semanal | 17.1 a 17.4 |
 
+Cuando estén puestas, avísame (sin pegar ninguna): falta medir cuánto gastan leer un ticket y mandar una notificación en el servidor gratis, y eso solo se puede con las llaves funcionando.
+
 **Después, las pruebas**, en el orden de las secciones: de la 4 a la 17, y luego A, B, C, D y Z. Si vas a encender las notificaciones de una vez, haz antes 14.16, que revisa cómo se ve sin ellas.
 
 **Al final, cuando tengas dominio:** 17.9 a 17.25, para abrir la app a todos.
@@ -574,6 +576,7 @@ Son las metas del proyecto. Para las dos primeras usa un cronómetro.
 - [ ] **D.1** Pide a alguien que nunca haya visto la app (y cuyo correo esté en la lista de prueba) que entre con Google, cree un Plan, te mande la invitación por WhatsApp, te acepte y anote un gasto. No le ayudes. **Debe pasar:** lo logra en menos de 2 minutos. Anota dónde se detuvo a pensar: ahí es donde hay que mejorar.
 - [ ] **D.2** Toma el tiempo desde que tocas **Agregar gasto** hasta que se guarda, con monto, concepto y todos por partes iguales. **Debe pasar:** menos de 30 segundos en el celular.
 - [ ] **D.3** Usa la app en una salida o una compra de verdad con dos o tres personas. **Debe pasar:** al final todos están de acuerdo con lo que dice **Saldos**. Haz la cuenta aparte una vez: debe dar lo mismo, al centavo.
+- [ ] **D.4** Deja la app abierta en tu Plan toda la noche, sin cerrarla. Al día siguiente vuelve a ella y toca **Agregar gasto**. **Debe pasar:** la fecha es la de hoy, no la de ayer. Ciérralo sin guardar.
 
 ## Z. Eliminar la cuenta (al final)
 
