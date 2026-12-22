@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BotCheckError } from "@/lib/auth/bot-check";
 import { describeError, waitSeconds } from "./describe-error";
 
@@ -53,6 +53,17 @@ describe("describeError", () => {
     expect(describeError({ message: "TypeError: NetworkError when attempting", code: "" })).toBe(
       offline,
     );
+  });
+
+  it("asks to reload when part of the app belongs to a version that is gone", () => {
+    const missing = Object.assign(new Error("Failed to load chunk a.js"), {
+      name: "ChunkLoadError",
+    });
+    vi.stubGlobal("navigator", { onLine: true });
+    expect(describeError(missing)).toContain("Recarga la página");
+    vi.stubGlobal("navigator", { onLine: false });
+    expect(describeError(missing)).toContain("conexión");
+    vi.unstubAllGlobals();
   });
 
   it("does not blame the connection when the server fails", () => {

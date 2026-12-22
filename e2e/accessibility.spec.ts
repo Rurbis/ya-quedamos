@@ -57,6 +57,19 @@ for (const colorScheme of THEMES) {
       });
     }
 
+    test("a screen that could not be drawn has no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]");
+      // As if it had just reloaded by itself, and the file were still missing.
+      await page.evaluate(() => sessionStorage.setItem("yq-reloaded-at", String(Date.now())));
+      await page.route("**/_next/static/chunks/**", (route) => route.fulfill({ status: 404 }));
+      await page.getByRole("link", { name: "Gráficas" }).click();
+      await expect(page.getByRole("heading", { name: "Hay una versión nueva" })).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test("the card to download the accounts has no violations once a file is made", async ({
       page,
       openScreen,
