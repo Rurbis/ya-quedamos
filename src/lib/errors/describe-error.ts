@@ -33,6 +33,9 @@ const BY_CODE: Record<string, string> = {
 // What the functions of the database refuse to do: each raises one of these (supabase/migrations).
 const BY_REFUSAL: Record<string, string> = {
   plan_not_found: "Este Plan no existe o ya no eres parte de él.",
+  not_allowed: "Esto solo lo puede hacer quien administra Ya Quedamos.",
+  scan_limits_out_of_range:
+    "Los límites van de 0 a 100 tickets por persona al mes y de 0 a 500 lecturas al día.",
   plan_archived: "Este Plan está archivado. Un admin lo puede reabrir desde los ajustes.",
   plan_full: "Este Plan ya llegó a 50 personas, el máximo.",
   plan_has_movements: "Este Plan ya tiene gastos o pagos. Archívalo: así nadie pierde sus cuentas.",

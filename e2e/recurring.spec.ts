@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { readDailySettings, removePhotos, runDailyTasks } from "../src/lib/daily/daily-task";
@@ -10,6 +9,7 @@ import {
   todayInMexico,
 } from "../src/lib/recurring/schedule";
 import { createPerson, type Device } from "./accounts";
+import { asOwner } from "./database";
 import { expect, skipEntrance, test } from "./helpers";
 import { callDatabase, joinPlan, newExpense, newPlan } from "./plans";
 
@@ -273,18 +273,8 @@ test("an expense that repeats leads to where it is changed", async ({ page, cont
   await expect(section.getByRole("button", { name: /Renta/ })).toBeInViewport();
 });
 
-/**
- * Days only go by for real: nobody may move one back, not even the secret key. The tests do it in the
- * database of the local Supabase (supabase/config.jsonc names it), as its owner.
- */
-const travelInTime = (sql: string) =>
-  execFileSync(
-    "docker",
-    ["exec", "supabase_db_ya-quedamos", "psql", "-U", "postgres", "-tAc", sql],
-    {
-      encoding: "utf8",
-    },
-  );
+/** Days only go by for real: nobody may move one back, not even the secret key. The tests do it as owner. */
+const travelInTime = asOwner;
 
 const dailySettings = () =>
   readDailySettings({
