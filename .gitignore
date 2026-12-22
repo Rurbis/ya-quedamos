@@ -43,3 +43,6 @@ Thumbs.db
 # Design working files (decision pages and sketches; the chosen direction lives in DESIGN.md)
 .impeccable/questions/
 .impeccable/mocks/
+
+# Lighthouse CI
+/.lighthouseci/
