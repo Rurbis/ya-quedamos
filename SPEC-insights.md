@@ -39,7 +39,7 @@ Que cualquiera del Plan vea en un minuto en qué se fue el dinero, y que se pued
 | Excel | Hojas "Resumen", "Gastos", "División" y "Pagos". Los montos van como números con el formato de la moneda y las fechas como fechas, para poder sumar, filtrar y hacer tablas dinámicas |
 | PDF | Tamaño carta ◆: el resumen, cómo va cada quien, quién le paga a quién, los gastos y los pagos, con el número de página |
 | Nombres en el archivo | Los nombres reales, también el tuyo, porque el archivo se comparte ◆ |
-| Cómo se arma | En el navegador ◆: jsPDF y jsPDF-AutoTable para el PDF, y un escritor propio de .xlsx sobre fflate. Las librerías de Excel pesan varias veces más o publican una versión por día. Las dos partes se descargan solo al tocar el botón |
+| Cómo se arma | En el navegador ◆: jsPDF y jsPDF-AutoTable para el PDF, y un escritor propio de .xlsx sobre fflate. Las librerías de Excel pesan varias veces más o publican una versión por día. Las dos partes se descargan solo al tocar el botón, y la tarjeta "Descargar las cuentas" se arma solo en el navegador, para que nada de esto entre al Worker |
 | Letras del PDF | Las estándar del PDF ◆, sin descargar una fuente. Llevan los acentos, la ñ, ¿ y ¡. Lo que no tienen (emoji, otros alfabetos) se quita o se cambia por la letra más cercana; el Excel lo lleva tal cual |
 | En el celular | El archivo se descarga y, si el teléfono sabe compartir archivos, aparece "Compartir" para mandarlo por WhatsApp o guardarlo |
 | Nombre del archivo | "Ya Quedamos - <Plan> - <fecha>.xlsx", sin caracteres que los sistemas no aceptan |

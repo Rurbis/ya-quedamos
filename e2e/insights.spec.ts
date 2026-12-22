@@ -324,3 +324,14 @@ test("Ajustes del Plan leads to the files", async ({ page }) => {
       .getByRole("button", { name: "Excel" }),
   ).toBeInViewport();
 });
+
+test("an archived Plan still shows its charts and gives its files", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, { amountMinor: 45_600 });
+  await callDatabase(ana.client.rpc("archive_plan", { plan_id: id }));
+  await openCharts(page, ana, id);
+  await expect(page.getByRole("region", { name: "Total" })).toContainText("$456.00");
+  const file = await downloadFile(page, "PDF");
+  expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+});
