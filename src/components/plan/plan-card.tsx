@@ -8,9 +8,14 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { cx } from "@/lib/cx";
 import { describeBalance, describeMissing, describeSettled } from "./plan-balance";
 
+/** The navigation from a card to its Plan: only then do the parts travel. */
+export const TRAVEL = "plan-travel";
+
 /**
- * The parts of a Plan that travel between its card and its screen. Both sides use the same names.
- * Source: node_modules/next/dist/docs/app/guides/view-transitions.md → Step 1
+ * The parts of a Plan that travel between its card and its screen. Both sides use the same names, and
+ * they only travel when the card was tapped: reaching the Plan from anywhere else, such as a notice, it
+ * simply appears (Safari breaks when the card it would travel from is no longer on the screen).
+ * Source: node_modules/next/dist/docs/app/guides/view-transitions.md → Step 1 and "transitionTypes"
  */
 export function PlanTravel({
   id,
@@ -18,7 +23,11 @@ export function PlanTravel({
   children,
 }: Readonly<{ id: string; part: "ticket" | "balance"; children: ReactNode }>) {
   return (
-    <ViewTransition name={`plan-${part}-${id}`} share="yq-travel" default="none">
+    <ViewTransition
+      name={`plan-${part}-${id}`}
+      share={{ [TRAVEL]: "yq-travel", default: "none" }}
+      default="none"
+    >
       {children}
     </ViewTransition>
   );
@@ -56,7 +65,7 @@ export function PlanCard({ href, onSelect, compact = false, ...plan }: PlanCardP
       {content}
     </button>
   ) : (
-    <Link href={href} className={className}>
+    <Link href={href} transitionTypes={[TRAVEL]} className={className}>
       {content}
     </Link>
   );

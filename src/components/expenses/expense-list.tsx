@@ -1,6 +1,7 @@
 "use client";
 
 import { Receipt, RotateCw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { usePlan } from "@/components/plan/plan-provider";
@@ -41,8 +42,10 @@ export function ExpenseList({
   const [limit, setLimit] = useState(PAGE_SIZE);
   const query = expensesQuery(plan.id, limit);
   const { data, error } = useQuery(query);
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const [showing, setShowing] = useState(false);
+  // A notice opens one: /planes/<id>?gasto=<expense id>. The address keeps it, so Back opens it again.
+  const linked = useSearchParams().get("gasto");
+  const [chosenId, setChosenId] = useState<string | null>(linked);
+  const [showing, setShowing] = useState(linked !== null);
 
   if (!data) {
     if (error === undefined) return <ListSkeleton label="Cargando los gastos" />;
@@ -64,6 +67,7 @@ export function ExpenseList({
   }
 
   const { expenses, hasMore } = data;
+  const chosen = expenses.find(({ id }) => id === chosenId);
   if (expenses.length === 0) {
     return (
       <EmptyState
@@ -121,10 +125,11 @@ export function ExpenseList({
         </Button>
       ) : null}
       <ExpenseDetailsSheet
-        open={showing}
+        // One that is no longer on the list (deleted, or too old) leaves the Plan as it is.
+        open={showing && chosen !== undefined}
         onOpenChange={setShowing}
         plan={plan}
-        expense={expenses.find(({ id }) => id === chosenId)}
+        expense={chosen}
       />
     </>
   );

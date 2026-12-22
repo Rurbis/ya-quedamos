@@ -179,6 +179,7 @@ select is(pg_temp.pay(10, 'Luis', 'Ana', 12000), 'pending', 'Luis says he paid A
 select is(pg_temp.notices('ana'), array['payment_to_confirm:Luis'], 'Ana has to confirm it');
 select is(pg_temp.notices('sofia'), '{}'::text[], 'it is nothing to the others');
 select is((pg_temp.latest('ana')).facts ->> 'amount_minor', '12000', 'with the amount');
+select is((pg_temp.latest('ana')).facts ->> 'yours', 'true', 'the money was for her');
 select pg_temp.act_as('ana');
 select public.answer_settlement(pg_temp.plan_of('Depa'), pg_temp.id(10), true);
 select is(pg_temp.notices('luis'), array['payment_confirmed:Luis'], 'Luis hears that it arrived');
@@ -201,6 +202,7 @@ select is(
   pg_temp.notices('ana'), array['payment_to_confirm:Luis'],
   'a payment to somebody without an account goes to the admins, who answer for them'
 );
+select is((pg_temp.latest('ana')).facts ->> 'yours', 'false', 'and it says the money was not for them');
 
 -- ── Who wants to come in ────────────────────────────────────────────────────────────────────────
 
@@ -273,7 +275,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ select public.remind_debt(pg_temp.plan_of('Depa'), pg_temp.member('Pepe')) $$,
-  'P0001', 'member_without_account', 'Pepe has no account: WhatsApp is the way'
+  'P0001', 'reminder_needs_account', 'Pepe has no account: WhatsApp is the way'
 );
 select throws_ok(
   $$ select public.remind_debt(pg_temp.plan_of('Depa'), pg_temp.member('Ana')) $$,

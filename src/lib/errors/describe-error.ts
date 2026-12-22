@@ -80,7 +80,7 @@ const BY_REFUSAL: Record<string, string> = {
   too_many_settlements: "Registraste muchos pagos hoy en este Plan. Mañana puedes agregar más.",
   not_signed_in: "Tu sesión se cerró. Vuelve a entrar para guardar los cambios.",
   nothing_to_remind: "Esa persona ya no te debe en este Plan. Mira cómo quedaron los saldos.",
-  member_without_account: "Esa persona no tiene cuenta en Ya Quedamos. Recuérdale por WhatsApp.",
+  reminder_needs_account: "Esa persona no tiene cuenta en Ya Quedamos. Recuérdale por WhatsApp.",
   reminded_recently:
     "Ya le recordaste hoy. Puedes volver a recordarle 24 horas después del último.",
   ticket_refused:
