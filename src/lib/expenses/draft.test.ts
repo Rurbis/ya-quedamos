@@ -1,6 +1,14 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { cleanNote, draftOf, newDraft, parsePercent, readDraft, type ExpenseDraft } from "./draft";
+import {
+  cleanNote,
+  draftOf,
+  newDraft,
+  parsePercent,
+  readDraft,
+  withNewcomers,
+  type ExpenseDraft,
+} from "./draft";
 import { MAX_AMOUNT_MINOR, type Expense } from "./expenses";
 import { newItem } from "./items";
 
@@ -54,6 +62,39 @@ describe("a new expense", () => {
       expect(read({ amount: "100", spentOn }).details).toBeNull();
     }
     expect(read({ amount: "100", spentOn: "2000-01-01" }).details).not.toBeNull();
+  });
+});
+
+describe("somebody who comes into the Plan while the form is there", () => {
+  const before = newDraft("ana", ["ana"], TODAY);
+  const parts = (draft: ExpenseDraft, people: readonly string[]) =>
+    readDraft({ ...draft, amount: "100" }, people, "MXN", TODAY).details?.split;
+
+  it("takes part like everybody else, split equally or in shares", () => {
+    const draft = withNewcomers(before, ["ana"], ["luis", "sofia"]);
+    const all = PEOPLE.map((memberId) => ({ memberId, value: 1 }));
+    expect(parts(draft, PEOPLE)).toEqual(all);
+    expect(parts({ ...draft, method: "shares" }, PEOPLE)).toEqual(all);
+  });
+
+  it("stays out when it was already chosen who takes part", () => {
+    const chosen = {
+      ...newDraft("ana", ["ana", "luis"], TODAY),
+      included: ["ana"],
+      shares: { ana: 2, luis: 0 },
+    };
+    const draft = withNewcomers(chosen, ["ana", "luis"], ["sofia"]);
+    expect(parts(draft, PEOPLE)).toEqual([{ memberId: "ana", value: 1 }]);
+    expect(parts({ ...draft, method: "shares" }, PEOPLE)).toEqual([{ memberId: "ana", value: 2 }]);
+  });
+
+  it("changes nothing else that was typed", () => {
+    const typed = { ...before, description: "Tacos", exact: { ana: "100" } };
+    expect(withNewcomers(typed, ["ana"], ["luis"])).toMatchObject({
+      description: "Tacos",
+      exact: { ana: "100" },
+      payerId: "ana",
+    });
   });
 });
 

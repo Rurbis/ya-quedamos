@@ -29,6 +29,27 @@ async function planWith(ana: Awaited<ReturnType<typeof createPerson>>, ...friend
   return id;
 }
 
+test("somebody added a moment ago takes part in the next expense", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana);
+  await ana.enter(context);
+  await page.goto(`/planes/${id}`);
+
+  await button(page, "Invitar").click();
+  const invite = page.locator("dialog[open]");
+  await invite.getByRole("button", { name: /Agregar a alguien sin cuenta/ }).click();
+  await invite.getByLabel("Nombre").fill("Tío Juan");
+  await invite.getByRole("button", { name: "Agregar al Plan" }).click();
+  await expect(invite).toBeHidden();
+
+  await button(page, "Agregar gasto").click();
+  const form = sheet(page, "Nuevo gasto");
+  await form.getByLabel("Monto del gasto").fill("100");
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+  expect(await readExpenses(ana, id)).toMatchObject([{ parts: [5_000, 5_000] }]);
+});
+
 test("an expense only needs its amount", async ({ page, context }) => {
   const errors: string[] = [];
   page.on("pageerror", ({ message }) => errors.push(message));
