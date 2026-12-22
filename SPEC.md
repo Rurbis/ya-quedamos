@@ -136,12 +136,13 @@ Se describe en la sección 6.
   - un pago por confirmar;
   - un pago confirmado o rechazado;
   - un gasto recurrente creado.
-- **Push (PWA):** las mismas notificaciones llegan al celular si el usuario da permiso. En iPhone hay que instalar la PWA en la pantalla de inicio.
-- **Correo (Resend):** el plan gratis da **100 correos al día** y 3,000 al mes, y ese cupo también lo usan los códigos de login. Por eso el correo se usa para el login y los avisos importantes. El resumen diario es opcional y viene desactivado.
+- **Push (PWA):** las mismas notificaciones llegan al celular si el usuario da permiso. En iPhone hay que instalar la PWA en la pantalla de inicio. Van cifradas para cada dispositivo (Web Push con WebCrypto en el Worker) y solo a los servicios de push de los navegadores.
+- **Correo (Resend):** el plan gratis da **100 correos al día** y 3,000 al mes, y ese cupo también lo usan los códigos de login. Por eso el correo se usa para el login y los avisos importantes. El resumen diario es opcional y viene desactivado. Los avisos por correo esperan al dominio propio, que se compra en `launch` ◆: sin él solo se le puede escribir al dueño de la cuenta de Resend.
 - **Recordatorio de deuda:**
   - Botón "Recordar": manda campanita y push al deudor, máximo una vez cada 24 h por persona.
   - Botón "Recordar por WhatsApp": abre WhatsApp con un mensaje ya escrito y el link al Plan.
 - Cada usuario elige qué avisos recibe por cada canal.
+- El detalle está en [SPEC-notifications](SPEC-notifications.md).
 
 ### 4.10 Panel de la plataforma (`platform-admin`)
 - Solo lo ve el autor. Muestra los escaneos de IA por día y por mes, los errores, los usuarios y Planes activos, y las alertas abiertas.
@@ -210,7 +211,7 @@ Se describe en la sección 6.
 - **Límites contra abusos:** en escaneos (por usuario y un tope global diario), recordatorios, intentos de invitación y creación de Planes.
 - **Dinero:** siempre se guarda como entero en la unidad mínima (centavos), nunca como decimal de punto flotante.
 - **Privacidad:**
-  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini y Resend.
+  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini, Resend y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
   - A Gemini solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
   - Al eliminar la cuenta se borran los datos personales.
 - **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Habrá uno semanal y cifrado (GitHub Action + Supabase CLI) que se guarda en un almacenamiento privado, **nunca** en el repo público.
@@ -326,9 +327,10 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
 | `recurring_expenses` | `id`, `plan_id`, lo mismo que un gasto (`description`, `amount_minor`, `category`, `notes`, `split_method`, `payers`, `split`, `items`), `frequency` (weekly/fortnightly/monthly), `anchor_on`, `next_on`, `paused_at`, `pause_reason`, `created_by_member_id`, `version` ([SPEC-recurring](SPEC-recurring.md)) |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
-| `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
-| `notification_preferences` | `user_id` y las preferencias por canal y tipo |
-| `push_subscriptions` | `id`, `user_id`, `endpoint`, `keys` |
+| `notifications` | `id`, `user_id`, `plan_id`, `kind`, `entity_id`, `facts` (jsonb: lo que dice el aviso, como era en ese momento), `in_bell`, `push_state`, `created_at`, `read_at`; duran 60 días ([SPEC-notifications](SPEC-notifications.md)) |
+| `notification_settings` | `user_id` y los cuatro grupos por canal (campanita y push); sin fila, todo encendido |
+| `push_subscriptions` | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `created_at`, `last_sent_at`; hasta 10 por persona |
+| `debt_reminders` | `plan_id`, `from_member_id`, `to_member_id`, `created_at`: para recordar una vez cada 24 horas |
 | `private.receipt_scans` | `user_id`, `outcome`, `model`, tokens y fechas de cada lectura con IA; nunca la foto ni lo que decía |
 | `private.scan_settings` | Si el escaneo está encendido, sus límites y la pausa cuando se acaba el crédito |
 | `entitlements` | `user_id`, `tier` (free/premium), `valid_until`; queda listo para el cobro futuro |
@@ -411,7 +413,7 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 | 8 | `receipts` | Cámara y subida, foto del ticket en el gasto, compresión, almacenamiento, Gemini, revisión, división por artículo, cuota, alertas | ledger |
 | 9 | `insights` | Gráficas, exportar Excel/PDF | ledger, balances |
 | 10 | `recurring` | Gastos recurrentes, Cron Trigger | ledger |
-| 11 | `notifications` | Campanita, push, correo, recordatorios | balances, invitations |
+| 11 | `notifications` | Campanita, push, recordatorios (el correo espera al dominio) | balances, invitations |
 | 12 | `platform-admin` | Panel del autor, alertas de IA | receipts, notifications |
 | 13 | `landing` | Página principal, legales, SEO, instalar la PWA | design-system y capturas reales |
 | 14 | `launch` | Dominio, auditoría de seguridad, rendimiento, README final, publicación | todos |

@@ -20,9 +20,9 @@
 - [x] **Tarea 6: push de punta a punta**
   - Aceptación: service worker, activar en Ajustes, `/api/push`, la tarea diaria; criterios 4 y 6.
   - Verificar: `npx playwright test notifications` con un servicio de push de mentira.
-- [ ] **Tarea 7: cierre**
+- [x] **Tarea 7: cierre**
   - Aceptación: guía de pruebas, README, SPEC, CONSTRAINTS, Realtime en CI, migración en Supabase, Worker medido.
 
 ### Checkpoint final
-- [ ] Se cumplen los criterios 1 a 8 de SPEC-notifications §9.
+- [x] Se cumplen los criterios 1 a 8 de SPEC-notifications §9.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
