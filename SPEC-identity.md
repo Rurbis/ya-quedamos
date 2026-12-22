@@ -87,7 +87,7 @@ Todas usan las piezas de `design-system` y cumplen sus mismas pruebas. Siguen si
 | Con sesión, perfiles ajenos | Nada. En `plans` se abre solo el nombre y la foto, y solo entre miembros del mismo Plan |
 | Fotos | Cada quien sube, ve y borra solo dentro de su carpeta; solo JPEG de hasta 100 KB |
 
-`is_platform_admin` se agrega en `platform-admin`, que es donde se usa.
+Quién es el autor de la plataforma se guarda en `platform-admin`, que es donde se usa, en una tabla privada (`private.platform_admins`) y no en `profiles`.
 
 **Lo que una persona puede editar de su cuenta nunca decide permisos.** Supabase deja que cada quien cambie sus propios metadatos, así que ninguna regla se apoya en ellos.
 
@@ -161,7 +161,7 @@ supabase/tests/             # pgTAP
 
 1. El acceso por correo usa **código**, ya no "código o enlace".
 2. Las **preferencias de notificaciones** pasan al módulo `notifications`.
-3. En `profiles`, `avatar_url` se llama `avatar_path` (las fotos son privadas). `is_platform_admin` llega con `platform-admin`.
+3. En `profiles`, `avatar_url` se llama `avatar_path` (las fotos son privadas). Quién es el autor de la plataforma llega con `platform-admin`, en `private.platform_admins`.
 4. Se agregan las rutas `/entrar/listo`, `/contrasena` y `/bienvenida`.
 
 ## 11. Límites

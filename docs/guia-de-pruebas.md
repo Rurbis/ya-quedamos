@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de tres horas y media. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 22 de diciembre de 2026, módulo `notifications`.
+- **Cuánto toma:** alrededor de cuatro horas. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 22 de diciembre de 2026, módulo `platform-admin`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13 y la 14, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14 y la 15, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -361,9 +361,64 @@ Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:*
 - [ ] **14.30** Enciéndelas en el celular y en la computadora. Cierra sesión **En todos mis dispositivos**. La otra persona agrega un gasto. **Debe pasar:** no llega notificación a ninguno de los dos.
 - [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad llegan solo con Ya Quedamos en la pantalla de inicio. Eso llega con la página principal; mientras, te avisamos en la app.
 
+## 15. Panel de la plataforma
+
+Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y si algo falla, y puedes apagar la lectura de tickets para todos. Nadie más lo ve. Los números son solo conteos: el panel nunca dice quién es nadie. Aparece en cuanto se publique este módulo, que se publica solo al pasar las pruebas automáticas.
+
+**Darte de alta como autor (una sola vez).** Si ya lo hice yo por ti, repetirlo no cambia nada.
+
+- [ ] **15.1** En el panel de Supabase abre `ya-quedamos-dev` → **SQL Editor** → **New query**. Pega esto, cambia `TU_CORREO` por el correo con el que entras a la app y toca **Run**:
+
+  ```sql
+  insert into private.platform_admins (user_id)
+  select id from auth.users where lower(email) = lower('TU_CORREO')
+  on conflict do nothing;
+  ```
+
+  **Debe pasar:** dice "Success. No rows returned".
+
+**Entrar al panel**
+
+- [ ] **15.2** Abre **Ajustes** y baja. **Debe pasar:** antes de **Cuenta** hay una sección **Plataforma** con la fila **Panel de la plataforma** ("Uso de la IA, alertas y límites").
+- [ ] **15.3** Tócala. **Debe pasar:** arriba dice "Panel de la plataforma", con una flecha que regresa a Ajustes. Debajo: **Alertas**, **Lectura de tickets**, **Uso de la IA**, **Personas y Planes**, **Avisos push** y **Tarea diaria**. Hasta abajo, "Actualizado hoy a las (hora)." y el botón **Actualizar**.
+- [ ] **15.4** En **Alertas**. **Debe pasar:** "Todo en orden. No hay alertas abiertas."
+- [ ] **15.5** En **Lectura de tickets**. **Debe pasar:** el interruptor "Lectura de tickets con IA" encendido, con "Encendida: cualquiera con cuenta puede escanear tickets.", y la fila **Límites** con "30 por persona al mes · 100 al día".
+- [ ] **15.6** En **Uso de la IA**. **Debe pasar:** cuatro tarjetas (**Hoy**, **Este mes**, **Costo estimado del mes** en dólares y **Tokens del mes**), la gráfica de los últimos 30 días (o "Nadie ha escaneado tickets en los últimos 30 días.") y **Errores este mes** con cuatro renglones.
+- [ ] **15.7** Con las llaves de la sección 11 puestas, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
+- [ ] **15.8** En **Personas y Planes** y **Avisos push**. **Debe pasar:** solo números (cuentas, personas activas, Planes abiertos y archivados, dispositivos y push enviados). Ningún nombre ni correo.
+- [ ] **15.9** En **Tarea diaria**, al día siguiente de publicarse el panel. **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Antes de su primera vuelta dice "Todavía no ha corrido."
+
+**Para cualquier otra persona.** Necesitas a la otra persona.
+
+- [ ] **15.10** La otra persona abre **Ajustes**. **Debe pasar:** no tiene la sección **Plataforma**.
+- [ ] **15.11** Escribe en su navegador la dirección de la app con `/admin` al final. **Debe pasar:** ve "Esta página no existe", igual que con cualquier dirección inventada.
+
+**Los controles.** Cambian la app para todos: al terminar, déjalos como estaban.
+
+- [ ] **15.12** Apaga **Lectura de tickets con IA**. **Debe pasar:** sale "Lectura de tickets apagada" y abajo dice "Apagada: nadie puede escanear; los gastos se anotan a mano."
+- [ ] **15.13** En un Plan toca **Escanear**. **Debe pasar:** "Por ahora no podemos leer tickets. Anota el gasto a mano: lo puedes guardar con la foto."
+- [ ] **15.14** Vuelve al panel y enciéndelo. **Debe pasar:** "Lectura de tickets encendida", y **Escanear** vuelve a decir cuántos tickets te quedan.
+- [ ] **15.15** Toca **Límites**. **Debe pasar:** se abre "Límites de la lectura" con **Tickets por persona al mes** (30) y **Lecturas de todos al día** (100). Abajo del segundo dice cuánto costaría el peor mes con el máximo.
+- [ ] **15.16** Escribe `101` en el primero y toca **Guardar**. **Debe pasar:** "Escribe un número entero de 0 a 100." y no se guarda.
+- [ ] **15.17** Escribe `31` y toca **Guardar**. **Debe pasar:** "Límites guardados" y la fila dice "31 por persona al mes · 100 al día". En **Escanear**, "Te quedan (número) de 31 tickets este mes." Regrésalo a `30`.
+
+**El correo de alertas (una sola vez).** Cuando se acaba el crédito de la IA o su llave deja de servir, la app pausa la lectura una hora, abre una alerta en el panel y te manda un correo, como mucho uno al día. Mientras no tengamos dominio propio, Resend solo puede mandarlo al correo de **tu cuenta de Resend**: debe ser el mismo con el que entras a la app. Nunca pegues la llave en el chat.
+
+- [ ] **15.18** Entra a https://resend.com/api-keys y toca **Create API Key**. Nombre: `ya-quedamos-dev`; permiso: **Sending access**. **Debe pasar:** te muestra la llave una sola vez. Guárdala en tu bloc de notas.
+- [ ] **15.19** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega una de tipo **Secret**: `RESEND_API_KEY`, con la llave. Toca **Deploy**. **Debe pasar:** sale en la lista con su valor oculto.
+
+**Probar una alerta de verdad** (opcional; necesita las llaves de la sección 11 y la de Resend)
+
+- [ ] **15.20** En Cloudflare cambia el secreto `GEMINI_API_KEY` por `llave-de-prueba` y toca **Deploy**. Escanea un ticket. **Debe pasar:** "Por ahora no podemos leer tickets…".
+- [ ] **15.21** Abre el panel. **Debe pasar:** en **Alertas**, "La llave de la IA no funciona", qué revisar, cuándo pasó y "Te mandamos un correo." En **Lectura de tickets**, "En pausa hasta hoy a las (una hora después)…" con el botón **Reanudar ahora**.
+- [ ] **15.22** Revisa tu correo (y la carpeta de spam). **Debe pasar:** llegó "Ya Quedamos: la llave de la IA no funciona", con qué pasó, qué hizo la app, qué revisar y el link al panel, que lo abre.
+- [ ] **15.23** Escanea otra vez. **Debe pasar:** no se lee (está en pausa) y no llega un segundo correo.
+- [ ] **15.24** Regresa en Cloudflare la llave verdadera de Gemini (está en tu bloc de notas) y toca **Deploy**. En el panel toca **Reanudar ahora**. **Debe pasar:** "Listo. El siguiente ticket vuelve a probar." y el siguiente ticket se lee.
+- [ ] **15.25** Toca **Ya lo resolví** en la alerta. **Debe pasar:** "Alerta cerrada" y **Alertas** vuelve a "Todo en orden".
+
 ## A. Cómo se ve
 
-- [ ] **A.1** Repite un vistazo de Entrar, Ajustes y el Plan de ejemplo en tema **Claro** y en **Oscuro**. **Debe pasar:** nada se encima, nada se corta y todo se lee.
+- [ ] **A.1** Repite un vistazo de Entrar, Ajustes, el Plan de ejemplo y el Panel de la plataforma en tema **Claro** y en **Oscuro**. **Debe pasar:** nada se encima, nada se corta y todo se lee.
 - [ ] **A.2** En los ajustes de tu celular pon la letra al máximo y abre las mismas pantallas. **Debe pasar:** la letra crece y nada queda cortado.
 - [ ] **A.3** Gira el celular. **Debe pasar:** la pantalla se acomoda.
 - [ ] **A.4** Escribe en un campo. **Debe pasar:** el teclado no tapa lo que escribes.
