@@ -1,16 +1,24 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
+import { TURNSTILE_ORIGIN } from "./src/lib/security/page-scripts";
 
-const TURNSTILE = "https://challenges.cloudflare.com";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+/** React needs eval() in development, never in what is published. */
+const forDevelopment = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
 
 /*
- * What the browser may do in our pages (SPEC-identity §4). The strict list of scripts waits for the
- * launch module: it needs a way to allow Next.js's inline scripts in pages built ahead of time.
+ * What the browser may do in our pages (SPEC-identity §4). A header cannot know the inline scripts of
+ * each page, so here they are all allowed; each page then narrows them down to its own (ADR-0004).
+ * When there are two policies, the browser applies both.
  */
 const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE_ORIGIN}${forDevelopment}`,
+  // React writes styles in the elements: they cannot run anything.
+  "style-src 'self' 'unsafe-inline'",
+  "worker-src 'self'",
   `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")}`,
-  `frame-src ${TURNSTILE}`,
+  `frame-src ${TURNSTILE_ORIGIN}`,
   `img-src 'self' blob: data: ${supabase}`,
   "font-src 'self'",
   "manifest-src 'self'",

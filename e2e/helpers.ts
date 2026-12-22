@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
 import { makeAuthor } from "./database";
@@ -46,6 +46,8 @@ export type Screen = keyof typeof SCREEN_VIEWERS;
 export const SCREENS = Object.keys(SCREEN_VIEWERS) as Screen[];
 
 type TestFixtures = {
+  /** Every test fails if the browser refuses something of ours (ADR-0004). It turns itself on. */
+  nothingBlocked: void;
   /** Opens a screen as somebody who can see it and waits until it is ready to use. */
   openScreen: (path: Screen) => Promise<void>;
 };
@@ -63,6 +65,14 @@ type WorkerFixtures = {
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  nothingBlocked: [
+    async ({ context }, provide) => {
+      const blocked = await watchPolicy(context);
+      await provide();
+      expect(blocked, "what the browser refused").toEqual([]);
+    },
+    { auto: true },
+  ],
   member: [
     async ({}, provide) => {
       await provide(await createPerson());
@@ -176,6 +186,19 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 });
 
 export { expect };
+
+/** What the Content-Security-Policy of the pages stops from now on, e.g. "script-src-elem inline". */
+export async function watchPolicy(context: BrowserContext): Promise<string[]> {
+  const blocked: string[] = [];
+  await context.exposeFunction("reportBlocked", (what: string) => blocked.push(what));
+  await context.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const report = (window as unknown as { reportBlocked: (what: string) => void }).reportBlocked;
+      report(`${event.effectiveDirective} ${event.blockedURI}`);
+    });
+  });
+  return blocked;
+}
 
 /** Behaves as if the app had already been opened in this session, so no entrance covers the screen. */
 export async function skipEntrance(page: Page) {
