@@ -52,6 +52,53 @@ export type Database = {
           },
         ];
       };
+      debt_reminders: {
+        Row: {
+          created_at: string;
+          from_member_id: string;
+          id: number;
+          plan_id: string;
+          to_member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          from_member_id: string;
+          id?: never;
+          plan_id: string;
+          to_member_id: string;
+        };
+        Update: {
+          created_at?: string;
+          from_member_id?: string;
+          id?: never;
+          plan_id?: string;
+          to_member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "debt_reminders_from_in_plan";
+            columns: ["plan_id", "from_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "debt_reminders_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "debt_reminders_to_in_plan";
+            columns: ["plan_id", "to_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+        ];
+      };
       expense_item_members: {
         Row: {
           expense_id: string;
@@ -387,6 +434,112 @@ export type Database = {
           },
         ];
       };
+      notification_settings: {
+        Row: {
+          expenses_bell: boolean;
+          expenses_push: boolean;
+          payments_bell: boolean;
+          payments_push: boolean;
+          reminders_bell: boolean;
+          reminders_push: boolean;
+          requests_bell: boolean;
+          requests_push: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          expenses_bell?: boolean;
+          expenses_push?: boolean;
+          payments_bell?: boolean;
+          payments_push?: boolean;
+          reminders_bell?: boolean;
+          reminders_push?: boolean;
+          requests_bell?: boolean;
+          requests_push?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          expenses_bell?: boolean;
+          expenses_push?: boolean;
+          payments_bell?: boolean;
+          payments_push?: boolean;
+          reminders_bell?: boolean;
+          reminders_push?: boolean;
+          requests_bell?: boolean;
+          requests_push?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          created_at: string;
+          entity_id: string;
+          facts: NonNullable<Json>;
+          id: number;
+          in_bell: boolean;
+          kind: string;
+          plan_id: string;
+          push_claimed_at: string | null;
+          push_state: string;
+          read_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          entity_id: string;
+          facts?: NonNullable<Json>;
+          id?: never;
+          in_bell: boolean;
+          kind: string;
+          plan_id: string;
+          push_claimed_at?: string | null;
+          push_state: string;
+          read_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          entity_id?: string;
+          facts?: NonNullable<Json>;
+          id?: never;
+          in_bell?: boolean;
+          kind?: string;
+          plan_id?: string;
+          push_claimed_at?: string | null;
+          push_state?: string;
+          read_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       plan_invites: {
         Row: {
           created_at: string;
@@ -557,6 +710,45 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          last_sent_at: string | null;
+          p256dh: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh: string;
+          user_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          last_sent_at?: string | null;
+          p256dh?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       recurring_expenses: {
         Row: {
@@ -733,6 +925,19 @@ export type Database = {
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
       cancel_join_request: { Args: { request_id: string }; Returns: undefined };
       cancel_settlement: { Args: { plan_id: string; settlement_id: string }; Returns: undefined };
+      claim_pushes: {
+        Args: { deliveries?: number };
+        Returns: {
+          auth: string;
+          endpoint: string;
+          entity_id: string;
+          facts: Json;
+          kind: string;
+          notification_id: number;
+          p256dh: string;
+          plan_id: string;
+        }[];
+      };
       create_expense: {
         Args: {
           amount_minor: number;
@@ -760,6 +965,16 @@ export type Database = {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
       };
+      finish_pushes: {
+        Args: {
+          delivered: string[];
+          failed: number[];
+          gone: string[];
+          retry: number[];
+          sent: number[];
+        };
+        Returns: undefined;
+      };
       finish_receipt_scan: {
         Args: {
           input_tokens?: number;
@@ -770,6 +985,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      forget_old_notifications: { Args: Record<PropertyKey, never>; Returns: number };
+      forget_push_subscription: { Args: { endpoint: string }; Returns: undefined };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
       list_invites: {
         Args: { plan_id: string };
@@ -779,6 +996,7 @@ export type Database = {
           id: string;
         }[];
       };
+      mark_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       member_account: {
         Args: { max_lines: number; member_id: string; plan_id: string };
         Returns: {
@@ -853,6 +1071,7 @@ export type Database = {
         Returns: string;
       };
       reject_join_request: { Args: { plan_id: string; request_id: string }; Returns: undefined };
+      remind_debt: { Args: { member_id: string; plan_id: string }; Returns: string };
       remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
       rename_pending_member: {
         Args: { member_id: string; name: string; plan_id: string };
@@ -867,6 +1086,23 @@ export type Database = {
       };
       revoke_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
       run_daily_tasks: { Args: Record<PropertyKey, never>; Returns: Json };
+      save_notification_settings: {
+        Args: {
+          expenses_bell: boolean;
+          expenses_push: boolean;
+          payments_bell: boolean;
+          payments_push: boolean;
+          reminders_bell: boolean;
+          reminders_push: boolean;
+          requests_bell: boolean;
+          requests_push: boolean;
+        };
+        Returns: undefined;
+      };
+      save_push_subscription: {
+        Args: { auth_secret: string; endpoint: string; p256dh: string };
+        Returns: undefined;
+      };
       set_member_role: {
         Args: { member_id: string; plan_id: string; role: string };
         Returns: undefined;
