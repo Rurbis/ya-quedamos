@@ -8,7 +8,7 @@
 - [x] **Tarea 2: fechas en TypeScript**
   - Aceptación: las mismas fechas que la base de datos, con los mismos casos.
   - Verificar: `npm test`.
-- [ ] **Tarea 3: crear desde el formulario**
+- [x] **Tarea 3: crear desde el formulario**
   - Aceptación: "¿Se repite?" en Nuevo gasto; el gasto queda como el primero.
   - Verificar: `npx playwright test recurring`.
 - [ ] **Tarea 4: Ajustes, editar y el historial**

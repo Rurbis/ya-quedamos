@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import { answer } from "@/lib/supabase/answer";
+import type { Frequency } from "@/lib/recurring/schedule";
 import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
 import { CATEGORY_IDS, type CategoryId } from "./categories";
@@ -215,17 +216,20 @@ const toArguments = (details: ExpenseDetails) => ({
 });
 
 /** The caller chooses the id: sending the same one again does not repeat the expense. */
+/** With `repeats`, this one is the first and the next ones are written down on their own. */
 export async function createExpense(
   client: Client,
   planId: string,
   expenseId: string,
   details: ExpenseDetails,
+  repeats: Frequency | null = null,
 ) {
   await answer(
     client.rpc("create_expense", {
       plan_id: planId,
       expense_id: expenseId,
       ...toArguments(details),
+      ...(repeats && { repeats }),
     }),
   );
 }

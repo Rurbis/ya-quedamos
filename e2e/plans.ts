@@ -65,6 +65,8 @@ type ExpenseDetails = {
   method?: string;
   /** What each member counts for, by their place in the Plan. Everybody counts 1 by default. */
   split?: number[];
+  /** weekly, fortnightly or monthly: then it is the first of a recurring expense. */
+  repeats?: string;
 };
 
 /** Adds an expense and returns its id. */
@@ -80,6 +82,7 @@ export async function newExpense(
     paidBy = { 0: amountMinor },
     method = "equal",
     split,
+    repeats,
   }: ExpenseDetails = {},
 ): Promise<string> {
   const ids = await memberIds(person, planId);
@@ -101,6 +104,7 @@ export async function newExpense(
         .map((member_id, place) => ({ member_id, value: split ? (split[place] ?? 0) : 1 }))
         .filter(({ value }) => value > 0),
       notes,
+      repeats,
     }),
   );
   return id;

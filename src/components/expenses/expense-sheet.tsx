@@ -1,10 +1,11 @@
 "use client";
 
-import { ChartPie, HandCoins, Sparkles, TriangleAlert } from "lucide-react";
+import { ChartPie, HandCoins, Repeat, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import type { ExpenseStart } from "@/components/receipts/scan-sheet";
 import { TicketRow } from "@/components/receipts/ticket-row";
 import { useTicketScan } from "@/components/receipts/use-ticket-scan";
+import { RepeatSheet, nextOfNew } from "@/components/recurring/repeat-sheet";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { AmountEntry, TextAreaField, TextField } from "@/components/ui/field";
@@ -15,7 +16,7 @@ import { toast } from "@/components/ui/toaster";
 import type { LayerState } from "@/components/ui/use-modal-dialog";
 import { useTask } from "@/components/ui/use-task";
 import { queryCache } from "@/lib/data/query-cache";
-import { toDay } from "@/lib/dates/format-date";
+import { nameDayInside, toDay } from "@/lib/dates/format-date";
 import { isCategory } from "@/lib/expenses/categories";
 import {
   crowdOf,
@@ -46,6 +47,7 @@ import { formatMoney } from "@/lib/money/format-money";
 import type { Plan } from "@/lib/plans/plans";
 import type { Hints } from "@/lib/receipts/review";
 import { removeTicket, uploadTicket } from "@/lib/receipts/tickets";
+import { FREQUENCY_NAMES, type Frequency } from "@/lib/recurring/schedule";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORY_OPTIONS } from "./expense-icon";
 import { PayersSheet, SplitSheet } from "./people-sheets";
@@ -109,6 +111,33 @@ function AiNotice({ takesFocus }: Readonly<{ takesFocus: boolean }>) {
   );
 }
 
+/** "No se repite", or how it does and when the next one is written down. */
+function RepeatRow({
+  repeats,
+  spentOn,
+  onSelect,
+}: Readonly<{ repeats: Frequency | null; spentOn: string; onSelect: () => void }>) {
+  const next = repeats && nextOfNew(repeats, spentOn);
+  return (
+    <ListRow
+      leading={
+        <RowIcon>
+          <Repeat />
+        </RowIcon>
+      }
+      title={repeats ? `Se repite ${FREQUENCY_NAMES[repeats].toLowerCase()}` : "No se repite"}
+      description={
+        next
+          ? `El siguiente se anota solo ${nameDayInside(next)}`
+          : "Para la renta, el internet o lo que se paga seguido"
+      }
+      // The day must be read whole.
+      wrap
+      onSelect={onSelect}
+    />
+  );
+}
+
 type ExpenseSheetProps = LayerState & {
   plan: Plan;
   /** The one to change. Without it, the sheet adds a new one. */
@@ -134,7 +163,9 @@ export function ExpenseSheet({
   const formId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const dayRef = useRef<HTMLInputElement>(null);
-  const [step, setStep] = useState<"payers" | "split" | null>(null);
+  const [step, setStep] = useState<"payers" | "split" | "repeats" | null>(null);
+  // Only a new one can repeat: an expense that already exists does not become recurring.
+  const [repeats, setRepeats] = useState<Frequency | null>(null);
   const [tried, setTried] = useState(false);
   const [newId] = useState(() => crypto.randomUUID());
   const task = useTask();
@@ -212,12 +243,13 @@ export function ExpenseSheet({
         await Promise.allSettled([removeTicket(client, expense.receiptPath)]);
       }
     } else {
-      await createExpense(client, plan.id, newId, ready);
+      await createExpense(client, plan.id, newId, ready, repeats);
     }
     await queryCache.refresh();
     onOpenChange(false);
+    const repeating = !expense && repeats ? ` · ${FREQUENCY_NAMES[repeats].toLowerCase()}` : "";
     toast(expense ? "Gasto actualizado" : "Gasto guardado", {
-      description: `${ready.description} · ${money(ready.amountMinor)}`,
+      description: `${ready.description} · ${money(ready.amountMinor)}${repeating}`,
     });
     onSaved?.(expense?.id ?? newId);
   }
@@ -238,10 +270,13 @@ export function ExpenseSheet({
     }
   }
 
-  const stepState = (name: NonNullable<typeof step>) => ({
+  const layer = (name: NonNullable<typeof step>) => ({
     open: step === name,
     onOpenChange: (isOpen: boolean) =>
       setStep((current) => (isOpen ? name : current === name ? null : current)),
+  });
+  const stepState = (name: "payers" | "split") => ({
+    ...layer(name),
     draft,
     reading,
     people,
@@ -368,6 +403,13 @@ export function ExpenseSheet({
               reading={scan.reading}
               error={scan.error}
             />
+            {expense ? null : (
+              <RepeatRow
+                repeats={repeats}
+                spentOn={draft.spentOn}
+                onSelect={() => setStep("repeats")}
+              />
+            )}
           </ul>
           <TextField
             ref={dayRef}
@@ -392,6 +434,15 @@ export function ExpenseSheet({
       </Sheet>
       <PayersSheet {...stepState("payers")} />
       <SplitSheet {...stepState("split")} />
+      {expense ? null : (
+        <RepeatSheet
+          {...layer("repeats")}
+          value={repeats}
+          spentOn={draft.spentOn}
+          hasTicket={draft.ticket !== null}
+          onChange={setRepeats}
+        />
+      )}
     </>
   );
 }
