@@ -56,6 +56,23 @@ for (const colorScheme of THEMES) {
       });
     }
 
+    test("the card to download the accounts has no violations once a file is made", async ({
+      page,
+      openScreen,
+    }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "canShare", { value: () => true });
+      });
+      await openScreen("/planes/[plan]/graficas");
+      const card = page.getByRole("region", { name: "Descargar las cuentas" });
+      await Promise.all([
+        page.waitForEvent("download"),
+        card.getByRole("button", { name: "Excel", exact: true }).click(),
+      ]);
+      await expect(card.getByRole("button", { name: "Compartir" })).toBeVisible();
+      await expectNoViolations(page, "#descargar");
+    });
+
     test("the layers of the catalog have no accessibility violations", async ({ page }) => {
       await page.goto("/diseno");
       const layers = page.getByRole("region", { name: "Capas" });

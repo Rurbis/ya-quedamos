@@ -22,6 +22,7 @@ import {
 } from "@/lib/insights/insights";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
+import { ExportCard } from "./export-card";
 import { CategoryChart, PeopleChart } from "./rank-chart";
 import { TimelineChart } from "./timeline-chart";
 
@@ -144,6 +145,7 @@ function Charts() {
           <TimelineChart key={`${period}:${summary.timeline.unit}`} summary={summary} />
         </>
       )}
+      <ExportCard expenses={expenses} />
     </>
   );
 }

@@ -1,7 +1,10 @@
-import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { Download, Page } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
+import { exactDecimal } from "../src/lib/money/format-money";
 import { createPerson, type Device } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { callDatabase, daysAgo, newExpense, newPlan } from "./plans";
+import { callDatabase, daysAgo, newExpense, newPlan, newSettlement, readBalances } from "./plans";
 
 // SPEC-insights.md §7. The sums themselves are tested in src/lib/insights/insights.test.ts.
 
@@ -174,4 +177,150 @@ test("nobody sees the charts of a Plan that is not theirs", async ({ page }) => 
   await page.goto(`/planes/${id}/graficas`);
   await expect(page.getByText("No encontramos este Plan")).toBeVisible();
   await expect(page.getByText("$456.00")).toHaveCount(0);
+});
+
+/** Taps a button of "Descargar las cuentas" and waits for the file. */
+async function downloadFile(page: Page, name: "Excel" | "PDF"): Promise<Download> {
+  const card = page.getByRole("region", { name: "Descargar las cuentas" });
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    card.getByRole("button", { name, exact: true }).click(),
+  ]);
+  await expect(card.getByText(`Listo: ${file.suggestedFilename()}`)).toBeVisible();
+  return file;
+}
+
+/** The text of every cell of a sheet of the workbook. */
+function sheetTexts(parts: Record<string, Uint8Array>, sheet: number): string[] {
+  const xml = strFromU8(parts[`xl/worksheets/sheet${sheet}.xml`] ?? new Uint8Array());
+  return [...xml.matchAll(/<t xml:space="preserve">(.*?)<\/t>|<v>(.*?)<\/v>/g)].map(
+    ([, text, value]) => text ?? value ?? "",
+  );
+}
+
+test("the files carry the whole Plan with the balances of Saldos", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, {
+    description: "Hotel",
+    amountMinor: 300_000,
+    category: "lodging",
+    spentOn: daysAgo(40),
+  });
+  await newExpense(ana, id, {
+    description: "=Mole & más",
+    amountMinor: 120_000,
+    spentOn: daysAgo(1),
+    paidBy: { 1: 120_000 },
+  });
+  await newSettlement(ana, id, { from: 2, to: 0, amountMinor: 50_000 });
+  await openCharts(page, ana, id);
+  // The file is always the whole Plan, whatever period the charts show.
+  await page.getByText("Últimos 7 días", { exact: true }).click();
+
+  const excel = await downloadFile(page, "Excel");
+  expect(excel.suggestedFilename()).toMatch(
+    /^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.xlsx$/,
+  );
+  const parts = unzipSync(readFileSync(await excel.path()));
+  const summary = sheetTexts(parts, 1);
+  // The real names, also the one of whoever downloads it.
+  expect(summary).toEqual(expect.arrayContaining(["Ana", "Luis", "Sofía", "Sin cuenta"]));
+  expect(summary).not.toContain("Tú");
+  for (const balance of await readBalances(ana, id)) {
+    expect(summary).toContain(exactDecimal(balance, "MXN"));
+  }
+  expect(sheetTexts(parts, 2)).toEqual(
+    expect.arrayContaining(["Hotel", "3000.00", "=Mole &amp; más", "1200.00"]),
+  );
+  expect(sheetTexts(parts, 4)).toEqual(expect.arrayContaining(["Sofía", "Ana", "500.00"]));
+
+  const pdf = await downloadFile(page, "PDF");
+  expect(pdf.suggestedFilename()).toMatch(
+    /^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.pdf$/,
+  );
+  const bytes = readFileSync(await pdf.path()).toString("latin1");
+  expect(bytes.startsWith("%PDF-")).toBe(true);
+  expect(bytes).toContain("/Title (Ya Quedamos - Viaje a Oaxaca)");
+});
+
+test("the code that writes the files arrives only when somebody asks for one", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, { amountMinor: 45_600 });
+  await openCharts(page, ana, id);
+
+  /** Which of the loaded scripts carry the writer of each file. */
+  const writers = () =>
+    page.evaluate(async () => {
+      const scripts = performance
+        .getEntriesByType("resource")
+        .map(({ name }) => name)
+        .filter((name) => name.endsWith(".js"));
+      const sources = await Promise.all(
+        scripts.map((url) => fetch(url).then((response) => response.text())),
+      );
+      return {
+        excel: sources.some((source) => source.includes("_xlnm._FilterDatabase")),
+        pdf: sources.some((source) => source.includes("FlateDecode")),
+      };
+    });
+
+  expect(await writers()).toEqual({ excel: false, pdf: false });
+  await downloadFile(page, "Excel");
+  expect(await writers()).toEqual({ excel: true, pdf: false });
+  await downloadFile(page, "PDF");
+  expect(await writers()).toEqual({ excel: true, pdf: true });
+});
+
+test("a phone that shares files offers to send the file", async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: string[] = [];
+    Object.assign(window, { shared });
+    Object.defineProperty(navigator, "canShare", {
+      value: (data: ShareData) => (data.files?.length ?? 0) > 0,
+    });
+    Object.defineProperty(navigator, "share", {
+      value: async (data: ShareData) => {
+        shared.push(...(data.files ?? []).map(({ name, type }) => `${name} (${type})`));
+      },
+    });
+  });
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, { amountMinor: 45_600 });
+  await openCharts(page, ana, id);
+
+  const file = await downloadFile(page, "PDF");
+  await page.getByRole("button", { name: "Compartir" }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared))
+    .toEqual([`${file.suggestedFilename()} (application/pdf)`]);
+});
+
+test("a browser that cannot share files only downloads them", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false });
+  });
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, { amountMinor: 45_600 });
+  await openCharts(page, ana, id);
+  await downloadFile(page, "Excel");
+  await expect(page.getByRole("button", { name: "Compartir" })).toHaveCount(0);
+});
+
+test("Ajustes del Plan leads to the files", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await newTrip(ana);
+  await newExpense(ana, id, { amountMinor: 45_600 });
+  await ana.enter(page.context());
+  await page.goto(`/planes/${id}/ajustes`);
+  await page.getByRole("link", { name: /Descargar las cuentas/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/planes/${id}/graficas#descargar$`));
+  await expect(
+    page
+      .getByRole("region", { name: "Descargar las cuentas" })
+      .getByRole("button", { name: "Excel" }),
+  ).toBeInViewport();
 });
