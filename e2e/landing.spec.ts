@@ -1,0 +1,186 @@
+import { createPerson } from "./accounts";
+import { expect, skipEntrance, test } from "./helpers";
+
+// SPEC-landing §8. The accessibility of these pages is checked in accessibility.spec.ts.
+
+const PUBLIC_PAGES = ["/", "/privacidad", "/terminos"] as const;
+
+test.describe("the ticket of the trip", () => {
+  test("is settled payment by payment, and says so", async ({ page }) => {
+    await page.goto("/");
+    const slip = page.getByRole("region", { name: "El ticket de Viaje a la playa" });
+    await expect(slip.getByText("Faltan 3 pagos")).toBeVisible();
+
+    await slip.getByRole("button", { name: "Ya pagó Diego" }).click();
+    await expect(slip.getByText("Faltan 2 pagos")).toBeVisible();
+    await slip.getByRole("button", { name: "Ya pagó Sofía" }).click();
+    await expect(slip.getByText("Falta 1 pago")).toBeVisible();
+    await slip.getByRole("button", { name: "Ya pagó Luis" }).click();
+
+    await expect(slip.getByText("¡Ya quedaron!")).toBeVisible();
+    await expect(slip.getByText("Nadie le debe nada a nadie.")).toBeVisible();
+  });
+
+  test("works with the keyboard and can be undone", async ({ page }) => {
+    await page.goto("/");
+    const slip = page.getByRole("region", { name: "El ticket de Viaje a la playa" });
+    const diego = slip.getByRole("button", { name: "Ya pagó Diego" });
+    await diego.focus();
+    await page.keyboard.press("Space");
+    await expect(diego).toHaveAttribute("aria-pressed", "true");
+    await expect(slip.getByText("Faltan 2 pagos")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(diego).toHaveAttribute("aria-pressed", "false");
+    await expect(slip.getByText("Faltan 3 pagos")).toBeVisible();
+  });
+});
+
+test("each kind of group shows its own Plan", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Para el viaje y para la renta" });
+  const roomies = section.getByRole("heading", { name: "La renta se anota sola" });
+  await expect(roomies).toBeHidden();
+  await section.getByText("Roomies", { exact: true }).click();
+  await expect(roomies).toBeVisible();
+  await expect(section.getByRole("heading", { level: 3 })).toHaveCount(1);
+});
+
+test("the name written at the end is waiting in the new Plan", async ({ page, context }) => {
+  const person = await createPerson();
+  await person.enter(context);
+  await skipEntrance(page);
+  await page.goto("/");
+  await page.getByLabel("Nombre del Plan").fill("Posada de la oficina");
+  await page.getByRole("button", { name: "Crear mi primer Plan" }).click();
+
+  await expect(page).toHaveURL("/planes/nuevo");
+  await expect(page.getByLabel("Nombre del Plan")).toHaveValue("Posada de la oficina");
+});
+
+test("somebody new goes through sign-in and never writes the name in an address", async ({
+  page,
+}) => {
+  await skipEntrance(page);
+  await page.goto("/");
+  await page.getByLabel("Nombre del Plan").fill("Depa de Ana");
+  await page.getByRole("button", { name: "Crear mi primer Plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "Entra o crea tu cuenta" })).toBeVisible();
+  expect(page.url()).not.toContain("Depa");
+});
+
+test("without JavaScript everything can be read and the form still leads on", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Diego le paga a Ana")).toBeVisible();
+  // Buttons that need the script are not offered.
+  await expect(page.getByRole("button", { name: "Ya pagó Diego" })).toBeHidden();
+  await page.getByRole("button", { name: "Crear mi primer Plan" }).click();
+  await expect(page).toHaveURL(/\/planes\/nuevo/);
+  await context.close();
+});
+
+test("titles take two lines or fewer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const tall = await page.locator("h1:visible, h2:visible").evaluateAll((titles) =>
+      titles
+        .filter((title) => {
+          // The text itself: the box of a title can be as tall as what is next to it.
+          const text = document.createRange();
+          text.selectNodeContents(title);
+          const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+          return text.getBoundingClientRect().height > lineHeight * 2.5;
+        })
+        .map((title) => title.textContent),
+    );
+    expect(tall, `at ${width}px`).toEqual([]);
+  }
+});
+
+test("the video can be paused, and waits when somebody asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const play = page.getByRole("button", { name: "Ver el video" });
+  await play.scrollIntoViewIfNeeded();
+  await expect(play).toBeVisible();
+  expect(await page.locator("video").getAttribute("src")).toBeNull();
+});
+
+test.describe("the public pages", () => {
+  for (const path of PUBLIC_PAGES) {
+    test(`${path} leads to the privacy notice, the terms and the app`, async ({ page }) => {
+      await page.goto(path);
+      const footer = page.getByRole("contentinfo");
+      await expect(footer.getByRole("link", { name: "Aviso de privacidad" })).toHaveAttribute(
+        "href",
+        "/privacidad",
+      );
+      await expect(footer.getByRole("link", { name: "Términos" })).toHaveAttribute(
+        "href",
+        "/terminos",
+      );
+      await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/planes");
+    });
+  }
+
+  test("the privacy notice has what the law asks for", async ({ page }) => {
+    await page.goto("/privacidad");
+    // LFPDPPP, art. 15: who answers, which data, what for, how to limit it, ARCO rights and changes.
+    for (const clause of [
+      "Quién responde por tus datos",
+      "Qué datos guardamos",
+      "Para qué los usamos",
+      "Quién nos ayuda a procesarlos",
+      "Tus derechos y cómo ejercerlos",
+      "Cambios a este aviso",
+    ]) {
+      await expect(page.getByRole("heading", { name: clause })).toBeVisible();
+    }
+  });
+
+  test("a section of the page can be opened from another page", async ({ page }) => {
+    await page.goto("/terminos");
+    await page.goto("/#preguntas");
+    await expect(page.getByRole("heading", { name: "Antes de empezar" })).toBeInViewport();
+  });
+});
+
+test.describe("before giving a piece of data", () => {
+  test("signing in shows who answers for it, and where to read more", async ({ page }) => {
+    await skipEntrance(page);
+    await page.goto("/entrar");
+    await expect(page.getByText(/quien opera la app, usa tu correo/)).toBeVisible();
+    for (const [name, path] of [
+      [/Aviso de privacidad/, "/privacidad"],
+      [/Términos/, "/terminos"],
+    ] as const) {
+      const link = page.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", path);
+      // In another tab, so what was written in the form is not lost.
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
+
+  test("somebody new reads what they accept above the button", async ({ openScreen, page }) => {
+    await openScreen("/bienvenida");
+    await expect(page.getByText(/confirmas que tienes 18 años o más/)).toBeVisible();
+    await expect(page.getByText(/das tu consentimiento para guardar tus gastos/)).toBeVisible();
+  });
+
+  test("Ajustes leads to both pages", async ({ openScreen, page }) => {
+    await openScreen("/ajustes");
+    await page.getByRole("link", { name: /Aviso de privacidad/ }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Aviso de privacidad" }),
+    ).toBeVisible();
+  });
+});

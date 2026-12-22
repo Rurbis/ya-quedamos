@@ -15,6 +15,8 @@ import {
 /** Who has to be signed in to see each screen of the app. */
 const SCREEN_VIEWERS = {
   "/": "visitor",
+  "/privacidad": "visitor",
+  "/terminos": "visitor",
   "/entrar": "visitor",
   "/entrar/listo?error=access_denied": "visitor",
   "/contrasena": "visitor",
