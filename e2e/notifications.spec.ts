@@ -34,9 +34,15 @@ test("the bell lights up by itself and leads to what happened", async ({ page, c
   const id = await newPlan(ana, { name: "Depa" });
   await joinPlan(ana, luis, id);
 
+  // He finds out that Ana let him in, and it takes him to the Plan.
   await luis.enter(context);
   await page.goto("/planes");
   await expect(page.getByRole("heading", { name: "Planes" })).toBeVisible();
+  await expect(avisos(page)).toHaveAccessibleName("Avisos, 1 nuevo");
+  await avisos(page).click();
+  await page.getByRole("link", { name: /Ana te aceptó en el Plan/ }).click();
+  await expect(page).toHaveURL(`/planes/${id}`);
+  await page.goto("/planes");
   await expect(avisos(page)).toHaveAccessibleName("Avisos");
 
   // Ana adds one from her phone: Luis sees it without reloading.

@@ -10,7 +10,13 @@ if (!gemini || !push || !app) throw new Error("playwright.config.ts has to start
 
 export default defineConfig({
   ...tests,
-  testMatch: ["worker.check.ts", "receipts.spec.ts", "notifications.spec.ts", "security.spec.ts"],
+  testMatch: [
+    "worker.check.ts",
+    "journey.spec.ts",
+    "receipts.spec.ts",
+    "notifications.spec.ts",
+    "security.spec.ts",
+  ],
   projects: [{ name: "worker", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     gemini,
