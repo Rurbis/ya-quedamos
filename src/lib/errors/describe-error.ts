@@ -37,6 +37,7 @@ const BY_REFUSAL: Record<string, string> = {
   scan_limits_out_of_range:
     "Los límites van de 0 a 100 tickets por persona al mes y de 0 a 500 lecturas al día.",
   plan_archived: "Este Plan está archivado. Un admin lo puede reabrir desde los ajustes.",
+  too_many_changes: "Hiciste muchos cambios hoy en este Plan. Mañana puedes seguir.",
   plan_full: "Este Plan ya llegó a 50 personas, el máximo.",
   plan_has_movements: "Este Plan ya tiene gastos o pagos. Archívalo: así nadie pierde sus cuentas.",
   too_many_plans: "Creaste muchos Planes hoy. Mañana puedes crear más.",
@@ -52,6 +53,8 @@ const BY_REFUSAL: Record<string, string> = {
   too_many_invites: "Este Plan ya tiene 10 links activos. Cancela alguno para crear otro.",
   too_many_attempts: "Abriste demasiados links que no sirven. Espera una hora y vuelve a probar.",
   too_many_requests: "Mucha gente está esperando entrar a este Plan. Inténtalo más tarde.",
+  asked_too_often:
+    "Pediste entrar y cancelaste varias veces hoy. Vuelve a pedirlo mañana, o dile a quien te invitó.",
   request_rejected: "Un admin no aceptó tu solicitud. Pídele un link nuevo a quien te invitó.",
   request_not_found: "Esa solicitud ya se atendió o la cancelaron.",
   place_taken: "Ese lugar ya es de alguien con cuenta. Elige otro.",
@@ -95,6 +98,8 @@ const BY_REFUSAL: Record<string, string> = {
   scan_limit_reached:
     "Ya usaste tus tickets de este mes. Puedes anotar el gasto a mano con la foto del ticket.",
   too_many_scans: "Van muchos intentos seguidos. Espera una hora o anota el gasto a mano.",
+  too_many_scans_today:
+    "Hoy ya leíste muchos tickets. Mañana puedes leer más, o anota este gasto a mano con la foto.",
   // These come from /api/receipts/scan.
   session_expired: "Tu sesión se cerró. Vuelve a entrar para leer el ticket.",
   scan_busy: "La IA está muy ocupada en este momento. Inténtalo otra vez o anota el gasto a mano.",

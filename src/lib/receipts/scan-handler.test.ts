@@ -168,10 +168,12 @@ describe("what never reaches the AI", () => {
     for (const message of [
       "plan_not_found",
       "plan_archived",
+      "too_many_changes",
       "scan_off",
       "scans_full_today",
       "scan_limit_reached",
       "too_many_scans",
+      "too_many_scans_today",
     ]) {
       fakeDatabase({
         start_receipt_scan: () => Response.json({ code: "P0001", message }, { status: 400 }),
