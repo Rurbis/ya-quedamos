@@ -149,6 +149,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // The forms to sign in turn their buttons on once the page reacts to the person.
       await expect(page.locator("form button:disabled")).toHaveCount(0);
+      // What a member sees loads in the browser: check it once it is there, not its placeholders.
+      if (viewer === "member") {
+        await expect(page.getByRole("status").filter({ hasText: /^Cargando/ })).toHaveCount(0);
+      }
     });
   },
 });

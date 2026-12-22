@@ -5,10 +5,10 @@
 - [x] **Tarea 1: base de datos**
   - Aceptación: tablas, triggers, preferencias, recordatorios y push pendientes; criterios 1, 3 y 5 en pgTAP.
   - Verificar: `npx supabase test db`.
-- [ ] **Tarea 2: la campanita y Avisos**
+- [x] **Tarea 2: la campanita y Avisos**
   - Aceptación: cuenta sin leer en la barra, lista, leídos y Realtime; criterio 2.
   - Verificar: `npx playwright test notifications`.
-- [ ] **Tarea 3: preferencias en Ajustes**
+- [x] **Tarea 3: preferencias en Ajustes**
   - Aceptación: cuatro grupos por canal; criterio 3 de punta a punta.
   - Verificar: `npx playwright test notifications`.
 - [ ] **Tarea 4: recordar en Saldos**
