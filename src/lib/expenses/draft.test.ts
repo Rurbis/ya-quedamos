@@ -7,6 +7,7 @@ import {
   parsePercent,
   readDraft,
   withNewcomers,
+  withToday,
   type ExpenseDraft,
 } from "./draft";
 import { MAX_AMOUNT_MINOR, type Expense } from "./expenses";
@@ -95,6 +96,27 @@ describe("somebody who comes into the Plan while the form is there", () => {
       exact: { ana: "100" },
       payerId: "ana",
     });
+  });
+});
+
+describe("a form that waited until the next day", () => {
+  const TOMORROW = "2026-12-20";
+  const waiting = newDraft("ana", PEOPLE, TODAY);
+
+  it("is for the day it is opened, when nothing was typed", () => {
+    expect(withToday(waiting, TODAY, TOMORROW)).toEqual({ ...waiting, spentOn: TOMORROW });
+  });
+
+  it("keeps its day when something was typed, or another day was chosen", () => {
+    for (const typed of [
+      { amount: "100" },
+      { description: "Tacos" },
+      { notes: "Con Luis" },
+      { spentOn: "2026-12-01" },
+    ]) {
+      const draft = { ...waiting, ...typed };
+      expect(withToday(draft, TODAY, TOMORROW)).toEqual(draft);
+    }
   });
 });
 

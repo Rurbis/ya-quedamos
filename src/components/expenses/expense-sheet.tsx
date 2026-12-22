@@ -32,6 +32,7 @@ import {
   newDraft,
   readDraft,
   withNewcomers,
+  withToday,
   type DraftReading,
   type ExpenseDraft,
 } from "@/lib/expenses/draft";
@@ -226,7 +227,7 @@ export function ExpenseSheet({
   const newcomers = saved ? [] : ids.filter((id) => !known.includes(id));
   if (newcomers.length > 0) {
     setKnown([...known, ...newcomers]);
-    setDraft(withNewcomers(draft, known, newcomers));
+    setDraft((current) => withNewcomers(current, known, newcomers));
   }
   // Null: nothing here was read by the AI.
   const [hints, setHints] = useState<Hints | null>(start?.read?.hints ?? null);
@@ -253,6 +254,11 @@ export function ExpenseSheet({
 
   // Where they wrote it down it may already be tomorrow.
   const today = toDay();
+  const [lastSeen, setLastSeen] = useState(today);
+  if (lastSeen !== today) {
+    setLastSeen(today);
+    if (!saved) setDraft((current) => withToday(current, lastSeen, today));
+  }
   // A recurring one is due after today and within a year, in central Mexico, as the database says.
   const mexico = todayInMexico();
   const [firstDay, lastDay] = recurring

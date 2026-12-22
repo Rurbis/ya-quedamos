@@ -87,6 +87,12 @@ export function withNewcomers(
   };
 }
 
+/** The form can wait open since yesterday: with nothing typed, the expense is for the day it is now. */
+export function withToday(draft: ExpenseDraft, before: string, today: string): ExpenseDraft {
+  const untouched = !draft.amount && !draft.description && !draft.notes;
+  return untouched && draft.spentOn === before ? { ...draft, spentOn: today } : draft;
+}
+
 /** Hundredths of a percent, as text: 3333 is "33.33". */
 const percentText = (hundredths: number) => String(hundredths / 100);
 
