@@ -11,7 +11,7 @@
 - [x] **Tarea 3: crear desde el formulario**
   - Aceptación: "¿Se repite?" en Nuevo gasto; el gasto queda como el primero.
   - Verificar: `npx playwright test recurring`.
-- [ ] **Tarea 4: Ajustes, editar y el historial**
+- [x] **Tarea 4: Ajustes, editar y el historial**
   - Aceptación: lista, pausar, reanudar, eliminar y editar; criterio 3 y 7.
   - Verificar: `npx playwright test recurring`.
 - [ ] **Tarea 5: la tarea diaria del Worker**

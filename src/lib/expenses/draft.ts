@@ -260,6 +260,8 @@ export function readDraft(
   people: readonly string[],
   currency: string,
   lastDay: string,
+  /** The first day it may be: a recurring expense is due after today. */
+  firstDay: string = FIRST_DAY,
 ): DraftReading {
   const { amountMinor, problem: amountProblem } = readAmount(draft.amount, currency);
 
@@ -279,7 +281,7 @@ export function readDraft(
     amount: amountProblem,
     payers: draft.severalPayers ? findProblem(paid, amountMinor) : null,
     split: draft.method === "items" ? findItemsProblem(draft.items) : findProblem(shared, total),
-    day: !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < FIRST_DAY || day > lastDay,
+    day: !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < firstDay || day > lastDay,
   };
 
   const isReady = !problems.payers && !problems.split && !problems.day;

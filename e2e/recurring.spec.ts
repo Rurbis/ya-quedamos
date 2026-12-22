@@ -1,8 +1,14 @@
 import type { Page } from "@playwright/test";
-import { nextAfterCreating, todayInMexico } from "../src/lib/recurring/schedule";
+import {
+  addDays,
+  firstOnOrAfter,
+  nextAfterCreating,
+  nextOccurrence,
+  todayInMexico,
+} from "../src/lib/recurring/schedule";
 import { createPerson, type Device } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { callDatabase, newExpense, newPlan } from "./plans";
+import { callDatabase, joinPlan, newExpense, newPlan } from "./plans";
 
 // SPEC-recurring.md §9. Who may do what, and the days, are tested in supabase/tests/recurring.test.sql.
 
@@ -141,4 +147,125 @@ test("a Plan has twenty recurring expenses at most", async ({ page, context }) =
   // Nothing was saved: not even the first one.
   await expect(form).toBeVisible();
   expect(await readRecurring(ana, id)).toHaveLength(20);
+});
+
+test("whoever made one pauses, resumes, changes and deletes it", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana, "Luis");
+  const first = await newExpense(ana, id, {
+    description: "Renta",
+    amountMinor: 900_000,
+    category: "rent",
+    repeats: "monthly",
+  });
+  await newExpense(ana, id, { description: "Internet", amountMinor: 60_000, repeats: "weekly" });
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+
+  const section = page.getByRole("region", { name: "Gastos recurrentes" });
+  await expect(section.getByText(/^2 de 20\./)).toBeVisible();
+  const row = section.getByRole("button", { name: /Renta/ });
+  await expect(row).toContainText("Cada mes · toca");
+  await expect(row).toContainText("$9,000.00");
+  await row.click();
+  const details = sheet(page, "Renta");
+  await expect(details.getByText("Pagaste tú")).toBeVisible();
+  await expect(details.getByText("Lo creaste hoy")).toBeVisible();
+
+  // Pausing it stops it; resuming it starts from the next day after today.
+  await details.getByRole("button", { name: "Pausar" }).click();
+  await expect(page.getByText("Gasto recurrente en pausa")).toBeVisible();
+  await expect(details.getByText("En pausa. No se anota hasta que se reanude.")).toBeVisible();
+  await expect(row).toContainText("En pausa");
+  expect((await readRecurring(ana, id))[0]?.paused_at).not.toBeNull();
+  await details.getByRole("button", { name: "Reanudar" }).click();
+  await expect(page.getByText("Gasto recurrente reanudado")).toBeVisible();
+  const [resumed] = await readRecurring(ana, id);
+  expect(resumed).toMatchObject({
+    paused_at: null,
+    next_on: nextOccurrence("monthly", resumed?.anchor_on ?? "", todayInMexico()),
+  });
+
+  // Changing it changes the ones still to come, from the day chosen.
+  await details.getByRole("button", { name: "Editar" }).click();
+  const form = sheet(page, "Editar gasto recurrente");
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("9000");
+  await expect(form.getByLabel("Siguiente vez")).toHaveValue(resumed?.next_on ?? "");
+  await expect(form.getByLabel("Fecha")).toHaveCount(0);
+  await expect(form.getByRole("button", { name: /foto del ticket/ })).toHaveCount(0);
+  await expect(form.getByRole("button", { name: /No se repite/ })).toHaveCount(0);
+  await form.getByLabel("Siguiente vez").fill(todayInMexico());
+  await form.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(form.getByText("Elige un día después de hoy, dentro del próximo año")).toBeVisible();
+
+  const chosen = addDays(todayInMexico(), 10);
+  await form.getByLabel("Monto del gasto").fill("9500");
+  await form.getByText("Quincena", { exact: true }).click();
+  await form.getByLabel("Siguiente vez").fill(chosen);
+  await form.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByText("Renta · $9,500.00 · cada quincena")).toBeVisible();
+  expect((await readRecurring(ana, id))[0]).toMatchObject({
+    amount_minor: 950_000,
+    frequency: "fortnightly",
+    anchor_on: chosen,
+    next_on: firstOnOrAfter("fortnightly", chosen),
+  });
+  const [saved] = await callDatabase(
+    ana.client.from("expenses").select("amount_minor").eq("id", first),
+  );
+  expect(saved?.amount_minor).toBe(900_000);
+
+  // Deleting it leaves the expenses it already wrote down.
+  await details.getByRole("button", { name: "Eliminar" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
+  await expect(page.getByText("Gasto recurrente eliminado")).toBeVisible();
+  await expect(details).toBeHidden();
+  await expect(section.getByRole("button", { name: /Renta/ })).toHaveCount(0);
+  expect(await readRecurring(ana, id)).toHaveLength(1);
+  const [kept] = await callDatabase(
+    ana.client.from("expenses").select("recurring_id").eq("id", first),
+  );
+  expect(kept).toEqual({ recurring_id: null });
+});
+
+test("the others see them, without the buttons, and why", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const luis = await createPerson("Luis");
+  const id = await newPlan(ana);
+  await joinPlan(ana, luis, id);
+  await newExpense(ana, id, { description: "Renta", amountMinor: 900_000, repeats: "monthly" });
+  await luis.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+
+  await page
+    .getByRole("region", { name: "Gastos recurrentes" })
+    .getByRole("button", { name: /Renta/ })
+    .click();
+  const details = sheet(page, "Renta");
+  await expect(details.getByText("Pagó Ana")).toBeVisible();
+  await expect(
+    details.getByText("Solo Ana, que lo creó, o un admin lo puede cambiar."),
+  ).toBeVisible();
+  await expect(details.getByRole("button", { name: "Editar" })).toHaveCount(0);
+  await expect(details.getByRole("button", { name: "Pausar" })).toHaveCount(0);
+});
+
+test("an expense that repeats leads to where it is changed", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana, "Luis");
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+  const section = page.getByRole("region", { name: "Gastos recurrentes" });
+  await expect(section.getByText("Ninguno todavía")).toBeVisible();
+  await expect(section.getByText(/toca «No se repite» y elige cada cuándo/)).toBeVisible();
+
+  await newExpense(ana, id, { description: "Renta", amountMinor: 900_000, repeats: "monthly" });
+  await page.goto(`/planes/${id}`);
+  await page.getByRole("button", { name: /Renta/ }).click();
+  const link = page.getByRole("link", { name: /Se repite cada mes/ });
+  await expect(link).toContainText("Cada mes · toca");
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/planes/${id}/ajustes#recurrentes$`));
+  await expect(section.getByRole("button", { name: /Renta/ })).toBeInViewport();
 });

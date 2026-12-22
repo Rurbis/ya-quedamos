@@ -38,6 +38,7 @@ function expense(
     createdAt: `${spentOn}T12:00:00Z`,
     deletedAt: null,
     deletedById: null,
+    recurringId: null,
     payers: Object.entries(payers).map(([memberId, amount]) => ({
       memberId,
       amountMinor: amount,

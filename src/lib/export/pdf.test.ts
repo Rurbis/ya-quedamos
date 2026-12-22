@@ -76,6 +76,7 @@ function expense(index: number, changes: Partial<Expense> = {}): Expense {
     createdAt: `${day}T12:00:00Z`,
     deletedAt: null,
     deletedById: null,
+    recurringId: null,
     payers: [{ memberId: "ana", amountMinor: 30_000 }],
     split: [
       { memberId: "ana", amountMinor: 15_000, weight: 1 },

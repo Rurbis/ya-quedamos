@@ -233,6 +233,7 @@ describe("reportWorkbook", () => {
         createdAt: "2026-12-20T12:00:00Z",
         deletedAt: null,
         deletedById: null,
+        recurringId: null,
         payers: [{ memberId: "ana", amountMinor: 30_000 }],
         split: [
           { memberId: "ana", amountMinor: 15_000, weight: 1 },

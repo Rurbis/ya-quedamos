@@ -276,6 +276,7 @@ describe("editing", () => {
     createdAt: "2026-12-01T20:00:00Z",
     deletedAt: null,
     deletedById: null,
+    recurringId: null,
     payers: [{ memberId: "luis", amountMinor: 12_050 }],
     split: [
       { memberId: "ana", amountMinor: 6_025, weight: 1 },
