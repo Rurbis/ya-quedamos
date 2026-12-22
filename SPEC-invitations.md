@@ -15,7 +15,7 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 - Aceptar o rechazar a cada persona y, al aceptarla, darle el lugar de un miembro sin cuenta.
 
 **No incluye:**
-- Avisar al admin o a quien pidió unirse con la campanita, push o correo: `notifications`. Mientras tanto lo ven al abrir la app.
+- Avisar al admin o a quien pidió unirse con la campanita, push o correo: `notifications`. Desde ese módulo, a quien aceptan le llega un aviso y la pantalla de la invitación cambia sola.
 - Invitar por correo desde la app: gastaría los 100 correos diarios gratis.
 
 ## 3. Decisiones del módulo
@@ -43,7 +43,7 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 |---|---|
 | `/planes/<id>`, "Invitar" | Cuánto dura, "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos y "Agregar a alguien sin cuenta" |
 | `/planes/<id>`, "Quieren unirse" | Solo para admins y solo si hay solicitudes. Al tocar a alguien: quién es, Aceptar o Rechazar |
-| `/unirse/<clave>` | La invitación. Si no has entrado, primero te pide entrar y te regresa aquí |
+| `/unirse/<clave>` | La invitación. Si no has entrado, primero te pide entrar y te regresa aquí. Mientras esperas, cambia sola cuando te aceptan |
 | `/planes`, "En espera" | Los Planes donde pediste unirte, con la opción de cancelar |
 | `/planes`, aviso arriba | Para admins: "Luis quiere unirse a Depa" |
 
