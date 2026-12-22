@@ -25,10 +25,12 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:worker": "playwright test --config playwright.worker.config.ts",
     "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/icons.ts",
     "captures": "playwright test --config playwright.captures.config.ts",
     "lighthouse": "npx --yes @lhci/cli@0.18.0 autorun",
     "eval:receipts": "vitest run --config vitest.eval.config.mts",
+    "cpu": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/worker-cpu.ts",
     "vapid": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/vapid.ts",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
     "prepare": "husky"

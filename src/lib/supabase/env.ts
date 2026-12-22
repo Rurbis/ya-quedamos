@@ -24,3 +24,9 @@ export function getSupabaseEnv(): { url: string; publishableKey: string } {
   }
   return { url, publishableKey };
 }
+
+/** The same two, with the names they have in the Worker (src/lib/worker/secret-routes.ts). */
+export function getDatabase() {
+  const { url, publishableKey } = getSupabaseEnv();
+  return { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: publishableKey };
+}

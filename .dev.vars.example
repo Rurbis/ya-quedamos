@@ -6,8 +6,10 @@ NEXTJS_ENV=development
 GEMINI_API_KEY=
 SUPABASE_SECRET_KEY=
 
-# The daily task of recurring expenses (worker.js). The deploy sets it from NEXT_PUBLIC_SUPABASE_URL.
+# The database for the daily task and for the routes with secret keys (worker.js). The deploy sets both
+# from the variables with NEXT_PUBLIC_.
 SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_PUBLISHABLE_KEY=
 
 # Push (SPEC-notifications §6): `npm run vapid` makes the pair. The deploy sets the public one from
 # NEXT_PUBLIC_VAPID_PUBLIC_KEY; the private one is a secret: `npx wrangler secret put VAPID_PRIVATE_KEY`.

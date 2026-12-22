@@ -89,12 +89,14 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
-      # What the Worker reads when it runs: the daily task needs the address of Supabase and the public
-      # key for push (SPEC-notifications §6); the email to the author, SITE_URL and who it comes from
+      # What the Worker reads when it runs: the daily task and the two routes with secret keys need the
+      # address of Supabase, its publishable key (they check the session with it) and the public key for
+      # push (SPEC-notifications §6); the email to the author, SITE_URL and who it comes from
       # (SPEC-platform-admin §6). Its secrets are set in Cloudflare and stay from one version to the next.
       - name: Publish with Wrangler
         run: |
-          settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "SITE_URL:$SITE_URL")
+          settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "SITE_URL:$SITE_URL"
+            --var "SUPABASE_PUBLISHABLE_KEY:$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
           if [ -n "$NEXT_PUBLIC_VAPID_PUBLIC_KEY" ]; then
             settings+=(--var "VAPID_PUBLIC_KEY:$NEXT_PUBLIC_VAPID_PUBLIC_KEY")
           fi
@@ -119,5 +121,11 @@ jobs:
             grep -q "Ya Quedamos" page.html || { echo "::error::$path is not the app"; exit 1; }
             grep -q 'http-equiv="Content-Security-Policy"' page.html ||
               { echo "::error::$path does not list its scripts (ADR-0004)"; exit 1; }
+          done
+          # Without a session: 401 with the keys in place, 503 while there are none.
+          for path in /api/push /api/receipts/scan; do
+            status=$(curl --silent --show-error -X POST "$SITE_URL$path" -o answer.json -w "%{http_code}")
+            grep -q '"error"' answer.json && [[ "$status" =~ ^(401|503)$ ]] ||
+              { echo "::error::$path answered $status"; exit 1; }
           done
           echo "The app answers, and its pages list their scripts."
