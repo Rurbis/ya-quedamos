@@ -100,7 +100,7 @@ tarea diaria ─► claim_alert_email() otra vez, por si quedó pendiente
 
 | Qué | Cómo |
 |---|---|
-| Quién puede qué, límites, alertas, correo una vez cada 24 horas y los números del panel | pgTAP (`supabase/tests/platform-admin.test.sql`) |
+| Quién puede qué, límites, alertas, correo una vez cada 24 horas y los números del panel | pgTAP (`supabase/tests/platform_admin.test.sql`) |
 | El correo y el registro de la tarea diaria | Vitest con un Resend y un Supabase de mentira |
 | La gráfica | La misma pieza que las gráficas de un Plan, con sus pruebas |
 | De punta a punta | Playwright: el autor ve el panel, apaga la lectura y otra persona lo ve al escanear, cambia los límites, reanuda la pausa y cierra una alerta; cualquier otra persona ve "no existe" en `/admin` y no tiene la fila en Ajustes. Como el interruptor es de todos, estas pruebas corren al final, cuando las demás ya terminaron |

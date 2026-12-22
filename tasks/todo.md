@@ -2,7 +2,7 @@
 
 > Plan: [plan.md](plan.md) · Especificación: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Módulo anterior: [archive/notifications-todo.md](archive/notifications-todo.md)
 
-- [ ] **Tarea 1: base de datos**
+- [x] **Tarea 1: base de datos**
   - Aceptación: autor, panel, interruptor, límites, alertas, correo una vez cada 24 horas y corridas de la tarea diaria; criterios 1 a 5 en pgTAP.
   - Verificar: `npx supabase test db`.
 - [ ] **Tarea 2: el panel**

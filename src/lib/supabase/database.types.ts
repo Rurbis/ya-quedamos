@@ -914,6 +914,7 @@ export type Database = {
     };
     Functions: {
       add_pending_member: { Args: { name: string; plan_id: string }; Returns: string };
+      am_i_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       answer_settlement: {
         Args: { arrived: boolean; plan_id: string; settlement_id: string };
         Returns: undefined;
@@ -925,6 +926,7 @@ export type Database = {
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
       cancel_join_request: { Args: { request_id: string }; Returns: undefined };
       cancel_settlement: { Args: { plan_id: string; settlement_id: string }; Returns: undefined };
+      claim_alert_email: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_pushes: {
         Args: { deliveries?: number };
         Returns: {
@@ -1060,6 +1062,8 @@ export type Database = {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
       };
+      platform_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      record_daily_run: { Args: { report: Json }; Returns: undefined };
       record_settlement: {
         Args: {
           amount_minor: number;
@@ -1071,6 +1075,10 @@ export type Database = {
         Returns: string;
       };
       reject_join_request: { Args: { plan_id: string; request_id: string }; Returns: undefined };
+      release_alert_email: {
+        Args: { alert_ids: number[]; claimed_at: string };
+        Returns: undefined;
+      };
       remind_debt: { Args: { member_id: string; plan_id: string }; Returns: string };
       remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
       rename_pending_member: {
@@ -1079,11 +1087,13 @@ export type Database = {
       };
       reopen_plan: { Args: { plan_id: string }; Returns: undefined };
       request_to_join: { Args: { token: string }; Returns: boolean };
+      resolve_platform_alert: { Args: { alert_id: number }; Returns: undefined };
       restore_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       resume_recurring_expense: {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
       };
+      resume_scans: { Args: Record<PropertyKey, never>; Returns: undefined };
       revoke_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
       run_daily_tasks: { Args: Record<PropertyKey, never>; Returns: Json };
       save_notification_settings: {
@@ -1146,6 +1156,10 @@ export type Database = {
           split_method: string;
           version: number;
         };
+        Returns: undefined;
+      };
+      update_scan_settings: {
+        Args: { daily_total: number; is_on: boolean; monthly_per_person: number };
         Returns: undefined;
       };
     };
