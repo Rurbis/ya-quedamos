@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import type { Database } from "@/lib/supabase/database.types";
 import { answer } from "@/lib/supabase/answer";
+import { sendPushesSoon } from "@/lib/push/send-soon";
 
 /*
  * Links to join a Plan (SPEC-invitations). The database decides who can do each thing: these functions
@@ -66,8 +67,11 @@ export async function openInvite(client: Client, token: string): Promise<Invitat
 }
 
 /** False when the link stopped working in the meantime. */
-export const requestToJoin = (client: Client, token: string): Promise<boolean> =>
-  answer(client.rpc("request_to_join", { token }));
+export async function requestToJoin(client: Client, token: string): Promise<boolean> {
+  const asked = await answer(client.rpc("request_to_join", { token }));
+  sendPushesSoon(client);
+  return asked;
+}
 
 export type OwnJoinRequest = { id: string; planName: string; emoji: string };
 

@@ -6,6 +6,7 @@ import { useQuery } from "@/components/data/use-query";
 import { Button } from "@/components/ui/button";
 import { ErrorState, ListSkeleton } from "@/components/ui/screen-states";
 import { Section } from "@/components/ui/section";
+import { PushDeviceRow } from "@/components/notifications/push-device";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toaster";
 import { queryCache, type Query } from "@/lib/data/query-cache";
@@ -113,6 +114,11 @@ function ChannelCard({
         {title}
       </h3>
       <p className="text-body-sm text-ink-muted">{description}</p>
+      {channel === "push" ? (
+        <div className="mt-1.5 border-b border-line">
+          <PushDeviceRow />
+        </div>
+      ) : null}
       <ul className="mt-1.5 divide-y divide-line">
         {NOTICE_GROUPS.map((group) => {
           const setting = settingOf(group, channel);

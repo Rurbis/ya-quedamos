@@ -986,7 +986,7 @@ export type Database = {
         Returns: undefined;
       };
       forget_old_notifications: { Args: Record<PropertyKey, never>; Returns: number };
-      forget_push_subscription: { Args: { endpoint: string }; Returns: undefined };
+      forget_push_subscription: { Args: { endpoint?: string }; Returns: undefined };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
       list_invites: {
         Args: { plan_id: string };

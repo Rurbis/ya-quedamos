@@ -8,6 +8,13 @@ import { newVapidKeys } from "../src/lib/push/vapid.ts";
  */
 
 const { publicKey, privateKey } = await newVapidKeys();
+
+// `npm run --silent vapid -- --env`: only the two lines, for a throwaway pair (the tests in CI).
+if (process.argv.includes("--env")) {
+  console.log(`NEXT_PUBLIC_VAPID_PUBLIC_KEY=${publicKey}\nVAPID_PRIVATE_KEY=${privateKey}`);
+  process.exit(0);
+}
+
 console.log(`Llaves nuevas para los avisos push. No compartas la privada ni la subas al repositorio.
 
 Pública (en .env.local y en la configuración del build):

@@ -12,6 +12,7 @@ import { readReturnPath, safeReturnPath, withReturnPath } from "@/lib/auth/retur
 import { queryCache } from "@/lib/data/query-cache";
 import { cleanDisplayName } from "@/lib/profile/display-name";
 import { loadProfile, type Profile } from "@/lib/profile/profile";
+import { forgetDevices } from "@/lib/push/device";
 import { createClient } from "@/lib/supabase/client";
 
 export type Account = {
@@ -170,7 +171,10 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
 
   async function signOut(scope: "local" | "global", to = "/entrar") {
     destination.current = to;
-    const { error } = await createClient().auth.signOut({ scope });
+    const client = createClient();
+    // Without its pushes too. If that fails, signing out still goes ahead.
+    await forgetDevices(client, scope).catch(() => undefined);
+    const { error } = await client.auth.signOut({ scope });
     if (error) {
       destination.current = null;
       throw error;

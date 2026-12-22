@@ -17,7 +17,7 @@
 - [x] **Tarea 5: cifrado y firma del push**
   - Aceptación: RFC 8291 con sus vectores y VAPID que se verifica; `npm run vapid`.
   - Verificar: `npm test`.
-- [ ] **Tarea 6: push de punta a punta**
+- [x] **Tarea 6: push de punta a punta**
   - Aceptación: service worker, activar en Ajustes, `/api/push`, la tarea diaria; criterios 4 y 6.
   - Verificar: `npx playwright test notifications` con un servicio de push de mentira.
 - [ ] **Tarea 7: cierre**

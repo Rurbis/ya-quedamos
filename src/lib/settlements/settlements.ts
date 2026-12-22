@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 import { toDay } from "@/lib/dates/format-date";
 import { CATEGORY_IDS } from "@/lib/expenses/categories";
 import { answer } from "@/lib/supabase/answer";
+import { sendPushesSoon } from "@/lib/push/send-soon";
 import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -173,6 +174,7 @@ export async function recordSettlement(
       amount_minor: amountMinor,
     }),
   );
+  sendPushesSoon(client);
   return status === "confirmed";
 }
 
@@ -186,6 +188,7 @@ export async function answerSettlement(
   await answer(
     client.rpc("answer_settlement", { plan_id: planId, settlement_id: settlementId, arrived }),
   );
+  sendPushesSoon(client);
 }
 
 export async function cancelSettlement(client: Client, planId: string, settlementId: string) {
