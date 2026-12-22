@@ -40,6 +40,7 @@ const expenseSchema = z.pipe(
     created_at: z.string(),
     deleted_at: z.nullable(z.string()),
     deleted_by_member_id: z.nullable(z.string()),
+    recurring_id: z.nullable(z.string()),
     expense_payers: z.array(z.object({ member_id: z.string(), amount_minor: z.int() })),
     expense_splits: z.array(
       z.object({
@@ -75,6 +76,8 @@ const expenseSchema = z.pipe(
     /** When it went to the trash, and who sent it there. */
     deletedAt: row.deleted_at,
     deletedById: row.deleted_by_member_id,
+    /** The recurring expense it was written down from, while that one exists. */
+    recurringId: row.recurring_id,
     payers: row.expense_payers.map(({ member_id, amount_minor }) => ({
       memberId: member_id,
       amountMinor: amount_minor,
@@ -101,7 +104,7 @@ export type Payer = Expense["payers"][number];
 
 const COLUMNS =
   "id, description, amount_minor, spent_on, category, notes, split_method, receipt_path, " +
-  "created_by_member_id, version, created_at, deleted_at, deleted_by_member_id, " +
+  "created_by_member_id, version, created_at, deleted_at, deleted_by_member_id, recurring_id, " +
   "expense_payers (member_id, amount_minor), expense_splits (member_id, amount_minor, weight), " +
   "expense_items (position, name, amount_minor, expense_item_members (member_id))";
 
@@ -192,10 +195,10 @@ export type ExpenseDetails = {
   receiptPath: string | null;
 };
 
-const toArguments = (details: ExpenseDetails) => ({
+/** What an expense is, without its day and its photo: also what a recurring expense keeps. */
+export const partArguments = (details: Omit<ExpenseDetails, "spentOn" | "receiptPath">) => ({
   description: details.description,
   amount_minor: details.amountMinor,
-  spent_on: details.spentOn,
   category: details.category,
   // Leaving it out is how the generated types say "none".
   ...(details.notes !== null && { notes: details.notes }),
@@ -212,6 +215,11 @@ const toArguments = (details: ExpenseDetails) => ({
       member_ids: [...memberIds],
     })),
   }),
+});
+
+const toArguments = (details: ExpenseDetails) => ({
+  ...partArguments(details),
+  spent_on: details.spentOn,
   ...(details.receiptPath !== null && { receipt_path: details.receiptPath }),
 });
 

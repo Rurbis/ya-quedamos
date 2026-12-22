@@ -1,15 +1,17 @@
 "use client";
 
-import { Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Pencil, Repeat, RotateCcw, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useQuery } from "@/components/data/use-query";
 import { MemberAvatar } from "@/components/plan/plan-members";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
 import { SavedTicketRow } from "@/components/receipts/ticket-row";
+import { recurringQuery } from "@/components/recurring/recurring-queries";
 import { Amount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
-import { ListRow } from "@/components/ui/list";
+import { ListRow, RowIcon } from "@/components/ui/list";
 import { toast } from "@/components/ui/toaster";
 import type { LayerState } from "@/components/ui/use-modal-dialog";
 import { useTask } from "@/components/ui/use-task";
@@ -32,7 +34,10 @@ import {
   type SplitMethod,
 } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
+import { planPath } from "@/lib/plans/plan-path";
 import type { Plan } from "@/lib/plans/plans";
+import { describeRecurring } from "@/lib/recurring/recurring";
+import { FREQUENCY_NAMES } from "@/lib/recurring/schedule";
 import { createClient } from "@/lib/supabase/client";
 import { ExpenseIcon } from "./expense-icon";
 import { ExpenseSheet } from "./expense-sheet";
@@ -50,6 +55,27 @@ function describeWeight(method: SplitMethod, weight: number | null): string | un
   if (weight === null || method === "equal" || method === "exact") return undefined;
   if (method === "percent") return formatPercent(weight);
   return weight === 1 ? "1 porción" : `${weight} porciones`;
+}
+
+/** "Se repite cada mes", leading to where it is changed, while the recurring expense exists. */
+function RepeatsRow({ planId, recurringId }: Readonly<{ planId: string; recurringId: string }>) {
+  const recurring = useQuery(recurringQuery(planId)).data?.find(({ id }) => id === recurringId);
+  if (!recurring) return null;
+  return (
+    <ul className="border-y border-line">
+      <ListRow
+        leading={
+          <RowIcon>
+            <Repeat />
+          </RowIcon>
+        }
+        title={`Se repite ${FREQUENCY_NAMES[recurring.frequency].toLowerCase()}`}
+        description={describeRecurring(recurring)}
+        href={`${planPath(planId, "ajustes")}#recurrentes`}
+        wrap
+      />
+    </ul>
+  );
 }
 
 function People({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
@@ -131,6 +157,9 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
         <ul className="border-y border-line">
           <SavedTicketRow path={expense.receiptPath} />
         </ul>
+      ) : null}
+      {expense.recurringId && !deletedAt ? (
+        <RepeatsRow planId={plan.id} recurringId={expense.recurringId} />
       ) : null}
       {notes ? (
         <section>

@@ -4,6 +4,7 @@ import { Archive, Download, LogOut, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { JoinRequests } from "@/components/invitations/join-requests";
+import { PlanRecurring } from "@/components/recurring/plan-recurring";
 import { TopBar } from "@/components/shell/top-bar";
 import { IconButton } from "@/components/ui/button";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
@@ -219,6 +220,7 @@ export function PlanSettingsScreen() {
         </div>
         <JoinRequests />
         <PlanMembers />
+        <PlanRecurring />
         <PlanFiles />
         <PlanEndings />
       </div>

@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui/dialog";
 import { AmountEntry, TextAreaField, TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { ListRow, RowIcon } from "@/components/ui/list";
-import { ChipGroup } from "@/components/ui/segmented-control";
+import { ChipGroup, SegmentedControl } from "@/components/ui/segmented-control";
 import { toast } from "@/components/ui/toaster";
 import type { LayerState } from "@/components/ui/use-modal-dialog";
 import { useTask } from "@/components/ui/use-task";
@@ -47,7 +47,17 @@ import { formatMoney } from "@/lib/money/format-money";
 import type { Plan } from "@/lib/plans/plans";
 import type { Hints } from "@/lib/receipts/review";
 import { removeTicket, uploadTicket } from "@/lib/receipts/tickets";
-import { FREQUENCY_NAMES, type Frequency } from "@/lib/recurring/schedule";
+import { asExpense, updateRecurring, type Recurring } from "@/lib/recurring/recurring";
+import {
+  FREQUENCIES,
+  FREQUENCY_NAMES,
+  addDays,
+  describeSchedule,
+  firstOnOrAfter,
+  isFrequency,
+  todayInMexico,
+  type Frequency,
+} from "@/lib/recurring/schedule";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORY_OPTIONS } from "./expense-icon";
 import { PayersSheet, SplitSheet } from "./people-sheets";
@@ -138,10 +148,28 @@ function RepeatRow({
   );
 }
 
+const FREQUENCY_OPTIONS = FREQUENCIES.map((value) => ({
+  value,
+  // "Semana", "Quincena", "Mes": the legend says "Se repite cada".
+  label: FREQUENCY_NAMES[value].replace(/^Cada (.)/, (_, first: string) => first.toUpperCase()),
+}));
+
+/** When the next one of a recurring expense falls, from the day chosen as "Siguiente vez". */
+function describeNext(frequency: Frequency, day: string): string | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
+  const first = firstOnOrAfter(frequency, day);
+  const schedule = describeSchedule(frequency, first);
+  return first === day
+    ? `${schedule}, desde ${nameDayInside(first)}`
+    : `Toca ${nameDayInside(first)}: ${schedule.toLowerCase()}`;
+}
+
 type ExpenseSheetProps = LayerState & {
   plan: Plan;
   /** The one to change. Without it, the sheet adds a new one. */
   expense?: Expense;
+  /** A recurring expense to change: the ones still to come. */
+  recurring?: Recurring;
   /** The ticket that a new one starts from. */
   start?: ExpenseStart;
   onSaved?: (expenseId: string) => void;
@@ -156,9 +184,13 @@ export function ExpenseSheet({
   onOpenChange,
   plan,
   expense,
+  recurring,
   start,
   onSaved,
 }: ExpenseSheetProps) {
+  // A recurring one is changed in the same form, as an expense on its next day.
+  const [saved] = useState(() => (recurring ? asExpense(recurring) : expense));
+  const [frequency, setFrequency] = useState<Frequency>(recurring?.frequency ?? "monthly");
   const { currency } = plan;
   const formId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
@@ -172,15 +204,15 @@ export function ExpenseSheet({
 
   // Who can take part: those who are in the Plan, and those who already were in this expense.
   const taken = new Set(
-    [...(expense?.payers ?? []), ...(expense?.split ?? [])].map(({ memberId }) => memberId),
+    [...(saved?.payers ?? []), ...(saved?.split ?? [])].map(({ memberId }) => memberId),
   );
   const people = plan.members.filter(({ id, status }) => status === "active" || taken.has(id));
   const ids = people.map(({ id }) => id);
   const crowd = crowdOf(plan);
 
   const [draft, setDraft] = useState<ExpenseDraft>(() =>
-    expense
-      ? draftOf(expense, currency)
+    saved
+      ? draftOf(saved, currency)
       : {
           ...newDraft(plan.me.id, ids, toDay()),
           ...start?.read?.draft,
@@ -212,8 +244,12 @@ export function ExpenseSheet({
 
   // Where they wrote it down it may already be tomorrow.
   const today = toDay();
-  const lastDay = expense && expense.spentOn > today ? expense.spentOn : today;
-  const reading = readDraft(draft, ids, currency, lastDay);
+  // A recurring one is due after today and within a year, in central Mexico, as the database says.
+  const mexico = todayInMexico();
+  const [firstDay, lastDay] = recurring
+    ? [addDays(mexico, 1), addDays(mexico, 366)]
+    : [FIRST_DAY, expense && expense.spentOn > today ? expense.spentOn : today];
+  const reading = readDraft(draft, ids, currency, lastDay, firstDay);
   const { problems, details } = reading;
   const category = categoryOf(draft);
   const chips = useChosenInView(category);
@@ -230,7 +266,14 @@ export function ExpenseSheet({
         ? ticket
         : await uploadTicket(client, plan.id, ticket);
     const ready = { ...read, receiptPath };
-    if (expense) {
+    if (recurring) {
+      try {
+        await updateRecurring(client, plan.id, recurring, ready, frequency);
+      } catch (cause) {
+        void queryCache.refresh();
+        throw cause;
+      }
+    } else if (expense) {
       try {
         await updateExpense(client, plan.id, expense, ready);
       } catch (cause) {
@@ -247,11 +290,13 @@ export function ExpenseSheet({
     }
     await queryCache.refresh();
     onOpenChange(false);
-    const repeating = !expense && repeats ? ` · ${FREQUENCY_NAMES[repeats].toLowerCase()}` : "";
-    toast(expense ? "Gasto actualizado" : "Gasto guardado", {
-      description: `${ready.description} · ${money(ready.amountMinor)}${repeating}`,
-    });
-    onSaved?.(expense?.id ?? newId);
+    const repeating = recurring ? frequency : saved ? null : repeats;
+    const often = repeating ? ` · ${FREQUENCY_NAMES[repeating].toLowerCase()}` : "";
+    toast(
+      recurring ? "Gasto recurrente actualizado" : expense ? "Gasto actualizado" : "Gasto guardado",
+      { description: `${ready.description} · ${money(ready.amountMinor)}${often}` },
+    );
+    onSaved?.(saved?.id ?? newId);
   }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -291,12 +336,12 @@ export function ExpenseSheet({
       <Sheet
         open={open}
         onOpenChange={onOpenChange}
-        title={expense ? "Editar gasto" : "Nuevo gasto"}
+        title={recurring ? "Editar gasto recurrente" : expense ? "Editar gasto" : "Nuevo gasto"}
         footer={
           <div className="flex flex-col gap-2.5">
             <FormError>{task.error}</FormError>
             <Button block type="submit" form={formId} loading={task.busy}>
-              {expense ? "Guardar cambios" : "Guardar gasto"}
+              {saved ? "Guardar cambios" : "Guardar gasto"}
             </Button>
           </div>
         }
@@ -389,21 +434,23 @@ export function ExpenseSheet({
               }
               onSelect={() => setStep("split")}
             />
-            <TicketRow
-              ticket={draft.ticket}
-              onChange={(ticket) => {
-                scan.cancel();
-                change({ ticket });
-              }}
-              onRead={
-                expense || draft.ticket === readTicket
-                  ? undefined
-                  : (ticket) => void scan.read(ticket)
-              }
-              reading={scan.reading}
-              error={scan.error}
-            />
-            {expense ? null : (
+            {recurring ? null : (
+              <TicketRow
+                ticket={draft.ticket}
+                onChange={(ticket) => {
+                  scan.cancel();
+                  change({ ticket });
+                }}
+                onRead={
+                  expense || draft.ticket === readTicket
+                    ? undefined
+                    : (ticket) => void scan.read(ticket)
+                }
+                reading={scan.reading}
+                error={scan.error}
+              />
+            )}
+            {saved ? null : (
               <RepeatRow
                 repeats={repeats}
                 spentOn={draft.spentOn}
@@ -411,16 +458,37 @@ export function ExpenseSheet({
               />
             )}
           </ul>
+          {recurring ? (
+            <SegmentedControl
+              legend="Se repite cada"
+              name="frequency"
+              options={FREQUENCY_OPTIONS}
+              value={frequency}
+              onValueChange={(value) => {
+                if (isFrequency(value)) setFrequency(value);
+              }}
+            />
+          ) : null}
           <TextField
             ref={dayRef}
             type="date"
-            label="Fecha"
-            min={FIRST_DAY}
+            label={recurring ? "Siguiente vez" : "Fecha"}
+            min={firstDay}
             max={lastDay}
             value={draft.spentOn}
             onChange={(event) => change({ spentOn: event.target.value })}
-            error={problems.day ? "Elige la fecha de hoy o una anterior" : undefined}
-            help={hints?.spentOn && <Hint>{hints.spentOn}</Hint>}
+            error={
+              problems.day
+                ? recurring
+                  ? "Elige un día después de hoy, dentro del próximo año"
+                  : "Elige la fecha de hoy o una anterior"
+                : undefined
+            }
+            help={
+              recurring
+                ? describeNext(frequency, draft.spentOn)
+                : hints?.spentOn && <Hint>{hints.spentOn}</Hint>
+            }
           />
           <TextAreaField
             label="Nota"
@@ -434,7 +502,7 @@ export function ExpenseSheet({
       </Sheet>
       <PayersSheet {...stepState("payers")} />
       <SplitSheet {...stepState("split")} />
-      {expense ? null : (
+      {saved ? null : (
         <RepeatSheet
           {...layer("repeats")}
           value={repeats}

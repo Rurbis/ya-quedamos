@@ -244,6 +244,38 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page, "dialog[open]");
     });
 
+    test("the layers of the recurring expenses have no accessibility violations", async ({
+      page,
+      openScreen,
+    }) => {
+      await openScreen("/planes/[plan]");
+      const layer = (name: string) => page.getByRole("dialog", { name, exact: true });
+
+      await page.getByRole("button", { name: /^Tacos/ }).click();
+      const link = layer("Tacos").getByRole("link", { name: /Se repite cada semana/ });
+      await expect(link).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await link.click();
+
+      const section = page.getByRole("region", { name: "Gastos recurrentes" });
+      await expect(section.getByRole("button", { name: /Gasolina/ })).toContainText("En pausa");
+      await expectNoViolations(page, "#recurrentes");
+      await section.getByRole("button", { name: /Gasolina/ }).click();
+      await expect(layer("Gasolina").getByRole("button", { name: "Reanudar" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+
+      await section.getByRole("button", { name: /Tacos/ }).click();
+      await layer("Tacos").getByRole("button", { name: "Editar" }).click();
+      const form = layer("Editar gasto recurrente");
+      await expect(form.getByLabel("Siguiente vez")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await form.getByLabel("Siguiente vez").fill("2000-01-01");
+      await form.getByRole("button", { name: "Guardar cambios" }).click();
+      await expect(form.getByText(/Elige un día después de hoy/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
     test("the layers of the tickets have no accessibility violations", async ({
       page,
       openScreen,

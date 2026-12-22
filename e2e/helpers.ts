@@ -96,13 +96,25 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         category: "fuel",
         spentOn: daysAgo(1),
         paidBy: { 3: 85_000 },
+        repeats: "monthly",
       });
       await newExpense(member, id, {
         description: "Súper",
         category: "groceries",
         split: [1, 0, 0, 0],
       });
-      await newExpense(member, id, { description: "Tacos", amountMinor: 48_000 });
+      await newExpense(member, id, {
+        description: "Tacos",
+        amountMinor: 48_000,
+        repeats: "weekly",
+      });
+      // One recurring expense goes on, the other one is paused.
+      const [fuel] = await callDatabase(
+        member.client.from("recurring_expenses").select("id").eq("description", "Gasolina"),
+      );
+      await callDatabase(
+        member.client.rpc("pause_recurring_expense", { plan_id: id, recurring_id: fuel?.id ?? "" }),
+      );
       const wrong = await newExpense(member, id, { description: "Tacos (repetido)" });
       await callDatabase(member.client.rpc("delete_expense", { plan_id: id, expense_id: wrong }));
       // One payment counts and the other waits for the member to say that it arrived.
