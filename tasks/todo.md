@@ -8,7 +8,7 @@
 - [x] **Tarea 2: pantalla de gráficas**
   - Aceptación: criterios 2 y 7; acceso desde el Plan; estados vacío, cargando y error.
   - Verificar: `npx playwright test insights`.
-- [ ] **Tarea 3: reporte y Excel**
+- [x] **Tarea 3: reporte y Excel**
   - Aceptación: criterios 3 y 5; texto como texto; abre en Microsoft Excel.
   - Verificar: `npm test`.
 - [ ] **Tarea 4: PDF**
