@@ -1,0 +1,160 @@
+/*
+ * Only for the landing page and the legal pages (DESIGN.md → Página principal): the ticket's torn edge,
+ * the phone, the sheets that stack and what enters while scrolling. Everything is readable without
+ * JavaScript, and nothing moves under prefers-reduced-motion.
+ */
+
+@layer components {
+  /* The torn paper: solid up to the last points. It is the edge of the app's ticket. */
+  .yq-torn {
+    --tooth: 0.75rem;
+    mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg)
+      50% / calc(2 * var(--tooth)) 100%;
+  }
+
+  .yq-torn-top {
+    --tooth: 0.75rem;
+    mask: conic-gradient(from 135deg at top, transparent, black 1deg 89deg, transparent 90deg) 50% /
+      calc(2 * var(--tooth)) 100%;
+  }
+
+  .yq-torn-both {
+    --tooth: 0.75rem;
+    mask:
+      conic-gradient(from 135deg at top, transparent, black 1deg 89deg, transparent 90deg) top /
+        calc(2 * var(--tooth)) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg)
+        bottom / calc(2 * var(--tooth)) 51% repeat-x;
+  }
+
+  /* On violet the ticket wears cream and orchid: its own purples would vanish. */
+  .yq-on-violet {
+    --yq-ticket: var(--yq-cream);
+    --yq-ticket-mid: var(--yq-lilac);
+    --yq-ticket-deep: var(--yq-orchid);
+  }
+
+  /* High contrast paints no backgrounds: without them the torn edge would only cut the text. */
+  @media (forced-colors: active) {
+    .yq-torn,
+    .yq-torn-top,
+    .yq-torn-both {
+      mask: none;
+    }
+  }
+
+  /*
+   * Pictures of the app in the theme of the page, also when it was chosen by hand. Both are in the page
+   * with loading="lazy", and the browser only asks for the one that shows.
+   */
+  .yq-in-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .yq-in-dark {
+      display: block;
+    }
+    :root:not([data-theme="light"]) .yq-in-light {
+      display: none;
+    }
+  }
+
+  :root[data-theme="dark"] .yq-in-dark {
+    display: block;
+  }
+  :root[data-theme="dark"] .yq-in-light {
+    display: none;
+  }
+
+  /* The dots between a concept and its amount, as on a printed ticket. */
+  .yq-leader {
+    flex: 1;
+    min-width: 1rem;
+    align-self: flex-end;
+    margin: 0 0.5rem 0.4rem;
+    border-bottom: 3px dotted var(--yq-line-strong);
+    opacity: 0.55;
+  }
+
+  /* "Para quién": the choice shows its Plan without JavaScript. */
+  .yq-choice-panel {
+    display: none;
+  }
+  .yq-choice:has([value="viajes"]:checked) .yq-choice-panel[data-choice="viajes"],
+  .yq-choice:has([value="roomies"]:checked) .yq-choice-panel[data-choice="roomies"],
+  .yq-choice:has([value="parejas"]:checked) .yq-choice-panel[data-choice="parejas"],
+  .yq-choice:has([value="fiestas"]:checked) .yq-choice-panel[data-choice="fiestas"] {
+    display: grid;
+  }
+
+  /* What only works with JavaScript is not offered without it, whatever its own display is. */
+  @media (scripting: none) {
+    .yq-needs-script {
+      display: none !important;
+    }
+  }
+
+  /*
+   * The features are sheets of paper: each one slides over the previous and leaves its name showing. Only
+   * where a whole sheet fits; on a phone they go one after the other.
+   */
+  .yq-sheets {
+    --band: 5rem;
+  }
+
+  @media (width >= 64rem) and (height >= 45rem) {
+    .yq-sheets > * {
+      position: sticky;
+      top: calc(var(--place) * var(--band));
+      height: calc(100dvh - 4 * var(--band));
+      min-height: 25rem;
+    }
+
+    /* A control that has the focus is never under another sheet. */
+    .yq-sheets > :focus-within {
+      z-index: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yq-hero-ticket {
+    animation: yq-hero-rise 900ms var(--ease-spring) both;
+  }
+
+  @keyframes yq-hero-rise {
+    from {
+      transform: translateY(18%);
+    }
+  }
+
+  /* Things rise as they come into view. Browsers without scroll timelines show them in place. */
+  @supports (animation-timeline: view()) {
+    .yq-rise {
+      animation: yq-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0.5rem entry 10rem;
+    }
+
+    @keyframes yq-rise {
+      from {
+        transform: translateY(2.5rem);
+        opacity: 0.2;
+      }
+    }
+
+    /* The page's motif, moved by the scroll itself: each phone slides up into its sheet. */
+    .yq-phone-rise {
+      animation: yq-phone-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    @keyframes yq-phone-rise {
+      from {
+        transform: translateY(7rem);
+      }
+    }
+  }
+}

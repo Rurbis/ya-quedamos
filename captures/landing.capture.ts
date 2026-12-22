@@ -114,7 +114,8 @@ async function filmTheEnd(page: Page, theme: Theme) {
   const party = sheet(page, "¡Ya quedaron!");
   await expect(party).toHaveAttribute("open", "");
   await film.play(3.6);
-  await takeStill(page, `fiesta-${theme}`);
+  // The party looks the same in both themes, so one still is enough for the two videos.
+  if (theme === "light") await takeStill(page, "fiesta");
   await party.getByRole("button", { name: "Listo" }).dispatchEvent("click");
   await expect(party).not.toHaveAttribute("open", "");
   await film.play(0.8);

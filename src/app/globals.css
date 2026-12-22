@@ -53,6 +53,18 @@
   --text-micro--line-height: 1.2;
   --text-micro--font-weight: 500;
 
+  /* Only for the landing page (DESIGN.md → Página principal). They follow the width of the screen. */
+  --text-poster: min(clamp(2.5rem, 1rem + 5.6vw, 6rem), 11.4vw);
+  --text-poster--line-height: 0.98;
+  --text-poster--letter-spacing: -0.045em;
+  --text-poster--font-weight: 700;
+  --text-headline: min(clamp(2.125rem, 1.25rem + 3.2vw, 4.25rem), 10vw);
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -0.035em;
+  --text-headline--font-weight: 700;
+  --text-lead: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.45;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.5, 0, 0.9, 0.4);
   /* Two springs sampled into linear(): "spring" passes its target by 4 %, "bounce" by 18 %.
@@ -140,10 +152,13 @@
   --color-danger: var(--yq-danger);
   --color-on-danger: var(--yq-on-danger);
   --color-warning: var(--yq-warning);
+  --color-ticket: var(--yq-ticket);
+  --color-ticket-ink: var(--yq-ticket-ink);
   --color-deep: var(--yq-deep);
   --color-magenta: var(--yq-magenta);
   --color-orchid: var(--yq-orchid);
   --color-cream: var(--yq-cream);
+  --color-lilac: var(--yq-lilac);
   --color-gold: var(--yq-gold);
   --color-rose: var(--yq-rose);
   --color-member-orange: var(--yq-member-orange);

@@ -12,7 +12,6 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
 
-export const MAX_PLAN_NAME_LENGTH = 50;
 export const MAX_MEMBERS = 50;
 
 const memberSchema = z.pipe(
