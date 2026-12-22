@@ -1,24 +1,22 @@
-# Tareas: módulo `platform-admin`
+# Tareas: módulo `landing`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Módulo anterior: [archive/notifications-todo.md](archive/notifications-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-landing.md](../SPEC-landing.md) · Módulo anterior: [archive/platform-admin-todo.md](archive/platform-admin-todo.md)
 
-- [x] **Tarea 1: base de datos**
-  - Aceptación: autor, panel, interruptor, límites, alertas, correo una vez cada 24 horas y corridas de la tarea diaria; criterios 1 a 5 en pgTAP.
-  - Verificar: `npx supabase test db`.
-- [x] **Tarea 2: el panel**
-  - Aceptación: `/admin` con todos los números, la gráfica compartida, la fila en Ajustes y "no existe" para los demás; criterios 1, 2 y 6.
-  - Verificar: `npx playwright test platform-admin accessibility insights`.
-- [x] **Tarea 3: los controles**
-  - Aceptación: interruptor, límites, reanudar y cerrar alertas, en el proyecto que corre al final; criterio 3 de punta a punta.
-  - Verificar: `npx playwright test --project platform`.
-- [x] **Tarea 4: correo al autor y la tarea diaria**
-  - Aceptación: el correo sale por la ruta de escaneo y la tarea diaria, se regresa si falla, y cada corrida queda registrada; criterios 4 y 5.
-  - Verificar: `npm test`.
-- [x] **Tarea 5: cierre**
-  - Aceptación: guía de pruebas, README, SPEC, CONSTRAINTS, migración en Supabase, el autor dado de alta, variables del despliegue y el Worker medido.
-  - Hecho: migración en `ya-quedamos-dev`, `SITE_URL` en el despliegue, Worker de 6,194.3 KiB (9.5 %) y la tarea diaria probada en workerd.
-  - Pendiente del autor: darse de alta (guía 15.1) y la llave de Resend (15.18 y 15.19).
+- [ ] **Tarea 1: capturas y video**
+  - Aceptación: `npm run captures` deja las pantallas en claro y oscuro y el video en `public/landing/`, con datos ficticios; criterio 4.
+  - Verificar: correrlo dos veces y ver los archivos.
+- [ ] **Tarea 2: la página principal**
+  - Aceptación: las ocho secciones, el ticket que se toca y el nombre que viaja a "Nuevo Plan"; criterios 1, 2, 3 y 5.
+  - Verificar: `npm test`, `npx playwright test landing` y verla a 360, 768 y 1440 px en los dos temas.
+- [ ] **Tarea 3: privacidad y términos**
+  - Aceptación: las dos páginas, los links en `/entrar`, `/bienvenida`, Ajustes y el pie; criterio 6.
+  - Verificar: `npx playwright test landing accessibility identity`.
+- [ ] **Tarea 4: instalar la app y buscadores**
+  - Aceptación: manifest, íconos, botón e instrucciones de iPhone, imagen para compartir, sitemap y robots; criterios 7 y 8.
+  - Verificar: `npx playwright test landing`.
+- [ ] **Tarea 5: Lighthouse y cierre**
+  - Aceptación: Lighthouse en el CI con los límites de SPEC §20, guía de pruebas, README con capturas, SPEC, CONSTRAINTS, DESIGN y el Worker medido; criterios 9 y 10.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 7 de SPEC-platform-admin §9. El CI de este PR confirma el 7.
+- [ ] Se cumplen los criterios 1 a 10 de SPEC-landing §8.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
