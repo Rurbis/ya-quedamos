@@ -4,6 +4,7 @@ select no_plan();
 
 -- The end-to-end tests leave people and things in the same database: this test counts all of them, so
 -- it starts from nothing. The rollback brings them back.
+delete from public.plans;
 delete from auth.users;
 delete from private.receipt_scans;
 delete from private.platform_alerts;

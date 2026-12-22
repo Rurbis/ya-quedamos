@@ -33,10 +33,12 @@ export type ScanSettings = Readonly<{
 const REFUSALS = new Set([
   "plan_not_found",
   "plan_archived",
+  "too_many_changes",
   "scan_off",
   "scans_full_today",
   "scan_limit_reached",
   "too_many_scans",
+  "too_many_scans_today",
 ]);
 
 /** What only the author can fix: the database opens an alert, and the author gets an email. */
