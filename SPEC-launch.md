@@ -1,0 +1,80 @@
+# SPEC-launch: seguridad, rendimiento, respaldos y publicación
+
+> **Estado:** escrita el 22 de diciembre de 2026. Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 14 de 14 (`launch`) · **Depende de:** todos
+> Especificación general: [SPEC.md](SPEC.md) §5, §7, §8 y §20 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md), [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) y [ADR-0004](docs/adr/0004-strict-scripts-in-static-pages.md)
+
+## 1. Objetivo
+
+Que la app se pueda abrir a otras personas con tranquilidad: revisada por dentro, medida con las pantallas reales, con respaldos que sí se pueden recuperar y con una forma de publicarla que se niega a hacerlo si falta algo.
+
+## 2. Alcance
+
+**Incluye:**
+- Una auditoría de seguridad de todo el código, con sus correcciones y una prueba para cada una.
+- La regla estricta de scripts en el navegador (`script-src`), pendiente desde `identity`.
+- Medir otra vez la CPU del Worker, como pide SPEC §7.
+- El respaldo semanal cifrado y la prueba de recuperarlo.
+- La publicación en producción: las migraciones se aplican solas y nada sale con ajustes de prueba.
+- El README final y la lista de lo que hace el autor.
+
+**No incluye, porque solo lo puede hacer el autor:**
+- Comprar el dominio y crear el segundo proyecto de Supabase.
+- Poner llaves, contraseñas y secretos.
+- La revisión legal del aviso y los términos.
+- Abrir el registro a otras personas (SPEC §19).
+
+## 3. Decisiones del módulo
+
+| Tema | Decisión |
+|---|---|
+| Cómo se audita | Leyendo el código y probando en la base de datos y el navegador locales. Nunca se ataca el sitio publicado. El resultado queda en [docs/auditoria-de-seguridad.md](docs/auditoria-de-seguridad.md) ◆ |
+| Scripts | Cada página lleva la lista de sus propios scripts por su huella (SHA-256), que se calcula al construir ([ADR-0004](docs/adr/0004-strict-scripts-in-static-pages.md)). No gasta CPU del Worker |
+| Desarrollo y producción | El Worker `ya-quedamos-dev` se publica solo con cada cambio en `main`. `ya-quedamos` (producción) se publica a mano, desde GitHub, con el botón "Run workflow" ◆: así una versión se prueba antes en desarrollo |
+| Qué frena a producción | Falta un ajuste o un dato de contacto del aviso, la base de datos es la misma de desarrollo, o el CI de ese commit no pasó |
+| Migraciones | Se aplican antes de publicar, en el mismo flujo. En desarrollo esperan a que el autor ponga la llave; en producción son obligatorias |
+| Respaldo | Cada domingo, en un repositorio **privado** aparte ◆: ahí viven sus llaves y sus registros, y GitHub no apaga las tareas programadas por falta de actividad, como sí hace en los públicos |
+| Qué se respalda | Las cuentas y todos los datos de la app. Las fotos no ◆: son hasta 1 GB, y sin ellas las cuentas de los Planes quedan completas |
+| Cifrado | GPG con AES-256 y una frase que solo tiene el autor. Se cifra antes de guardarse |
+| Cuánto dura | 90 días ◆. Quien borra su cuenta desaparece también de los respaldos en ese plazo, y el aviso de privacidad lo dice |
+| `/diseno` | Se queda, sin links desde la app y sin que los buscadores la guarden ◆: es parte del portafolio |
+
+## 4. Lo que encontró la auditoría
+
+Nadie puede leer ni cambiar las cuentas de un Plan ajeno, ni las de otra persona dentro del suyo. Lo que faltaba eran topes para una cuenta que quisiera molestar o llenar lo que se comparte:
+
+| Antes | Ahora |
+|---|---|
+| Pedir entrar, cancelar y volver a pedir mandaba un aviso a cada admin, sin fin | Quien cancela tres solicitudes en un día espera al siguiente (`asked_too_often`) |
+| Cambiar un gasto sin parar llenaba el historial, que nunca se borra | 500 cambios al día por persona en cada Plan (`too_many_changes`). Salir del Plan y borrar la cuenta siempre se puede |
+| Un gasto recurrente guardaba cualquier cosa que viniera junto a sus partes, de cualquier tamaño | Solo se guarda lo que un gasto necesita |
+| Una persona podía acabarse sola las 100 lecturas de tickets del día de todos | 20 al día por persona, terminen como terminen (`too_many_scans_today`) |
+| Un script ajeno que se colara en una página se habría ejecutado | El navegador solo ejecuta los de la app y el de Turnstile |
+
+## 5. Cómo se prueba
+
+| Qué | Cómo |
+|---|---|
+| Los topes | pgTAP (`supabase/tests/abuse_limits.test.sql`) |
+| La lista de scripts | Vitest para las huellas; Playwright abre todas las pantallas en los tres navegadores sin que se bloquee nada propio, y comprueba que uno ajeno no corre |
+| El respaldo | Se hace uno de la base local, se cifra, se descifra y se recupera en una base vacía. Se compara tabla por tabla |
+| La publicación | Un ensayo (`wrangler deploy --dry-run`) para cada entorno, y las comprobaciones previas con ajustes incompletos |
+| CPU | `wrangler tail` mientras se abren las pantallas publicadas, como en ADR-0001 |
+
+## 6. Criterios de aceptación
+
+1. Cada problema confirmado de la auditoría tiene su corrección y una prueba que antes fallaba.
+2. Ninguna página permite scripts que no son suyos, y todas las pantallas funcionan igual en Chrome, Android y iPhone.
+3. Un respaldo cifrado se recupera completo en una base vacía.
+4. El flujo de producción se niega a publicar sin ajustes, sin datos de contacto o con la base de datos de desarrollo.
+5. La CPU de las pantallas prerenderizadas sigue dentro de los 10 ms.
+6. El README explica el proyecto a quien llega por primera vez, con capturas y demo, en español y en inglés.
+7. La guía de pruebas tiene, paso a paso, todo lo que le toca al autor.
+8. CI en verde y el Worker dentro de `CONSTRAINTS.md`.
+
+## 7. Fuentes
+
+- Política de seguridad de contenido: https://www.w3.org/TR/CSP3/ y `node_modules/next/dist/docs/app/guides/content-security-policy.md`
+- Turnstile y CSP: https://developers.cloudflare.com/turnstile/reference/content-security-policy/
+- Respaldar y recuperar con la CLI de Supabase: https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+- Tareas programadas de GitHub Actions: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+- Entornos de Wrangler: https://developers.cloudflare.com/workers/wrangler/environments/
