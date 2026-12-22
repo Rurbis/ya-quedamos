@@ -12,6 +12,7 @@ export default defineConfig({
   ...tests,
   testMatch: [
     "worker.check.ts",
+    "errors.spec.ts",
     "journey.spec.ts",
     "receipts.spec.ts",
     "notifications.spec.ts",

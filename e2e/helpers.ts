@@ -204,3 +204,26 @@ export async function watchPolicy(context: BrowserContext): Promise<string[]> {
 export async function skipEntrance(page: Page) {
   await page.addInitScript((key) => sessionStorage.setItem(key, "1"), SPLASH_STORAGE_KEY);
 }
+
+/**
+ * From the next page that opens, it is as if a new version were published right after: of the files of
+ * the app, only those that this page brought are there. Whatever is opened later is the new version.
+ */
+export async function publishAfterOpening(page: Page) {
+  let opened = 0;
+  let firstPage = "";
+  await page.route("**/planes/**", async (route) => {
+    if (!route.request().isNavigationRequest()) return route.continue();
+    opened += 1;
+    // Only read here: Chromium does not let a page that a test serves reach the local database.
+    if (opened === 1) firstPage = await (await route.fetch()).text();
+    return route.continue();
+  });
+  await page.route("**/_next/static/chunks/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    return opened > 1 || firstPage.includes(pathname)
+      ? route.continue()
+      : route.fulfill({ status: 404 });
+  });
+  return { timesOpened: () => opened };
+}
