@@ -1,27 +1,28 @@
-# Plan de implementación: módulo `insights`
+# Plan de implementación: módulo `recurring`
 
-> Especificación: [SPEC-insights.md](../SPEC-insights.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/receipts-plan.md](archive/receipts-plan.md)
+> Especificación: [SPEC-recurring.md](../SPEC-recurring.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/insights-plan.md](archive/insights-plan.md)
 
 ## Decisiones de arquitectura
 
-- **Una sola lectura para todo.** La pantalla trae todos los gastos y pagos del Plan, de mil en mil. Las gráficas y los dos archivos salen de ahí, así que no pueden decir cosas distintas.
-- **Las cuentas son funciones puras** en `src/lib/insights` y `src/lib/export`: se prueban sin navegador, con propiedades para el dinero.
-- **El archivo se describe una vez.** Un "reporte" neutro (tablas con texto, números y fechas) que luego escriben el Excel y el PDF.
-- **El código pesado se carga al tocar.** jsPDF y el escritor de Excel entran con `import()` dentro del botón; la pantalla no los descarga.
-- **Sin migraciones.** Nada cambia en la base de datos.
+- **La base de datos anota.** `run_daily_tasks()` hace todo en una transacción por gasto recurrente: anota, avanza la fecha y escribe el historial. Si corre dos veces, la segunda ya no encuentra nada que toque.
+- **Las mismas reglas que un gasto.** Anotar uno usa `write_expense_parts`, igual que una persona. Al editar, se prueba contra esas reglas sin guardar nada.
+- **El Worker solo despierta a la base de datos.** `scheduled()` llama a la función con la llave secreta y borra las fotos que le devuelve. Habla por HTTP, sin librerías, por los 10 ms de CPU.
+- **Un archivo propio envuelve al Worker de OpenNext** (`worker.js`), como dice su guía. Es JavaScript porque `.open-next/worker.js` solo existe después de compilar; lo que hace la tarea vive en TypeScript, con pruebas.
+- **Las fechas, en los dos lados.** La base de datos decide; el navegador muestra la siguiente antes de guardar. Los mismos casos de prueba en SQL y en TypeScript.
 
 ## Orden
 
 ```
-1 cuentas ─► 2 pantalla de gráficas ─► 3 reporte y Excel ─► 4 PDF ─► 5 descargar ─► 6 cierre
+1 base de datos ─► 2 fechas en TS ─► 3 crear desde el formulario ─► 4 Ajustes y editar ─► 5 tarea diaria ─► 6 cierre
 ```
 
 ## Riesgos
 
 | Riesgo | Qué se hace |
 |---|---|
-| Un .xlsx hecho a mano que Excel quiera reparar | Pruebas que abren el zip y una revisión en Microsoft Excel real |
-| Letras que el PDF no tiene | Se limpian antes de escribir, con prueba; el Excel lleva todo |
-| jsPDF hace crecer el Worker | Se mide con `wrangler deploy --dry-run`; si crece, se quitan sus partes opcionales |
-| Descargar en iPhone dentro de la app instalada | Botón "Compartir" con la hoja del sistema; queda en la guía de pruebas |
-| Plan con miles de gastos | Lectura de mil en mil y cuentas en una pasada |
+| Que se anote dos veces | Bloqueo por gasto recurrente y fecha que avanza en la misma transacción; prueba que corre la tarea dos veces |
+| Que alguien que ya no está pague | Se pausa solo con el motivo; prueba con un miembro que salió |
+| La tarea no corre un día | Se pone al día con un tope de 12 por gasto en cada vuelta |
+| La llave secreta todavía no está en Cloudflare | La tarea deja un error en los registros y no hace nada; queda en la guía de pruebas |
+| `scheduled()` pasa de 10 ms de CPU | Solo dos llamadas HTTP y nada de Next.js; se mide en el Worker local |
+| Cambiar `create_expense` otra vez | Las pruebas de `ledger` y `receipts` lo cubren; se corren todas |
