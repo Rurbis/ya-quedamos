@@ -37,7 +37,7 @@ El requisito original lo pide así: que no cualquiera pueda entrar a un Plan y q
 - Una tabla nueva no se considera terminada sin RLS, sus políticas y sus pruebas pgTAP (CONSTRAINTS.md).
 - Las políticas se escriben pensando en el rendimiento: se indexan las columnas que filtran (`plan_id`, `user_id`) y se usa `(select auth.uid())` para que Postgres lo evalúe una sola vez por consulta, como recomienda la guía de Supabase.
 - Las pruebas de RLS son la parte más importante de la seguridad. Un error ahí expone datos de otros usuarios, así que el módulo `launch` incluye una auditoría de seguridad.
-- Las sesiones viven en cookies que JavaScript puede leer, como en cualquier app con Supabase en el navegador. Se mitiga con una política CSP estricta contra XSS (SPEC §5).
+- Las sesiones viven en cookies que JavaScript puede leer, como en cualquier app con Supabase en el navegador. Se mitiga con una política CSP estricta contra XSS (SPEC §5 y [ADR-0004](0004-strict-scripts-in-static-pages.md)).
 
 ## Fuentes
 

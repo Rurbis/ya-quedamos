@@ -46,6 +46,9 @@ jobs:
       - name: Build for Cloudflare Workers (OpenNext)
         run: npx opennextjs-cloudflare build
 
+      - name: Check that every page lists the scripts it may run (ADR-0004)
+        run: npm run check:pages
+
       - name: Report Worker size (dry run, nothing is deployed)
         run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
         env:
