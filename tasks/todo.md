@@ -2,7 +2,7 @@
 
 > Plan: [plan.md](plan.md) · Especificación: [SPEC-notifications.md](../SPEC-notifications.md) · Módulo anterior: [archive/recurring-todo.md](archive/recurring-todo.md)
 
-- [ ] **Tarea 1: base de datos**
+- [x] **Tarea 1: base de datos**
   - Aceptación: tablas, triggers, preferencias, recordatorios y push pendientes; criterios 1, 3 y 5 en pgTAP.
   - Verificar: `npx supabase test db`.
 - [ ] **Tarea 2: la campanita y Avisos**
