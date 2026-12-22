@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { ContactEmail } from "@/components/legal/contact-lines";
 import { Clause, LegalPage } from "@/components/legal/legal-page";
 import { TextLink } from "@/components/ui/text-link";
-import { PRIVACY_PATH } from "@/lib/landing/legal-contact";
+import { PRIVACY_PATH, TERMS_PATH } from "@/lib/landing/legal-contact";
 import { OWNER, SOURCE_URL } from "@/lib/landing/site";
 
 export const metadata: Metadata = {
   title: "Términos · Ya Quedamos",
+  alternates: { canonical: TERMS_PATH },
   description: "Las reglas para usar Ya Quedamos: qué hace la app, qué no hace y qué te toca a ti.",
 };
 

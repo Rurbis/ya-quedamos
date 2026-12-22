@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Quicksand } from "next/font/google";
 import type { ReactNode } from "react";
+import { APP_NAME } from "@/components/brand/wordmark";
 import { InlineScript } from "@/components/inline-script";
 import { ThemeKeeper } from "@/components/theme/theme-keeper";
 import { Toaster } from "@/components/ui/toaster";
+import { INSTALL_SCRIPT } from "@/lib/install/install";
+import { SITE_URL } from "@/lib/site-url";
 import { SPLASH_SCRIPT } from "@/lib/splash/splash";
 import { THEME_SCRIPT } from "@/lib/theme/theme";
 import "./globals.css";
@@ -25,8 +28,19 @@ const quicksand = Quicksand({
 });
 
 export const metadata: Metadata = {
-  title: "Ya Quedamos",
-  description: "Divide gastos con tus amigos, gratis.",
+  metadataBase: SITE_URL,
+  title: APP_NAME,
+  description:
+    "Anota lo que gastan entre amigos y sabe quién le paga a quién, y cuánto. Es gratis.",
+  applicationName: APP_NAME,
+  // Nothing goes to search results unless its page says so: only (site) does.
+  robots: { index: false, follow: false },
+  // What a chat shows when somebody shares a link. The picture is src/app/opengraph-image.png.
+  openGraph: { siteName: APP_NAME, locale: "es_MX", type: "website" },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+  // Amounts and dates are not phone numbers.
+  formatDetection: { telephone: false },
 };
 
 // Browser chrome matches the canvas token of each theme (DESIGN.md). viewportFit "cover" lets the
@@ -49,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <head>
-        <InlineScript html={`${THEME_SCRIPT};${SPLASH_SCRIPT}`} />
+        <InlineScript html={`${THEME_SCRIPT};${SPLASH_SCRIPT};${INSTALL_SCRIPT}`} />
       </head>
       <body className="bg-canvas font-sans text-body text-ink antialiased">
         <ThemeKeeper />

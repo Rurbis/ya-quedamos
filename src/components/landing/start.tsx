@@ -1,4 +1,5 @@
 import { Ticket } from "@/components/brand/ticket";
+import { InstallButton } from "./install-button";
 import { StartForm } from "./start-form";
 
 /** The page ends with the app's first form already open. */
@@ -22,6 +23,7 @@ export function Start() {
         <div className="yq-rise lg:col-span-5 lg:col-start-8 lg:self-center">
           <Ticket mood="settled" className="mx-auto -mb-5 h-44 max-w-full lg:h-56" />
           <StartForm />
+          <InstallButton />
         </div>
       </div>
     </section>

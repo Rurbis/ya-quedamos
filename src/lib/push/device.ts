@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAppleTouch } from "@/lib/install/apple";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 import { fromBase64Url } from "./base64url.ts";
@@ -37,11 +38,7 @@ export function pushSupport({ window, navigator, publicKey }: Browser): PushSupp
   const hasPush =
     "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (!hasPush) {
-    // iPadOS says it is a Mac; a Mac has no touch screen.
-    const apple =
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    return apple ? "needs_home_screen" : "unsupported";
+    return isAppleTouch(navigator) ? "needs_home_screen" : "unsupported";
   }
   return window.Notification.permission === "denied" ? "blocked" : "ready";
 }

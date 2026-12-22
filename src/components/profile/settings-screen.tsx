@@ -1,9 +1,19 @@
 "use client";
 
-import { Gauge, KeyRound, LogOut, Pencil, ScrollText, ShieldCheck, UserX } from "lucide-react";
+import {
+  Download,
+  Gauge,
+  KeyRound,
+  LogOut,
+  Pencil,
+  ScrollText,
+  ShieldCheck,
+  UserX,
+} from "lucide-react";
 import { useState } from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { useQuery } from "@/components/data/use-query";
+import { InstallApp } from "@/components/install/install-app";
 import { NoticeSettingsSection } from "@/components/notifications/notice-settings";
 import { platformAdminQuery } from "@/components/platform/platform-queries";
 import { FormError } from "@/components/ui/form-error";
@@ -188,6 +198,20 @@ export function SettingsScreen() {
       <Section title="Acerca de Ya Quedamos">
         <ListCard>
           <ul className="divide-y divide-line">
+            <InstallApp>
+              {(start) => (
+                <ListRow
+                  leading={
+                    <RowIcon>
+                      <Download />
+                    </RowIcon>
+                  }
+                  title="Instalar la app"
+                  description="Ábrela desde tu pantalla de inicio"
+                  onSelect={start}
+                />
+              )}
+            </InstallApp>
             <ListRow
               leading={
                 <RowIcon>
