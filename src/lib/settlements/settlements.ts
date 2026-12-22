@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 import { toDay } from "@/lib/dates/format-date";
 import { CATEGORY_IDS } from "@/lib/expenses/categories";
 import { answer } from "@/lib/supabase/answer";
+import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
 
 /*
@@ -66,6 +67,29 @@ export async function loadSettlements(
   const settlements = z.array(settlementSchema).parse(rows);
   return { settlements: settlements.slice(0, limit), hasMore: settlements.length > limit };
 }
+
+/**
+ * Every payment that counts, waits for an answer or was not confirmed, the oldest first: for the files.
+ * The cancelled ones never happened.
+ */
+export const loadAllSettlements = (client: Client, planId: string): Promise<Settlement[]> =>
+  everyPage(async (from, to) =>
+    z.array(settlementSchema).parse(
+      await answer(
+        client
+          .from("settlements")
+          .select(
+            "id, from_member_id, to_member_id, amount_minor, status, created_by_member_id, " +
+              "decided_by_member_id, created_at",
+          )
+          .eq("plan_id", planId)
+          .in("status", ["pending", "confirmed", "rejected"])
+          .order("created_at")
+          .order("id")
+          .range(from, to),
+      ),
+    ),
+  );
 
 const accountLineSchema = z.pipe(
   z.discriminatedUnion("kind", [

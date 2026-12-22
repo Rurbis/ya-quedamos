@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
 import { answer } from "@/lib/supabase/answer";
+import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
 import { CATEGORY_IDS, type CategoryId } from "./categories";
 import type { ExpenseItem } from "./items";
@@ -125,6 +126,26 @@ export async function loadExpenses(
   const expenses = z.array(expenseSchema).parse(rows);
   return { expenses: expenses.slice(0, limit), hasMore: expenses.length > limit };
 }
+
+/** Every expense of a Plan that is not in the trash, the latest first: for the charts and the files. */
+export const loadAllExpenses = (client: Client, planId: string): Promise<Expense[]> =>
+  everyPage(async (from, to) =>
+    z
+      .array(expenseSchema)
+      .parse(
+        await answer(
+          client
+            .from("expenses")
+            .select(COLUMNS)
+            .eq("plan_id", planId)
+            .is("deleted_at", null)
+            .order("spent_on", { ascending: false })
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(from, to),
+        ),
+      ),
+  );
 
 /** The last hundred that went to the trash, the latest one first. */
 export async function loadTrash(client: Client, planId: string): Promise<Expense[]> {

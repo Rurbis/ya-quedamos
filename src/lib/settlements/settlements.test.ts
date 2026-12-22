@@ -7,6 +7,7 @@ import {
   answerSettlement,
   cancelSettlement,
   loadAccount,
+  loadAllSettlements,
   loadSettlements,
   recordSettlement,
 } from "./settlements";
@@ -40,6 +41,17 @@ const row = (id: string) => ({
   created_by_member_id: "luis",
   decided_by_member_id: "ana",
   created_at: "2026-12-19T20:00:00Z",
+});
+
+describe("loadAllSettlements", () => {
+  it("brings every payment that was not cancelled, the oldest first, by pages", async () => {
+    const { client, calls } = fakeSupabase({ data: [row("a")], error: null });
+    const settlements = await loadAllSettlements(client, "plan");
+    expect(settlements.map(({ id }) => id)).toEqual(["a"]);
+    expect(calls).toContainEqual(["in", "status", ["pending", "confirmed", "rejected"]]);
+    expect(calls).toContainEqual(["order", "created_at"]);
+    expect(calls).toContainEqual(["range", 0, 999]);
+  });
 });
 
 describe("loadSettlements", () => {
