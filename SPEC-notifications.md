@@ -1,0 +1,124 @@
+# SPEC-notifications: avisos
+
+> **Estado:** escrita el 22 de diciembre de 2026. Las decisiones marcadas con ◆ las tomó Claude y se pueden cambiar · **Plan:** [tasks/plan.md](tasks/plan.md) · **Módulo:** 11 de 14 (`notifications`) · **Depende de:** `balances`, `invitations`
+> Especificación general: [SPEC.md](SPEC.md) §4.9 · Decisiones que aplica: [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md), [ADR-0002](docs/adr/0002-money-in-integer-centavos.md) y [ADR-0003](docs/adr/0003-rls-as-security-boundary.md) · Estilo: [DESIGN.md](DESIGN.md)
+
+## 1. Objetivo
+
+Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nuevo, un pago que hay que confirmar, alguien que quiere entrar. Y que cobrar sea menos incómodo: un botón para recordarle a quien debe, por la app o por WhatsApp.
+
+## 2. Alcance
+
+**Incluye:**
+- La campanita: la pestaña **Avisos** con cuántos hay sin leer, y la pantalla `/notificaciones`, que se actualizan solas mientras la app está abierta (Supabase Realtime).
+- Avisos push en el celular o la computadora, si la persona los activa y da permiso.
+- Qué avisos recibe cada quien, por cada canal, en Ajustes.
+- "Recordar" y "Recordar por WhatsApp" en Saldos.
+
+**No incluye:**
+- Avisos por correo y el resumen diario: para mandar correos a otras personas hace falta el dominio propio (SPEC §16), que se compra en `launch` ◆. Los códigos para entrar siguen llegando como hoy.
+- El manifest, el ícono y el botón "Instalar app": llegan con `landing`. Por eso en iPhone el push funciona hasta entonces: Apple solo lo permite en la app instalada en la pantalla de inicio.
+- Avisos de cambios (editar o eliminar un gasto, cambios de miembros o del Plan): eso queda en Actividad.
+- Juntar varios avisos en uno ("3 gastos nuevos").
+
+## 3. Decisiones del módulo
+
+| Tema | Decisión |
+|---|---|
+| Qué avisa | Gasto nuevo, gasto recurrente que se anotó solo, alguien pide unirse, un pago que te toca confirmar, tu pago se confirmó o se rechazó, y un recordatorio de que debes |
+| A quién | Solo a personas con cuenta y activas en el Plan, nunca a quien lo hizo. Gasto nuevo: a todos los demás ◆. Pide unirse: a los admins. Pago por confirmar: a quien lo recibe. Pago confirmado o rechazado: a quien pagó y a quien lo registró, si no fue quien respondió. Recordatorio: a quien debe |
+| Qué dice | Quién, qué, cuánto y en qué Plan: "Ana agregó «Tacos» · $480.00 en Viaje a Oaxaca". Se guarda como era en ese momento ◆, aunque después cambien los nombres |
+| Grupos para elegir | Cuatro ◆: **Gastos nuevos** (también los recurrentes), **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse**. Cada uno con dos canales: campanita y push. Todo viene encendido |
+| Leídos | Se marcan todos como leídos al abrir Avisos ◆. Los nuevos se distinguen de los ya vistos |
+| Cuánto duran | 60 días ◆. La tarea diaria borra los más viejos. La pantalla muestra los 50 más recientes |
+| Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y Ajustes del Plan para una solicitud |
+| Push | Web Push estándar (RFC 8030, 8291 y 8292) con WebCrypto en el Worker, sin librerías ◆. El texto va cifrado de punta a punta: el servicio de push del navegador no lo puede leer |
+| Activar push | En Ajustes, "Avisos en este dispositivo". Se pide permiso solo al tocarlo, nunca al abrir la app. Cada dispositivo se activa por separado, hasta 10 por persona ◆ |
+| Cuándo sale el push | Al terminar lo que lo causó, la app le pide al Worker que mande los pendientes; la tarea diaria manda lo que haya quedado. Cada vuelta del Worker manda hasta 10 ◆, para no pasar de los 10 ms de procesador ni de las 50 llamadas por vuelta del plan gratis |
+| Siempre visible | Cada push muestra un aviso: Safari y Chrome quitan el permiso a quien manda push silenciosos |
+| A dónde | Solo a los servicios de push de los navegadores ◆: `fcm.googleapis.com` (Chrome, Edge en Android, Samsung), `updates.push.services.mozilla.com` (Firefox), `*.push.apple.com` (Safari y iPhone) y `*.notify.windows.com` (Edge). Un dispositivo que ya no existe se olvida solo |
+| Recordar | Quien está a favor le recuerda a quien debe en el mismo Plan, una vez cada 24 horas por persona. Le llega a quien debe por campanita y push, con lo que debe en total. Solo si esa persona tiene cuenta |
+| Recordar por WhatsApp | Abre WhatsApp con un mensaje ya escrito: cuánto, en qué Plan y el link. Sirve también con quien no tiene cuenta. No pasa por la app ni cuenta para el límite |
+
+## 4. Pantallas
+
+| Dónde | Qué tiene |
+|---|---|
+| Barra de navegación | En **Avisos**, un punto con cuántos hay sin leer (9+ si son más) |
+| `/notificaciones` | Los avisos, del más nuevo al más viejo: ícono, quién y qué, el Plan y hace cuánto. Los nuevos resaltan. Sin avisos, explica qué llegará ahí |
+| `/ajustes` | La sección "Avisos": "Avisos en este dispositivo" (activar, desactivar o por qué no se puede) y los cuatro grupos con campanita y push |
+| Saldos | En cada deuda a tu favor, "Recordar" y "Por WhatsApp". Si ya recordaste hoy, dice cuándo se puede de nuevo |
+| El celular | El aviso push con el título, el texto y el ícono de la app. Al tocarlo abre la pantalla del aviso |
+
+## 5. Datos
+
+| Tabla | Qué guarda |
+|---|---|
+| `notifications` | `id`, `user_id`, `plan_id`, `kind`, `entity_id`, `facts` (jsonb: nombres, concepto, monto y moneda), `in_bell`, `push_state` (`none`, `pending`, `sending`, `sent`, `failed`), `created_at`, `read_at` |
+| `notification_settings` | Por persona, los cuatro grupos por canal. Sin fila, todo encendido |
+| `push_subscriptions` | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `created_at`, `last_sent_at` |
+| `debt_reminders` | `plan_id`, quién recordó, a quién, cuándo: para el límite de 24 horas |
+
+Los avisos los escribe la base de datos al mismo tiempo que la acción: un trigger sobre `activity_log` (gastos y pagos) y otro sobre `join_requests`. Así ninguna pantalla se puede saltar un aviso.
+
+**Funciones (RPC):**
+- `mark_notifications_read()`, `save_notification_settings(...)`, `save_push_subscription(...)` y `forget_push_subscription(endpoint)`: de cada quien.
+- `remind_debt(plan_id, member_id)`: revisa que quien llama esté a favor, que la otra persona deba y el límite.
+- `claim_pushes(max)` y `finish_pushes(...)`: solo con la llave secreta. Apartan los push pendientes con su destino y anotan cómo terminó cada uno.
+
+## 6. Push
+
+```
+acción ─► trigger escribe el aviso (push_state = pending)
+         └► la app llama POST /api/push con su sesión ─► claim_pushes(10) con la llave secreta
+                                                        ├─► cifra y firma cada uno (WebCrypto)
+                                                        └─► servicio de push ─► service worker ─► aviso
+Cron diario ─► también manda lo que quedó pendiente
+```
+
+- `public/sw.js` es un service worker mínimo: solo muestra el aviso y abre la app al tocarlo. No guarda nada sin conexión.
+- Llaves VAPID: la pública es una variable de compilación (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`) y la privada un secreto del Worker (`VAPID_PRIVATE_KEY`). `npm run vapid` las genera. Sin ellas, Ajustes dice que los avisos en el dispositivo todavía no están listos y todo lo demás funciona.
+- `/api/push` pide sesión y solo manda lo que ya está pendiente: no recibe textos ni destinos de nadie.
+
+## 7. Seguridad
+
+- Cada quien ve solo sus avisos y sus dispositivos (RLS). Nadie puede escribir un aviso directamente.
+- Un aviso solo nace de algo que la base de datos ya permitió: nadie avisa a otro Plan.
+- Las llaves de push de los dispositivos solo las lee el Worker con la llave secreta.
+- Los registros del Worker llevan cuántos push salieron y fallaron, nunca a quién ni qué decían.
+
+## 8. Cómo se prueba
+
+| Qué | Cómo |
+|---|---|
+| Quién recibe qué, preferencias, límite de recordatorios y permisos | pgTAP (`supabase/tests/notifications.test.sql`) |
+| Cifrado y firma del push | Vitest con los vectores de prueba de RFC 8291 y una firma VAPID que se verifica |
+| Lo que hace el Worker | Vitest con un Supabase y un servicio de push de mentira |
+| De punta a punta | Playwright: dos personas en un Plan, la campanita que se enciende sola, leer, preferencias, recordar, y un push que llega cifrado a un servicio de push de mentira y se descifra |
+| Accesibilidad | axe en claro y oscuro, texto al 200 % y 360 px |
+| En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 14 |
+
+## 9. Criterios de aceptación
+
+1. Cada acción de §3 avisa a quien debe, una sola vez, nunca a quien la hizo ni a nadie fuera del Plan.
+2. La campanita cambia sin recargar cuando llega un aviso, y se apaga al abrir Avisos.
+3. Apagar un grupo en un canal hace que ese canal deje de avisarlo.
+4. El push llega cifrado, se puede descifrar con las llaves del dispositivo y abre la pantalla correcta.
+5. "Recordar" sale una vez cada 24 horas por persona y solo de quien está a favor a quien debe.
+6. Sin llaves VAPID todo funciona menos el push, y la app lo dice.
+7. 0 violaciones de axe en claro y oscuro, y todo se lee con texto al 200 % en 360 px.
+8. CI en verde y el Worker debajo del 80 % de su límite.
+
+## 10. Fuentes
+
+Consultadas el 22 de diciembre de 2026.
+
+- Supabase Realtime, cambios de Postgres: https://supabase.com/docs/guides/realtime/postgres-changes
+- Límites de Realtime: https://supabase.com/docs/guides/realtime/limits
+- Push API: https://developer.mozilla.org/en-US/docs/Web/API/Push_API
+- Web Push en iPhone (app en la pantalla de inicio, iOS 16.4+): https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/
+- Web Push en Safari (aviso siempre visible, permiso tras un toque, `*.push.apple.com`): https://webkit.org/blog/12945/meet-web-push/
+- RFC 8030 (Web Push): https://www.rfc-editor.org/rfc/rfc8030
+- RFC 8291 (cifrado): https://www.rfc-editor.org/rfc/rfc8291
+- RFC 8292 (VAPID): https://www.rfc-editor.org/rfc/rfc8292
+- Límites de los Workers (10 ms de CPU y 50 llamadas por vuelta en el plan gratis): https://developers.cloudflare.com/workers/platform/limits/

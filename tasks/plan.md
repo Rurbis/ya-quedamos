@@ -1,28 +1,29 @@
-# Plan de implementación: módulo `recurring`
+# Plan de implementación: módulo `notifications`
 
-> Especificación: [SPEC-recurring.md](../SPEC-recurring.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/insights-plan.md](archive/insights-plan.md)
+> Especificación: [SPEC-notifications.md](../SPEC-notifications.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/recurring-plan.md](archive/recurring-plan.md)
 
 ## Decisiones de arquitectura
 
-- **La base de datos anota.** `run_daily_tasks()` hace todo en una transacción por gasto recurrente: anota, avanza la fecha y escribe el historial. Si corre dos veces, la segunda ya no encuentra nada que toque.
-- **Las mismas reglas que un gasto.** Anotar uno usa `write_expense_parts`, igual que una persona. Al editar, se prueba contra esas reglas sin guardar nada.
-- **El Worker solo despierta a la base de datos.** `scheduled()` llama a la función con la llave secreta y borra las fotos que le devuelve. Habla por HTTP, sin librerías, por los 10 ms de CPU.
-- **Un archivo propio envuelve al Worker de OpenNext** (`worker.js`), como dice su guía. Es JavaScript porque `.open-next/worker.js` solo existe después de compilar; lo que hace la tarea vive en TypeScript, con pruebas.
-- **Las fechas, en los dos lados.** La base de datos decide; el navegador muestra la siguiente antes de guardar. Los mismos casos de prueba en SQL y en TypeScript.
+- **La base de datos escribe los avisos.** Un trigger sobre `activity_log` (gastos, recurrentes y pagos) y otro sobre `join_requests` los escriben en la misma transacción que la acción. Ninguna pantalla puede olvidar uno, y nadie los escribe a mano.
+- **Preferencias al escribir.** Al nacer, cada aviso ya sabe si va a la campanita y si espera push, según lo que eligió quien lo recibe. Lo que nadie quiere no se guarda.
+- **Realtime solo para la campanita.** La app escucha los `INSERT` de sus propios avisos (RLS) y refresca la cuenta y la lista con la caché de siempre.
+- **Push sin librerías.** RFC 8291 (cifrado) y RFC 8292 (VAPID) con WebCrypto, que el Worker ya trae. Se prueba con los vectores del RFC.
+- **El Worker no recibe nada que mandar.** `/api/push` con sesión solo pide a la base de datos los push pendientes (llave secreta), hasta 10 por vuelta; la app vuelve a llamar si quedan. La tarea diaria también los manda.
+- **Un service worker mínimo** (`public/sw.js`): mostrar el aviso y abrir la app. El manifest y la instalación llegan con `landing`.
 
 ## Orden
 
-```
-1 base de datos ─► 2 fechas en TS ─► 3 crear desde el formulario ─► 4 Ajustes y editar ─► 5 tarea diaria ─► 6 cierre
-```
+1. Base de datos, porque todo lo demás lee de ahí.
+2. La campanita y la pantalla Avisos, que ya sirven sin push.
+3. Preferencias y recordatorios.
+4. El push: primero el cifrado con sus vectores, luego de punta a punta.
+5. Cierre.
 
 ## Riesgos
 
-| Riesgo | Qué se hace |
-|---|---|
-| Que se anote dos veces | Bloqueo por gasto recurrente y fecha que avanza en la misma transacción; prueba que corre la tarea dos veces |
-| Que alguien que ya no está pague | Se pausa solo con el motivo; prueba con un miembro que salió |
-| La tarea no corre un día | Se pone al día con un tope de 12 por gasto en cada vuelta |
-| La llave secreta todavía no está en Cloudflare | La tarea deja un error en los registros y no hace nada; queda en la guía de pruebas |
-| `scheduled()` pasa de 10 ms de CPU | Solo dos llamadas HTTP y nada de Next.js; se mide en el Worker local |
-| Cambiar `create_expense` otra vez | Las pruebas de `ledger` y `receipts` lo cubren; se corren todas |
+| Riesgo | Qué tanto | Qué hacemos |
+|---|---|---|
+| Cifrar muchos push pasa de los 10 ms de CPU | Medio | Hasta 10 por vuelta; la app pide otra vuelta si quedan |
+| Realtime apagado en el CI | Alto | Se enciende en `supabase start` del CI |
+| No se puede recibir push real en las pruebas | Alto | Un servicio de push de mentira recibe el mensaje y la prueba lo descifra con las llaves del dispositivo |
+| El autor aún no pone las llaves VAPID | Seguro | Sin ellas Ajustes lo dice y todo lo demás funciona; queda en la guía de pruebas |

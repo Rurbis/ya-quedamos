@@ -1,25 +1,28 @@
-# Tareas: módulo `recurring`
+# Tareas: módulo `notifications`
 
-> Plan: [plan.md](plan.md) · Especificación: [SPEC-recurring.md](../SPEC-recurring.md) · Módulo anterior: [archive/insights-todo.md](archive/insights-todo.md)
+> Plan: [plan.md](plan.md) · Especificación: [SPEC-notifications.md](../SPEC-notifications.md) · Módulo anterior: [archive/recurring-todo.md](archive/recurring-todo.md)
 
-- [x] **Tarea 1: base de datos**
-  - Aceptación: tabla, `recurring_id`, funciones y `run_daily_tasks()`; criterios 1, 2, 4, 5 y 6 en pgTAP.
+- [ ] **Tarea 1: base de datos**
+  - Aceptación: tablas, triggers, preferencias, recordatorios y push pendientes; criterios 1, 3 y 5 en pgTAP.
   - Verificar: `npx supabase test db`.
-- [x] **Tarea 2: fechas en TypeScript**
-  - Aceptación: las mismas fechas que la base de datos, con los mismos casos.
+- [ ] **Tarea 2: la campanita y Avisos**
+  - Aceptación: cuenta sin leer en la barra, lista, leídos y Realtime; criterio 2.
+  - Verificar: `npx playwright test notifications`.
+- [ ] **Tarea 3: preferencias en Ajustes**
+  - Aceptación: cuatro grupos por canal; criterio 3 de punta a punta.
+  - Verificar: `npx playwright test notifications`.
+- [ ] **Tarea 4: recordar en Saldos**
+  - Aceptación: "Recordar" y "Por WhatsApp"; criterio 5 de punta a punta.
+  - Verificar: `npx playwright test notifications`.
+- [ ] **Tarea 5: cifrado y firma del push**
+  - Aceptación: RFC 8291 con sus vectores y VAPID que se verifica; `npm run vapid`.
   - Verificar: `npm test`.
-- [x] **Tarea 3: crear desde el formulario**
-  - Aceptación: "¿Se repite?" en Nuevo gasto; el gasto queda como el primero.
-  - Verificar: `npx playwright test recurring`.
-- [x] **Tarea 4: Ajustes, editar y el historial**
-  - Aceptación: lista, pausar, reanudar, eliminar y editar; criterio 3 y 7.
-  - Verificar: `npx playwright test recurring`.
-- [x] **Tarea 5: la tarea diaria del Worker**
-  - Aceptación: `scheduled()` a las 12:00 UTC; anota y borra fotos contra el Supabase local; criterio 8.
-  - Verificar: `npm test` y `/cdn-cgi/local/scheduled` en el Worker local.
-- [x] **Tarea 6: cierre**
-  - Aceptación: guía de pruebas, README, SPEC y CONSTRAINTS al día; migración en el proyecto de Supabase; Worker medido.
+- [ ] **Tarea 6: push de punta a punta**
+  - Aceptación: service worker, activar en Ajustes, `/api/push`, la tarea diaria; criterios 4 y 6.
+  - Verificar: `npx playwright test notifications` con un servicio de push de mentira.
+- [ ] **Tarea 7: cierre**
+  - Aceptación: guía de pruebas, README, SPEC, CONSTRAINTS, Realtime en CI, migración en Supabase, Worker medido.
 
 ### Checkpoint final
-- [x] Se cumplen los criterios 1 a 8 de SPEC-recurring §9.
+- [ ] Se cumplen los criterios 1 a 8 de SPEC-notifications §9.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
