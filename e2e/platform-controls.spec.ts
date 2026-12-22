@@ -12,6 +12,8 @@ const BACK_TO_NORMAL = `
   update private.scan_settings
     set is_on = true, monthly_per_person = 30, daily_total = 100, paused_until = null;
   update private.platform_alerts set resolved_at = now() where resolved_at is null;
+  delete from private.daily_runs where ran_at > now() - interval '1 minute' and created = 7;
+  delete from private.daily_runs where ran_at < now() - interval '26 hours';
 `;
 
 let ana: Device;
@@ -119,4 +121,37 @@ test("a pause for the credit ends with a tap, and an alert is closed by hand", a
   await alerts.getByRole("button", { name: "Ya lo resolví" }).click();
   await expect(page.getByText("Alerta cerrada")).toBeVisible();
   await expect(alerts.getByText("Todo en orden")).toBeVisible();
+});
+
+test("the panel says when the daily task stopped running, and what failed the last time", async ({
+  page,
+}) => {
+  // Its last run, 30 hours ago, could not send the pushes.
+  asOwner(`
+    delete from private.daily_runs;
+    insert into private.daily_runs (ran_at, created, paused, photos, forgotten, pushed, failed)
+      values (now() - interval '30 hours', 2, 1, 0, 3, 0, '{push}');
+  `);
+  await openPanel(page);
+  const alerts = page.getByRole("region", { name: "Alertas" });
+  await expect(alerts.getByText("La tarea diaria no ha corrido")).toBeVisible();
+  const daily = page.getByRole("region", { name: "Tarea diaria" });
+  await expect(
+    daily.getByText(
+      /Anotó 2 gastos recurrentes y pausó 1 recurrente\. Borró 0 fotos sueltas y 3 avisos viejos\./,
+    ),
+  ).toBeVisible();
+  await expect(daily.getByText("No pudo mandar push. Lo vuelve a intentar mañana.")).toBeVisible();
+
+  // It runs again.
+  asOwner(`
+    insert into private.daily_runs (created, paused, photos, forgotten, pushed, failed)
+      values (7, 0, 0, 0, 0, '{}');
+  `);
+  await page.getByRole("button", { name: "Actualizar" }).click();
+  await expect(alerts.getByText("Todo en orden")).toBeVisible();
+  await expect(
+    daily.getByText(/La última vez fue hoy a las .*\. Anotó 7 gastos recurrentes\./),
+  ).toBeVisible();
+  await expect(daily.getByText(/No pudo/)).toHaveCount(0);
 });

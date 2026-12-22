@@ -5,6 +5,7 @@ import {
   type ReceiptParser,
   type TokenUsage,
 } from "@/lib/ai/receipt-parser";
+import { sendAlertEmail, type AlertEmailSettings } from "@/lib/platform/alert-email";
 
 /*
  * What the route /api/receipts/scan does: take one of this person's scans, have the AI read the photo and
@@ -24,6 +25,8 @@ export type ScanSettings = Readonly<{
   publishableKey: string;
   secretKey: string;
   parser: ReceiptParser;
+  /** Null without the key of Resend: the alert is still in the panel. */
+  alertEmail: AlertEmailSettings | null;
 }>;
 
 /** What the database can refuse with, which the person has to know. */
@@ -35,6 +38,9 @@ const REFUSALS = new Set([
   "scan_limit_reached",
   "too_many_scans",
 ]);
+
+/** What only the author can fix: the database opens an alert, and the author gets an email. */
+const ALERTS: ReadonlySet<ReceiptFailure> = new Set(["out_of_credit", "misconfigured"]);
 
 /** What the person sees for each failure: nobody can fix the credit from their phone. */
 const FAILURES: Readonly<Record<ReceiptFailure, { status: number; error: string }>> = {
@@ -156,6 +162,13 @@ export async function handleScan(
         : new ReceiptParserError("bad_answer", cause instanceof Error ? cause.name : "unknown");
     log(failure, detail);
     await finish(settings, scanId, failure, usage);
+    if (ALERTS.has(failure) && settings.alertEmail) {
+      const { alertEmail } = settings;
+      await sendAlertEmail({
+        ...alertEmail,
+        siteUrl: alertEmail.siteUrl ?? new URL(request.url).origin,
+      });
+    }
     const { status, error } = FAILURES[failure];
     return refuse(status, error);
   }

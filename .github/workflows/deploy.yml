@@ -18,6 +18,10 @@ concurrency:
   group: deploy-dev
   cancel-in-progress: false
 
+env:
+  # Where the app answers: the link in the email to the author and the check after deploying.
+  SITE_URL: https://ya-quedamos-dev.rurbis.workers.dev
+
 jobs:
   deploy:
     name: Deploy to Cloudflare Workers (dev)
@@ -52,11 +56,16 @@ jobs:
 
       # The daily task of worker.js reads from the Worker the address of Supabase and, once the keys
       # for push exist (SPEC-notifications §6), the public one. The private one is a Worker secret.
+      # The email to the author links to the panel at SITE_URL (SPEC-platform-admin §6); its key,
+      # RESEND_API_KEY, is a Worker secret too.
       - name: Build with OpenNext and deploy with Wrangler
         run: |
-          settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL")
+          settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "SITE_URL:$SITE_URL")
           if [ -n "$NEXT_PUBLIC_VAPID_PUBLIC_KEY" ]; then
             settings+=(--var "VAPID_PUBLIC_KEY:$NEXT_PUBLIC_VAPID_PUBLIC_KEY")
+          fi
+          if [ -n "$ALERT_EMAIL_FROM" ]; then
+            settings+=(--var "ALERT_EMAIL_FROM:$ALERT_EMAIL_FROM")
           fi
           npm run deploy -- "${settings[@]}"
         env:
@@ -68,11 +77,13 @@ jobs:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           # Optional: without it the app works without push and says so in Ajustes.
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          # Optional: who the email to the author comes from, once there is a domain of our own.
+          ALERT_EMAIL_FROM: ${{ vars.ALERT_EMAIL_FROM }}
           WRANGLER_SEND_METRICS: "false"
 
       - name: Check the deployed home page
         run: |
           curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
-            https://ya-quedamos-dev.rurbis.workers.dev/ -o home.html
+            "$SITE_URL/" -o home.html
           grep -q "Ya Quedamos" home.html
           echo "Home page responds and shows the app name."
