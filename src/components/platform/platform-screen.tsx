@@ -11,6 +11,7 @@ import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
+import { Progress } from "@/components/ui/progress";
 import { ErrorState, ListSkeleton, Skeleton } from "@/components/ui/screen-states";
 import { Section } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
@@ -26,6 +27,8 @@ import {
   USD_PER_ANSWER,
   describeAlert,
   estimatedCost,
+  nameSpace,
+  percentUsed,
   resolveAlert,
   resumeScans,
   scanState,
@@ -34,6 +37,7 @@ import {
   type DailyRun,
   type Overview,
   type ScanUsage,
+  type Space,
 } from "@/lib/platform/platform";
 import { createClient } from "@/lib/supabase/client";
 import { cx } from "@/lib/cx";
@@ -433,7 +437,7 @@ function Usage({ scans }: Readonly<{ scans: ScanUsage }>) {
   );
 }
 
-// ── People, Plans, push and the daily task ──────────────────────────────────────────────────────
+// ── People, Plans, push, space and the daily task ──────────────────────────────────────────────────────
 
 function Community({ overview }: Readonly<{ overview: Overview }>) {
   const { people, plans, push } = overview;
@@ -477,6 +481,30 @@ function Community({ overview }: Readonly<{ overview: Overview }>) {
         />
       </Section>
     </>
+  );
+}
+
+function FreeSpace({ space }: Readonly<{ space: Overview["space"] }>) {
+  const stat = (name: string, part: Space): Stat => ({
+    name,
+    value: nameSpace(part.used),
+    note: (
+      <span className="flex flex-col gap-2 pb-1">
+        {`${percentUsed(part)}\u00a0% de ${nameSpace(part.limit)}`}
+        <Progress value={part.used} total={part.limit} />
+      </span>
+    ),
+  });
+  return (
+    <Section
+      title="Espacio"
+      description="Lo que da el plan gratis de Supabase. Al llegar al 80 % se abre una alerta."
+    >
+      <Stats
+        label="Espacio"
+        stats={[stat("Base de datos", space.database), stat("Fotos", space.photos)]}
+      />
+    </Section>
   );
 }
 
@@ -527,6 +555,7 @@ function Panel({ overview }: Readonly<{ overview: Overview }>) {
       <Scanning scans={overview.scans} />
       <Usage scans={overview.scans} />
       <Community overview={overview} />
+      <FreeSpace space={overview.space} />
       <DailyTask run={overview.daily} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-caption text-ink-muted">

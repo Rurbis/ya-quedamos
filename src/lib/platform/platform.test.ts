@@ -9,6 +9,8 @@ import {
   describeAlert,
   estimatedCost,
   loadOverview,
+  nameSpace,
+  percentUsed,
   resolveAlert,
   resumeScans,
   scanState,
@@ -53,6 +55,10 @@ const OVERVIEW: Overview = {
   people: { accounts: 10, new: 2, active: 5 },
   plans: { open: 6, moving: 3, archived: 1 },
   push: { devices: 4, sent: 20, failed: 1 },
+  space: {
+    database: { used: 41_943_040, limit: 524_288_000 },
+    photos: { used: 0, limit: 1_073_741_824 },
+  },
   daily: {
     ran_at: "2026-12-22T12:00:00+00:00",
     created: 1,
@@ -161,6 +167,8 @@ describe("describeAlert", () => {
   it("says what happened and what to check", () => {
     expect(describeAlert("scan_out_of_credit").title).toBe("Se acabó el crédito de la IA");
     expect(describeAlert("scan_misconfigured").check).toContain("GEMINI_API_KEY");
+    expect(describeAlert("database_almost_full").check).toContain("500 MB");
+    expect(describeAlert("photos_almost_full").check).toContain("subir fotos");
   });
 
   it("still names an alert it does not know", () => {
@@ -179,6 +187,23 @@ describe("estimatedCost", () => {
 
   it("is zero without tickets", () => {
     expect(estimatedCost({ ...MONTH, read: 0, not_a_receipt: 0, bad_answer: 0 })).toBe(0);
+  });
+});
+
+describe("the space", () => {
+  const MB = 1024 * 1024;
+
+  it("is named the way people read it", () => {
+    expect(nameSpace(0)).toBe("0 MB");
+    expect(nameSpace(1)).toBe("menos de 1 MB");
+    expect(nameSpace(412.9 * MB)).toBe("412 MB");
+    expect(nameSpace(1024 * MB)).toBe("1 GB");
+    expect(nameSpace(1536 * MB)).toBe("1.5 GB");
+  });
+
+  it("never says 80 % before the alert opens", () => {
+    expect(percentUsed({ used: 7_999, limit: 10_000 })).toBe(79);
+    expect(percentUsed({ used: 8_000, limit: 10_000 })).toBe(80);
   });
 });
 
