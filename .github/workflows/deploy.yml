@@ -1,7 +1,12 @@
-# Deploys main to the dev Worker (ya-quedamos-dev on workers.dev) after CI passes on it.
-# workflow_run fires when the CI workflow finishes; the job only runs when that run was a
-# push to main and succeeded, and it deploys the exact commit CI tested.
-# Source: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run
+# Publishes the app to Cloudflare Workers (docs/produccion.md).
+#
+# - dev (ya-quedamos-dev on workers.dev): by itself, after CI passes on main. workflow_run fires when
+#   the CI workflow finishes; the job only runs when that run was a push to main and succeeded.
+#   https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run
+# - production (ya-quedamos on its own domain): by hand, with "Run workflow", and only a commit of
+#   main that CI already tested.
+#
+# Each one has its variables and secrets in the GitHub environment of the same name.
 name: Deploy
 
 on:
@@ -10,83 +15,109 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Where to publish
+        type: choice
+        options: [dev, production]
+        default: dev
 
 permissions:
   contents: read
+  actions: read # to ask how CI ended
 
 concurrency:
-  group: deploy-dev
+  group: deploy-${{ inputs.target || 'dev' }}
   cancel-in-progress: false
 
 env:
-  # Where the app answers: the link in the email to the author and the check after deploying.
-  SITE_URL: https://ya-quedamos-dev.rurbis.workers.dev
+  TARGET: ${{ inputs.target || 'dev' }}
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   deploy:
-    name: Deploy to Cloudflare Workers (dev)
+    name: Deploy to Cloudflare Workers (${{ inputs.target || 'dev' }})
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     environment:
-      name: dev
-      url: https://ya-quedamos-dev.rurbis.workers.dev
+      name: ${{ inputs.target || 'dev' }}
+      url: ${{ steps.settings.outputs.site }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ env.COMMIT }}
 
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
+      - name: Check that CI passed on this commit
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$COMMIT" \
+            --event push --status success --json databaseId --jq length)
+          [ "$passed" -gt 0 ] || { echo "::error::CI has not passed on $COMMIT"; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Leaves the public values in the environment of the steps that follow.
+      - name: Check the settings
+        id: settings
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/deploy-settings.ts
+        env:
+          VARIABLES: ${{ toJSON(vars) }}
+          HAS_DATABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+
       - run: npm ci
 
-      # A missing value would only show up as a sign-in screen that does not work.
-      - name: Check the public settings
-        run: |
-          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY NEXT_PUBLIC_TURNSTILE_SITE_KEY; do
-            [ -n "$(jq -r --arg name "$name" '.[$name] // empty' <<< "$VARS")" ] || { echo "::error::Missing repository variable $name"; exit 1; }
-          done
-        env:
-          VARS: ${{ toJSON(vars) }}
+      - name: Build with OpenNext
+        run: npx opennextjs-cloudflare build && npm run check:pages
 
-      # The daily task of worker.js reads from the Worker the address of Supabase and, once the keys
-      # for push exist (SPEC-notifications §6), the public one. The private one is a Worker secret.
-      # The email to the author links to the panel at SITE_URL (SPEC-platform-admin §6); its key,
-      # RESEND_API_KEY, is a Worker secret too.
-      - name: Build with OpenNext and deploy with Wrangler
+      # Before the app that needs them. A migration cannot break the version that is still published:
+      # both live together for a moment, and going back to the previous one does not undo it.
+      - name: Apply the new migrations
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "Without SUPABASE_ACCESS_TOKEN: see the warning above."
+            exit 0
+          fi
+          npx supabase db push --remote="$SUPABASE_PROJECT" --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      # What the Worker reads when it runs: the daily task needs the address of Supabase and the public
+      # key for push (SPEC-notifications §6); the email to the author, SITE_URL and who it comes from
+      # (SPEC-platform-admin §6). Its secrets are set in Cloudflare and stay from one version to the next.
+      - name: Publish with Wrangler
         run: |
           settings=(--var "SUPABASE_URL:$NEXT_PUBLIC_SUPABASE_URL" --var "SITE_URL:$SITE_URL")
           if [ -n "$NEXT_PUBLIC_VAPID_PUBLIC_KEY" ]; then
             settings+=(--var "VAPID_PUBLIC_KEY:$NEXT_PUBLIC_VAPID_PUBLIC_KEY")
           fi
           if [ -n "$ALERT_EMAIL_FROM" ]; then
-            settings+=(--var "ALERT_EMAIL_FROM:$ALERT_EMAIL_FROM")
+            # OpenNext hands its arguments to another shell: "Ya Quedamos <avisos@…>" needs its quotes.
+            settings+=(--var "ALERT_EMAIL_FROM:${ALERT_EMAIL_FROM@Q}")
           fi
-          npm run deploy -- "${settings[@]}"
+          if [ "$TARGET" = production ]; then
+            settings+=(--env production --domain "${SITE_URL#https://}")
+          fi
+          npx opennextjs-cloudflare deploy "${settings[@]}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # Public values, inlined at build time (repository variables, not secrets).
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-          # Optional: without it the app works without push and says so in Ajustes.
-          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
-          # What the privacy notice has to say before the app opens; without them it says it is not open.
-          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
-          NEXT_PUBLIC_LEGAL_ADDRESS: ${{ vars.NEXT_PUBLIC_LEGAL_ADDRESS }}
-          # Optional: who the email to the author comes from, once there is a domain of our own.
-          ALERT_EMAIL_FROM: ${{ vars.ALERT_EMAIL_FROM }}
           WRANGLER_SEND_METRICS: "false"
 
-      - name: Check the deployed home page
+      - name: Check what was published
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
-            "$SITE_URL/" -o home.html
-          grep -q "Ya Quedamos" home.html
-          echo "Home page responds and shows the app name."
+          for path in / /entrar /planes; do
+            curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors \
+              "$SITE_URL$path" -o page.html
+            grep -q "Ya Quedamos" page.html || { echo "::error::$path is not the app"; exit 1; }
+            grep -q 'http-equiv="Content-Security-Policy"' page.html ||
+              { echo "::error::$path does not list its scripts (ADR-0004)"; exit 1; }
+          done
+          echo "The app answers, and its pages list their scripts."
