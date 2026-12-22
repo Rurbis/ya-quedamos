@@ -1,29 +1,29 @@
-# Plan de implementación: módulo `platform-admin`
+# Plan de implementación: módulo `landing`
 
-> Especificación: [SPEC-platform-admin.md](../SPEC-platform-admin.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/notifications-plan.md](archive/notifications-plan.md)
+> Especificación: [SPEC-landing.md](../SPEC-landing.md) · Lista de tareas: [todo.md](todo.md) · Módulo anterior: [archive/platform-admin-plan.md](archive/platform-admin-plan.md)
 
 ## Decisiones de arquitectura
 
-- **El autor es una fila privada.** `private.platform_admins` no se ve desde la API; cada función del panel la revisa. La pantalla solo pregunta `am_i_platform_admin()` para mostrar la fila en Ajustes, y aunque mintiera, la base de datos no le daría nada.
-- **Un solo JSON por pantalla.** `platform_overview()` junta todos los números con consultas agregadas sobre tablas pequeñas: una petición, sin nombres ni ids.
-- **La gráfica se comparte.** La de columnas de un Plan (`insights`) se separa en una pieza que recibe columnas y formatos; las dos gráficas la usan y las pruebas de `insights` la cuidan.
-- **El correo se aparta antes de mandarlo.** `claim_alert_email()` marca las alertas en la misma operación que las lee; si Resend falla, `release_alert_email()` las regresa. Así dos escaneos a la vez no mandan dos correos.
-- **El Worker habla con Resend por HTTP**, sin librería, como con Gemini y Supabase: una sola petición.
-- **Las pruebas del interruptor corren al final**, en un proyecto de Playwright que depende de los demás, porque apagar la lectura afecta a todas las pruebas que escanean.
+- **Una página estática con islas pequeñas.** Todo es HTML del servidor; solo tienen JavaScript el ticket que se toca, las pestañas de "Para quién", el botón de instalar y el formulario del final.
+- **Las cuentas del ticket las hace `src/lib/money`,** la misma lógica de la app, no números escritos a mano.
+- **Las capturas son un comando, no un archivo suelto.** `npm run captures` crea personas y Planes ficticios en el Supabase local, toma las pantallas en los dos temas y las convierte a WebP; el video sale de los cuadros de Chrome con ffmpeg.
+- **El tema decide la captura con CSS.** Hay dos `<img>` y se esconde una; con `loading="lazy"` el navegador solo pide la que se ve.
+- **El nombre del Plan viaja en `sessionStorage`,** no en la dirección: la dirección no lleva datos de nadie.
+- **El contacto y el domicilio son variables al construir,** para que no queden en el repositorio.
 
 ## Orden
 
-1. Base de datos, porque el panel, los controles y el correo leen de ahí.
-2. El panel en modo lectura, con la fila en Ajustes.
-3. Los controles: interruptor, límites, reanudar y cerrar alertas.
-4. El correo al autor y el registro de la tarea diaria.
-5. Cierre.
+1. Capturas y video, porque el diseño se hace alrededor de ellos.
+2. La página principal.
+3. Legales, y dónde se aceptan.
+4. Instalar la app, íconos y buscadores.
+5. Lighthouse, pruebas y cierre.
 
 ## Riesgos
 
 | Riesgo | Qué tanto | Qué hacemos |
 |---|---|---|
-| Apagar la lectura en una prueba rompe otras que corren al mismo tiempo | Alto | Proyecto de Playwright aparte que corre al final |
-| El correo del autor queda en el repo público | Medio | Se lee de la base de datos al mandarlo; el SQL para hacerse autor se corre fuera del repo |
-| Resend sin dominio rechaza el correo si la cuenta de Resend es de otro correo | Medio | La guía pide usar el mismo correo; el error queda en los registros y la alerta en el panel |
-| Las consultas del panel crecen con los datos | Bajo | Todo filtra por fecha con índices; se mide en `launch` con datos reales |
+| Las capturas pesan y bajan el rendimiento | Alto | WebP a la medida, carga diferida fuera de la portada, y Lighthouse en el CI |
+| Las capturas quedan viejas | Medio | Un comando las rehace; se anota en `launch` |
+| Un aviso de privacidad que promete algo que el código no hace | Alto | Cada frase se revisa contra la base de datos y las rutas; revisión legal antes de abrir |
+| Las hojas que se apilan tapan texto con letra grande o pantallas bajas | Medio | Solo se apilan si la pantalla es alta y ancha; en celular van una tras otra |
