@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de dos horas y media. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 21 de diciembre de 2026, módulo `insights`.
+- **Cuánto toma:** alrededor de tres horas. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 22 de diciembre de 2026, módulo `recurring`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11 y la 12, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12 y la 13, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -270,6 +270,41 @@ Usa el Plan de la sección 9: con gastos de varias categorías, de más de un d�
 - [ ] **12.16** Ve a **Ajustes del Plan** y toca **Descargar las cuentas**. **Debe pasar:** abre **Gráficas** justo en la parte para descargar.
 - [ ] **12.17** La otra persona descarga el Excel del mismo Plan. **Debe pasar:** lleva lo mismo que el tuyo.
 - [ ] **12.18** En un Plan archivado abre **Gráficas** y descarga el PDF. **Debe pasar:** se ve y se descarga igual.
+
+## 13. Gastos recurrentes
+
+Usa el Plan de la sección 9, con la otra persona dentro.
+
+**Hacer que un gasto se repita**
+
+- [ ] **13.1** Toca **Agregar gasto**, escribe "Renta" y un monto. Debajo de quién pagó y cómo se divide toca **No se repite**. **Debe pasar:** se abre "¿Se repite?" con **No se repite**, **Cada semana**, **Cada quincena** y **Cada mes**; cada una dice qué días toca.
+- [ ] **13.2** Elige **Cada mes** y toca **Listo**. **Debe pasar:** la fila ahora dice "Se repite cada mes" y cuándo se anota el siguiente.
+- [ ] **13.3** Guarda. **Debe pasar:** el aviso dice "Renta · (monto) · cada mes". El gasto de hoy sale en la lista, y en **Actividad**, "Hiciste que «Renta» se repita".
+- [ ] **13.4** Abre un gasto que ya existía y toca **Editar**. **Debe pasar:** no aparece **No se repite**: solo un gasto nuevo puede repetirse.
+
+**Verlos en Ajustes del Plan**
+
+- [ ] **13.5** Abre el gasto "Renta". **Debe pasar:** hay una fila "Se repite cada mes" con el día que toca. Tócala. **Debe pasar:** se abre **Ajustes del Plan** justo en **Gastos recurrentes**.
+- [ ] **13.6** Mira la sección. **Debe pasar:** dice "1 de 20" y está la renta con su monto y "Cada mes · toca el (día)".
+- [ ] **13.7** Toca la renta. **Debe pasar:** una hoja con el monto, cuándo toca, la siguiente vez, quién paga, cómo se divide y quién lo creó, con **Pausar**, **Editar** y **Eliminar**.
+
+**Pausar, cambiar y eliminar**
+
+- [ ] **13.8** Toca **Pausar**. **Debe pasar:** sale "Gasto recurrente en pausa"; la hoja y la lista dicen "En pausa".
+- [ ] **13.9** Toca **Reanudar**. **Debe pasar:** el aviso dice cuándo se anota el siguiente. Los días que estuvo en pausa no se anotan.
+- [ ] **13.10** Toca **Editar**. **Debe pasar:** se abre "Editar gasto recurrente": como un gasto, pero sin foto del ticket, con **Se repite cada** (Semana, Quincena, Mes) y **Siguiente vez** en lugar de la fecha.
+- [ ] **13.11** Pon el día de hoy en **Siguiente vez** y toca **Guardar cambios**. **Debe pasar:** no guarda y pide un día después de hoy.
+- [ ] **13.12** Cambia el monto, elige **Quincena**, pon un día de la próxima semana y guarda. **Debe pasar:** sale "Gasto recurrente actualizado". La lista muestra el monto nuevo y "Cada quincena". El gasto de hoy se queda con el monto de antes.
+- [ ] **13.13** La otra persona abre la renta en **Ajustes del Plan**. **Debe pasar:** la ve, pero sin botones: dice que solo tú, que lo creaste, o un admin la pueden cambiar.
+- [ ] **13.14** Toca **Eliminar** y confirma. **Debe pasar:** sale "Gasto recurrente eliminado" y ya no está en Ajustes, pero el gasto de hoy sigue en la lista del Plan.
+
+**Que se anote solo**
+
+Se anota todos los días a las 6 de la mañana, hora del centro de México. Necesita la llave secreta de Supabase en Cloudflare (pasos 11.3 y 11.4): sin ella no anota nada.
+
+- [ ] **13.15** Crea un gasto de prueba que se repita **Cada semana**. Al día que toca, después de las 6 de la mañana, abre el Plan. **Debe pasar:** el gasto se anotó solo, con la fecha de ese día, el mismo monto y dividido igual. En **Actividad** dice "«(nombre)» se anotó solo". Bórralo después si quieres.
+- [ ] **13.16** En otro Plan, crea un gasto que se repita **Cada semana** y archiva el Plan. Al día que toca, abre sus **Ajustes**. **Debe pasar:** no se anotó nada. El gasto dice "En pausa: el Plan está archivado" y en **Actividad** sale "«(nombre)» se pausó solo".
+- [ ] **13.17** (Opcional) En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Trigger Events**. **Debe pasar:** hay un horario (Cron) `0 12 * * *`, que son las 6 de la mañana en México.
 
 ## A. Cómo se ve
 

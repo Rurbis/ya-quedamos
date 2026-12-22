@@ -127,6 +127,7 @@ Se describe en la sección 6.
 - Se crean solas a las 06:00 (hora del centro de México) con una tarea programada (Cron Trigger de Cloudflare), y se avisa a los miembros.
 - Quien la creó o un admin la puede pausar, editar o eliminar.
 - Esa misma tarea diaria evita que Supabase pause el proyecto por inactividad y borra las fotos de tickets que ya no son de ningún gasto.
+- El detalle está en [SPEC-recurring](SPEC-recurring.md). El aviso a los miembros llega con `notifications`.
 
 ### 4.9 Notificaciones (`notifications`)
 - **Campanita en la app**, en tiempo real con Supabase Realtime. Avisa de:
@@ -317,13 +318,13 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
-| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket). `recurring_id` llega con su módulo |
+| `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket), `recurring_id` (el gasto recurrente que lo anotó, si fue así) |
 | `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
 | `expense_splits` | `plan_id`, `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
 | `expense_items` | `plan_id`, `expense_id`, `position`, `name`, `amount_minor`: los artículos de un gasto que se divide así |
 | `expense_item_members` | `plan_id`, `expense_id`, `position`, `member_id`: quién tomó cada artículo |
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
-| `recurring_expenses` | `id`, `plan_id`, `template` (jsonb), `frequency`, `next_run_at`, `paused` |
+| `recurring_expenses` | `id`, `plan_id`, lo mismo que un gasto (`description`, `amount_minor`, `category`, `notes`, `split_method`, `payers`, `split`, `items`), `frequency` (weekly/fortnightly/monthly), `anchor_on`, `next_on`, `paused_at`, `pause_reason`, `created_by_member_id`, `version` ([SPEC-recurring](SPEC-recurring.md)) |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
 | `notifications` | `id`, `user_id`, `type`, `payload`, `read_at` |
 | `notification_preferences` | `user_id` y las preferencias por canal y tipo |

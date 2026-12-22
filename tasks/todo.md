@@ -17,9 +17,9 @@
 - [x] **Tarea 5: la tarea diaria del Worker**
   - Aceptación: `scheduled()` a las 12:00 UTC; anota y borra fotos contra el Supabase local; criterio 8.
   - Verificar: `npm test` y `/cdn-cgi/local/scheduled` en el Worker local.
-- [ ] **Tarea 6: cierre**
+- [x] **Tarea 6: cierre**
   - Aceptación: guía de pruebas, README, SPEC y CONSTRAINTS al día; migración en el proyecto de Supabase; Worker medido.
 
 ### Checkpoint final
-- [ ] Se cumplen los criterios 1 a 8 de SPEC-recurring §9.
+- [x] Se cumplen los criterios 1 a 8 de SPEC-recurring §9.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).
