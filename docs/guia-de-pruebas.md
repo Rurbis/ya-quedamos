@@ -387,7 +387,7 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 - [ ] **15.7** Con las llaves de la sección 11 puestas, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
 - [ ] **15.8** En **Personas y Planes** y **Avisos push**. **Debe pasar:** solo números (cuentas, personas activas, Planes abiertos y archivados, dispositivos y push enviados). Ningún nombre ni correo.
 - [ ] **15.9** En **Tarea diaria**, al día siguiente de publicarse el panel. **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Antes de su primera vuelta dice "Todavía no ha corrido."
-- [ ] **15.9b** En **Espacio**. **Debe pasar:** dos tarjetas, **Base de datos** (de 500 MB) y **Fotos** (de 1 GB), con cuánto ocupan, el porcentaje y una barra. Hoy casi vacías: la base ronda los 15 MB. Si un día llegan al 80 %, te llega un correo y sale la alerta en el panel.
+- [ ] **15.9b** En **Espacio**. **Debe pasar:** dos tarjetas, **Base de datos** (de 500 MB) y **Fotos** (de 1 GB), con cuánto ocupan, el porcentaje y una barra. Hoy casi vacías: la base pesa unos 13 MB. Si un día llegan al 80 %, te llega un correo y sale la alerta en el panel.
 
 **Para cualquier otra persona.** Necesitas a la otra persona.
 

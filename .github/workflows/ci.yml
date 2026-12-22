@@ -86,7 +86,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [desktop, mobile, iphone]
+        # The last one is not another browser: it is the app in the runtime of Cloudflare, with the
+        # tests of the routes that use secret keys (playwright.worker.config.ts).
+        browser: [desktop, mobile, iphone, cloudflare]
     steps:
       - uses: actions/checkout@v7
 
@@ -114,8 +116,16 @@ jobs:
           # Keys for push made for this run only: the app sends to e2e/fake-push.ts.
           npm run --silent vapid -- --env >> "$GITHUB_ENV"
 
-      - run: npm run build
-      - run: npm run test:e2e -- --project ${{ matrix.browser }}
+      - if: matrix.browser != 'cloudflare'
+        run: npm run build
+      - if: matrix.browser != 'cloudflare'
+        run: npm run test:e2e -- --project ${{ matrix.browser }}
+
+      - name: Test the Worker (it builds with OpenNext)
+        if: matrix.browser == 'cloudflare'
+        run: npm run test:worker
+        env:
+          WRANGLER_SEND_METRICS: "false"
 
       # These turn off the reading of tickets for everybody, so they go alone and at the end.
       - name: Test the controls of the platform
