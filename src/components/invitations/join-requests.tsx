@@ -20,6 +20,16 @@ import { createClient } from "@/lib/supabase/client";
 
 const SOMEBODY_NEW = "new";
 
+/** Somebody may have decided it already, or cancelled it: leave the new list ready behind the sheet. */
+async function decide(change: Promise<unknown>) {
+  try {
+    await change;
+  } catch (cause) {
+    void queryCache.refresh();
+    throw cause;
+  }
+}
+
 type DecisionProps = { request: JoinRequest; photoUrl?: string; onDone: () => void };
 
 function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
@@ -65,7 +75,7 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
           onClick={() =>
             void approval.run(async () => {
               const claimed = place === SOMEBODY_NEW ? undefined : place;
-              await approveJoinRequest(createClient(), plan.id, request.id, claimed);
+              await decide(approveJoinRequest(createClient(), plan.id, request.id, claimed));
               await queryCache.refresh();
               onDone();
               toast(`${name} ya está en el Plan`);
@@ -81,7 +91,7 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
           disabled={approval.busy}
           onClick={() =>
             void rejection.run(async () => {
-              await rejectJoinRequest(createClient(), plan.id, request.id);
+              await decide(rejectJoinRequest(createClient(), plan.id, request.id));
               await queryCache.refresh();
               onDone();
               toast(`${name} no entró al Plan`);
@@ -99,40 +109,44 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
 export function JoinRequests() {
   const { joinRequests, members } = usePlan();
   const photos = usePhotoUrls(joinRequests.map(({ photoPath }) => photoPath));
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const chosen = joinRequests.find(({ id }) => id === chosenId);
+  // The request itself, not its id: a notice can ask again for the Plan while the sheet is open, and if
+  // the request is gone by then the sheet has to stay to say so.
+  const [chosen, setChosen] = useState<JoinRequest | null>(null);
   const photoOf = ({ photoPath }: JoinRequest) => (photoPath ? photos[photoPath] : undefined);
-  if (joinRequests.length === 0) return null;
 
   return (
-    <Section title="Quieren unirse">
-      <ListCard>
-        <ul className="divide-y divide-line">
-          {joinRequests.map((request) => (
-            <ListRow
-              key={request.id}
-              leading={
-                <Avatar
-                  name={request.name}
-                  colorIndex={members.length}
-                  photoUrl={photoOf(request)}
+    <>
+      {joinRequests.length > 0 ? (
+        <Section title="Quieren unirse">
+          <ListCard>
+            <ul className="divide-y divide-line">
+              {joinRequests.map((request) => (
+                <ListRow
+                  key={request.id}
+                  leading={
+                    <Avatar
+                      name={request.name}
+                      colorIndex={members.length}
+                      photoUrl={photoOf(request)}
+                    />
+                  }
+                  title={request.name}
+                  description={
+                    request.wasMember ? "Ya estuvo en este Plan" : "Toca para aceptar o rechazar"
+                  }
+                  trailing={
+                    <ChevronRight aria-hidden className="size-5 text-ink-muted max-xs:hidden" />
+                  }
+                  onSelect={() => setChosen(request)}
                 />
-              }
-              title={request.name}
-              description={
-                request.wasMember ? "Ya estuvo en este Plan" : "Toca para aceptar o rechazar"
-              }
-              trailing={
-                <ChevronRight aria-hidden className="size-5 text-ink-muted max-xs:hidden" />
-              }
-              onSelect={() => setChosenId(request.id)}
-            />
-          ))}
-        </ul>
-      </ListCard>
+              ))}
+            </ul>
+          </ListCard>
+        </Section>
+      ) : null}
       <Sheet
-        open={chosen !== undefined}
-        onOpenChange={() => setChosenId(null)}
+        open={chosen !== null}
+        onOpenChange={() => setChosen(null)}
         title={chosen ? `${chosen.name} quiere unirse` : ""}
       >
         {chosen ? (
@@ -140,10 +154,10 @@ export function JoinRequests() {
             key={chosen.id}
             request={chosen}
             photoUrl={photoOf(chosen)}
-            onDone={() => setChosenId(null)}
+            onDone={() => setChosen(null)}
           />
         ) : null}
       </Sheet>
-    </Section>
+    </>
   );
 }

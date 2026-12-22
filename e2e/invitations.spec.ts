@@ -163,9 +163,12 @@ test("a request that was already decided is explained", async ({ page, context }
   await page.goto(`/planes/${planId}`);
   await page.getByRole("button", { name: /Beto/ }).click();
 
-  // Beto cancels while Ana is looking at his request.
+  // Beto cancels while Ana is looking at his request, and her screen asks again for everything, as when
+  // a notice arrives. The sheet she is reading stays, to say why it no longer works.
   const [request] = await callDatabase(beto.client.rpc("my_join_requests"));
   await callDatabase(beto.client.rpc("cancel_join_request", { request_id: request?.id ?? "" }));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText("Toca para aceptar o rechazar")).toHaveCount(0);
   await button(page, "Aceptar").click();
   await expect(page.getByText("Esa solicitud ya se atendió o la cancelaron.")).toBeVisible();
 });
