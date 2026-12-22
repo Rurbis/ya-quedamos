@@ -115,8 +115,15 @@ jobs:
 
       - name: Check what was published
         run: |
+          # For a few seconds, and longer with a new domain, the previous version still answers.
+          built=$(cat .open-next/assets/BUILD_ID)
+          for try in $(seq 24); do
+            [ "$(curl --fail --silent "$SITE_URL/BUILD_ID?$try")" = "$built" ] && break
+            [ "$try" -lt 24 ] || { echo "::error::the new version does not answer"; exit 1; }
+            sleep 5
+          done
           for path in / /entrar /planes; do
-            curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors \
+            curl --fail --silent --show-error --retry 3 --retry-delay 5 --retry-all-errors \
               "$SITE_URL$path" -o page.html
             grep -q "Ya Quedamos" page.html || { echo "::error::$path is not the app"; exit 1; }
             grep -q 'http-equiv="Content-Security-Policy"' page.html ||
