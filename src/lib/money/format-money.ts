@@ -46,8 +46,12 @@ export function decimalText(amountMinor: number, currency: string): string {
   return exactDecimal(amountMinor, currency).replace(/\.0+$/, "");
 }
 
-/** All the decimals of the currency, as text, so that no float is involved. */
-function exactDecimal(amountMinor: number, currency: string): string {
+/**
+ * All the decimals of the currency, as text, so that no float is involved. Files take amounts this way.
+ *
+ * exactDecimal(12_000, "MXN") → "120.00"
+ */
+export function exactDecimal(amountMinor: number, currency: string): string {
   if (!Number.isSafeInteger(amountMinor)) {
     throw new RangeError("amountMinor must be a safe integer number of minor units");
   }
