@@ -243,7 +243,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ select pg_temp.edit('Renta', 1, 950000, 'monthly', pg_temp.today()) $$,
-  'P0001', 'day_out_of_range', 'the next time is after today'
+  'P0001', 'next_day_out_of_range', 'the next time is after today'
 );
 select throws_ok(
   format(

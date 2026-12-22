@@ -333,7 +333,7 @@ begin
   end if;
   if next_on is null or next_on <= private.today_in_mexico()
     or next_on > private.today_in_mexico() + 366 then
-    raise exception 'day_out_of_range';
+    raise exception 'next_day_out_of_range';
   end if;
 
   update public.recurring_expenses as kept
