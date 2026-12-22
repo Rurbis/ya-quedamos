@@ -82,7 +82,7 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 | `start_receipt_scan` | Un miembro del Plan. Aparta una lectura si hay cupo |
 | `finish_receipt_scan` | Solo el servidor, con la llave secreta. Dice cómo terminó |
 
-**Ruta del Worker:** `POST /api/receipts/scan`. Recibe la foto y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita `GEMINI_API_KEY` y `SUPABASE_SECRET_KEY`.
+**Ruta del Worker:** `POST /api/receipts/scan`. Recibe la foto y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita `GEMINI_API_KEY` y `SUPABASE_SECRET_KEY`. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)); `src/app/api` usa el mismo código con `next start`.
 
 ## 6. Seguridad
 

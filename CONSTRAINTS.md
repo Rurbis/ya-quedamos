@@ -41,7 +41,8 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Panel de la plataforma | Solo el autor ve `/admin` y la base de datos le niega cada función a cualquier otra persona; el panel solo da conteos, sin nombres, correos ni Planes; el interruptor y los límites cambian la lectura para todos; el correo de una alerta sale una vez cada 24 horas como máximo y se regresa si Resend falla; cada vuelta de la tarea diaria queda registrada | `npx supabase test db` (`platform_admin.test.sql`), `npm test` (`src/lib/platform`, `src/lib/daily`, `src/lib/receipts`, con un Resend de mentira) y `npm run test:e2e` (`e2e/platform-admin.spec.ts` y, al final, `e2e/platform-controls.spec.ts`) | CI |
 | Página principal y legales | El ticket se salda hasta "¡Ya quedaron!" con las cuentas de la app; el nombre escrito llega a "Nuevo Plan"; todo se lee sin JavaScript; ningún título pasa de dos líneas; el aviso de privacidad y los términos están donde se aceptan; el manifest y sus archivos existen; solo las tres páginas públicas se pueden indexar | `npm test` (`src/lib/landing`, `src/lib/install`) y `npm run test:e2e` (`e2e/landing.spec.ts`) | CI |
 | Rendimiento | Lighthouse en celular, mediana de tres vueltas en `/`, `/privacidad` y `/terminos`: Rendimiento ≥ 90, Accesibilidad ≥ 95, Buenas prácticas ≥ 95, SEO ≥ 95, LCP < 2.5 s, CLS < 0.1 (SPEC §20) | `npm run lighthouse` (límites en `lighthouserc.json`) | CI |
-| Encabezados de seguridad | Toda página dice al navegador con quién puede hablar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
+| Encabezados de seguridad | Toda página dice al navegador con quién puede hablar, qué scripts puede ejecutar y que nadie la meta dentro de otra | `npm run test:e2e` (`e2e/identity.spec.ts` y `e2e/security.spec.ts`) y `npm run check:pages` antes de publicar | CI y cada publicación |
+| El Worker de verdad | En el runtime de Cloudflare, las rutas con llaves responden sin despertar a Next.js, y los tickets, los avisos y la lista de scripts funcionan igual que en Node | `npm run test:worker` | CI |
 | Seguridad de datos | Toda tabla tiene RLS, nada se alcanza sin sesión y cada regla tiene su prueba de lo permitido y lo prohibido | `npx supabase test db` (pgTAP) | CI |
 | Tipos de la base de datos | `database.types.ts` coincide con las migraciones | `npm run db:types` y `git diff` | CI |
 | Accesibilidad | 0 violaciones de axe (WCAG 2.2 AA) en cada pantalla y cada hoja, en tema claro y oscuro | `npm run test:e2e` (`e2e/accessibility.spec.ts`) | CI |
@@ -52,7 +53,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Foco | Todo control se nota cuando tiene el foco del teclado | `npm run test:e2e` | CI |
 | Dependencias | Ninguna vulnerabilidad alta o crítica | `npm audit --audit-level=high` | CI |
 | Secretos | GitHub rechaza el push si detecta una llave | escaneo de secretos y protección al hacer push | cada push |
-| Despliegue | La página de `workers.dev` responde después de desplegar | `curl` al final de `deploy.yml` | cada merge a `main` |
+| Despliegue | La página de `workers.dev` responde después de desplegar, con su lista de scripts, y las dos rutas con llaves también | `curl` al final de `deploy.yml` | cada merge a `main` |
 
 **Por qué estos números:**
 
@@ -68,7 +69,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 
 | Métrica | Hoy | Dirección | Por qué no bloquea todavía |
 | --- | --- | --- | --- |
-| Tamaño del Worker | 6,458.5 KiB sin comprimir (9.9 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
+| Tamaño del Worker | 6,498.3 KiB sin comprimir (9.9 % de 64 MiB) | no pasa de 80 % del límite (SPEC-foundation §5) | El CI lo reporta con `wrangler deploy --dry-run`, pero aún no lo compara |
 | CPU por petición | p99 de 6 ms en pantallas prerenderizadas (ADR-0001) | ≤ 8 ms | Solo se mide con carga real; se repite en `launch` |
 | Cálculo de una vuelta de push | 1.8 ms de mediana y 2.5 ms como máximo para 10 dispositivos (cifrar y firmar, sin red, en Node) | ≤ 5 ms, para que `/api/push` quepa en 10 ms | Se mide con `wrangler tail` en el Worker cuando las llaves VAPID estén puestas; se repite en `launch` |
 
