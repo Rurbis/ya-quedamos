@@ -14,6 +14,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
 - Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16 y la 17, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- **Para agregar a alguien a la lista de prueba:** abre https://console.cloud.google.com/auth/audience con la cuenta dueña del proyecto y elige arriba el proyecto de Ya Quedamos. En **Usuarios de prueba** (*Test users*) toca **Agregar usuarios** (*Add users*), escribe su Gmail y guarda. Caben 100. Sin esto, Google no la deja entrar.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -199,7 +200,7 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 - [ ] **10.12** Tú abres **Planes**. **Debe pasar:** la tarjeta del Plan dice "1 pago por confirmar".
 - [ ] **10.13** Entra al Plan. **Debe pasar:** arriba de las pestañas dice "(Su nombre) dice que te pagó…", con **No me llegó** y **Confirmar**.
 - [ ] **10.14** Toca **No me llegó** y confirma. **Debe pasar:** el aviso se va y los saldos no cambian. En "Pagos", ella ve "(Tu nombre) no lo confirmó".
-- [ ] **10.15** Que lo registre de nuevo, y ahora toca **Confirmar**. **Debe pasar:** ahora sí baja lo que te debe, en los dos celulares (recarga el de ella).
+- [ ] **10.15** Que lo registre de nuevo, y ahora toca **Confirmar**. **Debe pasar:** ahora sí baja lo que te debe, en los dos celulares; el de ella cambia sin recargar.
 - [ ] **10.16** Los dos tocan **Actividad**. **Debe pasar:** están los pagos registrados, confirmados, no confirmados y cancelados, con quién lo hizo.
 
 **Alguien sin cuenta**
@@ -382,9 +383,9 @@ Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:*
 
 ## 15. Panel de la plataforma
 
-Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y si algo falla, y puedes apagar la lectura de tickets para todos. Nadie más lo ve. Los números son solo conteos: el panel nunca dice quién es nadie. Aparece en cuanto se publique este módulo, que se publica solo al pasar las pruebas automáticas.
+Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y si algo falla, y puedes apagar la lectura de tickets para todos. Nadie más lo ve. Los números son solo conteos: el panel nunca dice quién es nadie.
 
-**Darte de alta como autor (una sola vez).** Si ya lo hice yo por ti, repetirlo no cambia nada.
+**Darte de alta como autor (una sola vez).** Primero entra a la app al menos una vez (sección 2): si tu cuenta no existe, no hay a quién dar de alta. Repetirlo no cambia nada.
 
 - [ ] **15.1** En el panel de Supabase abre `ya-quedamos-dev` → **SQL Editor** → **New query**. Pega esto, cambia `TU_CORREO` por el correo con el que entras a la app y toca **Run**:
 
@@ -394,7 +395,7 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
   on conflict do nothing;
   ```
 
-  **Debe pasar:** dice "Success. No rows returned".
+  **Debe pasar:** dice "Success. No rows returned". Si luego no ves el panel en 15.2, casi siempre es que el correo no es el mismo con el que entraste: corrígelo y vuelve a tocar **Run**.
 
 **Entrar al panel**
 
@@ -405,7 +406,7 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 - [ ] **15.6** En **Uso de la IA**. **Debe pasar:** cuatro tarjetas (**Hoy**, **Este mes**, **Costo estimado del mes** en dólares y **Tokens del mes**), la gráfica de los últimos 30 días (o "Nadie ha escaneado tickets en los últimos 30 días.") y **Errores este mes** con cuatro renglones.
 - [ ] **15.7** Con las llaves de la sección 11 puestas, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
 - [ ] **15.8** En **Personas y Planes** y **Avisos push**. **Debe pasar:** solo números (cuentas, personas activas, Planes abiertos y archivados, dispositivos y push enviados). Ningún nombre ni correo.
-- [ ] **15.9** En **Tarea diaria**, al día siguiente de publicarse el panel. **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Antes de su primera vuelta dice "Todavía no ha corrido."
+- [ ] **15.9** En **Tarea diaria**, al día siguiente de poner la llave de Supabase (11.3 y 11.4). **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Sin esa llave, o antes de su primera vuelta, dice "Todavía no ha corrido."
 - [ ] **15.9b** En **Espacio**. **Debe pasar:** dos tarjetas, **Base de datos** (de 500 MB) y **Fotos** (de 1 GB), con cuánto ocupan, el porcentaje y una barra. Hoy casi vacías: la base pesa unos 13 MB. Si un día llegan al 80 %, te llega un correo y sale la alerta en el panel.
 
 **Para cualquier otra persona.** Necesitas a la otra persona.
