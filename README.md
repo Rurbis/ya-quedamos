@@ -88,7 +88,7 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 ### Roadmap
 
-`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` ✅ → `invitations` → `ledger` → `balances` → `receipts` → `insights` → `recurring` → `notifications` → `platform-admin` → `landing` → `launch`
+`foundation` ✅ → `design-system` ✅ → `identity` ✅ → `plans` ✅ → `invitations` ✅ → `ledger` ✅ → `balances` ✅ → `receipts` ✅ → `insights` ✅ → `recurring` ✅ → `notifications` → `platform-admin` → `landing` → `launch`
 
 ### Documentation
 
@@ -108,7 +108,7 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 9 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles), `invitations` (links para unirse, que aprueba un admin), `ledger` (gastos, cuatro formas de dividirlos, historial y papelera), `balances` (quién le paga a quién, con los menos pagos posibles, que confirma quien recibe), `receipts` (tickets que lee la IA y revisa una persona, y división por artículo) e `insights` (gráficas del Plan y sus cuentas en Excel y PDF). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
+> 🚧 **Estado: en desarrollo.** Están terminados los módulos 1 a 10 de 14: `foundation` (herramientas, CI/CD y decisión de hosting), `design-system` (colores, componentes accesibles y esqueleto de la app), `identity` (entrar, perfil y eliminar la cuenta), `plans` (Planes, miembros y roles), `invitations` (links para unirse, que aprueba un admin), `ledger` (gastos, cuatro formas de dividirlos, historial y papelera), `balances` (quién le paga a quién, con los menos pagos posibles, que confirma quien recibe), `receipts` (tickets que lee la IA y revisa una persona, y división por artículo), `insights` (gráficas del Plan y sus cuentas en Excel y PDF) y `recurring` (gastos que se anotan solos cada semana, quincena o mes, con una tarea diaria del Worker). Hasta el lanzamiento solo puede entrar una lista corta de personas invitadas. Cualquiera puede probar [los Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y [el catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno).
 
 ### Funciones planeadas
 
@@ -167,7 +167,7 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 
 - [Especificación del producto](SPEC.md)
 - [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
-- Módulos: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md) e [insights](SPEC-insights.md)
+- Módulos: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md) y [recurring](SPEC-recurring.md)
 - [Guía de pruebas manuales](docs/guia-de-pruebas.md)
 - [Plan de implementación](tasks/plan.md)
 
