@@ -17,6 +17,7 @@ export const NOTICE_KINDS = [
   "expense_added",
   "recurring_added",
   "join_request",
+  "join_accepted",
   "payment_to_confirm",
   "payment_confirmed",
   "payment_rejected",
@@ -153,6 +154,13 @@ export function describeNotice({ kind, planId, entityId, facts }: Notice): Notic
         topic: "request",
         title: `${actor} quiere unirse`,
         detail: detail(plan, "Acéptalo o recházalo en el Plan"),
+        href: planPath(planId),
+      };
+    case "join_accepted":
+      return {
+        topic: "request",
+        title: `${actor} te aceptó en el Plan`,
+        detail: plan,
         href: planPath(planId),
       };
     case "payment_to_confirm":
