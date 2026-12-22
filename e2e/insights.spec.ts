@@ -179,15 +179,24 @@ test("nobody sees the charts of a Plan that is not theirs", async ({ page }) => 
   await expect(page.getByText("$456.00")).toHaveCount(0);
 });
 
-/** Taps a button of "Descargar las cuentas" and waits for the file. */
-async function downloadFile(page: Page, name: "Excel" | "PDF"): Promise<Download> {
+/**
+ * Taps a button of "Descargar las cuentas" and waits for the file. Gives the name the app wrote too:
+ * WebKit on Linux saves "Ya Quedamos - Viaje.pdf" as "Ya_Quedamos_-_Viaje.pdf".
+ */
+async function downloadFile(
+  page: Page,
+  button: "Excel" | "PDF",
+): Promise<{ file: Download; name: string }> {
   const card = page.getByRole("region", { name: "Descargar las cuentas" });
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    card.getByRole("button", { name, exact: true }).click(),
+    card.getByRole("button", { name: button, exact: true }).click(),
   ]);
-  await expect(card.getByText(`Listo: ${file.suggestedFilename()}`)).toBeVisible();
-  return file;
+  const ready = card.getByText(/^Listo: /);
+  await expect(ready).toBeVisible();
+  const name = (await ready.innerText()).replace(/^Listo: /, "");
+  expect([name, name.replaceAll(" ", "_")]).toContain(file.suggestedFilename());
+  return { file, name };
 }
 
 /** The text of every cell of a sheet of the workbook. */
@@ -219,10 +228,8 @@ test("the files carry the whole Plan with the balances of Saldos", async ({ page
   await page.getByText("Últimos 7 días", { exact: true }).click();
 
   const excel = await downloadFile(page, "Excel");
-  expect(excel.suggestedFilename()).toMatch(
-    /^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.xlsx$/,
-  );
-  const parts = unzipSync(readFileSync(await excel.path()));
+  expect(excel.name).toMatch(/^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.xlsx$/);
+  const parts = unzipSync(readFileSync(await excel.file.path()));
   const summary = sheetTexts(parts, 1);
   // The real names, also the one of whoever downloads it.
   expect(summary).toEqual(expect.arrayContaining(["Ana", "Luis", "Sofía", "Sin cuenta"]));
@@ -236,10 +243,8 @@ test("the files carry the whole Plan with the balances of Saldos", async ({ page
   expect(sheetTexts(parts, 4)).toEqual(expect.arrayContaining(["Sofía", "Ana", "500.00"]));
 
   const pdf = await downloadFile(page, "PDF");
-  expect(pdf.suggestedFilename()).toMatch(
-    /^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.pdf$/,
-  );
-  const bytes = readFileSync(await pdf.path()).toString("latin1");
+  expect(pdf.name).toMatch(/^Ya Quedamos - Viaje a Oaxaca - \d{4}-\d{2}-\d{2}\.pdf$/);
+  const bytes = readFileSync(await pdf.file.path()).toString("latin1");
   expect(bytes.startsWith("%PDF-")).toBe(true);
   expect(bytes).toContain("/Title (Ya Quedamos - Viaje a Oaxaca)");
 });
@@ -291,11 +296,11 @@ test("a phone that shares files offers to send the file", async ({ page }) => {
   await newExpense(ana, id, { amountMinor: 45_600 });
   await openCharts(page, ana, id);
 
-  const file = await downloadFile(page, "PDF");
+  const { name } = await downloadFile(page, "PDF");
   await page.getByRole("button", { name: "Compartir" }).click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared))
-    .toEqual([`${file.suggestedFilename()} (application/pdf)`]);
+    .toEqual([`${name} (application/pdf)`]);
 });
 
 test("a browser that cannot share files only downloads them", async ({ page }) => {
@@ -332,6 +337,6 @@ test("an archived Plan still shows its charts and gives its files", async ({ pag
   await callDatabase(ana.client.rpc("archive_plan", { plan_id: id }));
   await openCharts(page, ana, id);
   await expect(page.getByRole("region", { name: "Total" })).toContainText("$456.00");
-  const file = await downloadFile(page, "PDF");
-  expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+  const { name } = await downloadFile(page, "PDF");
+  expect(name).toMatch(/\.pdf$/);
 });
