@@ -14,7 +14,7 @@
 - [x] **Tarea 4: recordar en Saldos**
   - Aceptación: "Recordar" y "Por WhatsApp"; criterio 5 de punta a punta.
   - Verificar: `npx playwright test notifications`.
-- [ ] **Tarea 5: cifrado y firma del push**
+- [x] **Tarea 5: cifrado y firma del push**
   - Aceptación: RFC 8291 con sus vectores y VAPID que se verifica; `npm run vapid`.
   - Verificar: `npm test`.
 - [ ] **Tarea 6: push de punta a punta**
