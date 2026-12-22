@@ -68,6 +68,25 @@ export function newDraft(me: string, people: readonly string[], today: string): 
   };
 }
 
+/**
+ * People who came into the Plan after the form was prepared, which can be long before it is used. They
+ * take part like everybody else, unless it was already chosen who does.
+ */
+export function withNewcomers(
+  draft: ExpenseDraft,
+  known: readonly string[],
+  newcomers: readonly string[],
+): ExpenseDraft {
+  const { included, shares } = draft;
+  const everybody = known.every((id) => included.includes(id));
+  const share = known.every((id) => (shares[id] ?? 0) > 0) ? 1 : 0;
+  return {
+    ...draft,
+    included: everybody ? [...included, ...newcomers] : included,
+    shares: { ...shares, ...Object.fromEntries(newcomers.map((id) => [id, share])) },
+  };
+}
+
 /** Hundredths of a percent, as text: 3333 is "33.33". */
 const percentText = (hundredths: number) => String(hundredths / 100);
 

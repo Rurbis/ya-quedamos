@@ -31,6 +31,7 @@ import {
   draftOf,
   newDraft,
   readDraft,
+  withNewcomers,
   type DraftReading,
   type ExpenseDraft,
 } from "@/lib/expenses/draft";
@@ -219,6 +220,14 @@ export function ExpenseSheet({
           ticket: start?.ticket ?? null,
         },
   );
+  // This form is ready before it opens, and the Plan can change meanwhile: somebody new is accepted, or
+  // added without an account. An expense that already exists keeps who it had.
+  const [known, setKnown] = useState<readonly string[]>(ids);
+  const newcomers = saved ? [] : ids.filter((id) => !known.includes(id));
+  if (newcomers.length > 0) {
+    setKnown([...known, ...newcomers]);
+    setDraft(withNewcomers(draft, known, newcomers));
+  }
   // Null: nothing here was read by the AI.
   const [hints, setHints] = useState<Hints | null>(start?.read?.hints ?? null);
   const [readTicket, setReadTicket] = useState(start?.read ? start.ticket : null);
