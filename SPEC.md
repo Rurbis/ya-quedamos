@@ -120,6 +120,7 @@ Se describe en la sección 6.
 ### 4.7 Estadísticas y exportar (`insights`)
 - Gráficas del Plan: cuánto se gastó por categoría, por persona y a lo largo del tiempo.
 - Exportar el Plan a Excel (.xlsx) y a PDF, con gastos, división, saldos y pagos. El archivo se genera en el navegador para no gastar CPU del servidor.
+- El detalle está en [SPEC-insights](SPEC-insights.md).
 
 ### 4.8 Gastos recurrentes (`recurring`)
 - Son plantillas de gasto que se repiten cada semana, cada quincena o cada mes en un día fijo.

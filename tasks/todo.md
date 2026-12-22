@@ -17,9 +17,9 @@
 - [x] **Tarea 5: descargar y compartir**
   - Aceptación: criterios 6 y 8; botones en la pantalla y en Ajustes del Plan.
   - Verificar: `npx playwright test insights`.
-- [ ] **Tarea 6: cierre**
+- [x] **Tarea 6: cierre**
   - Aceptación: guía de pruebas, README, SPEC y CONSTRAINTS al día; Worker medido.
 
 ### Checkpoint final
-- [ ] Se cumplen los criterios 1 a 8 de SPEC-insights §8.
+- [x] Se cumplen los criterios 1 a 8 de SPEC-insights §8.
 - [ ] El autor sigue la guía de pruebas y lo aprueba (pendiente para su regreso).

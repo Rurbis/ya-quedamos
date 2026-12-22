@@ -3,8 +3,8 @@
 Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta saber programar: sigue cada paso, compara con **Debe pasar** y marca la casilla.
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
-- **Cuánto toma:** alrededor de dos horas y cuarto. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 19 de diciembre de 2026, módulo `receipts`.
+- **Cuánto toma:** alrededor de dos horas y media. Puedes hacerla por partes; cada sección se prueba sola.
+- **Última actualización:** 21 de diciembre de 2026, módulo `insights`.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -13,7 +13,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 - La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10 y la 11, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
+- Para la sección 8, y partes de la 9, la 10, la 11 y la 12, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -242,6 +242,34 @@ Son dos llaves secretas. Nunca las pegues en el chat.
 **Medir qué tan bien lee (cuando tengas tiempo)**
 
 - [ ] **11.24** Junta de 20 a 30 fotos de tickets distintos en una carpeta llamada `tickets-reales`, junto a la carpeta `ya-quedamos` (no dentro). Avísame: yo preparo lo demás y te digo qué porcentaje lee bien.
+
+## 12. Gráficas y descargar las cuentas
+
+Usa el Plan de la sección 9: con gastos de varias categorías, de más de un día, y al menos un pago.
+
+**Las gráficas**
+
+- [ ] **12.1** En el Plan toca **Gráficas**, entre Invitar y Actividad. **Debe pasar:** se abre "Gráficas" con **Todo** elegido: cuánto gastaron en todo el Plan, en cuántos gastos y cuánto te toca a ti.
+- [ ] **12.2** Mira **Por categoría**. **Debe pasar:** van de la que más a la que menos, cada una con su monto y su porcentaje. Los porcentajes suman 100 y la barra más larga es la de más dinero.
+- [ ] **12.3** Mira **Por persona**. **Debe pasar:** cada quien con lo que le toca, lo que pagó y su barra; tú sales como "Tú". Lo que le toca a todos suma el total de arriba.
+- [ ] **12.4** Mira **En el tiempo**. **Debe pasar:** una columna por día (por semana o por mes si el Plan es largo). Arriba dice el día que más gastaron y cuánto, y esa columna está marcada.
+- [ ] **12.5** Toca otra columna. **Debe pasar:** arriba cambia a ese día y su monto, y se marca la columna que tocaste.
+- [ ] **12.6** Toca **Ver como tabla**. **Debe pasar:** la lista de días con lo que gastaron. Los días sin gastos no aparecen y abajo lo dice.
+- [ ] **12.7** Toca **Últimos 7 días**, **Este mes** y **Mes pasado**. **Debe pasar:** todo cambia a la vez: el total, las categorías, las personas y el tiempo. Si un periodo no tiene gastos, lo dice y ofrece **Ver todo el Plan**.
+- [ ] **12.8** Agrega un gasto y vuelve a **Gráficas**. **Debe pasar:** ya cuenta.
+- [ ] **12.9** Abre **Gráficas** en un Plan sin gastos. **Debe pasar:** dice "Todavía no hay gastos" y ofrece **Ir al Plan**.
+
+**Descargar las cuentas**
+
+- [ ] **12.10** Baja hasta **Descargar las cuentas** y toca **Excel**. **Debe pasar:** se descarga "Ya Quedamos - (nombre del Plan) - (fecha).xlsx" y abajo dice **Listo** con ese nombre. Si tu celular sabe compartir archivos, aparece también **Compartir**.
+- [ ] **12.11** Abre el archivo en Excel (o en Google Sheets o Numbers). **Debe pasar:** abre sin pedir reparar nada. Tiene cuatro hojas: **Resumen**, **Gastos**, **División** y **Pagos**. Los nombres son los reales, también el tuyo.
+- [ ] **12.12** En **Resumen** compara la columna **Saldo** con la pestaña **Saldos** del Plan. **Debe pasar:** son los mismos (positivo: le deben; negativo: debe).
+- [ ] **12.13** En **Gastos** selecciona los montos. **Debe pasar:** Excel muestra la suma abajo y es el total de **Gráficas** con **Todo**. La flechita de **Fecha** deja filtrar por mes.
+- [ ] **12.14** Toca **PDF** y ábrelo. **Debe pasar:** tamaño carta, con el resumen, cómo va cada quien, quién le paga a quién, todos los gastos, los pagos y "Página 1 de N" abajo. Los acentos y la ñ se ven bien; los emoji no salen.
+- [ ] **12.15** Toca **Compartir** y elige WhatsApp o Guardar en Archivos. **Debe pasar:** se manda o se guarda. Si cierras sin elegir, no pasa nada.
+- [ ] **12.16** Ve a **Ajustes del Plan** y toca **Descargar las cuentas**. **Debe pasar:** abre **Gráficas** justo en la parte para descargar.
+- [ ] **12.17** La otra persona descarga el Excel del mismo Plan. **Debe pasar:** lleva lo mismo que el tuyo.
+- [ ] **12.18** En un Plan archivado abre **Gráficas** y descarga el PDF. **Debe pasar:** se ve y se descarga igual.
 
 ## A. Cómo se ve
 
