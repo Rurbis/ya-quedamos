@@ -281,10 +281,10 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | IA | API Interactions de Gemini por HTTP, detrás de la interfaz `ReceiptParser` | Sin la librería oficial: es una sola petición y así el Worker no crece |
 | Correo | Resend + React Email; también como SMTP de Supabase Auth | |
 | Push | Web Push (VAPID) + service worker | Hay que verificar que funcione en Workers |
-| Gráficas | Una librería de gráficas para React | Se elige en el módulo `insights` |
+| Gráficas | HTML y CSS con los colores del sistema, sin librería | Son barras: así pesan casi nada ([SPEC-insights](SPEC-insights.md)) |
 | Avisos en pantalla | Sonner | |
 | Animación | Motion | Respetando `prefers-reduced-motion` |
-| Excel/PDF | Se generan en el navegador | |
+| Excel/PDF | Se generan en el navegador: jsPDF + jsPDF-AutoTable y un escritor propio de .xlsx sobre fflate | Se descargan solo al pedir un archivo |
 | Pruebas | Vitest, Playwright, pgTAP | |
 | CI | GitHub Actions | |
 
