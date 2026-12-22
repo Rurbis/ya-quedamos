@@ -76,9 +76,14 @@ jobs:
           npm run db:types
           git diff --exit-code src/lib/supabase/database.types.ts
 
-  e2e:
-    name: End-to-end smoke tests
+  # One machine for each browser, each with a Supabase of its own.
+  browsers:
+    name: Browser tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [desktop, mobile, iphone]
     steps:
       - uses: actions/checkout@v7
 
@@ -107,11 +112,28 @@ jobs:
           npm run --silent vapid -- --env >> "$GITHUB_ENV"
 
       - run: npm run build
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --project ${{ matrix.browser }}
+
+      # These turn off the reading of tickets for everybody, so they go alone and at the end.
+      - name: Test the controls of the platform
+        if: matrix.browser == 'desktop'
+        run: npm run test:e2e -- --project platform --no-deps
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 7
+
+  # The check that `main` asks for: green only if every browser is.
+  e2e:
+    name: End-to-end smoke tests
+    if: always()
+    needs: browsers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the result of every browser
+        run: test "$RESULT" = "success"
+        env:
+          RESULT: ${{ needs.browsers.result }}
