@@ -14,9 +14,10 @@ export function SiteFooter() {
     <footer className="overflow-hidden bg-deep text-on-brand">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-8 sm:px-6 lg:pt-24">
         <div className="@container">
+          {/* The pixel less is for the browsers that round the width of each letter, as on Linux. */}
           <p
             aria-hidden
-            className="font-wordmark text-[15.8cqw] leading-none font-bold tracking-[-0.045em] whitespace-nowrap"
+            className="font-wordmark text-[length:calc(15.8cqw-1px)] leading-none font-bold tracking-[-0.045em] whitespace-nowrap"
           >
             {APP_NAME}
           </p>
