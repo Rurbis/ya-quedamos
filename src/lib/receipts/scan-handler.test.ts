@@ -49,6 +49,7 @@ const reads = (read: ReceiptParser["read"]): ScanSettings => ({
   publishableKey: "public",
   secretKey: "secret",
   parser: { model: "gemini-test", read },
+  alertEmail: null,
 });
 const good = reads(async () => ({ receipt: RECEIPT, usage }));
 const fails = (error: Error) => reads(() => Promise.reject(error));
@@ -213,6 +214,41 @@ describe("what the AI cannot read", () => {
       expect(await refusal(response)).toEqual([status, error]);
       expect(calls.at(-1)?.args).toMatchObject({ outcome: failure, input_tokens: 1500 });
     }
+  });
+
+  it("tells the author when only they can fix it, once the database opened the alert", async () => {
+    const alertEmail = {
+      supabaseUrl: "https://db.example",
+      secretKey: "secret",
+      resendKey: "re_test",
+      from: "Ya Quedamos <onboarding@resend.dev>",
+      siteUrl: null,
+    };
+    const claimed = {
+      alerts: [{ id: 3, kind: "scan_out_of_credit", times: 1, created_at: "2026-12-22T18:00:00Z" }],
+      to: ["autora@example.com"],
+      claimed_at: "2026-12-22T18:00:01Z",
+    };
+    const calls = fakeDatabase({
+      claim_alert_email: () => Response.json(claimed),
+      emails: () => Response.json({ id: "email-1" }),
+    });
+    const error = new ReceiptParserError("out_of_credit", "429 billing", usage);
+    const response = await scan({ ...fails(error), alertEmail });
+    expect(await refusal(response)).toEqual([503, "scan_off"]);
+    expect(calls.map(({ name }) => name)).toEqual([
+      "start_receipt_scan",
+      "finish_receipt_scan",
+      "claim_alert_email",
+      "emails",
+    ]);
+    // Without SITE_URL the link goes to where the app answered.
+    expect(calls.at(-1)?.args.text).toContain("https://ya-quedamos.example/admin");
+
+    // The AI was only busy: nothing for the author.
+    const busy = fakeDatabase();
+    await scan({ ...fails(new ReceiptParserError("busy", "503", usage)), alertEmail });
+    expect(busy.map(({ name }) => name)).toEqual(["start_receipt_scan", "finish_receipt_scan"]);
   });
 
   it("says when the photo is not a ticket", async () => {

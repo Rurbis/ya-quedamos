@@ -481,13 +481,13 @@ function Community({ overview }: Readonly<{ overview: Overview }>) {
 }
 
 function describeRun(run: DailyRun): string {
-  const done = [
-    `anotó ${plural(run.created, "gasto recurrente", "gastos recurrentes")}`,
-    ...(run.paused > 0 ? [`pausó ${plural(run.paused, "recurrente", "recurrentes")}`] : []),
-    `borró ${plural(run.photos, "foto suelta", "fotos sueltas")} y ${plural(run.forgotten, "aviso viejo", "avisos viejos")}`,
-    `mandó ${plural(run.pushed, "push", "push")}`,
-  ];
-  return `${done.slice(0, -1).join(", ")} y ${done.at(-1)}.`;
+  const paused =
+    run.paused > 0 ? ` y pausó ${plural(run.paused, "recurrente", "recurrentes")}` : "";
+  return [
+    `Anotó ${plural(run.created, "gasto recurrente", "gastos recurrentes")}${paused}.`,
+    `Borró ${plural(run.photos, "foto suelta", "fotos sueltas")} y ${plural(run.forgotten, "aviso viejo", "avisos viejos")}.`,
+    `Mandó ${plural(run.pushed, "push", "push")}.`,
+  ].join(" ");
 }
 
 function DailyTask({ run }: Readonly<{ run: DailyRun | null }>) {
@@ -500,8 +500,7 @@ function DailyTask({ run }: Readonly<{ run: DailyRun | null }>) {
         {run ? (
           <div className="flex flex-col gap-1">
             <p className="text-body text-ink">
-              {`La última vez fue ${nameMoment(run.ran_at)}: `}
-              {describeRun(run)}
+              {`${sentence(`La última vez fue ${nameMoment(run.ran_at)}`)} ${describeRun(run)}`}
             </p>
             {run.failed.length > 0 ? (
               <p className="text-body-sm text-danger">

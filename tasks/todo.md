@@ -11,7 +11,7 @@
 - [x] **Tarea 3: los controles**
   - Aceptación: interruptor, límites, reanudar y cerrar alertas, en el proyecto que corre al final; criterio 3 de punta a punta.
   - Verificar: `npx playwright test --project platform`.
-- [ ] **Tarea 4: correo al autor y la tarea diaria**
+- [x] **Tarea 4: correo al autor y la tarea diaria**
   - Aceptación: el correo sale por la ruta de escaneo y la tarea diaria, se regresa si falla, y cada corrida queda registrada; criterios 4 y 5.
   - Verificar: `npm test`.
 - [ ] **Tarea 5: cierre**

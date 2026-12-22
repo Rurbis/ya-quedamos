@@ -1,4 +1,5 @@
 import { createGeminiParser } from "@/lib/ai/gemini";
+import { readAlertEmailSettings } from "@/lib/platform/alert-email";
 import { handleScan, type ScanSettings } from "@/lib/receipts/scan-handler";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
@@ -11,6 +12,8 @@ function readSettings(): ScanSettings | null {
   if (!GEMINI_API_KEY || !SUPABASE_SECRET_KEY) return null;
   const { url, publishableKey } = getSupabaseEnv();
   return {
+    // The email to the author when the AI runs out of credit or its key stops working.
+    alertEmail: readAlertEmailSettings({ ...process.env, SUPABASE_URL: url }),
     supabaseUrl: url,
     publishableKey,
     secretKey: SUPABASE_SECRET_KEY,
