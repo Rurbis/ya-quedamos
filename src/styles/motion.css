@@ -240,6 +240,31 @@
     transform: translateX(calc((var(--value) - 1) * 100%));
     transition: transform 800ms var(--ease-spring);
   }
+
+  /*
+   * The bars of a chart grow out of their baseline, the first time and when the period changes. Like the
+   * progress bar they slide out of a box that clips them, so their rounded end stays round.
+   */
+  .yq-bar {
+    transform: translateX(calc((var(--value) - 1) * 100%));
+    transition: transform 700ms var(--ease-spring);
+  }
+
+  .yq-column {
+    transform: translateY(calc((1 - var(--value)) * 100%));
+    transition: transform 700ms var(--ease-spring);
+    transition-delay: calc(var(--place, 0) * 12ms);
+  }
+
+  @starting-style {
+    .yq-bar {
+      transform: translateX(-100%);
+    }
+
+    .yq-column {
+      transform: translateY(100%);
+    }
+  }
 }
 
 /*
@@ -514,6 +539,8 @@
 
     .yq-roll-strip,
     .yq-progress,
+    .yq-bar,
+    .yq-column,
     .yq-slide::before,
     .yq-nav-list::before {
       transition: none;

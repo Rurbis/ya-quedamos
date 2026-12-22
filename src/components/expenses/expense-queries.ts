@@ -1,6 +1,12 @@
 import { loadActivity, type ActivityList } from "@/lib/activity/activity";
 import type { Query } from "@/lib/data/query-cache";
-import { loadExpenses, loadTrash, type Expense, type ExpenseList } from "@/lib/expenses/expenses";
+import {
+  loadAllExpenses,
+  loadExpenses,
+  loadTrash,
+  type Expense,
+  type ExpenseList,
+} from "@/lib/expenses/expenses";
 import { createClient } from "@/lib/supabase/client";
 
 /** How many expenses, or lines of the history, each "Ver más" brings. */
@@ -10,6 +16,12 @@ export const PAGE_SIZE = 60;
 export const expensesQuery = (planId: string, limit: number): Query<ExpenseList> => ({
   key: `expenses:${planId}:${limit}`,
   load: () => loadExpenses(createClient(), planId, limit),
+});
+
+/** Every expense that is not in the trash: the charts and the files of a Plan add them up. */
+export const allExpensesQuery = (planId: string): Query<Expense[]> => ({
+  key: `all-expenses:${planId}`,
+  load: () => loadAllExpenses(createClient(), planId),
 });
 
 export const trashQuery = (planId: string): Query<Expense[]> => ({
