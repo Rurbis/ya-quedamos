@@ -1,11 +1,10 @@
 "use client";
 
 import { HandCoins, Plus, RotateCw } from "lucide-react";
-import Link from "next/link";
 import { useQuery } from "@/components/data/use-query";
 import { AddExpenseMenu } from "@/components/expenses/add-expense-menu";
 import { WaitingList } from "@/components/invitations/waiting-list";
-import { ProfilePhoto } from "@/components/profile/profile-photo";
+import { AccountMenu } from "@/components/profile/account-menu";
 import { TopBar } from "@/components/shell/top-bar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ListCard, ListRow } from "@/components/ui/list";
@@ -185,19 +184,7 @@ function PlansContent() {
 export function PlansScreen() {
   return (
     <>
-      <TopBar
-        actions={
-          <Link
-            href="/ajustes"
-            className="yq-press flex size-12 items-center justify-center rounded-full"
-          >
-            <span aria-hidden>
-              <ProfilePhoto size="md" />
-            </span>
-            <span className="sr-only">Tu perfil</span>
-          </Link>
-        }
-      />
+      <TopBar actions={<AccountMenu />} />
       <div className="px-4">
         <PlansContent />
       </div>

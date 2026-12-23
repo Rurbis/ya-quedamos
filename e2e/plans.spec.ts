@@ -189,8 +189,8 @@ test("the next person on the same device sees nothing of the last one", async ({
   await page.goto("/planes");
   await expect(page.getByText("Regalo de Beto")).toBeVisible();
 
-  await page.getByRole("link", { name: "Tu perfil" }).click();
-  await button(page, "Cerrar sesión Aquí o en todos tus dispositivos").click();
+  await button(page, "Tu perfil").click();
+  await button(page, "Cerrar sesión").click();
   await button(page, "En este dispositivo").click();
   await expect(page).toHaveURL(/\/entrar/);
 
