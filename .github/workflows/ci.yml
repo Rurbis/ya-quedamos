@@ -67,6 +67,11 @@ jobs:
 
       - run: npm ci
 
+      # Linux may hand one of these ports to any outgoing connection, such as the download of an
+      # image, and then the database cannot open it: "address already in use".
+      - name: Keep the ports of Supabase free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       # Applies every migration from zero, so a broken one fails here.
       - name: Start the database
         run: npx supabase db start
@@ -99,6 +104,11 @@ jobs:
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
+
+      # Linux may hand one of these ports to any outgoing connection, such as the download of an
+      # image, and then the database cannot open it: "address already in use".
+      - name: Keep the ports of Supabase free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
 
       # The tests sign in for real, against a Supabase of their own and its test inbox.
       - name: Start Supabase
