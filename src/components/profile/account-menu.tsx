@@ -1,0 +1,56 @@
+"use client";
+
+import { LogOut, Settings } from "lucide-react";
+import { useId, useState, type ToggleEvent } from "react";
+import { useAccount } from "@/components/auth/account-provider";
+import { MenuItem, MenuLink } from "@/components/ui/menu";
+import { ProfilePhoto } from "./profile-photo";
+import { SignOutSheet } from "./sign-out-sheet";
+
+/**
+ * The person's photo at the top right and what it opens: whose account this is, Ajustes and signing
+ * out. A native popover, as the "+" menu (AddMenu).
+ */
+export function AccountMenu() {
+  const { email, profile } = useAccount().account;
+  const menuId = `${useId()}-account-menu`;
+  const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={menuId}
+        aria-expanded={open}
+        aria-controls={menuId}
+        className="yq-press flex size-12 items-center justify-center rounded-full"
+      >
+        <span className="sr-only">Tu perfil</span>
+        <span aria-hidden>
+          <ProfilePhoto size="md" />
+        </span>
+      </button>
+      <div
+        id={menuId}
+        popover="auto"
+        onToggle={(event: ToggleEvent<HTMLDivElement>) => setOpen(event.newState === "open")}
+        className="yq-pop yq-account-menu w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-surface-raised p-2 text-ink shadow-raised"
+      >
+        <div className="px-3 pt-2 pb-2.5">
+          <p className="text-heading wrap-anywhere">{profile.displayName}</p>
+          <p className="text-body-sm wrap-anywhere text-ink-muted">{email}</p>
+        </div>
+        <ul className="flex flex-col gap-0.5">
+          <MenuLink icon={<Settings />} href="/ajustes">
+            Ajustes
+          </MenuLink>
+          <MenuItem icon={<LogOut />} onSelect={() => setLeaving(true)}>
+            Cerrar sesión
+          </MenuItem>
+        </ul>
+      </div>
+      <SignOutSheet open={leaving} onOpenChange={setLeaving} />
+    </>
+  );
+}

@@ -357,6 +357,19 @@
     transform-origin: bottom right;
   }
 
+  /*
+   * Under the photo of the top bar. Placed on the page and not on the window, so it stays with the
+   * photo when the page scrolls. --yq-rail is what the side navigation takes on wide screens.
+   */
+  .yq-account-menu {
+    --yq-rail: 0rem;
+    position: absolute;
+    inset: calc(4rem + env(safe-area-inset-top))
+      calc(max(0px, (100% - var(--yq-rail) - 40rem) / 2) + 1rem) auto auto;
+    margin: 0;
+    transform-origin: top right;
+  }
+
   @media (width < 48rem) {
     .yq-nav {
       inset: auto var(--yq-edge) var(--yq-bottom);
@@ -416,6 +429,11 @@
     .yq-add-menu {
       inset: 1rem auto auto 6rem;
       transform-origin: top left;
+    }
+
+    .yq-account-menu {
+      --yq-rail: 5.5rem;
+      top: 4.5rem;
     }
   }
 }
