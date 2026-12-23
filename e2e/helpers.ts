@@ -18,6 +18,7 @@ const SCREEN_VIEWERS = {
   "/privacidad": "visitor",
   "/terminos": "visitor",
   "/entrar": "visitor",
+  "/crear-cuenta": "visitor",
   "/entrar/listo?error=access_denied": "visitor",
   "/contrasena": "visitor",
   "/bienvenida": "newcomer",

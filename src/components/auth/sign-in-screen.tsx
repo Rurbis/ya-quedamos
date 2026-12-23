@@ -1,12 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextLink } from "@/components/ui/text-link";
 import { parseEmail } from "@/lib/auth/credentials";
+import { rememberDoor, SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/auth/entry-path";
+import { rememberMethod } from "@/lib/auth/last-method";
 import { rememberReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { isInvitePath } from "@/lib/invitations/invite-link";
 import { createClient } from "@/lib/supabase/client";
@@ -14,13 +17,36 @@ import { StepHeader } from "./auth-parts";
 import { FormError } from "@/components/ui/form-error";
 import { BotCheck, type BotCheckHandle } from "./bot-check";
 import { CodeStep, sendCode } from "./code-step";
+import { LastUsed, useLastMethod } from "./last-used";
 import { SignInNote } from "./legal-notes";
 import { PasswordField } from "./password-field";
 import { useEarlyText, useReady } from "./use-ready";
 import { useReturnPath } from "./use-return-path";
 import { useTask } from "@/components/ui/use-task";
 
-function GoogleButton({ returnPath }: Readonly<{ returnPath: string }>) {
+const DOORS = [
+  { value: SIGN_IN_PATH, label: "Entrar" },
+  { value: SIGN_UP_PATH, label: "Crear cuenta" },
+];
+
+function describeScreen(isNew: boolean, isInvited: boolean) {
+  if (isInvited) {
+    return {
+      title: "Te invitaron a un Plan",
+      text: isNew
+        ? "Crea tu cuenta para ver quién te invita. Es gratis."
+        : "Entra para ver quién te invita.",
+    };
+  }
+  return isNew
+    ? { title: "Crea tu cuenta", text: "Es gratis y toma menos de un minuto." }
+    : { title: "Entra a tu cuenta", text: "Elige cómo quieres entrar." };
+}
+
+function GoogleButton({
+  returnPath,
+  isLastUsed,
+}: Readonly<{ returnPath: string; isLastUsed: boolean }>) {
   const google = useTask();
   const ready = useReady();
 
@@ -42,22 +68,29 @@ function GoogleButton({ returnPath }: Readonly<{ returnPath: string }>) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button
-        variant="secondary"
-        block
-        disabled={!ready}
-        loading={google.busy}
-        icon={<Image src="/google-g.svg" alt="" width={20} height={20} unoptimized />}
-        onClick={() => void signIn()}
-      >
-        Continuar con Google
-      </Button>
+      <LastUsed when={isLastUsed}>
+        {(described) => (
+          <Button
+            {...described}
+            variant="secondary"
+            block
+            disabled={!ready}
+            loading={google.busy}
+            icon={<Image src="/google-g.svg" alt="" width={20} height={20} unoptimized />}
+            onClick={() => void signIn()}
+          >
+            Continuar con Google
+          </Button>
+        )}
+      </LastUsed>
       <FormError>{google.error}</FormError>
     </div>
   );
 }
 
 type StartStepProps = {
+  /** "Crear cuenta" is chosen, and not "Entrar". */
+  isNew: boolean;
   email: string;
   onEmailChange: (email: string) => void;
   returnPath: string;
@@ -65,16 +98,27 @@ type StartStepProps = {
   onCodeSent: (email: string, wait: number) => void;
 };
 
-function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: StartStepProps) {
+function StartStep({
+  isNew,
+  email,
+  onEmailChange,
+  returnPath,
+  botCheck,
+  onCodeSent,
+}: StartStepProps) {
   const router = useRouter();
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
-  const [withPassword, setWithPassword] = useState(false);
+  const [prefersPassword, setPrefersPassword] = useState(false);
+  const withPassword = prefersPassword && !isNew;
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
   const form = useTask();
   const ready = useReady();
+  const lastMethod = useLastMethod();
+  const wasLast = (method: typeof lastMethod) => !isNew && lastMethod === method;
+  const { title, text } = describeScreen(isNew, isInvitePath(returnPath));
   useEarlyText(emailInput, onEmailChange);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -103,29 +147,44 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
         options: { captchaToken },
       });
       if (error) throw error;
+      rememberMethod("password");
       router.replace(returnPath);
       return "leaving";
     });
   }
 
-  function switchMethod() {
+  function clearErrors() {
     form.clearError();
+    setEmailError(undefined);
     setPasswordError(undefined);
-    setWithPassword(!withPassword);
+  }
+
+  function switchMethod() {
+    clearErrors();
+    setPrefersPassword(!prefersPassword);
+  }
+
+  /**
+   * Changes the address without loading the other screen, which is this one: what was written stays.
+   * https://nextjs.org/docs/app/getting-started/linking-and-navigating#native-history-api
+   */
+  function chooseDoor(path: string) {
+    clearErrors();
+    window.history.replaceState(null, "", `${path}${window.location.search}`);
   }
 
   return (
     <div className="flex flex-col gap-5">
-      {isInvitePath(returnPath) ? (
-        <StepHeader title="Te invitaron a un Plan">
-          Entra para ver quién te invita. Es gratis, y si es tu primera vez, tu cuenta se crea sola.
-        </StepHeader>
-      ) : (
-        <StepHeader title="Entra o crea tu cuenta">
-          Es gratis. Si es tu primera vez, tu cuenta se crea sola.
-        </StepHeader>
-      )}
-      <GoogleButton returnPath={returnPath} />
+      <SegmentedControl
+        legend="¿Ya tienes cuenta?"
+        hideLegend
+        name="puerta"
+        options={DOORS}
+        value={isNew ? SIGN_UP_PATH : SIGN_IN_PATH}
+        onValueChange={chooseDoor}
+      />
+      <StepHeader title={title}>{text}</StepHeader>
+      <GoogleButton returnPath={returnPath} isLastUsed={wasLast("google")} />
       <p className="flex items-center gap-3 text-body-sm text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
         o con tu correo
       </p>
@@ -146,6 +205,7 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
             onEmailChange(event.target.value);
             setEmailError(undefined);
           }}
+          help={isNew ? "Te mandamos un código de seis números para saber que es tuyo." : undefined}
           error={emailError}
         />
         {withPassword ? (
@@ -163,18 +223,38 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
           />
         ) : null}
         <FormError>{form.error}</FormError>
-        <Button type="submit" block disabled={!ready} loading={form.busy}>
-          {withPassword ? "Entrar" : "Mandarme un código"}
-        </Button>
+        <LastUsed when={wasLast(withPassword ? "password" : "code")}>
+          {(described) => (
+            <Button {...described} type="submit" block disabled={!ready} loading={form.busy}>
+              {isNew ? "Crear mi cuenta" : withPassword ? "Entrar" : "Mandarme un código"}
+            </Button>
+          )}
+        </LastUsed>
       </form>
       <div className="flex flex-col items-center gap-1 text-center">
-        <Button variant="quiet" size="sm" disabled={!ready} onClick={switchMethod}>
-          {withPassword ? "Usar un código" : "Usar contraseña"}
-        </Button>
-        {withPassword ? (
+        {isNew ? null : (
+          <LastUsed above when={wasLast(withPassword ? "code" : "password")}>
+            {(described) => (
+              <Button
+                {...described}
+                variant="quiet"
+                size="sm"
+                disabled={!ready}
+                onClick={switchMethod}
+              >
+                {withPassword ? "Usar un código" : "Usar contraseña"}
+              </Button>
+            )}
+          </LastUsed>
+        )}
+        {isNew || withPassword ? (
           <p className="text-body-sm text-ink-muted">
-            ¿La olvidaste o nunca has tenido una?{" "}
-            <TextLink href={withReturnPath("/contrasena", returnPath)}>Crea una nueva</TextLink>
+            {isNew
+              ? "¿Prefieres entrar con contraseña? "
+              : "¿La olvidaste o nunca has tenido una? "}
+            <TextLink href={withReturnPath("/contrasena", returnPath)}>
+              {isNew ? "Créala aquí" : "Crea una nueva"}
+            </TextLink>
           </p>
         ) : null}
       </div>
@@ -183,13 +263,20 @@ function StartStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: S
   );
 }
 
-/** One screen to sign in and to sign up: nobody has to remember whether they already had an account. */
+/**
+ * The screen to sign in (/entrar) and to create an account (/crear-cuenta). They only differ in what
+ * they say: Google and the code let in people with and without an account from both, so whoever picks
+ * the wrong one gets in anyway, and nothing tells who has an account.
+ */
 export function SignInScreen() {
   const router = useRouter();
+  const isNew = usePathname() === SIGN_UP_PATH;
   const returnPath = useReturnPath();
   const botCheck = useRef<BotCheckHandle>(null);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState<{ email: string; wait: number } | null>(null);
+
+  useEffect(() => rememberDoor(isNew ? SIGN_UP_PATH : SIGN_IN_PATH), [isNew]);
 
   // Somebody already signed in has nothing to do here.
   useEffect(() => {
@@ -212,6 +299,7 @@ export function SignInScreen() {
           wait={sent.wait}
           botCheck={botCheck}
           onVerified={() => {
+            rememberMethod("code");
             router.replace(returnPath);
             return "leaving";
           }}
@@ -219,6 +307,7 @@ export function SignInScreen() {
         />
       ) : (
         <StartStep
+          isNew={isNew}
           email={email}
           onEmailChange={setEmail}
           returnPath={returnPath}

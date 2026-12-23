@@ -5,7 +5,7 @@ const RETURN_PARAM = "regreso";
 const STORAGE_KEY = "yq-return";
 const BASE = "https://app.invalid";
 /** Going back to these after signing in would loop. */
-const SIGN_IN_SCREENS = /^\/(entrar|contrasena|bienvenida)(\/|$)/;
+const SIGN_IN_SCREENS = /^\/(entrar|crear-cuenta|contrasena|bienvenida)(\/|$)/;
 
 /**
  * Only screens of this app are valid destinations: anything else could send somebody who has just

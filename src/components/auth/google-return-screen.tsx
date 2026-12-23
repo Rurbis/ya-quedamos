@@ -4,6 +4,8 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { lastDoor } from "@/lib/auth/entry-path";
+import { rememberMethod } from "@/lib/auth/last-method";
 import { describeError } from "@/lib/errors/describe-error";
 import { takeReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { createClient } from "@/lib/supabase/client";
@@ -29,8 +31,10 @@ export function GoogleReturnScreen() {
       const { data } = await auth.getSession();
       if (!isCurrent) return;
       if (wasCanceled) setProblem(CANCELED);
-      else if (data.session && !error) router.replace(takeReturnPath());
-      else setProblem(error && !error.status ? describeError(error) : INCOMPLETE);
+      else if (data.session && !error) {
+        rememberMethod("google");
+        router.replace(takeReturnPath());
+      } else setProblem(error && !error.status ? describeError(error) : INCOMPLETE);
     }
 
     void finish();
@@ -43,7 +47,7 @@ export function GoogleReturnScreen() {
     return (
       <div role="alert" className="flex flex-col gap-5">
         <StepHeader title="No pudiste entrar con Google">{problem}</StepHeader>
-        <Button block onClick={() => router.replace(withReturnPath("/entrar", takeReturnPath()))}>
+        <Button block onClick={() => router.replace(withReturnPath(lastDoor(), takeReturnPath()))}>
           Volver a intentar
         </Button>
       </div>

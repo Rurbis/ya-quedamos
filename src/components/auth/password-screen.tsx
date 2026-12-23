@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+  type SubmitEvent,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { TextLink } from "@/components/ui/text-link";
@@ -12,6 +19,8 @@ import {
   parseEmail,
   type PasswordProblem,
 } from "@/lib/auth/credentials";
+import { lastDoor, SIGN_IN_PATH } from "@/lib/auth/entry-path";
+import { rememberMethod } from "@/lib/auth/last-method";
 import { withReturnPath } from "@/lib/auth/return-path";
 import { createClient } from "@/lib/supabase/client";
 import { StepHeader } from "./auth-parts";
@@ -29,6 +38,8 @@ const PROBLEMS: Record<PasswordProblem, string> = {
   common: "Es de las primeras que alguien probaría. Escribe una frase que solo tú digas.",
 };
 
+const neverChanges = () => () => undefined;
+
 type EmailStepProps = {
   email: string;
   onEmailChange: (email: string) => void;
@@ -42,6 +53,7 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
   const [emailError, setEmailError] = useState<string>();
   const form = useTask();
   const ready = useReady();
+  const door = useSyncExternalStore(neverChanges, lastDoor, () => SIGN_IN_PATH);
   useEarlyText(input, onEmailChange);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -85,7 +97,7 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
         </Button>
         {/* Whoever is signed in goes on from there to the screen they came from. */}
         <TextLink
-          href={withReturnPath("/entrar", returnPath)}
+          href={withReturnPath(door, returnPath)}
           className="inline-flex min-h-11 items-center"
         >
           Regresar
@@ -95,7 +107,11 @@ function EmailStep({ email, onEmailChange, returnPath, botCheck, onCodeSent }: E
   );
 }
 
-function NewPasswordStep({ email, returnPath }: Readonly<{ email: string; returnPath: string }>) {
+function NewPasswordStep({
+  email,
+  returnPath,
+  onSaved,
+}: Readonly<{ email: string; returnPath: string; onSaved: () => void }>) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState("");
@@ -115,6 +131,7 @@ function NewPasswordStep({ email, returnPath }: Readonly<{ email: string; return
       // The server also closes every other session of this account.
       const { error } = await createClient().auth.updateUser({ password });
       if (error) throw error;
+      onSaved();
       toast("Contraseña guardada");
       router.replace(returnPath);
       return "leaving";
@@ -199,7 +216,12 @@ export function PasswordScreen() {
           onChangeEmail={() => setStep({ name: "email" })}
         />
       ) : (
-        <NewPasswordStep email={step.email} returnPath={returnPath} />
+        <NewPasswordStep
+          email={step.email}
+          returnPath={returnPath}
+          // Changing it from Ajustes is not a way to sign in.
+          onSaved={() => (ownEmail === "" ? rememberMethod("password") : undefined)}
+        />
       )}
       <BotCheck ref={botCheck} />
     </>

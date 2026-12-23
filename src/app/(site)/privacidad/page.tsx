@@ -21,7 +21,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Aviso de privacidad"
-      updated="22 de diciembre de 2026"
+      updated="23 de diciembre de 2026"
       summary={[
         "Guardamos lo necesario para llevar tus cuentas: tu correo, tu nombre y lo que anotas en tus Planes.",
         "Lo que anotas lo ven las personas de ese Plan, y nadie más.",
@@ -197,8 +197,9 @@ export default function PrivacyPage() {
       <Clause title="Cookies y lo que se guarda en tu navegador">
         <p>
           Usamos solo lo indispensable: las cookies que mantienen tu sesión abierta y, en tu
-          navegador, el tema que elegiste y la pantalla a la que ibas. Cloudflare puede guardar una
-          cookie para comprobar que no eres un robot. No hay cookies de publicidad ni de medición.
+          navegador, el tema que elegiste, la forma en que entraste la última vez y la pantalla a la
+          que ibas. Cloudflare puede guardar una cookie para comprobar que no eres un robot. No hay
+          cookies de publicidad ni de medición.
         </p>
       </Clause>
 

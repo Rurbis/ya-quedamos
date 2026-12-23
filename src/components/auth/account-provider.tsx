@@ -8,6 +8,8 @@ import { chooseTheme, currentTheme } from "@/components/theme/theme-store";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/screen-states";
 import { describeError } from "@/lib/errors/describe-error";
+import { entryPath, SIGN_IN_PATH } from "@/lib/auth/entry-path";
+import { readLastMethod } from "@/lib/auth/last-method";
 import { readReturnPath, safeReturnPath, withReturnPath } from "@/lib/auth/return-path";
 import { queryCache } from "@/lib/data/query-cache";
 import { cleanDisplayName } from "@/lib/profile/display-name";
@@ -83,13 +85,13 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
       if (isAuthRetryableFetchError(error)) throw error;
       if (!isCurrent) return;
       const user = data.session?.user;
-      if (!user) return router.replace(withReturnPath("/entrar", here));
+      if (!user) return router.replace(entryPath(here, readLastMethod() !== null));
 
       const profile = await loadProfile(client, user.id);
       if (!isCurrent) return;
       if (!profile) {
         // The account was deleted from another device: this session is of no use.
-        destination.current = "/entrar";
+        destination.current = SIGN_IN_PATH;
         await client.auth.signOut({ scope: "local" });
         return;
       }
@@ -119,7 +121,7 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
     const { data: listener } = client.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         queryCache.clear();
-        router.replace(destination.current ?? withReturnPath("/entrar", here));
+        router.replace(destination.current ?? withReturnPath(SIGN_IN_PATH, here));
       } else if (loadedId && session && session.user.id !== loadedId) {
         window.location.reload();
       }
@@ -169,7 +171,7 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
     );
   }
 
-  async function signOut(scope: "local" | "global", to = "/entrar") {
+  async function signOut(scope: "local" | "global", to = SIGN_IN_PATH) {
     destination.current = to;
     const client = createClient();
     // Without its pushes too. If that fails, signing out still goes ahead.

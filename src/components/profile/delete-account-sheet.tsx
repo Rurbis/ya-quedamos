@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { toast } from "@/components/ui/toaster";
+import { SIGN_IN_PATH } from "@/lib/auth/entry-path";
+import { forgetMethod } from "@/lib/auth/last-method";
 import { withReturnPath } from "@/lib/auth/return-path";
 import { signedInRecently } from "@/lib/auth/recent-sign-in";
 import { deleteAccount } from "@/lib/profile/profile";
@@ -31,7 +33,7 @@ function SignInAgain({ returnPath }: Readonly<{ returnPath: string }>) {
         loading={task.busy}
         onClick={() =>
           void task.run(async () => {
-            await signOut("local", withReturnPath("/entrar", returnPath));
+            await signOut("local", withReturnPath(SIGN_IN_PATH, returnPath));
             return "leaving";
           })
         }
@@ -62,6 +64,7 @@ function ConfirmDeletion({ onTooOld }: Readonly<{ onTooOld: () => void }>) {
         onTooOld();
         return;
       }
+      forgetMethod();
       await signOut("local");
       toast("Tu cuenta se eliminó");
       return "leaving";
