@@ -31,7 +31,7 @@ Que la app se pueda abrir a otras personas con tranquilidad: revisada por dentro
 | Scripts | Cada página lleva la lista de sus propios scripts por su huella (SHA-256), que se calcula al construir ([ADR-0004](docs/adr/0004-strict-scripts-in-static-pages.md)). No gasta CPU del Worker |
 | Desarrollo y producción | El Worker `ya-quedamos-dev` se publica solo con cada cambio en `main`. `ya-quedamos` (producción) se publica a mano, desde GitHub, con el botón "Run workflow" ◆: así una versión se prueba antes en desarrollo |
 | Qué frena a producción | Falta un ajuste o un dato de contacto del aviso, la base de datos es la misma de desarrollo, o el CI de ese commit no pasó |
-| Migraciones | Se aplican antes de publicar, en el mismo flujo. En desarrollo esperan a que el autor ponga la llave; en producción son obligatorias |
+| Migraciones | Se aplican antes de publicar, en el mismo flujo. En desarrollo, mientras no esté la llave, se aplican con `npm run db:push:dev`, y nada se publica si la base va atrás de la app; en producción son obligatorias |
 | Respaldo | Cada domingo, en un repositorio **privado** aparte ◆: ahí viven sus llaves y sus registros, y GitHub no apaga las tareas programadas por falta de actividad, como sí hace en los públicos |
 | Qué se respalda | Las cuentas y todos los datos de la app, sin las sesiones abiertas ni las direcciones IP. Las fotos no ◆: son hasta 1 GB, y sin ellas las cuentas de los Planes quedan completas |
 | Cifrado | GPG con AES-256 y una frase que solo tiene el autor. Se cifra antes de guardarse |

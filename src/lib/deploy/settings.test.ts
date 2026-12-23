@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { newestMigration as readMigration } from "./migrations";
 import { DEV_PROJECT, readSettings } from "./settings";
 
 const READY = {
@@ -11,7 +12,9 @@ const READY = {
   ALERT_EMAIL_FROM: "Ya Quedamos <avisos@example.com>",
   SITE_URL: "https://example.com",
 };
-const withToken = { hasDatabaseToken: true };
+const newestMigration = "20270101100000";
+const withToken = { hasDatabaseToken: true, newestMigration };
+const withoutToken = { hasDatabaseToken: false, newestMigration };
 const problemsOf = (change: Partial<Record<keyof typeof READY, string>>, token = withToken) =>
   readSettings("production", { ...READY, ...change }, token).problems;
 
@@ -46,9 +49,7 @@ describe("readSettings for production", () => {
   });
 
   it("refuses to go without the token that applies the migrations", () => {
-    expect(problemsOf({}, { hasDatabaseToken: false })).toEqual([
-      "Missing secret SUPABASE_ACCESS_TOKEN",
-    ]);
+    expect(problemsOf({}, withoutToken)).toEqual(["Missing secret SUPABASE_ACCESS_TOKEN"]);
   });
 
   it.each([
@@ -96,19 +97,42 @@ describe("readSettings", () => {
     expect(problemsOf({ NEXT_PUBLIC_SUPABASE_URL: "https://example.com" })).toHaveLength(1);
   });
 
-  it("knows where development lives, and goes without the token", () => {
-    const { values, problems, warnings, project } = readSettings(
-      "dev",
-      {
-        NEXT_PUBLIC_SUPABASE_URL: `https://${DEV_PROJECT}.supabase.co`,
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
-        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAAAexample",
+  describe("for development", () => {
+    const DEV = {
+      NEXT_PUBLIC_SUPABASE_URL: `https://${DEV_PROJECT}.supabase.co`,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAAAexample",
+    };
+
+    it("knows where it lives, and goes without the token when its database is up to date", () => {
+      const { values, problems, warnings, project } = readSettings(
+        "dev",
+        { ...DEV, APPLIED_MIGRATION: newestMigration },
+        withoutToken,
+      );
+      expect(values.SITE_URL).toBe("https://ya-quedamos-dev.rurbis.workers.dev");
+      expect({ project, problems, warnings }).toEqual({
+        project: DEV_PROJECT,
+        problems: [],
+        warnings: [],
+      });
+    });
+
+    it.each([undefined, "", "20261231100000"])(
+      "refuses to publish ahead of its database (%s)",
+      (applied) => {
+        const variables = { ...DEV, APPLIED_MIGRATION: applied };
+        expect(readSettings("dev", variables, withoutToken).problems).toEqual([
+          expect.stringContaining("npm run db:push:dev"),
+        ]);
+        expect(readSettings("dev", variables, withToken).problems).toEqual([]);
       },
-      { hasDatabaseToken: false },
     );
-    expect(values.SITE_URL).toBe("https://ya-quedamos-dev.rurbis.workers.dev");
-    expect(project).toBe(DEV_PROJECT);
-    expect(problems).toEqual([]);
-    expect(warnings).toEqual([expect.stringContaining("by hand")]);
+  });
+});
+
+describe("newestMigration", () => {
+  it("is the last file of supabase/migrations", () => {
+    expect(readMigration()).toMatch(/^20\d{12}$/);
   });
 });
