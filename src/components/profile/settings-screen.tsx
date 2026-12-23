@@ -16,10 +16,8 @@ import { useQuery } from "@/components/data/use-query";
 import { InstallApp } from "@/components/install/install-app";
 import { NoticeSettingsSection } from "@/components/notifications/notice-settings";
 import { platformAdminQuery } from "@/components/platform/platform-queries";
-import { FormError } from "@/components/ui/form-error";
-import { useTask } from "@/components/ui/use-task";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
-import { IconButton, Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
 import { Section } from "@/components/ui/section";
@@ -32,6 +30,7 @@ import type { ThemePreference } from "@/lib/theme/theme";
 import { DeleteAccountSheet } from "./delete-account-sheet";
 import { ProfileForm } from "./profile-form";
 import { ProfilePhoto } from "./profile-photo";
+import { SignOutSheet } from "./sign-out-sheet";
 
 const SETTINGS_PATH = "/ajustes";
 
@@ -67,47 +66,6 @@ function ProfileCard() {
         ) : null}
       </Sheet>
     </section>
-  );
-}
-
-function SignOutSheet({
-  open,
-  onOpenChange,
-}: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void }>) {
-  const { signOut } = useAccount();
-  const here = useTask();
-  const everywhere = useTask();
-
-  const leave = (task: typeof here, scope: "local" | "global") => {
-    if (here.busy || everywhere.busy) return;
-    void task.run(async () => {
-      await signOut(scope);
-      return "leaving";
-    });
-  };
-
-  return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Cerrar sesión"
-      description="Tus datos se quedan guardados en tu cuenta."
-    >
-      <div className="flex flex-col gap-2.5">
-        <FormError>{here.error ?? everywhere.error}</FormError>
-        <Button block loading={here.busy} onClick={() => leave(here, "local")}>
-          En este dispositivo
-        </Button>
-        <Button
-          block
-          variant="secondary"
-          loading={everywhere.busy}
-          onClick={() => leave(everywhere, "global")}
-        >
-          En todos mis dispositivos
-        </Button>
-      </div>
-    </Sheet>
   );
 }
 

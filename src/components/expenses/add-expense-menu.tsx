@@ -4,7 +4,8 @@ import { Layers, Receipt, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
-import { AddMenu, AddMenuItem } from "@/components/shell/add-menu";
+import { AddMenu } from "@/components/shell/add-menu";
+import { MenuItem } from "@/components/ui/menu";
 import { Sheet } from "@/components/ui/dialog";
 import { ListRow } from "@/components/ui/list";
 import { planPath } from "@/lib/plans/plan-path";
@@ -46,15 +47,15 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
   return (
     <>
       <AddMenu>
-        <AddMenuItem icon={<Receipt />} onSelect={() => begin("by-hand")}>
+        <MenuItem icon={<Receipt />} onSelect={() => begin("by-hand")}>
           Agregar gasto
-        </AddMenuItem>
-        <AddMenuItem icon={<ScanLine />} onSelect={() => begin("scan")}>
+        </MenuItem>
+        <MenuItem icon={<ScanLine />} onSelect={() => begin("scan")}>
           Escanear ticket
-        </AddMenuItem>
-        <AddMenuItem icon={<Layers />} onSelect={() => router.push("/planes/nuevo")}>
+        </MenuItem>
+        <MenuItem icon={<Layers />} onSelect={() => router.push("/planes/nuevo")}>
           Crear un Plan
-        </AddMenuItem>
+        </MenuItem>
       </AddMenu>
       <Sheet open={choosing} onOpenChange={setChoosing} title="¿En qué Plan?">
         <ul className="divide-y divide-line">

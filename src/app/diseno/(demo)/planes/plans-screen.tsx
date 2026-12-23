@@ -6,7 +6,8 @@ import { useState } from "react";
 import { planMood } from "@/components/plan/plan-balance";
 import { PlanCard } from "@/components/plan/plan-card";
 import { SummaryCard } from "@/components/plan/summary-card";
-import { AddMenu, AddMenuItem } from "@/components/shell/add-menu";
+import { AddMenu } from "@/components/shell/add-menu";
+import { MenuItem } from "@/components/ui/menu";
 import { TopBar } from "@/components/shell/top-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Pill } from "@/components/ui/pill";
@@ -105,15 +106,15 @@ export function PlansScreen() {
       </div>
 
       <AddMenu>
-        <AddMenuItem icon={<Receipt />} onSelect={() => setAdding(true)}>
+        <MenuItem icon={<Receipt />} onSelect={() => setAdding(true)}>
           Agregar gasto
-        </AddMenuItem>
-        <AddMenuItem
+        </MenuItem>
+        <MenuItem
           icon={<ScanLine />}
           onSelect={() => toast("Aquí se abrirá la cámara para leer el ticket")}
         >
           Escanear ticket
-        </AddMenuItem>
+        </MenuItem>
       </AddMenu>
       <NewExpenseSheet open={adding} onOpenChange={setAdding} onSave={save} />
     </>
