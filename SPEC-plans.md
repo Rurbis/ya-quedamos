@@ -11,7 +11,7 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 
 **Incluye:**
 - Crear un Plan con nombre, emoji y moneda.
-- "Tus Planes": las tarjetas con el saldo de cada uno, el orden que elija la persona y el resumen de arriba. Archivados y Papelera, cada uno en su sección.
+- "Tus Planes": las tarjetas con el saldo de cada uno, el orden que elija la persona y el resumen de arriba. Ya quedaron, Archivados y Papelera, cada uno en su sección.
 - La pantalla de un Plan, con su saldo y sus miembros.
 - Los ajustes del Plan: editarlo, agregar miembros pendientes, nombrar admins, sacar a alguien, salirse, archivar, reabrir, eliminar y recuperar.
 - Lo que pasa en tus Planes cuando eliminas tu cuenta.
@@ -38,6 +38,7 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 | Papelera | Guarda el Plan 30 días ◆ y después se borra solo, en la tarea diaria. La ven todos sus miembros, para que a nadie se le pierda un Plan sin saber por qué ◆. Solo un admin lo recupera o lo borra para siempre. Mientras está ahí no se puede cambiar y sus links no sirven. Recuperado, vuelve abierto a "Tus Planes" ◆ |
 | Tarjetas | Una por renglón, todas del mismo tamaño y parecidas a la del resumen, pero más bajas. El nombre va arriba a la izquierda. El color dice tu saldo en ese Plan: verde si te deben, naranja si debes y azul noche si están a mano o no hay gastos. También se dice con palabras |
 | Tarjetero | Cuando no caben todas en la pantalla, se apilan como en una billetera: la elegida queda en medio de la pantalla y completa; las cercanas enseñan su nombre y las lejanas casi nada. Se desliza libre y se acomoda solo al soltar. Tocar una de la que se alcanza a ver el nombre la abre; tocar una más escondida la trae al centro ◆ |
+| Ya quedaron | Un Plan donde nadie debe nada ni falta confirmar un pago sale de "Tus Planes" y pasa solo a su propia sección. Sigue abierto: con otro gasto regresa. Uno sin gastos, o donde solo está una persona, se queda en "Tus Planes" ◆. La flecha de regreso lleva a la sección donde está el Plan ◆ |
 | Orden | Último actualizado (de inicio), más recientes, más antiguos o por nombre ◆. Se recuerda en ese dispositivo |
 | Nombres largos | En las tarjetas, en Ajustes y en el menú de la foto van en un renglón y se difuminan en la orilla. En los ajustes del Plan se lee completo |
 | Archivado | Solo lectura. Cualquier admin lo reabre |
@@ -50,7 +51,8 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 
 | Ruta | Qué tiene |
 |---|---|
-| `/planes` | Arriba, las secciones "Tus Planes", "Archivados" y "Papelera", en una barra que se desliza de lado si no caben. En la primera: el resumen, "Nuevo Plan", el orden y las tarjetas. Vacía, invita a crear el primero |
+| `/planes` | Arriba, las secciones "Tus Planes", "Ya quedaron", "Archivados" y "Papelera", en una barra que se desliza de lado si no caben. En la primera: el resumen, "Nuevo Plan", el orden y las tarjetas. Vacía, invita a crear el primero |
+| `/planes?ver=ya-quedaron` | Los que ya quedaron, con las mismas tarjetas y el mismo orden |
 | `/planes?ver=archivados` | Los archivados, que solo se pueden ver |
 | `/planes?ver=papelera` | Los eliminados, con los días que les quedan, "Recuperar" y "Borrar para siempre" |
 | `/planes/nuevo` | Nombre, emoji y moneda |
@@ -101,7 +103,8 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 10. Las pantallas nuevas pasan las pruebas de accesibilidad y se sirven desde la caché estática.
 11. Un Plan eliminado se puede recuperar durante 30 días, igual que estaba. Después, o si un admin lo decide, se borra para siempre.
 12. Con 3 o con 300 Planes, las tarjetas se recorren con el dedo, el teclado o un lector de pantalla. Con menos movimiento o con letra muy grande son una lista normal.
-13. El autor lo probó en su celular y lo aprobó.
+13. Al saldarse, un Plan pasa solo de "Tus Planes" a "Ya quedaron", y con otro gasto regresa.
+14. El autor lo probó en su celular y lo aprobó.
 
 ## 8. Riesgos
 
@@ -118,3 +121,4 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 3. `plans` pierde `deleted_at`: un Plan sin gastos se borra de verdad y uno con gastos se archiva.
 4. El 23 de diciembre de 2026, a petición del autor después de probar la app: papelera de Planes (`trashed_at`), secciones arriba de la lista, tarjetas en tarjetero y orden a elegir.
 5. El mismo día, después de su segunda prueba: todas las tarjetas del mismo tamaño, con el nombre a la izquierda y de color según el saldo (el diseño que eligió entre seis), y el tarjetero se desliza libre con la tarjeta elegida en medio de la pantalla. El degradado gana un cuarto lugar: las tarjetas de Plan.
+6. El mismo día, al aprobar esta parte: la sección "Ya quedaron".

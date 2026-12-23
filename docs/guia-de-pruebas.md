@@ -126,6 +126,9 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **7.22** Debajo de "Tus Planes" toca **Último actualizado** y elige **Nombre, de la A a la Z**. Prueba también los otros. **Debe pasar:** los Planes cambian de orden. Cierra la app y ábrela: recuerda el que elegiste.
 - [ ] **7.23** Agrega un gasto a un Plan y entra a sus ajustes. **Debe pasar:** ya no se puede eliminar, solo archivar: así nadie pierde sus cuentas.
 - [ ] **7.24** En un Plan con alguien más, agrega un gasto que pagaste tú y regresa a **Planes**. Luego agrega uno más grande que pagó la otra persona y regresa otra vez. **Debe pasar:** la tarjeta se pone verde y dice "Te deben"; después, naranja y dice "Debes". Las demás, sin cuentas, siguen en azul noche.
+- [ ] **7.25** En un Plan con alguien más donde ya no se deba nada (registra el pago que falte), toca la flecha de regreso. **Debe pasar:** llegas a la sección **Ya quedaron**, y ahí está el Plan. En **Tus Planes** ya no sale.
+- [ ] **7.26** Desde **Ya quedaron** abre el Plan, agrega un gasto y regresa. **Debe pasar:** el Plan está otra vez en **Tus Planes**. Uno recién creado, sin gastos, nunca pasa a **Ya quedaron**.
+- [ ] **7.27** Desliza de lado la barra de secciones. **Debe pasar:** la orilla se difumina mientras hay más secciones de ese lado, y la que tocas queda a la vista.
 
 ## 8. Invitaciones
 
@@ -231,7 +234,7 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 **¡Ya quedaron!**
 
 - [ ] **10.18** Registra o confirma los pagos que faltan hasta el último. **Debe pasar:** el saldo gira hasta cero y sale la pantalla violeta "¡Ya quedaron!" con confeti. **Listo** la cierra.
-- [ ] **10.19** Sal del Plan y vuelve a entrar. **Debe pasar:** la fiesta no se repite.
+- [ ] **10.19** Sal del Plan con la flecha y vuelve a entrar. **Debe pasar:** al salir llegas a **Ya quedaron**, donde está ahora el Plan. Al entrar, la fiesta no se repite.
 - [ ] **10.20** Toca **Saldos** y **Archivar el Plan**. Confirma. **Debe pasar:** queda archivado, ya no hay botones abajo y los pagos se siguen viendo. Puedes reabrirlo.
 
 ## 11. Tickets

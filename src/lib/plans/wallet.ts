@@ -21,6 +21,11 @@ export type Wallet = {
   gap: number;
   /** Where the top of the card in the middle goes, from the top of the stage. */
   lead: number;
+  /**
+   * Where the first card starts, when what is above the list is too short for it to be in the middle.
+   * The following ones get there little by little.
+   */
+  start?: number;
   /** The height that there is for all of it. */
   stage: number;
 };
@@ -59,12 +64,17 @@ function speeds(places: readonly number[]): number[] {
   });
 }
 
+/** How much lower the middle can be at each card than at the one before, as a part of its height. */
+const DESCENT = 0.28;
+
 /**
  * Where the top of each card goes when the list is at `position`: 2 is the third card in the middle,
  * and 2.5 is halfway to the fourth one.
  */
 export function placeCards(wallet: Wallet, position: number): (index: number) => number {
-  const places = restingPlaces(wallet);
+  const start = wallet.start ?? wallet.lead;
+  const lead = Math.min(wallet.lead, start + Math.max(position, 0) * wallet.height * DESCENT);
+  const places = restingPlaces({ ...wallet, lead });
   const speed = speeds(places);
   const end = places.length - 1;
   return (index) => {
@@ -78,7 +88,7 @@ export function placeCards(wallet: Wallet, position: number): (index: number) =>
       t * (1 - t) ** 2 * out +
       t * t * (3 - 2 * t) * b +
       t * t * (t - 1) * into;
-    return wallet.lead + curve;
+    return lead + curve;
   };
 }
 

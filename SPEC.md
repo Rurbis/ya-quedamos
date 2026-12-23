@@ -81,6 +81,7 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - El admin puede editar el Plan, agregar miembros pendientes, promover a otro admin, sacar a miembros con saldo en $0, y archivar o reabrir el Plan.
 - Un Plan sin gastos se puede eliminar. Se queda **30 días en la papelera**, de donde un admin lo recupera o lo borra para siempre. Uno con gastos se archiva, para no borrar las cuentas de los demás.
 - Un **Plan archivado** queda en solo lectura. La app sugiere archivar cuando todos los saldos están en $0 ("¡Ya quedaron!").
+- Un Plan donde todos quedaron en $0 sale de "Tus Planes" y pasa solo a la sección "Ya quedaron". Sigue abierto, y con otro gasto regresa.
 - Un miembro solo puede salirse si su saldo está en $0. El último admin tiene que ceder el rol antes de salir.
 
 ### 4.3 Invitaciones (`invitations`)
@@ -179,7 +180,7 @@ Se describe en la sección 6.
 | `/crear-cuenta` | Crear una cuenta: la misma pantalla con la otra opción elegida |
 | `/contrasena` | Recuperar, crear o cambiar la contraseña |
 | `/bienvenida` | Nombre y foto, la primera vez |
-| `/planes` | Tus Planes, Archivados y Papelera, cada uno en su sección |
+| `/planes` | Tus Planes, Ya quedaron, Archivados y Papelera, cada uno en su sección |
 | `/planes/nuevo` | Crear un Plan |
 | `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad. Escanear un ticket y agregar, ver y editar un gasto son hojas sobre esta pantalla |
 | `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |

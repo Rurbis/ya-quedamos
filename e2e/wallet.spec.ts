@@ -118,8 +118,8 @@ test("the card where it rests is in the middle of the screen", async ({ page }) 
       if (!stage || !card) return Infinity;
       return Math.abs(card.top + card.height / 2 - (stage.top + stage.height / 2));
     }, name);
-    // On tall screens it rests a little higher (LOWEST).
-    expect(offset, name).toBeLessThan(48);
+    // On tall screens the first one starts a little higher: there is not enough above it.
+    expect(offset, name).toBeLessThan(index === 0 ? 48 : 8);
   }
   // There is nothing more below: the last one shows whole under it.
   expect(await whole(page)).toEqual(NAMES.slice(-2));

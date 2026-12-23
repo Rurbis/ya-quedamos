@@ -20,6 +20,7 @@ import { Button, IconLink } from "@/components/ui/button";
 import { Shortcut, ShortcutRow } from "@/components/ui/shortcut";
 import { Tabs } from "@/components/ui/tabs";
 import { planPath } from "@/lib/plans/plan-path";
+import { sectionOf, sectionPath } from "@/lib/plans/plan-section";
 import { MAX_MEMBERS, countedMembers, currentMembers } from "@/lib/plans/plans";
 import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
 import { BalanceCard } from "./balance-card";
@@ -94,7 +95,8 @@ export function PlanScreen() {
   return (
     <>
       <TopBar
-        back={{ href: "/planes", label: "tus Planes" }}
+        // To the section where the Plan is now: the last payment may have moved it.
+        back={{ href: sectionPath(sectionOf(plan)), label: "tus Planes" }}
         title={plan.name}
         actions={
           <IconLink

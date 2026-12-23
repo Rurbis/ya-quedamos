@@ -17,7 +17,14 @@ import { queryCache } from "@/lib/data/query-cache";
 import { describeError } from "@/lib/errors/describe-error";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
-import type { Plan, PlanStatus } from "@/lib/plans/plans";
+import {
+  PLAN_SECTIONS,
+  readSection,
+  sectionOf,
+  sectionPath,
+  type PlanSection,
+} from "@/lib/plans/plan-section";
+import type { Plan } from "@/lib/plans/plans";
 import { summarizePlans, type CurrencyTotal } from "@/lib/plans/summarize-plans";
 import { TRASH_DAYS } from "@/lib/plans/trash";
 import { PlanEmoji } from "./plan-emoji";
@@ -79,10 +86,40 @@ type Ordered = Readonly<{ plans: readonly Plan[]; ordering: ReturnType<typeof us
 /** With one Plan there is nothing to put in order. */
 function OrderOf({ plans, ordering }: Ordered) {
   if (plans.length < 2) return null;
-  return <PlanOrderControl order={ordering.order} onChoose={ordering.choose} />;
+  return (
+    <div>
+      <PlanOrderControl order={ordering.order} onChoose={ordering.choose} />
+    </div>
+  );
 }
 
-function OpenPlans({ plans, ordering, hasOthers }: Ordered & Readonly<{ hasOthers: boolean }>) {
+/** What to say when no Plan is open: nothing yet, all of them settled, or all of them put away. */
+function describeNoneOpen(settled: number, others: number) {
+  if (settled > 0) {
+    return {
+      ticket: "settled",
+      title: "Ya quedaron en todos tus Planes",
+      description: "Nadie debe nada. Los encuentras arriba, en Ya quedaron.",
+    } as const;
+  }
+  return {
+    ticket: "calm",
+    title: others > 0 ? "No tienes Planes abiertos" : "Crea tu primer Plan",
+    description:
+      "Para un viaje, la casa, una salida o lo que compartan. Agrega a tus amigos y dividan los gastos.",
+  } as const;
+}
+
+type OpenPlansProps = Ordered &
+  Readonly<{
+    /** Those where everybody is even. Somebody can still ask to join them. */
+    settled: readonly Plan[];
+    /** How many are archived or in the trash. */
+    others: number;
+  }>;
+
+function OpenPlans({ plans, settled, others, ordering }: OpenPlansProps) {
+  const active = [...plans, ...settled];
   const newPlan = (
     <ButtonLink href={NEW_PLAN_PATH} size="sm" variant="secondary" icon={<Plus aria-hidden />}>
       Nuevo Plan
@@ -90,8 +127,8 @@ function OpenPlans({ plans, ordering, hasOthers }: Ordered & Readonly<{ hasOther
   );
   return (
     <>
-      <Summary plans={plans} />
-      <WaitingList plans={plans} />
+      <Summary plans={active} />
+      <WaitingList plans={active} />
       <div className="pt-6.5 pb-3.5">
         <SectionTitle action={plans.length > 0 ? newPlan : null}>Tus Planes</SectionTitle>
         <OrderOf plans={plans} ordering={ordering} />
@@ -100,9 +137,7 @@ function OpenPlans({ plans, ordering, hasOthers }: Ordered & Readonly<{ hasOther
         <PlanStack plans={ordering.sort(plans)} />
       ) : (
         <EmptyState
-          ticket="calm"
-          title={hasOthers ? "No tienes Planes abiertos" : "Crea tu primer Plan"}
-          description="Para un viaje, la casa, una salida o lo que compartan. Agrega a tus amigos y dividan los gastos."
+          {...describeNoneOpen(settled.length, others)}
           action={
             <ButtonLink href={NEW_PLAN_PATH} icon={<Plus aria-hidden />}>
               Nuevo Plan
@@ -111,6 +146,32 @@ function OpenPlans({ plans, ordering, hasOthers }: Ordered & Readonly<{ hasOther
         />
       )}
     </>
+  );
+}
+
+/** How much there is above these cards, in rem: less than in "Tus Planes", which has the summary. */
+const ABOVE_SETTLED = 17.75;
+
+function SettledPlans({ plans, ordering }: Ordered) {
+  return (
+    <div className="flex flex-col gap-3 pt-3">
+      <SectionTitle>Ya quedaron</SectionTitle>
+      {plans.length > 0 ? (
+        <>
+          <p className="text-body-sm text-pretty text-ink-muted">
+            Nadie debe nada. Con otro gasto, el Plan regresa a Tus Planes.
+          </p>
+          <OrderOf plans={plans} ordering={ordering} />
+          <PlanStack plans={ordering.sort(plans)} above={ABOVE_SETTLED} />
+        </>
+      ) : (
+        <EmptyState
+          ticket="calm"
+          title="Aquí van los que ya quedaron"
+          description="Cuando nadie deba nada en un Plan, se pasa solo a esta sección. Con otro gasto, regresa a Tus Planes."
+        />
+      )}
+    </div>
   );
 }
 
@@ -172,21 +233,27 @@ function TrashedPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   );
 }
 
-const SECTIONS = { open: null, archived: "archivados", trash: "papelera" } as const;
-type SectionId = keyof typeof SECTIONS;
-const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
+const SECTION_LABELS: Record<PlanSection, string> = {
+  open: "Tus Planes",
+  settled: "Ya quedaron",
+  archived: "Archivados",
+  trash: "Papelera",
+};
 
 /** The open section stays in the address, so reloading or coming back to it shows the same one. */
 function useSection() {
-  const wanted = useSearchParams().get("ver");
-  const [section, setSection] = useState<SectionId>(
-    SECTION_IDS.find((id) => wanted !== null && SECTIONS[id] === wanted) ?? "open",
-  );
+  const wanted = readSection(useSearchParams().get("ver"));
+  const [section, setSection] = useState(wanted);
+  const [lastWanted, setLastWanted] = useState(wanted);
+  // The address can also change by itself: "Planes" in the bar goes back to the first section.
+  if (wanted !== lastWanted) {
+    setLastWanted(wanted);
+    setSection(wanted);
+  }
   function show(id: string) {
-    const next = SECTION_IDS.find((known) => known === id) ?? "open";
+    const next = PLAN_SECTIONS.find((known) => known === id) ?? "open";
     setSection(next);
-    const query = SECTIONS[next] === null ? "" : `?ver=${SECTIONS[next]}`;
-    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+    window.history.replaceState(null, "", sectionPath(next));
   }
   return [section, show] as const;
 }
@@ -194,21 +261,22 @@ function useSection() {
 function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   const [section, show] = useSection();
   const ordering = usePlanOrder();
-  const withStatus = (wanted: PlanStatus) => plans.filter(({ status }) => status === wanted);
-  const open = withStatus("active");
+  const inSection = (wanted: PlanSection) => plans.filter((plan) => sectionOf(plan) === wanted);
+  const active = plans.filter(({ isReadOnly }) => !isReadOnly);
 
   // Only the section that shows is drawn: each one can have hundreds of Plans.
-  const content: Record<SectionId, () => ReactNode> = {
+  const content: Record<PlanSection, () => ReactNode> = {
     open: () => (
-      <OpenPlans plans={open} ordering={ordering} hasOthers={open.length < plans.length} />
+      <OpenPlans
+        plans={inSection("open")}
+        settled={inSection("settled")}
+        others={plans.length - active.length}
+        ordering={ordering}
+      />
     ),
-    archived: () => <ArchivedPlans plans={withStatus("archived")} ordering={ordering} />,
-    trash: () => <TrashedPlans plans={withStatus("trashed")} />,
-  };
-  const labels: Record<SectionId, string> = {
-    open: "Tus Planes",
-    archived: "Archivados",
-    trash: "Papelera",
+    settled: () => <SettledPlans plans={inSection("settled")} ordering={ordering} />,
+    archived: () => <ArchivedPlans plans={inSection("archived")} ordering={ordering} />,
+    trash: () => <TrashedPlans plans={inSection("trash")} />,
   };
   return (
     <>
@@ -216,13 +284,13 @@ function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
         label="Secciones de tus Planes"
         value={section}
         onValueChange={show}
-        tabs={SECTION_IDS.map((id) => ({
+        tabs={PLAN_SECTIONS.map((id) => ({
           id,
-          label: labels[id],
+          label: SECTION_LABELS[id],
           content: id === section ? content[id]() : null,
         }))}
       />
-      {open.length > 0 ? <AddExpenseMenu plans={open} /> : null}
+      {active.length > 0 ? <AddExpenseMenu plans={active} /> : null}
     </>
   );
 }
