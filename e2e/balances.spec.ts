@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createPerson, type Device } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
 import { callDatabase, joinPlan, newExpense, newPlan, newSettlement, readBalances } from "./plans";
@@ -22,6 +22,31 @@ async function anaAndLuis(): Promise<{ ana: Device; luis: Device; id: string }> 
   await newExpense(ana, id);
   return { ana, luis, id };
 }
+
+test("the color of a card says how each person is in that Plan", async ({ browser }) => {
+  const { ana, luis } = await anaAndLuis();
+  await newPlan(ana, { name: "Sin gastos" });
+
+  const cardsOf = async (person: typeof ana) => {
+    const context = await browser.newContext();
+    await person.enter(context);
+    const page = await context.newPage();
+    await skipEntrance(page);
+    await page.goto("/planes");
+    return (name: RegExp) => page.getByRole("link", { name });
+  };
+  const face = (card: Locator) => card.locator(".yq-plan-face");
+
+  const anaCard = await cardsOf(ana);
+  await expect(anaCard(/Viaje a la playa/)).toContainText("Te deben");
+  await expect(face(anaCard(/Viaje a la playa/))).toHaveAttribute("data-tone", "owed");
+  await expect(anaCard(/Sin gastos/)).toContainText("Estás a mano");
+  await expect(face(anaCard(/Sin gastos/))).toHaveAttribute("data-tone", "even");
+
+  const luisCard = await cardsOf(luis);
+  await expect(luisCard(/Viaje a la playa/)).toContainText("Debes");
+  await expect(face(luisCard(/Viaje a la playa/))).toHaveAttribute("data-tone", "owes");
+});
 
 test("a payment counts when whoever received it confirms it, and the last one is a party", async ({
   page,

@@ -544,7 +544,7 @@ test.describe("text over the brand's gradient", () => {
   test("reads well on every color of the Plans' cards", async ({ page }) => {
     await page.goto("/diseno");
     const cards = page.locator("a").filter({ has: page.locator(".yq-plan-face") });
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(3);
     const found: string[] = [];
     for (const card of await cards.all()) {
       const { measured, faint } = await faintText(page, card);

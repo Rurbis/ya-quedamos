@@ -359,7 +359,7 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
   - títulos con personalidad en la landing;
   - texto muy fácil de leer en la app;
   - **números tabulares** en los montos, para que las cifras queden alineadas.
-- **Formas:** esquinas muy redondas (18 a 32 px) y botones en forma de pastilla. Solo lo que flota lleva sombra, y solo en el tema claro. Nada de vidrio esmerilado. El degradado violeta a magenta se usa en tres lugares: la tarjeta principal, la entrada y la celebración. Las tarjetas de los Planes llevan otros seis, uno por Plan.
+- **Formas:** esquinas muy redondas (18 a 32 px) y botones en forma de pastilla. Solo lo que flota lleva sombra, y solo en el tema claro. Nada de vidrio esmerilado. El degradado violeta a magenta se usa en tres lugares: la tarjeta principal, la entrada y la celebración. Las tarjetas de los Planes llevan otros tres, según tu saldo: verde, naranja y azul noche.
 - **Un personaje propio:** un ticket con cara que cambia de ánimo según lo que falta por pagar. El nombre se escribe siempre "Ya Quedamos", con mayúsculas, también en el logo.
 - **Movimiento con propósito:** rebotes cortos, cifras que ruedan cuando cambia un saldo, una entrada breve al abrir la app y una celebración a pantalla completa cuando se salda un Plan ("¡Ya quedaron!"). Si el celular pide menos movimiento, solo hay desvanecidos.
 - **App pensada primero para celular:**

@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { describeBalance, describeMissing, describeSettled, planMood } from "./plan-balance";
+import {
+  describeBalance,
+  describeMissing,
+  describeSettled,
+  describeStanding,
+  planMood,
+  planTone,
+} from "./plan-balance";
 
 describe("describeBalance", () => {
   it("says who owes whom, and never calls a zero a debt", () => {
     expect(describeBalance(125_000)).toEqual({ label: "Te deben", tone: "brand" });
     expect(describeBalance(-48_050)).toEqual({ label: "Debes", tone: "negative" });
     expect(describeBalance(0)).toEqual({ label: "Saldo del Plan", tone: "brand" });
+  });
+});
+
+describe("the card of a Plan", () => {
+  it("says the balance with a color and with words", () => {
+    const card = (amountMinor: number) => [planTone(amountMinor), describeStanding(amountMinor)];
+    expect(card(1)).toEqual(["owed", "Te deben"]);
+    expect(card(-1)).toEqual(["owes", "Debes"]);
+    expect(card(0)).toEqual(["even", "Estás a mano"]);
   });
 });
 
