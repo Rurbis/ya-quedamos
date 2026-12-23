@@ -16,6 +16,7 @@ jobs:
   quality:
     name: Lint, types, unit tests and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,6 +58,7 @@ jobs:
   database:
     name: Database rules
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -88,6 +90,7 @@ jobs:
   browsers:
     name: Browser tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -103,7 +106,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # Only the browser of this machine: Safari's engine brings about 100 MB of system packages, and on
+      # a day when the mirror of Ubuntu is slow they take longer than the tests.
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser == 'iphone' && 'webkit' || 'chromium' }}
 
       # Linux may hand one of these ports to any outgoing connection, such as the download of an
       # image, and then the database cannot open it: "address already in use".
@@ -153,6 +159,7 @@ jobs:
   lighthouse:
     name: Lighthouse (phone)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
