@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  findLatest,
   PLAN_ORDERS,
   readPlanOrder,
   rememberPlanOrder,
@@ -38,13 +37,6 @@ describe("sortPlans", () => {
     ];
     for (const { id } of PLAN_ORDERS) expect(sortPlans(twins, id)).toEqual(twins);
     expect(plans[0]?.name).toBe("Ñoquis");
-  });
-});
-
-describe("findLatest", () => {
-  it("is the one with the latest news", () => {
-    expect(findLatest(plans)).toBe("árbol");
-    expect(findLatest([])).toBeUndefined();
   });
 });
 

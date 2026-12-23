@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
 import { asOwner } from "./database";
 import { SCREENS, expect, publishAfterOpening, skipEntrance, test } from "./helpers";
@@ -467,16 +467,17 @@ test.describe("text over the brand's gradient", () => {
    * a picture of what is left behind each piece and returns the ones whose darkest-to-lightest ratio is
    * under WCAG AA (4.5:1, or 3:1 for large text) for the lightest 5 % of the pixels.
    */
-  async function faintText(page: Page, scope: string) {
+  async function faintText(page: Page, scope: Locator) {
     await settle(page);
-    const texts = await page.locator(scope).evaluate((root) => {
+    await scope.scrollIntoViewIfNeeded();
+    const texts = await scope.evaluate((root) => {
       const found: { name: string; large: boolean; box: DOMRect }[] = [];
       for (const element of root.querySelectorAll<HTMLElement>("*")) {
         const hasText = [...element.childNodes].some(
           (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
         );
-        // The button of the party is cream, and axe can measure that one.
-        if (!hasText || element.closest(".sr-only, .yq-roll, button")) continue;
+        // The button of the party is cream, and axe can measure that one. An emoji has its own colors.
+        if (!hasText || element.closest(".sr-only, .yq-roll, .yq-plan-emoji, button")) continue;
         const style = getComputedStyle(element);
         const size = parseFloat(style.fontSize);
         const range = document.createRange();
@@ -537,14 +538,27 @@ test.describe("text over the brand's gradient", () => {
 
   test("reads well on the main card", async ({ page }) => {
     await page.goto("/diseno/planes");
-    expect(await faintText(page, ".yq-hero")).toEqual({ measured: 4, faint: [] });
+    expect(await faintText(page, page.locator(".yq-hero"))).toEqual({ measured: 4, faint: [] });
+  });
+
+  test("reads well on every color of the Plans' cards", async ({ page }) => {
+    await page.goto("/diseno");
+    const cards = page.locator("a").filter({ has: page.locator(".yq-plan-face") });
+    await expect(cards).toHaveCount(6);
+    const found: string[] = [];
+    for (const card of await cards.all()) {
+      const { measured, faint } = await faintText(page, card);
+      expect(measured).toBe(4);
+      found.push(...faint);
+    }
+    expect(found).toEqual([]);
   });
 
   test("reads well on the celebration", async ({ page }) => {
     await page.goto("/diseno");
     await page.getByRole("button", { name: "Ver ¡Ya quedaron!" }).click();
     await expect(page.getByRole("button", { name: "Listo" })).toBeVisible();
-    const { measured, faint } = await faintText(page, "dialog.yq-party");
+    const { measured, faint } = await faintText(page, page.locator("dialog.yq-party"));
     expect(measured).toBeGreaterThanOrEqual(2);
     expect(faint).toEqual([]);
   });

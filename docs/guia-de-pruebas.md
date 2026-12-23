@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 23 de diciembre de 2026: tarjetas de Plan tipo billetera, orden, secciones y papelera (7.4, 7.5, 7.10 a 7.12 y 7.16 a 7.23), y nombres largos en un renglón (4.7).
+- **Última actualización:** 23 de diciembre de 2026: tarjetas de Plan del mismo tamaño, con su propio color y el nombre a la izquierda, y deslizamiento libre (7.4, 7.5 y 7.19 a 7.21). La papelera y el orden ya funcionan (7.16 a 7.18 y 7.22).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -102,8 +102,8 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **7.1** Toca **Planes** en la barra de abajo. **Debe pasar:** como no tienes ninguno, el ticket te invita a "Crea tu primer Plan".
 - [ ] **7.2** Toca **Nuevo Plan** y luego **Crear Plan** sin escribir nada. **Debe pasar:** te pide "Ponle un nombre al Plan".
 - [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y las pestañas **Gastos** y **Saldos**.
-- [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista. Su emoji y su nombre están arriba de su tarjeta, en una franja que se difumina, y la tarjeta violeta dice "Estás a mano".
-- [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
+- [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista. Su tarjeta se parece a la violeta de arriba, pero es más baja y de otro color, con el emoji y el nombre a la izquierda. La violeta dice "Estás a mano".
+- [ ] **7.5** Toca la tarjeta. **Debe pasar:** la tarjeta de color se convierte en el ticket del Plan. Arriba **no** debe decir que el Plan está en la papelera.
 - [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta". Regresa y toca **Agregar gasto**: ya dice "Pagaste tú, entre 2". Ciérralo sin guardar.
 - [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
 - [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
@@ -120,9 +120,9 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **7.16** En **Planes** toca **Papelera**, arriba. **Debe pasar:** ahí está el Plan de 7.12, con "Se borra en 30 días".
 - [ ] **7.17** Toca **Recuperar**. **Debe pasar:** sale "El Plan está de vuelta en Tus Planes" y ahí está otra vez.
 - [ ] **7.18** Elimínalo de nuevo. En la papelera toca **Borrar para siempre** y primero **Cancelar**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece y la papelera queda vacía.
-- [ ] **7.19** Crea ocho Planes o más, uno con un nombre muy largo. **Debe pasar:** cada tarjeta ocupa todo el ancho, todas miden lo mismo menos la del último movimiento, que es más grande, y el nombre largo se difumina en vez de bajar de renglón.
-- [ ] **7.20** Desliza hacia abajo y suelta. **Debe pasar:** las tarjetas se apilan como en una billetera: la de en medio se ve completa, las cercanas un poco y las lejanas casi nada. Al soltar, siempre queda una completa.
-- [ ] **7.21** Toca la orilla de una tarjeta lejana. **Debe pasar:** se viene al centro. Tócala otra vez: ahora sí se abre. Regresa: sigues en el mismo lugar de la lista.
+- [ ] **7.19** Crea ocho Planes o más, uno con un nombre muy largo. **Debe pasar:** todas las tarjetas miden lo mismo, también la más reciente. Tienen distintos colores (son seis, así que algunos se repiten) y el nombre largo se difumina en vez de bajar de renglón.
+- [ ] **7.20** Desliza despacio hacia abajo sin soltar, pasando varios Planes, y luego suelta. Hazlo también con un deslizamiento rápido. **Debe pasar:** mientras deslizas nada se detiene en cada Plan. Al soltar, la tarjeta más cercana se acomoda completa en medio de la pantalla. Hasta arriba, la primera queda debajo de "Tus Planes"; hasta abajo, las dos últimas se ven completas.
+- [ ] **7.21** Toca una tarjeta lejana, de las que solo enseñan la orilla. **Debe pasar:** se viene al centro. Tócala otra vez: ahora sí se abre. Regresa: sigues en el mismo lugar de la lista.
 - [ ] **7.22** Debajo de "Tus Planes" toca **Último actualizado** y elige **Nombre, de la A a la Z**. Prueba también los otros. **Debe pasar:** los Planes cambian de orden. Cierra la app y ábrela: recuerda el que elegiste.
 - [ ] **7.23** Agrega un gasto a un Plan y entra a sus ajustes. **Debe pasar:** ya no se puede eliminar, solo archivar: así nadie pierde sus cuentas.
 
@@ -583,7 +583,7 @@ Son datos inventados para ver cómo se sentirá la app. No se guardan: al recarg
 - [ ] **C.2** Toca el botón **+** y luego **Escanear ticket**. **Debe pasar:** un aviso de que ahí se abrirá la cámara.
 - [ ] **C.3** Toca **+**, **Agregar gasto** y **Guardar gasto** sin escribir nada. **Debe pasar:** te pide el monto.
 - [ ] **C.4** Escribe 60.50, elige una categoría y guarda. **Debe pasar:** se abre el Plan "Viaje a la playa" con tu gasto en la lista.
-- [ ] **C.5** Regresa y toca la tarjeta **Viaje a la playa**. **Debe pasar:** el ticket viaja de una pantalla a la otra.
+- [ ] **C.5** Regresa y toca la tarjeta **Viaje a la playa**. **Debe pasar:** la tarjeta de color se convierte en el ticket del Plan.
 - [ ] **C.6** Dentro del Plan toca **Escanear**, **Invitar**, **Gráficas**, **Actividad** y los tres puntos de arriba. **Debe pasar:** cada uno explica qué hará.
 - [ ] **C.7** Toca la pestaña **Saldos** y regresa a **Gastos**. **Debe pasar:** cambia la lista sin saltos.
 - [ ] **C.8** Toca **Agregar gasto**, escribe 180 y guarda. **Debe pasar:** el saldo de arriba gira hasta el número nuevo.

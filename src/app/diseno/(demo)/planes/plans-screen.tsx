@@ -3,7 +3,6 @@
 import { HandCoins, Receipt, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { planMood } from "@/components/plan/plan-balance";
 import { PlanCard } from "@/components/plan/plan-card";
 import { SummaryCard } from "@/components/plan/summary-card";
 import { AddMenu } from "@/components/shell/add-menu";
@@ -18,7 +17,6 @@ import {
   MEMBER_COUNT,
   YOU,
   addExpense,
-  debtors,
   memberStatuses,
   owedToYou,
   type NewExpense,
@@ -36,7 +34,6 @@ export function PlansScreen() {
   const router = useRouter();
 
   const balance = owedToYou(plan);
-  const missing = debtors(plan).length;
 
   function save(expense: NewExpense) {
     setPlan((current) => addExpense(current, expense));
@@ -60,15 +57,13 @@ export function PlansScreen() {
           }
         />
         <h1 className="pt-6.5 pb-3.5 text-display text-ink">Tus Planes</h1>
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           <li>
             <PlanCard
-              latest
               id="playa"
               href="/diseno/plan"
               name="Viaje a la playa"
               emoji="🏖️"
-              mood={planMood(balance, missing)}
               amountMinor={balance}
               currency={CURRENCY}
               settledCount={memberStatuses(plan).filter(({ settled }) => settled).length}
@@ -81,7 +76,6 @@ export function PlansScreen() {
               onSelect={onlyTheBeach}
               name="Depa"
               emoji="🏠"
-              mood="owes"
               amountMinor={-DEPA_DEBT}
               currency={CURRENCY}
               settledCount={1}
@@ -94,7 +88,6 @@ export function PlansScreen() {
               onSelect={onlyTheBeach}
               name="Cena de Dani"
               emoji="🍝"
-              mood="settled"
               amountMinor={0}
               currency={CURRENCY}
               settledCount={5}

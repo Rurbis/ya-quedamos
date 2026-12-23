@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ViewTransition, type CSSProperties, type ReactNode } from "react";
-import { TicketPanel, type TicketMood } from "@/components/brand/ticket";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { RollingAmount } from "@/components/ui/amount";
 import { OneLine } from "@/components/ui/one-line";
-import { Progress } from "@/components/ui/progress";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { describeBalance, describeSettled } from "./plan-balance";
+import { planTone } from "@/lib/plans/plan-tone";
+import { describeSettled, describeStanding } from "./plan-balance";
 
 /** The navigation from a card to its Plan: only then do the parts travel. */
 export const TRAVEL = "plan-travel";
@@ -36,7 +36,6 @@ type PlanSummary = {
   id: string;
   name: string;
   emoji: string;
-  mood: TicketMood;
   /** Positive: others owe you. Negative: you owe. Zero: everyone is even. */
   amountMinor: number;
   currency: string;
@@ -48,34 +47,22 @@ type PlanSummary = {
   toConfirm?: number;
 };
 
-/** The height of a card, in rem: always the same, but for the one with the latest news. */
-export const CARD_HEIGHT = 14;
-export const LATEST_CARD_HEIGHT = 18;
+/** The height of every card, in rem. */
+export const CARD_HEIGHT = 9;
 
 type PlanCardProps = PlanSummary & {
-  /** The Plan with the latest news has a larger card. */
-  latest?: boolean;
   /** Only the name, for screen readers: a card that is out of sight in the card holder. */
   folded?: boolean;
   tabIndex?: number;
 } & ({ href: string; onSelect?: never } | { href?: never; onSelect: () => void });
 
-/** A Plan in the list. The whole card opens it. */
-export function PlanCard({
-  href,
-  onSelect,
-  latest = false,
-  folded = false,
-  tabIndex,
-  ...plan
-}: PlanCardProps) {
-  const style = {
-    "--card": `${latest ? LATEST_CARD_HEIGHT : CARD_HEIGHT}rem`,
-  } as CSSProperties;
+/** A Plan in the list, like the main card but shorter and of its own color. All of it opens it. */
+export function PlanCard({ href, onSelect, folded = false, tabIndex, ...plan }: PlanCardProps) {
+  const style = { "--card": `${CARD_HEIGHT}rem` } as CSSProperties;
   const className = folded
     ? undefined
-    : "yq-press flex h-(--card) w-full flex-col overflow-hidden rounded-lg bg-surface p-1.5 text-center text-ink focus-visible:-outline-offset-3 max-xs:h-auto";
-  const content = folded ? plan.name : <CardContent latest={latest} {...plan} />;
+    : "yq-press relative flex h-(--card) w-full overflow-hidden rounded-lg text-left text-on-brand focus-visible:-outline-offset-5 focus-visible:outline-on-brand max-xs:h-auto";
+  const content = folded ? plan.name : <CardContent {...plan} />;
 
   return href === undefined ? (
     <button
@@ -106,75 +93,57 @@ function CardContent({
   id,
   name,
   emoji,
-  mood,
   amountMinor,
   currency,
   settledCount,
   memberCount,
   hasMovements = true,
   toConfirm = 0,
-  latest,
-}: PlanSummary & { latest: boolean }) {
-  const { label, tone } = describeBalance(amountMinor);
-  // One line in every card, so all of them measure the same: what waits for an answer goes first.
+}: PlanSummary) {
+  // What waits for an answer goes first.
   const status =
     toConfirm > 0 ? (
       <StatusBadge status="awaiting">
         <span>
-          {toConfirm}{" "}
-          <span className={latest ? undefined : "sr-only"}>
-            {toConfirm === 1 ? "pago " : "pagos "}
-          </span>
+          {toConfirm} <span className="sr-only">{toConfirm === 1 ? "pago " : "pagos "}</span>
           por confirmar
         </span>
       </StatusBadge>
     ) : (
       describeSettled(settledCount, memberCount, hasMovements)
     );
-  const progress = hasMovements ? <Progress value={settledCount} total={memberCount} /> : null;
-  const amount = (
-    <PlanTravel id={id} part="balance">
-      <span className="inline-flex">
-        <RollingAmount amountMinor={amountMinor} currency={currency} tone={tone} size="md" />
-      </span>
-    </PlanTravel>
-  );
 
   return (
     <>
-      <span className="relative flex min-h-0 flex-1 flex-col pt-6 max-xs:flex-none">
-        <PlanTravel id={id} part="ticket">
-          <TicketPanel
-            mood={mood}
-            className="min-h-0 flex-1 rounded-b-[1.4375rem] pt-4 max-xs:h-41 max-xs:flex-none"
-          />
-        </PlanTravel>
+      <PlanTravel id={id} part="ticket">
+        <span className="yq-plan-face" data-tone={planTone(id)}>
+          <LogoMark className="absolute -bottom-20 -left-12 size-48 -rotate-12 opacity-10" />
+        </span>
+      </PlanTravel>
+      <span className="relative flex min-w-0 flex-1 flex-col px-4 pt-3 pb-3.5">
         <span className="yq-plan-name">
-          <span aria-hidden className="shrink-0">
+          <span aria-hidden className="yq-plan-emoji">
             {emoji}
           </span>
           <OneLine>{name}</OneLine>
         </span>
+        <span className="yq-plan-facts mt-auto flex items-end justify-between gap-3 max-xs:flex-col max-xs:items-stretch max-xs:pt-3">
+          <span className="shrink-0 pb-1 text-caption">{status}</span>
+          <span className="@container flex min-w-0 flex-1 flex-col items-end max-xs:items-start">
+            <span className="text-label">{describeStanding(amountMinor)}</span>
+            <PlanTravel id={id} part="balance">
+              <span className="inline-flex">
+                <RollingAmount
+                  amountMinor={amountMinor}
+                  currency={currency}
+                  tone="inherit"
+                  size="md"
+                />
+              </span>
+            </PlanTravel>
+          </span>
+        </span>
       </span>
-      {latest ? (
-        <span className="@container flex flex-col items-center px-3 pt-2.5 pb-2">
-          <span className="text-body-sm text-ink-muted">{label}</span>
-          {amount}
-          <span className="mt-2 mb-1.5 w-full">{progress}</span>
-          <span className="text-body-sm text-ink-muted">{status}</span>
-        </span>
-      ) : (
-        <span className="flex items-end justify-between gap-3 px-3 pt-2.5 pb-2 text-left max-xs:flex-col max-xs:items-stretch max-xs:text-center">
-          <span className="@container flex min-w-0 flex-1 flex-col items-start max-xs:items-center">
-            <span className="text-body-sm text-ink-muted">{label}</span>
-            {amount}
-          </span>
-          <span className="flex shrink-0 flex-col items-end gap-2 pb-1.5 max-xs:items-center">
-            <span className="text-caption text-ink-muted">{status}</span>
-            {progress}
-          </span>
-        </span>
-      )}
     </>
   );
 }

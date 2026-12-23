@@ -32,6 +32,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
 import { Tabs } from "@/components/ui/tabs";
+import { PLAN_TONES, planTone } from "@/lib/plans/plan-tone";
 import {
   CelebrationDemo,
   ConfirmDemo,
@@ -69,6 +70,28 @@ function Section({
     </section>
   );
 }
+
+/** What the cards of the Plans say, one for each color. */
+const FACTS = [
+  { name: "Viaje a la playa", emoji: "🏖️", amountMinor: 125_000, settledCount: 3, memberCount: 6 },
+  { name: "Depa", emoji: "🏠", amountMinor: -64_000, settledCount: 1, memberCount: 3 },
+  {
+    name: "Cena de cumpleaños de Mariana Ochoa",
+    emoji: "🍝",
+    amountMinor: 0,
+    settledCount: 5,
+    memberCount: 5,
+  },
+  { name: "Concierto", emoji: "🎸", amountMinor: 1_234_567_89, settledCount: 0, memberCount: 9 },
+  { name: "Oaxaca", emoji: "🌮", amountMinor: -18_050, settledCount: 2, memberCount: 4 },
+  { name: "Oficina", emoji: "☕", amountMinor: 9_000, settledCount: 4, memberCount: 5 },
+];
+const IDS = Array.from({ length: 60 }, (_, index) => `catalogo-${index}`);
+const CARDS = PLAN_TONES.flatMap((tone, index) => {
+  const facts = FACTS[index];
+  const id = IDS.find((candidate) => planTone(candidate) === tone);
+  return facts && id ? [{ id, ...facts }] : [];
+});
 
 const MEMBERS = [
   { name: "Ana García", colorIndex: 0 },
@@ -137,44 +160,13 @@ export default function DesignCatalogPage() {
       </Section>
 
       <Section title="Tarjetas de un Plan" bare>
-        <div className="grid gap-3">
-          <div>
-            <PlanCard
-              latest
-              id="catalogo"
-              href="/diseno/planes"
-              name="Viaje a la playa"
-              emoji="🏖️"
-              mood="calm"
-              amountMinor={125_000}
-              currency="MXN"
-              settledCount={3}
-              memberCount={6}
-            />
-          </div>
-          <PlanCard
-            id="catalogo-depa"
-            href="/diseno/planes"
-            name="Depa"
-            emoji="🏠"
-            mood="owes"
-            amountMinor={-64_000}
-            currency="MXN"
-            settledCount={1}
-            memberCount={3}
-          />
-          <PlanCard
-            id="catalogo-cena"
-            href="/diseno/planes"
-            name="Cena de cumpleaños de Mariana Ochoa"
-            emoji="🍝"
-            mood="settled"
-            amountMinor={0}
-            currency="MXN"
-            settledCount={5}
-            memberCount={5}
-          />
-        </div>
+        <ul className="grid grid-cols-1 gap-3">
+          {CARDS.map((card) => (
+            <li key={card.id}>
+              <PlanCard href="/diseno/planes" currency="MXN" {...card} />
+            </li>
+          ))}
+        </ul>
         <BalanceCard
           planId="catalogo-saldo"
           amountMinor={-64_000}

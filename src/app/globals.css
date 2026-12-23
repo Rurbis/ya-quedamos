@@ -303,31 +303,73 @@
     transform: translateY(calc(var(--digit) * -10%));
   }
 
-  /* The name of a Plan on its card: a banner of the card's own color that melts into the picture. */
-  .yq-plan-name {
+  /* A Plan's card is like the main one, in the color of the Plan (src/lib/plans/plan-tone.ts). */
+  .yq-plan-face {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--yq-pattern), var(--tone);
+  }
+
+  .yq-plan-face[data-tone="blue"] {
+    --tone: var(--yq-plan-blue);
+  }
+
+  .yq-plan-face[data-tone="green"] {
+    --tone: var(--yq-plan-green);
+  }
+
+  .yq-plan-face[data-tone="orange"] {
+    --tone: var(--yq-plan-orange);
+  }
+
+  .yq-plan-face[data-tone="pink"] {
+    --tone: var(--yq-plan-pink);
+  }
+
+  .yq-plan-face[data-tone="teal"] {
+    --tone: var(--yq-plan-teal);
+  }
+
+  .yq-plan-face[data-tone="night"] {
+    --tone: var(--yq-plan-night);
+  }
+
+  .yq-plan-name {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 0.5rem;
-    min-height: 3.5rem;
-    background: linear-gradient(var(--yq-surface) 60%, transparent);
-    padding: 0.125rem 1rem 0.75rem;
-    font-size: 1.0625rem;
-    font-weight: 600;
+    font-size: 1.125rem;
+    font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+  }
+
+  .yq-plan-emoji {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--yq-cream);
+    font-size: 0.9375rem;
+    line-height: 1;
   }
 
   /*
    * The card holder of "Tus Planes" (PlanStack). The track is as tall as the way through all of its
-   * cards, and the stage stays put while the page scrolls along it.
+   * cards, and the stage stays put while the page scrolls along it. It starts over what is above the
+   * list (--lead), empty there, so that the first card can also reach the middle of the screen.
    */
   .yq-wallet {
     --top: calc(0.5rem + env(safe-area-inset-top));
     --stage: calc(100svh - var(--top) - 6.5rem - env(safe-area-inset-bottom));
-    height: calc(var(--stage) + var(--steps) * 15rem);
+    --lead: min(calc((var(--stage) - var(--card)) / 2), var(--lowest));
+    height: calc(var(--stage) + var(--way));
+    margin-top: calc(-1 * var(--lead));
+    pointer-events: none;
   }
 
   .yq-wallet-stage {
@@ -343,21 +385,23 @@
     inset: 0 0 auto;
     will-change: transform;
     border-radius: 1.75rem;
+    pointer-events: auto;
     /* A line of the page's own color: where one card ends and the next one begins. */
     box-shadow: 0 0 0 0.1875rem var(--yq-canvas);
   }
 
-  .yq-wallet-card .yq-plan-name > * {
+  .yq-wallet-card :is(.yq-plan-name, .yq-plan-facts) {
     transition: opacity 160ms var(--ease-out);
   }
 
-  .yq-wallet-card[data-thin] .yq-plan-name > * {
+  .yq-wallet-card[data-thin] .yq-plan-name,
+  .yq-wallet-card[data-covered] .yq-plan-facts {
     opacity: 0;
   }
 
   /* A long list of cards draws only the ones in sight. */
   .yq-plan-row {
-    contain-intrinsic-block-size: auto 14rem;
+    contain-intrinsic-block-size: auto 9rem;
     content-visibility: auto;
   }
 

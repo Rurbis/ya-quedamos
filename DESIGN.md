@@ -209,19 +209,22 @@ Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`
 - **Lila** (`lilac`) pinta los renglones del ticket sobre violeta; **rosa** (`rose`), el logo gigante de la tarjeta principal; **oro hondo** (`gold-deep`), el canto de la moneda; **menta** (`mint`) y **durazno** (`peach`), el confeti. No se usan en nada más.
 
 ### Gradients
-Los tres degradados son iguales en los dos temas y viven en `tokens.css`:
+Los degradados son iguales en los dos temas y viven en `tokens.css`:
 
 | Token | Dónde | Colores |
 |---|---|---|
 | `--yq-hero` | Tarjeta principal | `#B04BD2` → `#6A1FC9` → `#6F27CE` → `#B94BD3`, a 118° |
 | `--yq-splash` | Entrada | `#7A22E2` → `#6119C4`, de arriba abajo |
 | `--yq-party` | Celebración | `#5E17BE` → `#7C27DF` → `magenta`, a 165° |
+| `--yq-plan-*` | Tarjetas de Plan: `blue`, `green`, `orange`, `pink`, `teal` y `night` | Cada uno va de su tono medio al hondo y de regreso, a 118° como la tarjeta principal |
 
 Encima va una trama de tickets en blanco al 13 %. El texto sobre ellos es blanco; una prueba mide el contraste con los píxeles reales, porque axe no puede hacerlo sobre un degradado.
 
+El color de un Plan sale de su identificador: siempre es el mismo, todos sus miembros ven el mismo y no se guarda en ningún lado. No dice nada del saldo.
+
 ### Money
-- **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas y las tarjetas.
-- El saldo grande va en violeta cuando te deben o están a mano, y en naranja cuando debes.
+- **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas. En la tarjeta principal y en las de Plan el monto va en blanco, con "Te deben", "Debes" o "Estás a mano" encima.
+- El saldo grande de un Plan va en violeta cuando te deben o están a mano, y en naranja cuando debes.
 - El color nunca va solo: siempre lo acompaña "te deben", "debes" o "prestaste".
 
 ### Member palette
@@ -236,7 +239,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 - `danger` para errores y acciones destructivas. `warning` para lo pendiente. El éxito usa `positive`.
 
 ### Named Rules
-- **El degradado tiene tres lugares:** la tarjeta principal, la entrada y la celebración. Botones, textos, tarjetas de Plan y fondos van en color liso. Los difuminados que solo desvanecen un color propio hasta lo transparente (la franja del nombre en la tarjeta de un Plan, la orilla de un nombre largo) no cuentan como degradado.
+- **El degradado tiene cuatro lugares:** la tarjeta principal, las tarjetas de Plan, la entrada y la celebración. El violeta con magenta es solo de la tarjeta principal, para que ninguna otra se confunda con ella. Botones, textos y fondos van en color liso. Los difuminados que solo desvanecen un color propio hasta lo transparente (la orilla de un nombre largo) no cuentan como degradado.
 - **Ningún color suelto.** Los componentes solo usan tokens; `src/styles/tokens.test.ts` falla si encuentra un color escrito a mano.
 - **Contraste medido.** Cada par de texto y fondo cumple WCAG 2.2 AA en los dos temas: 4.5:1 para texto normal y 3:1 para texto grande, íconos y bordes de controles. Una prueba en `src/styles/tokens.test.ts` lo vigila.
 
@@ -294,8 +297,8 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Botones:** 52 px de alto, o 44 px en su versión chica (pastilla). Cuatro variantes: principal (violeta), secundario (crema con borde), discreto (solo texto violeta) y peligroso (rojo). Al presionar se encogen un poco y regresan con rebote. Al cargar mantienen su ancho y muestran un indicador.
 - **Campos:** 54 px de alto, borde `line-strong` y foco violeta. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El monto de un gasto usa el campo enorme: 60 px, sin caja, con una línea debajo.
 - **Tarjeta principal:** el resumen de todos los Planes, violeta con degradado, el logo gigante de fondo y una trama de tickets.
-- **Tarjeta de Plan:** ocupa todo el ancho. Arriba, el emoji y el nombre en su propia franja, del color de la tarjeta, que se difumina sobre el panel arena con el ticket. Abajo, el saldo, la barra de avance y "2 de 6 ya quedaron", o los pagos que esperan respuesta. Todas miden 14 rem de alto; la del Plan con el movimiento más reciente mide 18 y centra su saldo.
-- **Tarjetero:** cuando las tarjetas no caben en la pantalla se apilan como en una billetera, con una línea del color del fondo entre una y otra. La de en medio se ve completa, sus vecinas enseñan el nombre y cada una más lejos enseña menos, hasta quedar en la pura orilla. La página se desliza como siempre y las tarjetas se acomodan solas. Con `prefers-reduced-motion`, en pantallas muy bajas o con la letra muy grande es una lista normal.
+- **Tarjeta de Plan:** como la principal, pero más baja (9 rem) y de su propio color. Arriba a la izquierda, el emoji en un círculo crema y el nombre; abajo a la izquierda, "2 de 6 ya quedaron" o los pagos que esperan respuesta; abajo a la derecha, el saldo. De fondo, la trama de tickets y el logo gigante, muy tenue. Todas miden lo mismo. Con la letra muy grande crece lo que necesite.
+- **Tarjetero:** cuando las tarjetas no caben en la pantalla se apilan como en una billetera, con una línea del color del fondo entre una y otra. La elegida queda en medio de la pantalla y se ve completa; las demás enseñan su nombre, y las más lejanas solo la orilla. Un monto nunca se ve cortado: aparece cuando la tarjeta casi está completa. La página se desliza libre, sin detenerse en cada tarjeta, y al soltarla se acomoda la más cercana. Hasta arriba, la primera queda debajo del título; hasta abajo, las dos últimas se ven completas. Con `prefers-reduced-motion`, en pantallas muy bajas o con la letra muy grande es una lista normal.
 - **Nombres en un renglón:** un nombre o un correo que no cabe en su tarjeta no baja de renglón: sus últimos 3 rem se difuminan. Con el cursor encima se lee completo, y los lectores de pantalla siempre lo leen completo. Con la letra al 200 % sí baja.
 - **Tarjeta de saldo:** la protagonista de un Plan. Etiqueta, monto que rueda, una pastilla con lo que falta y los miembros con palomita o reloj.
 - **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
@@ -310,7 +313,7 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Carácter:** rebote corto, como una calcomanía que se pega. Dos resortes hechos con `linear()` de CSS: `--ease-spring` (pasa 4 % y regresa) para lo que se desliza, y `--ease-bounce` (pasa 18 %) para lo que aparece chico y festivo.
 - **Duraciones:** 120 ms para presionar, 350 a 600 ms para lo que lleva resorte, 240 ms para salir. Lo que se va, se va sin rebote.
 - **Cifras que ruedan:** cuando cambia un saldo, cada dígito gira hasta su valor.
-- **De la tarjeta al Plan:** el panel del ticket y el saldo viajan de una pantalla a la otra.
+- **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar.
 - **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
 - **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. Se cierra con "Listo".
 - Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.
@@ -321,7 +324,7 @@ La única pantalla que quiere convencer. Usa los mismos colores, letra y ticket 
 
 - **La página es el ticket.** El ticket con cara sostiene el celular en la portada, se deja saldar en "Así funciona" y asoma sobre el formulario del final.
 - **Letras:** tres tamaños más, que siguen el ancho de la pantalla. `poster` (40 a 96 px, 700) solo en el título de la portada; `headline` (34 a 68 px, 700) en el título de cada sección; `lead` (18 a 22 px, 400) en el texto que lo acompaña. Ningún título pasa de dos líneas a 360, 768 y 1440 px, y lo revisa una prueba.
-- **Hojas de color:** cada función ocupa una hoja lisa (lila, arena, violeta, violeta hondo o crema) que en computadora se pega arriba mientras la siguiente la tapa y deja ver su nombre. En el celular van una tras otra. Aquí no hay degradados: los tres de la app solo salen dentro de las capturas.
+- **Hojas de color:** cada función ocupa una hoja lisa (lila, arena, violeta, violeta hondo o crema) que en computadora se pega arriba mientras la siguiente la tapa y deja ver su nombre. En el celular van una tras otra. Aquí no hay degradados: los de la app solo salen dentro de las capturas.
 - **Papel cortado:** la orilla en zigzag del ticket separa la portada, el ticket que se toca y el final.
 - **Capturas:** son de la app real con personas inventadas, dentro de un celular dibujado en CSS. Las hace `npm run captures`, en claro y en oscuro, y siguen al tema de la página. Si una pantalla cambia, se vuelven a hacer.
 - **Movimiento:** lo que entra al deslizar sube 3 rem, sin transparencia, para que el texto tenga su contraste en todo momento. Con `prefers-reduced-motion` nada se mueve y el video se queda en una imagen. Sin JavaScript se lee completa.
@@ -332,4 +335,4 @@ La única pantalla que quiere convencer. Usa los mismos colores, letra y ticket 
 ## Do's and Don'ts
 
 - **Sí:** usar los tokens. Escribir "te deben" o "debes" junto a cada monto con color. Probar cada pantalla en claro, en oscuro y a 360 px. Darle al ticket el ánimo que dicen los datos.
-- **No:** usar colores sueltos ni la variante `dark:` de Tailwind (el tema cambia a través de los tokens). Escribir el nombre en minúsculas. Poner degradados fuera de sus tres lugares. Usar emojis como íconos de la interfaz: el emoji solo es del Plan, porque lo elige la persona. Poner sombras en el tema oscuro. Usar al ticket para regañar a alguien que debe.
+- **No:** usar colores sueltos ni la variante `dark:` de Tailwind (el tema cambia a través de los tokens). Escribir el nombre en minúsculas. Poner degradados fuera de sus cuatro lugares. Usar emojis como íconos de la interfaz: el emoji solo es del Plan, porque lo elige la persona. Poner sombras en el tema oscuro. Usar al ticket para regañar a alguien que debe.
