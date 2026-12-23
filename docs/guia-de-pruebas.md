@@ -50,7 +50,7 @@ Cuando estén puestas, avísame (sin pegar ninguna): falta medir cuánto gastan 
 
 ## 3. Bienvenida
 
-Solo sale la primera vez.
+Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior, al entrar llegas directo a Ajustes: sigue con la sección 4 y prueba esta al final, cuando Z.4 te deje como persona nueva.
 
 - [ ] **3.1** Borra el nombre y toca **Listo**. **Debe pasar:** te pide "Escribe tu nombre o tu apodo" y no avanza.
 - [ ] **3.2** Escribe tu apodo. **Debe pasar:** el círculo cambia a tus iniciales mientras escribes.
@@ -587,5 +587,5 @@ Antes de borrarla, deja al menos un Plan creado.
 - [ ] **Z.1** En Ajustes toca **Eliminar mi cuenta**. **Debe pasar:** si entraste hace más de 15 minutos, primero te pide **Volver a entrar** y después te regresa a Ajustes.
 - [ ] **Z.2** Con una entrada reciente, toca **Eliminar mi cuenta** sin escribir nada. **Debe pasar:** te pide escribir ELIMINAR y no borra nada.
 - [ ] **Z.3** Escribe `ELIMINAR` y confirma. **Debe pasar:** vuelves a la pantalla de entrar y sale "Tu cuenta se eliminó".
-- [ ] **Z.4** Entra otra vez con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto.
+- [ ] **Z.4** Entra otra vez con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto. Si te faltaba la sección 3, pruébala aquí. Para volver a ver tu panel de autor, repite 15.1.
 - [ ] **Z.5** Toca **Planes**. **Debe pasar:** no hay ninguno: los Planes donde solo tú tenías cuenta se borraron con ella.
