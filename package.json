@@ -32,6 +32,7 @@
     "eval:receipts": "vitest run --config vitest.eval.config.mts",
     "cpu": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/worker-cpu.ts",
     "vapid": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/vapid.ts",
+    "db:push:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/push-dev-database.ts",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
     "prepare": "husky"
   },

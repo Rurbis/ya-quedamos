@@ -9,6 +9,9 @@ export type Target = "dev" | "production";
 /** The Supabase project of development. Production has its own. */
 export const DEV_PROJECT = "tlffihejfoksnrlyhfhf";
 
+/** The variable where scripts/push-dev-database.ts writes the last migration that it applied. */
+export const APPLIED_MIGRATION = "APPLIED_MIGRATION";
+
 const DEV_SITE = "https://ya-quedamos-dev.rurbis.workers.dev";
 
 /** The variables that the build and the Worker read. All of them are public. */
@@ -49,7 +52,15 @@ function siteProblem(site: string): string | null {
 export function readSettings(
   target: Target,
   variables: Readonly<Record<string, string | undefined>>,
-  { hasDatabaseToken }: { hasDatabaseToken: boolean },
+  {
+    hasDatabaseToken,
+    newestMigration,
+  }: {
+    /** With it the job applies the migrations. Without it, somebody did it by hand or nobody did. */
+    hasDatabaseToken: boolean;
+    /** The version of the last file of supabase/migrations. */
+    newestMigration: string;
+  },
 ): Settings {
   const values = Object.fromEntries(
     NAMES.map((name) => [name, variables[name]?.trim() ?? ""]),
@@ -100,7 +111,14 @@ export function readSettings(
     need(["NEXT_PUBLIC_VAPID_PUBLIC_KEY"], warnings, ": the app works without push notices");
     need(["ALERT_EMAIL_FROM"], warnings, ": alerts by email only reach the owner of Resend");
   } else if (!hasDatabaseToken) {
-    warnings.push("Without SUPABASE_ACCESS_TOKEN the new migrations have to be applied by hand");
+    // An app that is ahead of its database fails in the hands of people, and says nothing here.
+    const applied = variables[APPLIED_MIGRATION]?.trim() ?? "";
+    if (applied !== newestMigration) {
+      problems.push(
+        `The database is at migration ${applied || "(unknown)"} and this version needs ` +
+          `${newestMigration}: run "npm run db:push:dev" and publish again`,
+      );
+    }
   }
 
   return { values, project, problems, warnings };

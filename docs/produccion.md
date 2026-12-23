@@ -66,7 +66,7 @@ Son los mismos de [supabase/config.jsonc](../supabase/config.jsonc), que es la r
 | `NEXT_PUBLIC_LEGAL_ADDRESS` | Variable | Opcional | Obligatoria |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Variable | Opcional | Sin ella no hay notificaciones |
 | `ALERT_EMAIL_FROM` | Variable | Opcional | `Ya Quedamos <avisos@<dominio>>`. Sin ella las alertas salen de la dirección de prueba de Resend |
-| `SUPABASE_ACCESS_TOKEN` | Secreto | Opcional: sin él, las migraciones se aplican a mano | Obligatorio |
+| `SUPABASE_ACCESS_TOKEN` | Secreto | Opcional: sin él, las migraciones se aplican con `npm run db:push:dev` antes de unir el cambio, y el flujo **se niega** a publicar si faltan | Obligatorio |
 
 El token de Supabase se limita a un solo proyecto y a tres permisos: **Project settings: Read only**, **Database: Read and write** y **Connection pooling: Read only**.
 
