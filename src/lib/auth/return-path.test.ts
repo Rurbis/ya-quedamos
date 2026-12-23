@@ -38,12 +38,16 @@ describe("safeReturnPath", () => {
     expect(safeReturnPath(path)).toBe(HOME_PATH);
   });
 
-  it.each(["/entrar", "/entrar/listo?code=1", "/contrasena", "/bienvenida", "/planes/../entrar"])(
-    "does not go back to %j, which would loop",
-    (path) => {
-      expect(safeReturnPath(path)).toBe(HOME_PATH);
-    },
-  );
+  it.each([
+    "/entrar",
+    "/entrar/listo?code=1",
+    "/crear-cuenta",
+    "/contrasena",
+    "/bienvenida",
+    "/planes/../entrar",
+  ])("does not go back to %j, which would loop", (path) => {
+    expect(safeReturnPath(path)).toBe(HOME_PATH);
+  });
 
   it("does not mistake other screens for those", () => {
     expect(safeReturnPath("/entrar-en-calor")).toBe("/entrar-en-calor");

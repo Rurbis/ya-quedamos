@@ -177,6 +177,7 @@ test.describe("with a password", () => {
 
     await page.context().clearCookies();
     await page.goto("/entrar");
+    await expect(button(page, "Usar contraseña")).toHaveAccessibleDescription("Último usado");
     await button(page, "Usar contraseña").click();
     await page.getByLabel("Correo").fill(email);
     await button(page, "Entrar").click();
@@ -281,6 +282,11 @@ test.describe("with Google", () => {
 
     await expect(page).toHaveURL(/\/ajustes$/);
     await expect(page.getByRole("region", { name: "Tu perfil" })).toContainText(ana.email);
+
+    // Next time, on this device, Google is the one marked.
+    await page.context().clearCookies();
+    await page.goto("/entrar");
+    await expect(google(page)).toHaveAccessibleDescription("Último usado");
   });
 
   test("explains what happened when the person cancels", async ({ page }) => {
@@ -292,6 +298,13 @@ test.describe("with Google", () => {
     await expect(page.getByText("Cerraste la ventana de Google")).toBeVisible();
     await button(page, "Volver a intentar").click();
     await expect(page).toHaveURL(/\/entrar\?regreso=%2Fajustes$/);
+    // It did not get them in, so it is not the way they used.
+    await expect(google(page)).toHaveAccessibleDescription("");
+
+    await page.goto("/crear-cuenta");
+    await google(page).click();
+    await button(page, "Volver a intentar").click();
+    await expect(page).toHaveURL(/\/crear-cuenta$/);
   });
 
   test("a code nobody asked for does not open a session", async ({ page }) => {
@@ -299,6 +312,156 @@ test.describe("with Google", () => {
     await expect(page.getByRole("heading", { name: "No pudiste entrar con Google" })).toBeVisible();
     await page.goto("/ajustes");
     await expect(page).toHaveURL(/\/entrar/);
+  });
+});
+
+test.describe("creating an account", () => {
+  const choice = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
+  const lastUsed = (page: Page) => page.getByText("Último usado");
+
+  test("has its own button on the public page and its own screen", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("banner").getByRole("link", { name: "Crear cuenta" }).click();
+    await expect(page).toHaveURL(/\/crear-cuenta$/);
+    await expect(page.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();
+    await expect(choice(page, "Crear cuenta")).toBeChecked();
+
+    const email = newEmail();
+    await page.getByLabel("Correo").fill(email);
+    await button(page, "Crear mi cuenta").click();
+    await page.getByLabel("Código").fill(await readCode(email));
+    await sayName(page, "Ana");
+    await expect(page).toHaveURL(/\/planes$/);
+
+    // Nobody signed in needs another account.
+    await page.goto("/crear-cuenta");
+    await expect(page).toHaveURL(/\/planes$/);
+  });
+
+  test("changing between the two keeps the email and where the person was going", async ({
+    page,
+  }) => {
+    await page.goto("/entrar?regreso=%2Fajustes");
+    await button(page, "Usar contraseña").click();
+    await page.getByLabel("Correo").fill("ana@correo.com");
+
+    await page.getByText("Crear cuenta", { exact: true }).click();
+    await expect(page).toHaveURL(/\/crear-cuenta\?regreso=%2Fajustes$/);
+    await expect(page.getByLabel("Correo")).toHaveValue("ana@correo.com");
+    await expect(button(page, "Crear mi cuenta")).toBeVisible();
+    await expect(page.getByLabel("Contraseña", { exact: true })).toBeHidden();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();
+    await page.getByText("Entrar", { exact: true }).click();
+    await expect(page).toHaveURL(/\/entrar\?regreso=%2Fajustes$/);
+    await expect(page.getByRole("heading", { name: "Entra a tu cuenta" })).toBeVisible();
+  });
+
+  test("a password can be chosen from there, and going back returns there", async ({ page }) => {
+    await page.goto("/crear-cuenta");
+    await page.getByRole("link", { name: "Créala aquí" }).click();
+    await expect(page).toHaveURL(/\/contrasena$/);
+    await page.getByRole("link", { name: "Regresar" }).click();
+    await expect(page).toHaveURL(/\/crear-cuenta$/);
+  });
+
+  test("whoever already had an account gets into it from there", async ({ page }) => {
+    const ana = await createPerson("Ana");
+    await page.goto("/crear-cuenta");
+    await page.getByLabel("Correo").fill(ana.email);
+    await button(page, "Crear mi cuenta").click();
+    await page.getByLabel("Código").fill(await readCode(ana.email, 2));
+    await expect(page).toHaveURL(/\/planes$/);
+  });
+
+  test("the way used last time is marked, and only on this device", async ({ page }) => {
+    const email = newEmail();
+    await page.goto("/entrar");
+    await expect(button(page, "Mandarme un código")).toBeEnabled();
+    await expect(lastUsed(page)).toBeHidden();
+    await askForCode(page, email);
+    await page.getByLabel("Código").fill(await readCode(email));
+    await sayName(page, "Ana");
+    await expect(page).toHaveURL(/\/planes$/);
+
+    await button(page, "Tu perfil").click();
+    await button(page, "Cerrar sesión").click();
+    await button(page, "En este dispositivo").click();
+    await expect(page).toHaveURL(/\/entrar$/);
+    await expect(lastUsed(page)).toHaveCount(1);
+    await expect(button(page, "Mandarme un código")).toHaveAccessibleDescription("Último usado");
+
+    // It moves with the button, and somebody making an account has not used any.
+    await button(page, "Usar contraseña").click();
+    await expect(button(page, "Usar un código")).toHaveAccessibleDescription("Último usado");
+    await page.getByText("Crear cuenta", { exact: true }).click();
+    await expect(lastUsed(page)).toBeHidden();
+  });
+});
+
+test.describe("the menu of the photo", () => {
+  test("says whose account it is and leads to Ajustes, also with the keyboard", async ({
+    page,
+    context,
+  }) => {
+    const ana = await createPerson("Ana García");
+    await ana.enter(context);
+    await page.goto("/planes");
+    const photo = button(page, "Tu perfil");
+    await expect(photo).toHaveAttribute("aria-expanded", "false");
+    await photo.focus();
+    await page.keyboard.press("Enter");
+    await expect(photo).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("Ana García", { exact: true })).toBeVisible();
+    await expect(page.getByText(ana.email)).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByText(ana.email)).toBeHidden();
+    await expect(photo).toBeFocused();
+
+    await photo.click();
+    await page.locator("[popover]").getByRole("link", { name: "Ajustes" }).click();
+    await expect(page).toHaveURL(/\/ajustes$/);
+  });
+
+  test("opens under the photo, inside the screen", async ({ page, context }) => {
+    await (await createPerson()).enter(context);
+    await page.goto("/planes");
+    for (const width of [320, 390, 767, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await button(page, "Tu perfil").click();
+      const menu = page.locator("[popover]:popover-open");
+      await expect(menu).toBeVisible();
+      const photo = await button(page, "Tu perfil").boundingBox();
+      // Without the spring: where it ends up, not where it goes through.
+      const box = await menu.evaluate((node: HTMLElement) => ({
+        left: node.offsetLeft,
+        top: node.offsetTop,
+        right: node.offsetLeft + node.offsetWidth,
+      }));
+      if (!photo) throw new Error("The photo is not on the screen");
+      expect(box.left, `${width}`).toBeGreaterThanOrEqual(0);
+      expect(box.top - (photo.y + photo.height), `${width}`).toBeGreaterThanOrEqual(0);
+      expect(box.top - (photo.y + photo.height), `${width}`).toBeLessThan(16);
+      expect(Math.abs(box.right - (photo.x + photo.width)), `${width}`).toBeLessThan(8);
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+    }
+  });
+
+  test("can be left without signing out", async ({ page, context }) => {
+    const ana = await createPerson();
+    await ana.enter(context);
+    await page.goto("/planes");
+    await button(page, "Tu perfil").click();
+    await button(page, "Cerrar sesión").click();
+    const sheet = page.getByRole("dialog", { name: "Cerrar sesión" });
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/planes$/);
+    expect(await ana.isOpen()).toBe(true);
   });
 });
 
@@ -459,6 +622,7 @@ test.describe("leaving", () => {
       });
     await ana.enter(context);
     await page.goto("/ajustes");
+    await page.evaluate(() => localStorage.setItem("yq-sign-in", "google"));
     await page.getByRole("button", { name: /Eliminar mi cuenta/ }).click();
     const sheet = page.getByRole("dialog", { name: "Eliminar mi cuenta" });
     const remove = sheet.getByRole("button", { name: "Eliminar mi cuenta" });
@@ -470,6 +634,7 @@ test.describe("leaving", () => {
 
     await expect(page).toHaveURL(/\/entrar$/);
     await expect(page.getByText("Tu cuenta se eliminó")).toBeVisible();
+    await expect(page.getByText("Último usado")).toBeHidden();
     expect(await ana.isOpen()).toBe(false);
     // The token handed out before lives for up to an hour, but there is nothing left to find.
     expect((await ana.client.storage.from("avatars").list(ana.userId)).data).toEqual([]);

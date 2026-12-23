@@ -131,6 +131,27 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page);
     });
 
+    test("the menu of the photo and the tag of the last way to sign in have no accessibility violations", async ({
+      page,
+      context,
+    }) => {
+      await page.addInitScript(() => localStorage.setItem("yq-sign-in", "password"));
+      await page.goto("/entrar");
+      await expect(page.getByText("Último usado")).toBeVisible();
+      await expectNoViolations(page);
+      await page.getByRole("button", { name: "Usar contraseña" }).click();
+      await expect(page.getByRole("button", { name: "Entrar" })).toHaveAccessibleDescription(
+        "Último usado",
+      );
+      await expectNoViolations(page);
+
+      await (await createPerson()).enter(context);
+      await page.goto("/planes");
+      await page.getByRole("button", { name: "Tu perfil" }).click();
+      await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test("the layers of Ajustes have no accessibility violations", async ({ page, context }) => {
       await (await createPerson()).enter(context);
       await page.goto("/ajustes");

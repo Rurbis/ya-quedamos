@@ -13,7 +13,7 @@ const sheet = (page: Page, name: string) => page.getByRole("dialog", { name, exa
 async function signUp(page: Page, name: string) {
   const email = newEmail();
   await page.getByLabel("Correo").fill(email);
-  await button(page, "Mandarme un código").click();
+  await button(page, "Crear mi cuenta").click();
   await page.getByLabel("Código").fill(await readCode(email));
   await page.getByLabel("Tu nombre o apodo").fill(name);
   await button(page, "Listo").click();

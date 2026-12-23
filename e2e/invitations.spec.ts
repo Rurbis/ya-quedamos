@@ -93,7 +93,7 @@ test("somebody without an account comes back to the invitation", async ({ page }
   await page.goto(`/unirse/${token}`);
   await expect(heading(page, "Te invitaron a un Plan")).toBeVisible();
   await page.getByLabel("Correo").fill(email);
-  await button(page, "Mandarme un código").click();
+  await button(page, "Crear mi cuenta").click();
   await page.getByLabel("Código").fill(await readCode(email));
   await page.getByLabel("Tu nombre o apodo").fill("Beto");
   await button(page, "Listo").click();

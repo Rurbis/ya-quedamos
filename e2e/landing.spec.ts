@@ -65,7 +65,7 @@ test("somebody new goes through sign-in and never writes the name in an address"
   await page.getByLabel("Nombre del Plan").fill("Depa de Ana");
   await page.getByRole("button", { name: "Crear mi primer Plan" }).click();
 
-  await expect(page.getByRole("heading", { name: "Entra o crea tu cuenta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();
   expect(page.url()).not.toContain("Depa");
 });
 
@@ -106,6 +106,28 @@ test("titles take two lines or fewer", async ({ page }) => {
   }
 });
 
+test("the header fits in one line on every phone", async ({ page }) => {
+  for (const width of [320, 344, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    const boxes = await Promise.all(
+      [
+        header.getByRole("link", { name: "Ya Quedamos" }),
+        header.getByRole("link", { name: "Entrar" }),
+        header.getByRole("link", { name: "Crear cuenta" }),
+      ].map((link) => link.boundingBox()),
+    );
+    const [home, enter, create] = boxes;
+    if (!home || !enter || !create) throw new Error("Something is missing in the header");
+    expect(home.height, `${width}`).toBeLessThan(48);
+    expect(enter.x - (home.x + home.width), `${width}`).toBeGreaterThanOrEqual(0);
+    expect(create.x - (enter.x + enter.width), `${width}`).toBeGreaterThanOrEqual(0);
+    expect(create.x + create.width, `${width}`).toBeLessThanOrEqual(width);
+    expect(Math.abs(create.y - enter.y), `${width}`).toBeLessThan(8);
+  }
+});
+
 test("the video can be paused, and waits when somebody asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -128,7 +150,12 @@ test.describe("the public pages", () => {
         "href",
         "/terminos",
       );
-      await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/planes");
+      const header = page.getByRole("banner");
+      await expect(header.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/planes");
+      await expect(header.getByRole("link", { name: "Crear cuenta" })).toHaveAttribute(
+        "href",
+        "/crear-cuenta",
+      );
     });
   }
 
@@ -262,7 +289,15 @@ test.describe("search engines and shared links", () => {
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(new URL(canonical ?? "").pathname).toBe(path);
     }
-    for (const path of ["/entrar", "/planes", "/unirse", "/diseno", "/admin", "/no-existe"]) {
+    for (const path of [
+      "/entrar",
+      "/crear-cuenta",
+      "/planes",
+      "/unirse",
+      "/diseno",
+      "/admin",
+      "/no-existe",
+    ]) {
       const html = await (await request.get(path)).text();
       expect(html, path).toMatch(/<meta name="robots" content="noindex/);
     }
