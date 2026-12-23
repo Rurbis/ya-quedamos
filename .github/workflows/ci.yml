@@ -13,8 +13,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request can only get into main up to date and by rebase, so what arrives is, file by file,
+  # the code its own checks already passed. Testing it again would only delay publishing it. Anything
+  # else (another tree, no pull request, no green checks, no answer) goes through every test here.
+  tested:
+    name: Look for the checks of this same code
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # which pull request brought the commit
+      actions: read # how its checks ended
+    outputs:
+      same: ${{ steps.look.outputs.same }}
+    steps:
+      # Without an answer from GitHub it stops halfway, "same" stays empty and everything is tested.
+      - id: look
+        continue-on-error: true
+        run: |
+          tree() { gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha; }
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at and .base.ref == "main")][0].head.sha // empty')
+          [ -n "$head" ] || { echo "No pull request brought $GITHUB_SHA: testing it."; exit 0; }
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$head" \
+            --event pull_request --status success --json databaseId --jq length)
+          arrived=$(tree "$GITHUB_SHA")
+          checked=$(tree "$head")
+          if [ "$passed" -gt 0 ] && [ -n "$arrived" ] && [ "$arrived" = "$checked" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+            echo "The same code passed every check as $head."
+          else
+            echo "$head is not the same code, or its checks did not pass: testing it."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   quality:
     name: Lint, types, unit tests and build
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -57,6 +95,8 @@ jobs:
 
   database:
     name: Database rules
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -86,17 +126,22 @@ jobs:
           npm run db:types
           git diff --exit-code src/lib/supabase/database.types.ts
 
-  # One machine for each browser, each with a Supabase of its own.
+  # The tests of each browser are dealt among four machines, each with a Supabase of its own.
   browsers:
-    name: Browser tests (${{ matrix.browser }})
+    name: Browser tests (${{ matrix.browser }} ${{ matrix.part }})
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # The last one is not another browser: it is the app in the runtime of Cloudflare, with the
-        # tests of the routes that use secret keys (playwright.worker.config.ts).
-        browser: [desktop, mobile, iphone, cloudflare]
+        browser: [desktop, mobile, iphone]
+        part: [1, 2, 3, 4]
+        include:
+          # Not another browser: the app in the runtime of Cloudflare, with the tests of the routes that
+          # use secret keys (playwright.worker.config.ts).
+          - { browser: cloudflare, part: 1 }
     steps:
       - uses: actions/checkout@v7
 
@@ -106,10 +151,11 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # Only the browser of this machine: Safari's engine brings about 100 MB of system packages, and on
-      # a day when the mirror of Ubuntu is slow they take longer than the tests.
+      # Only the browser of this machine. Safari's engine needs about 100 MB of system packages, which on
+      # a day when the mirror of Ubuntu is slow take longer than the tests; what Chromium needs is
+      # already in the machine, which comes with Chrome.
       - name: Install the browser
-        run: npx playwright install --with-deps ${{ matrix.browser == 'iphone' && 'webkit' || 'chromium' }}
+        run: npx playwright install ${{ matrix.browser == 'iphone' && '--with-deps webkit' || 'chromium' }}
 
       # Linux may hand one of these ports to any outgoing connection, such as the download of an
       # image, and then the database cannot open it: "address already in use".
@@ -135,7 +181,7 @@ jobs:
       - if: matrix.browser != 'cloudflare'
         run: npm run build
       - if: matrix.browser != 'cloudflare'
-        run: npm run test:e2e -- --project ${{ matrix.browser }}
+        run: npm run test:e2e -- --project ${{ matrix.browser }} --shard ${{ matrix.part }}/4
 
       - name: Test the Worker (it builds with OpenNext)
         if: matrix.browser == 'cloudflare'
@@ -145,19 +191,21 @@ jobs:
 
       # These turn off the reading of tickets for everybody, so they go alone and at the end.
       - name: Test the controls of the platform
-        if: matrix.browser == 'desktop'
+        if: matrix.browser == 'desktop' && matrix.part == 1
         run: npm run test:e2e -- --project platform --no-deps
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
 
   # SPEC §20: how the public pages do on a phone. The limits live in lighthouserc.json.
   lighthouse:
     name: Lighthouse (phone)
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -181,15 +229,17 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # The check that `main` asks for: green only if every browser and Lighthouse are.
+  # The check that `main` asks for: green only if every browser and Lighthouse are, here or, in main,
+  # in the pull request that brought this same code.
   e2e:
     name: End-to-end smoke tests
     if: always()
-    needs: [browsers, lighthouse]
+    needs: [tested, browsers, lighthouse]
     runs-on: ubuntu-latest
     steps:
       - name: Check the result of every browser and of Lighthouse
-        run: test "$BROWSERS $LIGHTHOUSE" = "success success"
+        run: test "$SAME $BROWSERS $LIGHTHOUSE" = "true skipped skipped" || test "$BROWSERS $LIGHTHOUSE" = "success success"
         env:
+          SAME: ${{ needs.tested.outputs.same }}
           BROWSERS: ${{ needs.browsers.result }}
           LIGHTHOUSE: ${{ needs.lighthouse.result }}
