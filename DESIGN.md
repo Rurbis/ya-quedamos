@@ -236,7 +236,7 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 - `danger` para errores y acciones destructivas. `warning` para lo pendiente. El éxito usa `positive`.
 
 ### Named Rules
-- **El degradado tiene tres lugares:** la tarjeta principal, la entrada y la celebración. Botones, textos, tarjetas de Plan y fondos van en color liso.
+- **El degradado tiene tres lugares:** la tarjeta principal, la entrada y la celebración. Botones, textos, tarjetas de Plan y fondos van en color liso. Los difuminados que solo desvanecen un color propio hasta lo transparente (la franja del nombre en la tarjeta de un Plan, la orilla de un nombre largo) no cuentan como degradado.
 - **Ningún color suelto.** Los componentes solo usan tokens; `src/styles/tokens.test.ts` falla si encuentra un color escrito a mano.
 - **Contraste medido.** Cada par de texto y fondo cumple WCAG 2.2 AA en los dos temas: 4.5:1 para texto normal y 3:1 para texto grande, íconos y bordes de controles. Una prueba en `src/styles/tokens.test.ts` lo vigila.
 
@@ -294,11 +294,13 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Botones:** 52 px de alto, o 44 px en su versión chica (pastilla). Cuatro variantes: principal (violeta), secundario (crema con borde), discreto (solo texto violeta) y peligroso (rojo). Al presionar se encogen un poco y regresan con rebote. Al cargar mantienen su ancho y muestran un indicador.
 - **Campos:** 54 px de alto, borde `line-strong` y foco violeta. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El monto de un gasto usa el campo enorme: 60 px, sin caja, con una línea debajo.
 - **Tarjeta principal:** el resumen de todos los Planes, violeta con degradado, el logo gigante de fondo y una trama de tickets.
-- **Tarjeta de Plan:** panel arena con el ticket, saldo, barra de avance ("2 de 6 ya quedaron") y una pastilla con el emoji y el nombre.
+- **Tarjeta de Plan:** ocupa todo el ancho. Arriba, el emoji y el nombre en su propia franja, del color de la tarjeta, que se difumina sobre el panel arena con el ticket. Abajo, el saldo, la barra de avance y "2 de 6 ya quedaron", o los pagos que esperan respuesta. Todas miden 14 rem de alto; la del Plan con el movimiento más reciente mide 18 y centra su saldo.
+- **Tarjetero:** cuando las tarjetas no caben en la pantalla se apilan como en una billetera, con una línea del color del fondo entre una y otra. La de en medio se ve completa, sus vecinas enseñan el nombre y cada una más lejos enseña menos, hasta quedar en la pura orilla. La página se desliza como siempre y las tarjetas se acomodan solas. Con `prefers-reduced-motion`, en pantallas muy bajas o con la letra muy grande es una lista normal.
+- **Nombres en un renglón:** un nombre o un correo que no cabe en su tarjeta no baja de renglón: sus últimos 3 rem se difuminan. Con el cursor encima se lee completo, y los lectores de pantalla siempre lo leen completo. Con la letra al 200 % sí baja.
 - **Tarjeta de saldo:** la protagonista de un Plan. Etiqueta, monto que rueda, una pastilla con lo que falta y los miembros con palomita o reloj.
 - **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
 - **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno.
-- **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado.
+- **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado. Si no caben, se deslizan de lado. En Planes son las secciones: Tus Planes · Archivados · Papelera.
 - **Menús:** el del "+" y el de tu foto. Una tarjeta que flota y crece desde la esquina del botón que la abrió, con filas de 56 px e ícono en círculo. Se cierran con Escape o tocando fuera.
 - **Etiqueta "Último usado":** `brand-tint` con letra `brand-ink`, montada en la esquina del botón que marca.
 - **Hojas:** suben desde abajo y se asientan con un rebote corto. Se cierran con Escape, con el fondo, con el botón o arrastrando hacia abajo.
