@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createPerson } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { joinPlan, newPlan, trashPlan } from "./plans";
+import { joinPlan, newExpense, newPlan, newSettledPlan, trashPlan } from "./plans";
 
 // SPEC-plans.md §7. Who may do what is tested in supabase/tests/plans.test.sql.
 
@@ -117,6 +117,82 @@ test("an archived Plan takes no changes until it opens again", async ({ page, co
   await button(page, "Reabrir").click();
   await expect(page.getByText("Este Plan está archivado.")).toBeHidden();
   await expect(button(page, "Invitar")).toBeVisible();
+});
+
+test("a Plan where everybody is even has its own section until the next expense", async ({
+  page,
+  context,
+}) => {
+  const ana = await createPerson("Ana");
+  const id = await newSettledPlan(ana, { name: "Posada" });
+  await ana.enter(context);
+  await page.goto("/planes");
+  await expect(page.getByText("Ya quedaron en todos tus Planes")).toBeVisible();
+  await newPlan(ana, { name: "Depa" });
+  await page.reload();
+  const posada = page.getByRole("link", { name: /Posada/ });
+  const depa = page.getByRole("link", { name: /Depa/ });
+  await expect(depa).toBeVisible();
+  await expect(posada).toBeHidden();
+
+  await tab(page, "Ya quedaron").click();
+  await expect(page).toHaveURL(/\/planes\?ver=ya-quedaron$/);
+  await expect(posada).toContainText("Todos están a mano");
+  await expect(depa).toBeHidden();
+
+  // Coming back from it leads to where it is, and the bar leads to the first section.
+  await posada.click();
+  await expect(heading(page, "Posada")).toBeVisible();
+  await page.getByRole("link", { name: "Regresar a tus Planes" }).click();
+  await expect(tab(page, "Ya quedaron")).toHaveAttribute("aria-selected", "true");
+  await expect(posada).toBeVisible();
+  await page.getByRole("navigation").getByRole("link", { name: "Planes" }).click();
+  await expect(tab(page, "Tus Planes")).toHaveAttribute("aria-selected", "true");
+  await expect(depa).toBeVisible();
+
+  // It is still open, so the "+" also offers it.
+  await button(page, "Agregar").click();
+  await button(page, "Agregar gasto").click();
+  const question = page.getByRole("dialog", { name: "¿En qué Plan?" });
+  await expect(question.getByRole("button", { name: /Posada/ })).toBeVisible();
+  await question.getByRole("button", { name: "Cerrar" }).click();
+
+  await newExpense(ana, id);
+  await page.reload();
+  await expect(posada).toContainText("Te deben");
+  await tab(page, "Ya quedaron").click();
+  await expect(page.getByText("Aquí van los que ya quedaron")).toBeVisible();
+});
+
+test("the sections that do not fit are announced and come into sight", async ({
+  page,
+  context,
+}) => {
+  await (await createPerson("Ana")).enter(context);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/planes");
+  const strip = page.locator(".yq-strip");
+  const isWhole = (name: string) =>
+    tab(page, name).evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const room = element.closest(".yq-strip")?.getBoundingClientRect();
+      return room !== undefined && box.left >= room.left - 1 && box.right <= room.right + 1;
+    });
+  await expect(strip).toHaveAttribute("data-more-after");
+  await expect(strip).not.toHaveAttribute("data-more-before");
+  expect(await isWhole("Papelera")).toBe(false);
+
+  await tab(page, "Archivados").click();
+  await expect.poll(() => isWhole("Archivados")).toBe(true);
+  await expect(strip).toHaveAttribute("data-more-before");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => isWhole("Papelera")).toBe(true);
+  await expect(strip).not.toHaveAttribute("data-more-after");
+
+  // Also when it opens there.
+  await page.reload();
+  await expect(tab(page, "Papelera")).toHaveAttribute("aria-selected", "true");
+  expect(await isWhole("Papelera")).toBe(true);
 });
 
 test("a deleted Plan waits in the trash until somebody wants it back", async ({

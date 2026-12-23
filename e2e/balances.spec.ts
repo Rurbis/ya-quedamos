@@ -90,6 +90,14 @@ test("a payment counts when whoever received it confirms it, and the last one is
   await expect(party).toBeHidden();
   expect(await readBalances(ana, id)).toEqual([0, 0]);
 
+  // The way back leads to its new section.
+  await anaPage.getByRole("link", { name: "Regresar a tus Planes" }).click();
+  await expect(anaPage.getByRole("tab", { name: "Ya quedaron" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await anaPage.getByRole("link", { name: /Viaje a la playa/ }).click();
+
   // Everybody is even: an admin is told about archiving the Plan.
   await balancesTab(anaPage).click();
   await expect(anaPage.getByText("Todos están a mano").last()).toBeVisible();

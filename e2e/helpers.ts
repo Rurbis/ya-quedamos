@@ -9,6 +9,7 @@ import {
   newExpense,
   newInvite,
   newPlan,
+  newSettledPlan,
   newSettlement,
   trashPlan,
 } from "./plans";
@@ -24,6 +25,7 @@ const SCREEN_VIEWERS = {
   "/contrasena": "visitor",
   "/bienvenida": "newcomer",
   "/planes": "member",
+  "/planes?ver=ya-quedaron": "member",
   "/planes?ver=archivados": "member",
   "/planes?ver=papelera": "member",
   "/planes/nuevo": "member",
@@ -62,7 +64,7 @@ type WorkerFixtures = {
   newcomer: Device;
   /** The author of the app, who sees the panel of the platform. */
   author: Device;
-  /** Id of the member's Plan with the latest news. They have another one open, one archived and two in the trash. */
+  /** Id of the member's Plan with the latest news. They have another one open, one settled, one archived and two in the trash. */
   samplePlan: string;
   /** Token of a link that the member has not used. They wait to be let into another Plan. */
   sampleInvite: string;
@@ -102,6 +104,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       const old = await newPlan(member, { name: "Cena de Dani", emoji: "🌮" });
       await callDatabase(member.client.rpc("archive_plan", { plan_id: old }));
       await trashPlan(member, await newPlan(member, { name: "Plan repetido" }));
+      await newSettledPlan(member, { name: "Regalo para los abuelos", emoji: "🎁" });
       const host = await createPerson("Rodrigo");
       const theirs = await newPlan(host, { name: "Posada de la oficina", emoji: "🎉" });
       await joinPlan(host, member, theirs);

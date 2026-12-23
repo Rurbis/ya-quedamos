@@ -21,6 +21,22 @@ describe("placeCards", () => {
     }
   });
 
+  it("starts higher when the first card cannot be in the middle, and gets there soon", () => {
+    const short = { ...wallet, start: wallet.lead - 60 };
+    const middleAt = (position: number) => placeCards(short, position)(position);
+    expect(middleAt(0)).toBeCloseTo(short.start);
+    expect(middleAt(1)).toBeGreaterThan(middleAt(0));
+    for (const position of [2, 3, 15]) expect(middleAt(position)).toBeCloseTo(wallet.lead);
+
+    // The cards that come always go up, although the middle goes down.
+    for (let position = 0; position < 2; position += 0.05) {
+      const now = placeCards(short, position);
+      const next = placeCards(short, position + 0.05);
+      const coming = Math.floor(position + 0.001) + 1;
+      expect(now(coming) - next(coming)).toBeGreaterThan(0);
+    }
+  });
+
   it("shows less of the others the farther they are", () => {
     const parts = visible(placeCards(wallet, 15));
     for (let step = 1; step < WALLET_REACH - 1; step += 1) {

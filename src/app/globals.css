@@ -255,6 +255,23 @@
     --at: 3;
   }
 
+  /* Tabs that do not fit (Tabs): the pill fades where there are more of them. */
+  .yq-strip:is([data-more-before], [data-more-after]) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--before, 0rem),
+      black calc(100% - var(--after, 0rem)),
+      transparent
+    );
+  }
+  .yq-strip[data-more-before] {
+    --before: 3rem;
+  }
+  .yq-strip[data-more-after] {
+    --after: 3rem;
+  }
+
   /* Options that no longer fit side by side go one under the other, and the thumb slides down. */
   @container (width < 15rem) {
     .yq-slide-stack {
@@ -347,16 +364,16 @@
   }
 
   /*
-   * The card holder of "Tus Planes" (PlanStack). The track is as tall as the way through all of its
-   * cards, and the stage stays put while the page scrolls along it. It starts over what is above the
-   * list (--lead), empty there, so that the first card can also reach the middle of the screen.
+   * The card holder of the Plans (PlanStack). The track is as tall as the way through all of its cards,
+   * and the stage stays put while the page scrolls along it. It starts over what is above the list
+   * (--start), empty there, so that the first card can also reach the middle of the screen.
    */
   .yq-wallet {
     --top: calc(0.5rem + env(safe-area-inset-top));
     --stage: calc(100svh - var(--top) - 6.5rem - env(safe-area-inset-bottom));
-    --lead: min(calc((var(--stage) - var(--card)) / 2), var(--lowest));
+    --start: min(calc((var(--stage) - var(--card)) / 2), var(--above));
     height: calc(var(--stage) + var(--way));
-    margin-top: calc(-1 * var(--lead));
+    margin-top: calc(-1 * var(--start));
     pointer-events: none;
   }
 

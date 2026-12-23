@@ -23,10 +23,10 @@ const GAP = 0.75;
 /** How far the page scrolls to go from one card to the next: the middle one follows the finger. */
 const STEP = CARD_HEIGHT + GAP;
 /**
- * The middle card goes in the middle of the screen, but never under this: on very tall screens there
- * is not that much above the list, and the first card could not get there.
+ * How much there is at least above the list in "Tus Planes". On tall screens that is not enough for the
+ * first card to start in the middle, so it starts higher.
  */
-const LOWEST = 22;
+const ABOVE = 22;
 /** What the card holder leaves free: the floating bar on phones, and a margin on wide screens. */
 const AROUND = { phone: 7, wide: 2 };
 /** A finger needs this much of a card to open it. With less, a tap brings it to the middle. */
@@ -46,11 +46,17 @@ function walletQuery(count: number): string {
   ].join(", ");
 }
 
+type PlanStackProps = Readonly<{
+  plans: readonly Plan[];
+  /** What there is at least between the top of the screen and the list, in rem. */
+  above?: number;
+}>;
+
 /** The cards of some Plans: in a card holder when they do not all fit, or one under the other. */
-export function PlanStack({ plans }: Readonly<{ plans: readonly Plan[] }>) {
+export function PlanStack({ plans, above = ABOVE }: PlanStackProps) {
   const asWallet = useMediaQuery(walletQuery(plans.length));
   return asWallet ? (
-    <WalletCards plans={plans} />
+    <WalletCards plans={plans} above={above} />
   ) : (
     // One column that a long name cannot widen.
     <ul className="grid grid-cols-1 gap-3">
@@ -99,7 +105,7 @@ const WAIT = {
  * gets to the middle of the screen. React only draws the cards near the middle: the others keep their
  * name for screen readers.
  */
-function WalletCards({ plans }: Readonly<{ plans: readonly Plan[] }>) {
+function WalletCards({ plans, above }: Required<PlanStackProps>) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLUListElement>(null);
   const [middle, setMiddle] = useState(0);
@@ -118,8 +124,9 @@ function WalletCards({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   /** Where the top of a card goes, and how much of it shows until the next one or the end. */
   function cardsAt({ rem, position }: ReturnType<typeof readPosition>) {
     const room = (stage.current?.clientHeight ?? 0) / rem;
-    const lead = Math.min((room - CARD_HEIGHT) / 2, LOWEST);
-    const wallet = { height: CARD_HEIGHT, gap: GAP, lead, stage: room };
+    const lead = (room - CARD_HEIGHT) / 2;
+    const start = Math.min(lead, above);
+    const wallet = { height: CARD_HEIGHT, gap: GAP, lead, start, stage: room };
     const topOf = placeCards(wallet, Math.max(position, 0));
     const showing = (index: number) =>
       (index === lastCard ? room : topOf(index + 1)) - topOf(index);
@@ -244,7 +251,7 @@ function WalletCards({ plans }: Readonly<{ plans: readonly Plan[] }>) {
 
   const sizes = {
     "--card": `${CARD_HEIGHT}rem`,
-    "--lowest": `${LOWEST}rem`,
+    "--above": `${above}rem`,
     "--way": `${end * STEP}rem`,
   } as CSSProperties;
   return (

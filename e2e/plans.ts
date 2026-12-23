@@ -134,6 +134,15 @@ export async function newSettlement(
   return id;
 }
 
+/** A Plan with somebody without an account, where one expense was shared and then paid back. */
+export async function newSettledPlan(person: Device, details?: Details): Promise<string> {
+  const id = await newPlan(person, details);
+  await callDatabase(person.client.rpc("add_pending_member", { plan_id: id, name: "Beto" }));
+  await newExpense(person, id);
+  await newSettlement(person, id, { from: 1, to: 0, amountMinor: 15_000 });
+  return id;
+}
+
 /** How everybody stands, in order of arrival. */
 export async function readBalances({ client }: Device, planId: string): Promise<number[]> {
   const [plan] = await callDatabase(client.rpc("my_plans", { only_plan: planId }));
