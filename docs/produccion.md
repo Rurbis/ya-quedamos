@@ -12,6 +12,8 @@ Cómo se publica la app, qué hace falta para abrirla al público y qué hacer s
 | Cuándo se publica | Sola, cuando un cambio entra a `main` y el CI pasa | A mano: **Actions → Deploy → Run workflow**, `main`, `production` |
 | Ajustes | Entorno `dev` de GitHub | Entorno `production` de GitHub |
 
+El CI prueba cada cambio una vez, en su pull request, con las pruebas repartidas en varias máquinas. Al entrar a `main` comprueba que el código sea idéntico al que ya pasó y lo publica; si no lo es, o no lo puede saber, repite todas las pruebas ([ci.yml](../.github/workflows/ci.yml)).
+
 El mismo flujo ([deploy.yml](../.github/workflows/deploy.yml)) publica los dos: revisa los ajustes, construye, aplica las migraciones nuevas, publica y comprueba que la app responda. Producción **se niega** si:
 
 - El CI no pasó en ese commit.
