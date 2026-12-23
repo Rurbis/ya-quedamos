@@ -43,7 +43,9 @@ Nada de esto cuesta dinero. Claude prepara cada panel en tu Chrome y tú pegas l
 | Tema | Decisión |
 |---|---|
 | Orden en la pantalla | Primero "Continuar con Google" (un toque y no gasta correos), luego el correo con código, y la contraseña detrás de "Usar contraseña" |
-| Registrarse o entrar | Es la misma pantalla. Si la cuenta no existe, se crea. Así nadie tiene que recordar si ya se había registrado |
+| Registrarse o entrar | Dos opciones a la vista en la misma pantalla, "Entrar" y "Crear cuenta", cada una con su dirección. Cambian las palabras y no lo que pasa: desde las dos se entra a la cuenta que ya existe o se crea la que falta. Así quien se equivoca de opción entra igual y nada delata quién tiene cuenta. Lo pidió el autor el 23 de diciembre de 2026: con una sola pantalla no encontró dónde registrarse |
+| Cuál se abre | "Crear cuenta" si alguien viene de "Crear mi primer Plan" o de una invitación en un dispositivo donde nadie ha entrado ◆. En los demás casos, "Entrar" |
+| Último usado | La forma con la que se entró la última vez lleva la etiqueta "Último usado". Se guarda solo en ese dispositivo: dice cómo se entró, nunca quién, y se borra al eliminar la cuenta ◆ |
 | Código, no enlace | El correo trae un código de 6 dígitos. Un enlace se abriría en el navegador y no en la app instalada, y algunos correos abren los enlaces solos y los gastan. El mismo código sirve para confirmar la cuenta y para recuperar la contraseña. Dura 10 minutos y sirve una vez |
 | Contraseña | Al menos 10 caracteres, sin exigir símbolos ni mayúsculas, y se rechazan las más comunes. Para cambiarla hace falta un código nuevo, y se cierran las demás sesiones |
 | Mismo correo, misma cuenta | Si entras con Google y luego con un código al mismo correo, es la misma cuenta. Supabase solo las une si el correo está confirmado |
@@ -54,7 +56,7 @@ Nada de esto cuesta dinero. Claude prepara cada panel en tu Chrome y tú pegas l
 | Nombre | De 1 a 40 caracteres, sin espacios de más. Lo revisa también la base de datos |
 | Foto | Se recorta en cuadro y se reduce a 256 × 256 px en el celular antes de subirla, lo que además borra la ubicación y otros metadatos. Se guarda en un espacio privado, máximo 100 KB. La foto de Google no se copia |
 | Tema | La elección Automático / Claro / Oscuro se guarda en el perfil y te sigue a otros dispositivos |
-| Cerrar sesión | En este dispositivo o en todos |
+| Cerrar sesión | En este dispositivo o en todos. Está en Ajustes y en el menú que se abre al tocar tu foto, que también dice de quién es la cuenta y lleva a Ajustes |
 | Eliminar cuenta | Desde Ajustes, en dos pasos: lee qué se borra y escribe ELIMINAR. Si entraste hace más de 15 minutos, primero pide entrar de nuevo, por si alguien tomó tu celular abierto. Borra la foto, el perfil y la cuenta de inmediato; no se puede deshacer |
 | Cómo se borra | Con una función de Postgres que solo puede borrar a quien la llama. No hace falta llevar la llave secreta de Supabase al Worker |
 | Versión de desarrollo cerrada | Hasta tener aviso de privacidad solo entran tú y quien agregues. Se logra sin código extra: Google queda en modo de prueba, con una lista de máximo 100 personas, y Resend sin dominio solo le escribe a tu propio correo |
@@ -67,6 +69,7 @@ Nada de esto cuesta dinero. Claude prepara cada panel en tu Chrome y tú pegas l
 | Ruta | Qué tiene |
 |---|---|
 | `/entrar` | Google, correo con código y contraseña. Los pasos cambian en la misma pantalla: correo → código → listo |
+| `/crear-cuenta` | Google y correo con código, o crear una contraseña en `/contrasena` |
 | `/contrasena` | Recuperar, crear o cambiar la contraseña, siempre con un código al correo |
 | `/entrar/listo` | A donde regresa Google. Muestra "Entrando…" y, si algo falla, qué hacer |
 | `/bienvenida` | Nombre y foto, solo la primera vez |
@@ -144,6 +147,9 @@ supabase/tests/             # pgTAP
 14. Ninguna llave secreta está en el repo, en el navegador ni en el chat.
 15. El CI está en verde con las pruebas de base de datos incluidas, y el Worker sigue dentro de la tolerancia de `CONSTRAINTS.md`.
 16. Lo probaste en tu celular y lo aprobaste.
+17. Desde la página principal se llega a "Crear cuenta" con un toque. Cambiar entre "Entrar" y "Crear cuenta" no borra el correo escrito ni a dónde ibas.
+18. Al volver a la pantalla de entrar, "Último usado" está en la forma con la que se entró en ese dispositivo, y en ninguna si nadie ha entrado.
+19. Tu foto abre un menú con tu nombre, tu correo, Ajustes y Cerrar sesión, también con el teclado.
 
 ## 9. Riesgos
 

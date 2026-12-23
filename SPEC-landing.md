@@ -55,13 +55,13 @@ El título es un dicho que en México todos saben terminar: **"Cuentas claras, a
 
 | Tema | Decisión |
 |---|---|
-| Con sesión abierta | La página no pregunta si hay sesión ◆: es estática y ligera. "Entrar" lleva a `/planes`, que abre los Planes o pide entrar. La app instalada abre directo en `/planes` |
+| Con sesión abierta | La página no pregunta si hay sesión ◆: es estática y ligera. "Entrar" lleva a `/planes`, que abre los Planes o pide entrar, y "Crear cuenta" a `/crear-cuenta`, que hace lo mismo con quien ya entró. La app instalada abre directo en `/planes` |
 | Capturas | Las hace Playwright contra el Supabase local con personas ficticias (`npm run captures`) ◆, en claro y en oscuro, a doble densidad, en WebP. Viven en `public/landing/`. Si una pantalla cambia, se vuelven a hacer con el mismo comando |
 | Tema de las capturas | Siguen al tema de la página, también al que se eligió a mano. Solo se descarga la que se ve |
 | Video | Uno: el momento en que se salda un Plan. MP4 sin sonido, en bucle, con botón de pausa y una imagen fija para quien pide menos movimiento |
 | Aviso de privacidad | Con los elementos de los artículos 15 y 16 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF 20-03-2025, última reforma 14-11-2025), en español claro, y arriba un resumen |
 | Quién responde | Rubén Rascón Félix, el mismo nombre de la licencia. El correo de contacto y el domicilio que pide la ley los pone el autor en dos variables de GitHub (`NEXT_PUBLIC_CONTACT_EMAIL` y `NEXT_PUBLIC_LEGAL_ADDRESS`) ◆: así no quedan en el código. Mientras falten, la página lo dice y la app sigue cerrada |
-| Dónde se acepta | En `/entrar` hay una línea con los links antes de dar el correo. En `/bienvenida`, antes de "Listo": "Al tocar «Listo» confirmas que tienes 18 años o más, aceptas los Términos y das tu consentimiento para guardar tus gastos y pagos como dice el Aviso de privacidad" ◆. No se guarda un dato nuevo: sin pasar por ahí la cuenta no tiene nombre |
+| Dónde se acepta | En `/entrar` y `/crear-cuenta` hay una línea con los links antes de dar el correo. En `/bienvenida`, antes de "Listo": "Al tocar «Listo» confirmas que tienes 18 años o más, aceptas los Términos y das tu consentimiento para guardar tus gastos y pagos como dice el Aviso de privacidad" ◆. No se guarda un dato nuevo: sin pasar por ahí la cuenta no tiene nombre |
 | Edad | 18 años ◆: lo piden los términos de la API de Gemini, que lee los tickets |
 | Buscadores | Solo se pueden indexar `/`, `/privacidad` y `/terminos`. La dirección `workers.dev` no se indexa ◆, para que no compita con el dominio propio |
 | Dirección del sitio | `SITE_URL` al construir: la usan la imagen para compartir, el sitemap y los links canónicos |

@@ -69,7 +69,7 @@
 Antes de programar cada módulo se escribe su propia especificación (`SPEC-<módulo>.md`). Esta sección dice lo que cada uno debe cumplir.
 
 ### 4.1 Login y perfil (`identity`)
-- Se entra con Google, con un código por correo, o con correo y contraseña (con opción de "olvidé mi contraseña").
+- Se entra con Google, con un código por correo, o con correo y contraseña (con opción de "olvidé mi contraseña"). Crear una cuenta tiene su propio botón y su propia pantalla.
 - Cloudflare Turnstile, un anti-bots gratuito, protege el registro y el inicio de sesión.
 - El perfil tiene nombre visible, foto opcional y tema (automático, claro u oscuro). Las preferencias de notificaciones llegan en `notifications`.
 - **Eliminar cuenta** borra los datos personales. En los Planes la persona aparece como "Usuario eliminado" para no romper las cuentas de los demás.
@@ -174,7 +174,8 @@ Se describe en la sección 6.
 |---|---|
 | `/` | Página principal |
 | `/privacidad`, `/terminos` | Legales |
-| `/entrar` | Login y registro (Google regresa a `/entrar/listo`) |
+| `/entrar` | Entrar a tu cuenta (Google regresa a `/entrar/listo`) |
+| `/crear-cuenta` | Crear una cuenta: la misma pantalla con la otra opción elegida |
 | `/contrasena` | Recuperar, crear o cambiar la contraseña |
 | `/bienvenida` | Nombre y foto, la primera vez |
 | `/planes` | Mis Planes |

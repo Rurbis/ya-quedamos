@@ -67,7 +67,7 @@ Cada uno se muestra en `/diseno` con sus estados: normal, al pasar el mouse, con
 | Formularios | Campo de texto, campo de monto (teclado numérico y símbolo de la moneda), área de texto, selector, casilla, interruptor, opciones segmentadas (para el tema y la forma de dividir) y el contenedor con etiqueta, ayuda y error |
 | Datos | Avatar de miembro (iniciales con su color, foto o miembro pendiente), miembros con palomita o reloj según si ya quedaron, monto (positivo, negativo, cero, cifras largas) y su versión que rueda al cambiar, barra de avance, fila de lista, encabezado de sección por fecha, etiqueta de estado ("por confirmar", "confirmado", "pendiente") |
 | Estados de pantalla | Vacío, cargando (esqueleto) y error con acción para reintentar. Si la pantalla entera no se puede dibujar, el ticket lo dice y ofrece recargar; si es porque hay una versión nueva, o porque regresó la conexión, se recarga sola ◆ |
-| Navegación | Barra superior (regresar, título, acciones), pestañas con flechas del teclado, barra flotante (Planes · Avisos · Ajustes), el botón "+" con sus dos acciones (Agregar gasto · Escanear ticket), accesos redondos y la barra de acciones de un Plan |
+| Navegación | Barra superior (regresar, título, acciones), pestañas con flechas del teclado, barra flotante (Planes · Avisos · Ajustes), el botón "+" con sus dos acciones (Agregar gasto · Escanear ticket), el menú de tu foto (Ajustes · Cerrar sesión), accesos redondos y la barra de acciones de un Plan |
 | Capas | Hoja que sube desde abajo, diálogo de confirmación y avisos en pantalla |
 | Identidad | Logo, nombre, el ticket con sus cuatro ánimos, la tarjeta principal, la tarjeta de Plan, la entrada de la app y la celebración "¡Ya quedaron!" |
 

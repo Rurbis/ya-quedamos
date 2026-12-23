@@ -299,6 +299,8 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
 - **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno.
 - **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado.
+- **Menús:** el del "+" y el de tu foto. Una tarjeta que flota y crece desde la esquina del botón que la abrió, con filas de 56 px e ícono en círculo. Se cierran con Escape o tocando fuera.
+- **Etiqueta "Último usado":** `brand-tint` con letra `brand-ink`, montada en la esquina del botón que marca.
 - **Hojas:** suben desde abajo y se asientan con un rebote corto. Se cierran con Escape, con el fondo, con el botón o arrastrando hacia abajo.
 - **Avisos en pantalla:** en `deep`, encima de la barra; desaparecen solos y dejan leer el mensaje.
 
