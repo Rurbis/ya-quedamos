@@ -16,8 +16,8 @@ export type CurrencyTotal = {
  */
 export function summarizePlans(plans: readonly Plan[]): CurrencyTotal[] {
   const totals = new Map<string, CurrencyTotal & { plans: number }>();
-  for (const { currency, me, name, isArchived } of plans) {
-    if (isArchived) continue;
+  for (const { currency, me, name, isReadOnly } of plans) {
+    if (isReadOnly) continue;
     const total = totals.get(currency) ?? {
       currency,
       owedMinor: 0,

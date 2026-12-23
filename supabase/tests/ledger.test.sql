@@ -514,6 +514,7 @@ select pg_temp.act_as('ana');
 select lives_ok(
   $$ select public.delete_plan(pg_temp.plan_of('Playa')) $$, 'a Plan with nothing but trash is deleted'
 );
+select public.delete_plan_forever(pg_temp.plan_of('Playa'));
 reset role;
 select is_empty('select 1 from public.expense_splits', 'without leaving loose parts');
 

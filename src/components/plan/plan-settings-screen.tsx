@@ -16,17 +16,18 @@ import { queryCache } from "@/lib/data/query-cache";
 import { currencyName } from "@/lib/plans/currencies";
 import { planPath } from "@/lib/plans/plan-path";
 import { currentMembers, deletePlan, leavePlan, updatePlan, type Plan } from "@/lib/plans/plans";
+import { TRASH_DAYS } from "@/lib/plans/trash";
 import { createClient } from "@/lib/supabase/client";
 import { ArchivePlanDialog } from "./archive-plan-dialog";
-import { ArchivedNotice } from "./archived-notice";
 import { PlanForm } from "./plan-form";
 import { PlanMembers } from "./plan-members";
 import { usePlan } from "./plan-provider";
 import { plansQuery } from "./plan-queries";
+import { ReadOnlyNotice } from "./read-only-notice";
 
 function PlanDetailsCard() {
   const plan = usePlan();
-  const { id, name, emoji, currency, isArchived, hasMovements, me } = plan;
+  const { id, name, emoji, currency, isReadOnly, hasMovements, me } = plan;
   const [editing, setEditing] = useState(false);
 
   return (
@@ -44,7 +45,7 @@ function PlanDetailsCard() {
         <p className="text-heading wrap-anywhere text-ink">{name}</p>
         <p className="text-body-sm text-ink-muted">{`${currencyName(currency)} (${currency})`}</p>
       </div>
-      {me.role === "admin" && !isArchived ? (
+      {me.role === "admin" && !isReadOnly ? (
         <IconButton
           label="Editar Plan"
           icon={<Pencil aria-hidden />}
@@ -80,10 +81,10 @@ function endingsFor(plan: Plan): Ending[] {
     ({ id, userId }) => userId !== null && id !== plan.me.id,
   );
   return [
-    ...(isAdmin && !plan.isArchived ? (["archive"] as const) : []),
+    ...(isAdmin && !plan.isReadOnly ? (["archive"] as const) : []),
     // Alone in it, nobody could open the Plan again: archiving and deleting are the way out.
     ...(others.length > 0 ? (["leave"] as const) : []),
-    ...(isAdmin && !plan.hasMovements ? (["delete"] as const) : []),
+    ...(isAdmin && !plan.hasMovements && plan.status !== "trashed" ? (["delete"] as const) : []),
   ];
 }
 
@@ -97,7 +98,7 @@ const ROWS: Record<Ending, { icon: ReactNode; title: string; description: string
   delete: {
     icon: <Trash2 />,
     title: "Eliminar Plan",
-    description: "Para todos y para siempre",
+    description: `Se queda ${TRASH_DAYS} días en la papelera`,
   },
 };
 
@@ -112,7 +113,7 @@ const QUESTIONS: Record<Goodbye, { title: string; description: string; confirm: 
   },
   delete: {
     title: "¿Eliminar este Plan?",
-    description: "Desaparece para todos sus miembros. No se puede deshacer.",
+    description: `Se va a la papelera para todos sus miembros. Durante ${TRASH_DAYS} días un admin lo puede recuperar.`,
     confirm: "Eliminar",
   },
 };
@@ -129,7 +130,7 @@ function PlanEndings() {
 
   const changes: Record<Goodbye, () => Promise<Leaving>> = {
     leave: () => goAway(leavePlan, "Saliste del Plan"),
-    delete: () => goAway(deletePlan, "El Plan se eliminó"),
+    delete: () => goAway(deletePlan, "El Plan está en la papelera"),
   };
 
   /** Goes back to the list, which no longer has this Plan. */
@@ -215,7 +216,7 @@ export function PlanSettingsScreen() {
       <TopBar back={{ href: planPath(id), label: name }} title="Ajustes del Plan" />
       <div className="flex flex-col gap-8 px-4 pt-5">
         <div className="flex flex-col gap-3.5">
-          <ArchivedNotice />
+          <ReadOnlyNotice />
           <PlanDetailsCard />
         </div>
         <JoinRequests />

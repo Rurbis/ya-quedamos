@@ -79,6 +79,7 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - "Mis Planes" muestra cada Plan con el saldo del usuario en él.
 - En el plan gratis un Plan tiene como máximo **50 miembros**, contando a los pendientes. Los Planes más grandes, para eventos, serán una función premium.
 - El admin puede editar el Plan, agregar miembros pendientes, promover a otro admin, sacar a miembros con saldo en $0, y archivar o reabrir el Plan.
+- Un Plan sin gastos se puede eliminar. Se queda **30 días en la papelera**, de donde un admin lo recupera o lo borra para siempre. Uno con gastos se archiva, para no borrar las cuentas de los demás.
 - Un **Plan archivado** queda en solo lectura. La app sugiere archivar cuando todos los saldos están en $0 ("¡Ya quedaron!").
 - Un miembro solo puede salirse si su saldo está en $0. El último admin tiene que ceder el rol antes de salir.
 
@@ -178,7 +179,7 @@ Se describe en la sección 6.
 | `/crear-cuenta` | Crear una cuenta: la misma pantalla con la otra opción elegida |
 | `/contrasena` | Recuperar, crear o cambiar la contraseña |
 | `/bienvenida` | Nombre y foto, la primera vez |
-| `/planes` | Mis Planes |
+| `/planes` | Tus Planes, Archivados y Papelera, cada uno en su sección |
 | `/planes/nuevo` | Crear un Plan |
 | `/planes/[id]` | El Plan, con pestañas Gastos · Saldos y accesos a Escanear, Invitar, Gráficas y Actividad. Escanear un ticket y agregar, ver y editar un gasto son hojas sobre esta pantalla |
 | `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |
@@ -319,7 +320,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | Tabla | Campos principales |
 |---|---|
 | `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme` |
-| `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived), `created_by`, `last_activity_at`; sin gastos se borra de verdad, con gastos se archiva |
+| `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived/trashed), `created_by`, `last_activity_at`, `trashed_at`; sin gastos va a la papelera y se borra a los 30 días, con gastos se archiva |
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |

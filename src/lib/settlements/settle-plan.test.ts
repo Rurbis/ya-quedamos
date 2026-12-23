@@ -35,7 +35,11 @@ function planOf(members: Member[], changes: Partial<Plan> = {}): Plan {
     name: "Playa",
     emoji: "🏖️",
     currency: "MXN",
-    isArchived: false,
+    status: "active",
+    isReadOnly: false,
+    createdAt: "2026-12-01T10:00:00Z",
+    lastActivityAt: "2026-12-19T10:00:00Z",
+    trashedAt: null,
     createdBy: null,
     hasMovements: true,
     me,
@@ -87,10 +91,10 @@ describe("who answers for a payment", () => {
     const pendingSettlements = [payment("luis", "me"), payment("me", "luis")];
     const plan = planOf([person("me"), ...people], { pendingSettlements });
     expect(settlementsToAnswer(plan).map(({ id }) => id)).toEqual(["luis-me"]);
-    expect(settlementsToAnswer({ ...plan, isArchived: true })).toEqual([]);
+    expect(settlementsToAnswer({ ...plan, isReadOnly: true })).toEqual([]);
     expect(canAnswer(plan, payment("luis", "me"))).toBe(true);
     expect(canAnswer(plan, payment("luis", "me", { status: "confirmed" }))).toBe(false);
-    expect(canAnswer({ ...plan, isArchived: true }, payment("luis", "me"))).toBe(false);
+    expect(canAnswer({ ...plan, isReadOnly: true }, payment("luis", "me"))).toBe(false);
   });
 });
 
@@ -108,7 +112,7 @@ describe("canCancel", () => {
     const plan = planOf([person("me", 0, admin), person("luis"), person("ana")]);
     expect(canCancel(plan, payment("luis", "ana"))).toBe(true);
     expect(canCancel(plan, payment("luis", "ana", { status: "confirmed" }))).toBe(true);
-    expect(canCancel({ ...plan, isArchived: true }, payment("luis", "ana"))).toBe(false);
+    expect(canCancel({ ...plan, isReadOnly: true }, payment("luis", "ana"))).toBe(false);
   });
 });
 
@@ -132,7 +136,7 @@ describe("what the form proposes", () => {
     const asAdmin = planOf([person("me", 0, admin), ...others]);
     expect(newSettlementDraft(asAdmin)).toEqual({ fromId: "luis", toId: "ana", amount: null });
     expect(canRecord(asAdmin, { from: "luis", to: "ana" })).toBe(true);
-    expect(canRecord({ ...asAdmin, isArchived: true }, { from: "luis", to: "ana" })).toBe(false);
+    expect(canRecord({ ...asAdmin, isReadOnly: true }, { from: "luis", to: "ana" })).toBe(false);
   });
 
   it("has nothing to offer to somebody alone", () => {

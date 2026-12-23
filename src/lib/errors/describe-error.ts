@@ -39,6 +39,8 @@ const BY_REFUSAL: Record<string, string> = {
   scan_limits_out_of_range:
     "Los límites van de 0 a 100 tickets por persona al mes y de 0 a 500 lecturas al día.",
   plan_archived: "Este Plan está archivado. Un admin lo puede reabrir desde los ajustes.",
+  plan_trashed: "Este Plan está en la papelera. Un admin lo puede recuperar desde ahí.",
+  plan_not_in_trash: "Este Plan ya no está en la papelera.",
   too_many_changes: "Hiciste muchos cambios hoy en este Plan. Mañana puedes seguir.",
   plan_full: "Este Plan ya llegó a 50 personas, el máximo.",
   plan_has_movements: "Este Plan ya tiene gastos o pagos. Archívalo: así nadie pierde sus cuentas.",

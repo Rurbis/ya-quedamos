@@ -33,6 +33,7 @@ export type ScanSettings = Readonly<{
 const REFUSALS = new Set([
   "plan_not_found",
   "plan_archived",
+  "plan_trashed",
   "too_many_changes",
   "scan_off",
   "scans_full_today",

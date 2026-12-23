@@ -348,6 +348,7 @@ set local role authenticated;
 select lives_ok(
   $$ select public.delete_plan(pg_temp.plan_of('Playa')) $$, 'a Plan with no payment that counts is deleted'
 );
+select public.delete_plan_forever(pg_temp.plan_of('Playa'));
 reset role;
 select is_empty('select 1 from public.settlements', 'and takes them along');
 

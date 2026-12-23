@@ -74,12 +74,12 @@ export function ExpenseList({
         icon={<Receipt />}
         title="Aquí van los gastos"
         description={
-          plan.isArchived
+          plan.isReadOnly
             ? "Este Plan se archivó sin gastos."
             : "Anota el primero y hacemos las cuentas por ustedes."
         }
         action={
-          plan.isArchived ? null : (
+          plan.isReadOnly ? null : (
             <Button variant="secondary" onClick={onAdd}>
               Anotar el primero
             </Button>

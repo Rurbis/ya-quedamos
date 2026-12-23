@@ -267,7 +267,7 @@ export function ExpenseDetailsSheet({
   const actions = expense ? (
     canChange(plan, expense) ? (
       <ChangeActions plan={plan} expense={expense} onGone={close} />
-    ) : expense.deletedAt && plan.me.role === "admin" && !plan.isArchived ? (
+    ) : expense.deletedAt && plan.me.role === "admin" && !plan.isReadOnly ? (
       <RestoreAction plan={plan} expense={expense} onGone={close} />
     ) : null
   ) : null;

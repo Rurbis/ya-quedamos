@@ -124,6 +124,8 @@ describe("describeActivity", () => {
     expect(tell("plan.created").title).toBe("Ana creó el Plan");
     expect(tell("plan.archived", {}, "me").title).toBe("Archivaste el Plan");
     expect(tell("plan.reopened").title).toBe("Ana reabrió el Plan");
+    expect(tell("plan.trashed").title).toBe("Ana eliminó el Plan");
+    expect(tell("plan.restored", {}, "me").title).toBe("Recuperaste el Plan");
     expect(
       tell("plan.updated", {
         name: ["Playa", "Costa"],
