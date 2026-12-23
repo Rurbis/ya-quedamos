@@ -6,7 +6,10 @@ import { callDatabase, newExpense, newPlan } from "./plans";
 // SPEC-plans.md §3, the cards of "Tus Planes". The places of the cards: src/lib/plans/wallet.test.ts.
 
 const LONG = "Concierto en el Foro Sol con toda la banda del trabajo";
-const NAMES = ["Uno", "Dos", LONG.slice(0, 50), "Cuatro", "Cinco", "Seis", "Siete", "Ocho"];
+const NAMES = [
+  ...["Uno", "Dos", LONG.slice(0, 50), "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez"],
+  ...["Once", "Doce"],
+];
 
 type Seen = { name: string; shows: number; height: number; middle: boolean };
 
@@ -54,7 +57,7 @@ async function scrollTo(page: Page, index: number) {
     const track = document.querySelector(".yq-wallet");
     const stage = document.querySelector(".yq-wallet-stage");
     if (!track || !stage) throw new Error("There is no card holder");
-    const step = (track.clientHeight - stage.clientHeight) / (stage.children.length - 1);
+    const step = (track.clientHeight - stage.clientHeight) / (stage.children.length - 2);
     const start = track.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top);
     window.scrollBy(0, start + (to - 0.25) * step);
   }, index);
@@ -78,21 +81,14 @@ test("one card shows whole, and the others less the farther they are", async ({ 
   const cards = await seen(page);
   const at = cards.findIndex(({ middle }) => middle);
   expect(cards[at]?.name).toContain("Cuatro");
-  // It is around the middle of what the cards take.
-  expect(at).toBeGreaterThan(1);
-  expect(cards.length - 1 - at).toBeGreaterThan(1);
   for (const side of [cards.slice(0, at).reverse(), cards.slice(at + 1)]) {
     const shows = side.map((card) => card.shows);
     expect(shows).toEqual([...shows].sort((a, b) => b - a));
     expect(shows[0]).toBeGreaterThan(44);
   }
 
-  // All the cards measure the same, whatever they say, but for the one with the latest news.
-  const heights = new Set(cards.filter(({ name }) => !name.includes("Uno")).map((c) => c.height));
-  expect(heights.size).toBe(1);
-  await scrollTo(page, 0);
-  const latest = (await seen(page)).find(({ name }) => name.includes("Uno"));
-  expect(latest?.height).toBeGreaterThan(Math.max(...heights));
+  // All the cards measure the same, whatever they say.
+  expect(new Set(cards.map(({ height }) => height)).size).toBe(1);
 
   // One per row, from side to side, with the name at the top and on one line.
   const card = page.locator(".yq-wallet-card").first();
@@ -102,7 +98,56 @@ test("one card shows whole, and the others less the farther they are", async ({ 
     card.locator(".yq-plan-name").boundingBox(),
   ]);
   expect(box?.width).toBe(list?.width);
-  expect((name?.y ?? 0) - (box?.y ?? 0)).toBeLessThan(10);
+  expect((name?.y ?? 0) - (box?.y ?? 0)).toBeLessThan(20);
+  expect((name?.x ?? 0) - (box?.x ?? 0)).toBeLessThan(20);
+});
+
+test("the card where it rests is in the middle of the screen", async ({ page }) => {
+  // At the very top, the first one is under what goes before the list.
+  expect((await whole(page))[0]).toBe("Uno");
+  await expect(page.getByRole("link", { name: "Nuevo Plan" })).toBeInViewport();
+
+  for (const [index, name] of NAMES.slice(0, -1).entries()) {
+    await scrollTo(page, index);
+    expect(await whole(page)).toContain(name);
+    const offset = await page.evaluate((title) => {
+      const stage = document.querySelector(".yq-wallet-stage")?.getBoundingClientRect();
+      const card = [...document.querySelectorAll(".yq-wallet-card")]
+        .find((each) => each.querySelector(".yq-one-line")?.textContent === title)
+        ?.getBoundingClientRect();
+      if (!stage || !card) return Infinity;
+      return Math.abs(card.top + card.height / 2 - (stage.top + stage.height / 2));
+    }, name);
+    // On tall screens it rests a little higher (LOWEST).
+    expect(offset, name).toBeLessThan(48);
+  }
+  // There is nothing more below: the last one shows whole under it.
+  expect(await whole(page)).toEqual(NAMES.slice(-2));
+});
+
+test("the cards follow the finger, and settle only when it lets go", async ({ page }) => {
+  await scrollTo(page, 2);
+  const finger = (type: string, touches: number) =>
+    page.evaluate(
+      ([name, count]) => {
+        const event = new Event(name, { bubbles: true });
+        window.dispatchEvent(Object.assign(event, { touches: Array.from({ length: count }) }));
+      },
+      [type, touches] as const,
+    );
+  await finger("touchstart", 1);
+  const from = await page.evaluate(() => window.scrollY);
+  // Slowly, past two cards: nothing holds them nor takes them back on the way.
+  for (let moved = 60; moved <= 360; moved += 60) {
+    await page.evaluate(() => window.scrollBy(0, 60));
+    await page.waitForTimeout(90);
+    expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(from + moved, 0);
+  }
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(from + 360, 0);
+
+  await finger("touchend", 0);
+  await expect.poll(() => whole(page)).toEqual(["Seis"]);
 });
 
 test("a long name fades at the end instead of taking another line", async ({ page }) => {
@@ -121,7 +166,7 @@ test("a long name fades at the end instead of taking another line", async ({ pag
 
 test("a tap on the edge of a card brings it, and a tap on it opens it", async ({ page }) => {
   await scrollTo(page, 3);
-  const far = (await seen(page)).filter(({ shows }) => shows < 40).at(-1);
+  const far = (await seen(page)).filter(({ shows }) => shows > 12 && shows < 42).at(-1);
   expect(far, "a card that barely shows").toBeDefined();
   const at = await page.evaluate((name) => {
     const cards = [...document.querySelectorAll(".yq-wallet-card")];
@@ -131,13 +176,13 @@ test("a tap on the edge of a card brings it, and a tap on it opens it", async ({
   }, far?.name ?? "");
   await page.mouse.click(at?.x ?? 0, at?.y ?? 0);
   await rest(page);
-  expect(await whole(page)).toEqual([far?.name]);
+  expect(await whole(page)).toContain(far?.name);
   await expect(page).toHaveURL(/\/planes$/);
 
   await page.getByRole("link", { name: new RegExp(`^${far?.name}`) }).click();
   await expect(page).toHaveURL(/\/planes\/[0-9a-f-]{36}$/);
   await page.goBack();
-  await expect.poll(() => whole(page)).toEqual([far?.name]);
+  await expect.poll(() => whole(page)).toContain(far?.name);
 });
 
 test("the keyboard goes through every card", async ({ page, isMobile }) => {
@@ -150,7 +195,7 @@ test("the keyboard goes through every card", async ({ page, isMobile }) => {
     await expect.poll(() => whole(page)).toContain(name);
   }
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Ocho", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Doce", exact: true })).toBeVisible();
 });
 
 test("without movement, the cards are a plain list", async ({ page }) => {

@@ -68,6 +68,14 @@
   --yq-hero: linear-gradient(118deg, #b04bd2 -6%, #6a1fc9 42%, #6f27ce 60%, #b94bd3 112%);
   --yq-splash: linear-gradient(#7a22e2, #6119c4);
   --yq-party: linear-gradient(165deg, #5e17be, #7c27df 50%, #c24fd8 115%);
+
+  /* The colors of the Plans' cards: the same drawing as the main one, never its violet. */
+  --yq-plan-blue: linear-gradient(118deg, #2e70af -6%, #12498f 42%, #1657a3 60%, #2d73ba 112%);
+  --yq-plan-green: linear-gradient(118deg, #207b53 -6%, #0a573b 42%, #0c6645 60%, #1e8054 112%);
+  --yq-plan-orange: linear-gradient(118deg, #b05222 -6%, #8f3209 42%, #a43d0c 60%, #bd4f1b 112%);
+  --yq-plan-pink: linear-gradient(118deg, #b44672 -6%, #96174b 42%, #ab1f58 60%, #c14275 112%);
+  --yq-plan-teal: linear-gradient(118deg, #1a787d -6%, #0a5159 42%, #0d626b 60%, #177d82 112%);
+  --yq-plan-night: linear-gradient(118deg, #6262bf -6%, #2a2766 42%, #353181 60%, #6463cb 112%);
   --yq-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='translate(8 8) rotate(-8 11 13) scale(.44)'%3E%3Cpath d='M8 12Q8 6 14 6H36Q42 6 42 12V54l-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4L8 54Z'/%3E%3Cpath d='m17 27 6 6 11-12'/%3E%3C/g%3E%3Cg transform='translate(46 44) rotate(-8 11 13) scale(.44)'%3E%3Cpath d='M8 12Q8 6 14 6H36Q42 6 42 12V54l-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4-4.25 4-4.25-4L8 54Z'/%3E%3Cpath d='m17 27 6 6 11-12'/%3E%3C/g%3E%3C/svg%3E");
 }
 

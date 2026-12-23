@@ -197,7 +197,8 @@ test("the Plans go in the order that the person chose", async ({ page, context }
   await ana.enter(context);
   await page.goto("/planes");
   const names = async () =>
-    (await page.locator(".yq-plan-name").allInnerTexts()).map((text) => text.replace(/\W*/u, ""));
+    // Not the inner text: Safari leaves it empty in the cards that are not in sight yet.
+    (await page.locator(".yq-plan-name").allTextContents()).map((text) => text.replace(/\W*/u, ""));
   const order = page.getByRole("button", { name: /^Ordenados por/ });
   await expect(order).toContainText("Último actualizado");
   await expect.poll(async () => (await names()).join()).toMatch(/Mudanza.*nimas.*Zacatecas/);

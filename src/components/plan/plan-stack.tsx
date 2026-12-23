@@ -5,7 +5,6 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -14,26 +13,32 @@ import {
 } from "react";
 import { useMediaQuery } from "@/components/data/use-media-query";
 import { planPath } from "@/lib/plans/plan-path";
-import { findLatest } from "@/lib/plans/plan-order";
 import type { Plan } from "@/lib/plans/plans";
-import { placeCards, settleOn, WALLET_REACH } from "@/lib/plans/wallet";
+import { lastPosition, placeCards, settleOn, WALLET_REACH } from "@/lib/plans/wallet";
 import { planFacts } from "./plan-balance";
-import { CARD_HEIGHT, LATEST_CARD_HEIGHT, PlanCard } from "./plan-card";
+import { CARD_HEIGHT, PlanCard } from "./plan-card";
 
 // Everything is in rem, so it grows with the letter size that the person chose.
 const GAP = 0.75;
-/** How far the page scrolls to go from one card to the next. */
-const STEP = 15;
+/** How far the page scrolls to go from one card to the next: the middle one follows the finger. */
+const STEP = CARD_HEIGHT + GAP;
+/**
+ * The middle card goes in the middle of the screen, but never under this: on very tall screens there
+ * is not that much above the list, and the first card could not get there.
+ */
+const LOWEST = 22;
 /** What the card holder leaves free: the floating bar on phones, and a margin on wide screens. */
 const AROUND = { phone: 7, wide: 2 };
 /** A finger needs this much of a card to open it. With less, a tap brings it to the middle. */
 const FINGER = 2.75;
-/** Its name needs this much. With less it would show cut, so the card shows only its edge. */
-const NAME = 2.5;
+/** Its name needs this much. With less it would show cut, so the card shows only its color. */
+const NAME = 2.625;
+/** Its amount needs almost all of the card: a number cut in half says nothing. */
+const AMOUNT = CARD_HEIGHT - 0.5;
 
 /** The card holder needs room for a whole card and its neighbors, and more cards than fit. */
 function walletQuery(count: number): string {
-  const all = LATEST_CARD_HEIGHT + (count - 1) * (CARD_HEIGHT + GAP);
+  const all = count * STEP - GAP;
   const fits = "(min-height: 38rem) and (prefers-reduced-motion: no-preference)";
   return [
     `(min-width: 20rem) and (width < 48rem) and ${fits} and (height < ${all + AROUND.phone}rem)`,
@@ -43,15 +48,15 @@ function walletQuery(count: number): string {
 
 /** The cards of some Plans: in a card holder when they do not all fit, or one under the other. */
 export function PlanStack({ plans }: Readonly<{ plans: readonly Plan[] }>) {
-  const latestId = findLatest(plans);
   const asWallet = useMediaQuery(walletQuery(plans.length));
   return asWallet ? (
-    <WalletCards plans={plans} latestId={latestId} />
+    <WalletCards plans={plans} />
   ) : (
-    <ul className="grid gap-3">
+    // One column that a long name cannot widen.
+    <ul className="grid grid-cols-1 gap-3">
       {plans.map((plan) => (
         <li key={plan.id} className="yq-plan-row">
-          <StackedCard plan={plan} latest={plan.id === latestId} />
+          <StackedCard plan={plan} />
         </li>
       ))}
     </ul>
@@ -60,10 +65,9 @@ export function PlanStack({ plans }: Readonly<{ plans: readonly Plan[] }>) {
 
 const StackedCard = memo(function StackedCard({
   plan,
-  latest,
   folded,
   tabIndex,
-}: Readonly<{ plan: Plan; latest: boolean; folded?: boolean; tabIndex?: number }>) {
+}: Readonly<{ plan: Plan; folded?: boolean; tabIndex?: number }>) {
   const { id, name, emoji, currency } = plan;
   return (
     <PlanCard
@@ -72,7 +76,6 @@ const StackedCard = memo(function StackedCard({
       name={name}
       emoji={emoji}
       currency={currency}
-      latest={latest}
       folded={folded}
       tabIndex={tabIndex}
       {...planFacts(plan)}
@@ -80,36 +83,47 @@ const StackedCard = memo(function StackedCard({
   );
 });
 
+/** How long the list waits, once it stops, to put a card in the middle. In milliseconds. */
+const WAIT = {
+  finger: 40,
+  /** A mouse wheel moves in jumps: the next one may be on its way. */
+  wheel: 220,
+  /** Where the browser does not say when the scroll ends (Safari before 26.2). */
+  guess: 140,
+};
+
 /**
  * The cards in a card holder (SPEC-plans §3). The page scrolls as always along a tall empty track, and
  * the cards, on a stage that stays put, slide to where that point of the list says
- * (src/lib/plans/wallet.ts). React only draws the ones near the middle: the others keep their name for
- * screen readers.
+ * (src/lib/plans/wallet.ts). The stage starts over what is above the list, so that the first card also
+ * gets to the middle of the screen. React only draws the cards near the middle: the others keep their
+ * name for screen readers.
  */
-function WalletCards({
-  plans,
-  latestId,
-}: Readonly<{ plans: readonly Plan[]; latestId: string | undefined }>) {
+function WalletCards({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLUListElement>(null);
   const [middle, setMiddle] = useState(0);
-  const heights = useMemo(
-    () => plans.map(({ id }) => (id === latestId ? LATEST_CARD_HEIGHT : CARD_HEIGHT)),
-    [plans, latestId],
-  );
   const lastCard = plans.length - 1;
+  const end = lastPosition(plans.length);
 
   /** Where the list is, as placeCards understands it, and the size of a rem in pixels. */
   function readPosition() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const from = track.current?.getBoundingClientRect().top ?? 0;
-    const to = stage.current?.getBoundingClientRect().top ?? 0;
-    return { rem, position: Math.min(Math.max((to - from) / (STEP * rem), 0), lastCard) };
+    const to = parseFloat(stage.current ? getComputedStyle(stage.current).top : "0");
+    // Under 0, the first card is still on its way to the middle.
+    return { rem, position: Math.min((to - from) / (STEP * rem), end) };
   }
 
-  function topsAt({ rem, position }: ReturnType<typeof readPosition>) {
+  /** Where the top of a card goes, and how much of it shows until the next one or the end. */
+  function cardsAt({ rem, position }: ReturnType<typeof readPosition>) {
     const room = (stage.current?.clientHeight ?? 0) / rem;
-    return placeCards({ heights, gap: GAP, stage: room }, position);
+    const lead = Math.min((room - CARD_HEIGHT) / 2, LOWEST);
+    const wallet = { height: CARD_HEIGHT, gap: GAP, lead, stage: room };
+    const topOf = placeCards(wallet, Math.max(position, 0));
+    const showing = (index: number) =>
+      (index === lastCard ? room : topOf(index + 1)) - topOf(index);
+    return { topOf, showing };
   }
 
   /** Puts the cards in their place and says which one is in the middle. */
@@ -117,27 +131,25 @@ function WalletCards({
     const cards = stage.current?.children;
     if (!cards) return middle;
     const now = readPosition();
-    const topOf = topsAt(now);
-    const near = Math.round(now.position);
+    const { topOf, showing } = cardsAt(now);
+    const near = Math.max(Math.round(now.position), 0);
     // Also around the last middle, so the ones that leave get to their place.
     const from = Math.max(Math.min(near, middle) - WALLET_REACH - 1, 0);
     const to = Math.min(Math.max(near, middle) + WALLET_REACH + 1, lastCard);
     for (let index = from; index <= to; index += 1) {
       const card = cards[index];
       if (!(card instanceof HTMLElement)) continue;
-      const top = topOf(index);
-      card.style.transform = `translateY(${top}rem)`;
-      card.toggleAttribute("data-thin", topOf(index + 1) - top < NAME);
+      const shows = showing(index);
+      card.style.transform = `translateY(${topOf(index)}rem)`;
+      card.toggleAttribute("data-thin", shows < NAME);
+      card.toggleAttribute("data-covered", shows < AMOUNT);
     }
     return near;
   }
 
   function goTo(index: number, behavior: ScrollBehavior) {
-    if (!track.current || !stage.current) return;
-    const { rem } = readPosition();
-    const top = parseFloat(getComputedStyle(stage.current).top);
-    const from = track.current.getBoundingClientRect().top - top;
-    window.scrollBy({ top: from + index * STEP * rem, behavior });
+    const { rem, position } = readPosition();
+    window.scrollBy({ top: (Math.min(index, end) - position) * STEP * rem, behavior });
   }
 
   // After every drawing: the cards that just came in still have no place.
@@ -147,42 +159,50 @@ function WalletCards({
 
   const onMove = useEffectEvent(() => setMiddle(place()));
   const onRest = useEffectEvent((direction: number) => {
-    const target = settleOn(readPosition().position, direction);
-    if (target !== null) goTo(target, "smooth");
+    const { position } = readPosition();
+    // Above the list the page rests wherever it is left.
+    if (position < -0.5 || window.scrollY <= 0) return;
+    const target = settleOn(position, direction);
+    if (target !== null) goTo(Math.max(target, 0), "smooth");
   });
   useEffect(() => {
     let frame = 0;
     let rest = 0;
     let touching = false;
+    let wheeling = false;
     let last = window.scrollY;
     let direction = 0;
-    const settle = () => {
-      if (!touching) onRest(direction);
-    };
-    const settleSoon = () => {
-      window.clearTimeout(rest);
-      if (!touching) rest = window.setTimeout(settle, 140);
-    };
-    // Safari before 26.2 does not say when the scroll ends.
     const knowsTheEnd = "onscrollend" in window;
+    /** Nothing moves the cards while a finger is on them, nor while they still slide. */
+    const settleIn = (wait: number) => {
+      window.clearTimeout(rest);
+      if (!touching) rest = window.setTimeout(() => onRest(direction), wait);
+    };
     const onScroll = () => {
       if (window.scrollY !== last) direction = Math.sign(window.scrollY - last);
       last = window.scrollY;
       window.clearTimeout(rest);
-      if (!knowsTheEnd) settleSoon();
+      if (!knowsTheEnd) settleIn(WAIT.guess);
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         onMove();
       });
     };
+    const onScrollEnd = () => settleIn(wheeling ? WAIT.wheel : WAIT.finger);
+    const onWheel = () => {
+      wheeling = true;
+      window.clearTimeout(rest);
+    };
     const onTouch = ({ touches }: TouchEvent) => {
       touching = touches.length > 0;
-      settleSoon(); // A finger can also stop the cards halfway and then leave.
+      wheeling = false;
+      settleIn(WAIT.guess); // A finger can also stop the cards halfway and then leave.
     };
     const sizes = new ResizeObserver(() => onMove());
     if (stage.current) sizes.observe(stage.current);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("scrollend", settle);
+    window.addEventListener("scrollend", onScrollEnd);
+    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("touchend", onTouch, { passive: true });
     window.addEventListener("touchcancel", onTouch, { passive: true });
@@ -191,7 +211,8 @@ function WalletCards({
       window.clearTimeout(rest);
       sizes.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scrollend", settle);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);
       window.removeEventListener("touchcancel", onTouch);
@@ -205,36 +226,36 @@ function WalletCards({
   function onFocus({ target }: FocusEvent) {
     if (!target.matches(":focus-visible")) return;
     const index = indexOf(target);
-    if (index < 0 || Math.abs(index - readPosition().position) < 0.02) return;
+    // The last one stays under the middle: it already shows whole there.
+    if (index < 0 || Math.abs(Math.min(index, end) - readPosition().position) < 0.02) return;
     goTo(index, "instant");
-    setMiddle(index);
+    setMiddle(Math.min(index, end));
   }
 
   function onClick(event: MouseEvent) {
     const index = indexOf(event.target);
     // detail is 0 when it was not a finger or a mouse: the keyboard and screen readers open it.
     if (index < 0 || event.detail === 0) return;
-    const topOf = topsAt(readPosition());
-    if (topOf(index + 1) - topOf(index) >= FINGER) return;
+    if (cardsAt(readPosition()).showing(index) >= FINGER) return;
     event.preventDefault();
     event.stopPropagation();
     goTo(index, "smooth");
   }
 
+  const sizes = {
+    "--card": `${CARD_HEIGHT}rem`,
+    "--lowest": `${LOWEST}rem`,
+    "--way": `${end * STEP}rem`,
+  } as CSSProperties;
   return (
-    <div ref={track} className="yq-wallet" style={{ "--steps": lastCard } as CSSProperties}>
+    <div ref={track} className="yq-wallet" style={sizes}>
       <ul ref={stage} onFocus={onFocus} onClickCapture={onClick} className="yq-wallet-stage">
         {plans.map((plan, index) => {
           const distance = Math.abs(index - middle);
           const folded = distance > WALLET_REACH;
           return (
             <li key={plan.id} className={folded ? "sr-only" : "yq-wallet-card"}>
-              <StackedCard
-                plan={plan}
-                latest={plan.id === latestId}
-                folded={folded}
-                tabIndex={distance > 1 ? -1 : undefined}
-              />
+              <StackedCard plan={plan} folded={folded} tabIndex={distance > 1 ? -1 : undefined} />
             </li>
           );
         })}

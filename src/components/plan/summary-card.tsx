@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { Wordmark } from "@/components/brand/wordmark";
 import { RollingAmount } from "@/components/ui/amount";
 import { SPLASH_TARGET } from "@/lib/splash/splash";
+import { describeStanding } from "./plan-balance";
 
 type SummaryCardProps = {
   /** Total across every Plan: what others owe you (positive) or what you owe (negative). */
@@ -23,9 +24,7 @@ export function SummaryCard({ amountMinor, currency, note }: SummaryCardProps) {
       <LogoMark className="absolute -top-4 -left-27 size-67.5 -rotate-12 text-rose opacity-60" />
       <Wordmark className="relative text-[1.25rem] leading-tight" />
       <div className="@container relative mt-auto text-right">
-        <p className="text-label">
-          {amountMinor === 0 ? "Estás a mano" : amountMinor < 0 ? "Debes" : "Te deben"}
-        </p>
+        <p className="text-label">{describeStanding(amountMinor)}</p>
         <RollingAmount amountMinor={amountMinor} currency={currency} tone="inherit" size="lg" />
       </div>
       {note ? <div className="relative mt-2.5 flex flex-wrap gap-2">{note}</div> : null}

@@ -29,11 +29,6 @@ export function sortPlans<T extends Sorted>(plans: readonly T[], order: PlanOrde
   return [...plans].sort(COMPARE[order]);
 }
 
-/** The one with the latest news, whatever the order: its card is the largest. */
-export function findLatest(plans: readonly Sorted[]): string | undefined {
-  return sortPlans(plans, "updated")[0]?.id;
-}
-
 /** The order that somebody chose on this device. */
 export function readPlanOrder(): PlanOrder {
   try {

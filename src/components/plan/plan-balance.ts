@@ -10,6 +10,12 @@ export function describeBalance(amountMinor: number): { label: string; tone: Amo
   return { label: "Saldo del Plan", tone: "brand" };
 }
 
+/** The same on the brand's color, where the amount has no color of its own to say it. */
+export function describeStanding(amountMinor: number): string {
+  if (amountMinor === 0) return "Estás a mano";
+  return amountMinor < 0 ? "Debes" : "Te deben";
+}
+
 /** The ticket's mood from the numbers (DESIGN.md → Brand). */
 export function planMood(
   amountMinor: number,
