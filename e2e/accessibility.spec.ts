@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
 import { asOwner } from "./database";
 import { SCREENS, expect, publishAfterOpening, skipEntrance, test } from "./helpers";
+import { newPlan } from "./plans";
 import { ticketPhoto } from "./tickets";
 
 // CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
@@ -56,6 +57,29 @@ for (const colorScheme of THEMES) {
         await expectNoViolations(page);
       });
     }
+
+    test("the card holder of many Plans has no accessibility violations", async ({
+      page,
+      context,
+    }) => {
+      const ana = await createPerson("Ana");
+      for (const name of ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"]) {
+        await newPlan(ana, { name });
+      }
+      await ana.enter(context);
+      await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+      await page.goto("/planes");
+      const cards = page.locator(".yq-wallet-card");
+      await expect(cards).toHaveCount(6);
+      await expectNoViolations(page);
+      await cards.nth(3).scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollBy(0, 720));
+      await expectNoViolations(page);
+
+      await page.getByRole("button", { name: /^Ordenados por/ }).click();
+      await expect(page.getByRole("dialog", { name: "Ordenar tus Planes" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
 
     test("a screen that could not be drawn has no accessibility violations", async ({
       page,

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createPerson } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { newPlan } from "./plans";
+import { joinPlan, newPlan, trashPlan } from "./plans";
 
 // SPEC-plans.md §7. Who may do what is tested in supabase/tests/plans.test.sql.
 
@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const PLAN_URL = /\/planes\/[0-9a-f]{8}-[0-9a-f-]{27}$/;
 
 test("a person creates their first Plan and finds it in the list", async ({ page, context }) => {
@@ -106,14 +107,22 @@ test("an archived Plan takes no changes until it opens again", async ({ page, co
   await expect(button(page, "Editar Plan")).toBeHidden();
 
   await page.goto("/planes");
-  const archived = page.getByRole("region", { name: "Archivados" });
-  await archived.getByRole("link", { name: /Cena/ }).click();
+  await expect(page.getByText("No tienes Planes abiertos")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cena/ })).toBeHidden();
+  await tab(page, "Archivados").click();
+  await expect(page).toHaveURL(/\/planes\?ver=archivados$/);
+  await page.reload();
+  await expect(tab(page, "Archivados")).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("link", { name: /Cena/ }).click();
   await button(page, "Reabrir").click();
   await expect(page.getByText("Este Plan está archivado.")).toBeHidden();
   await expect(button(page, "Invitar")).toBeVisible();
 });
 
-test("a Plan without expenses can be deleted", async ({ page, context }) => {
+test("a deleted Plan waits in the trash until somebody wants it back", async ({
+  page,
+  context,
+}) => {
   const ana = await createPerson("Ana");
   const id = await newPlan(ana, { name: "Me equivoqué" });
   await newPlan(ana, { name: "Depa" });
@@ -125,9 +134,84 @@ test("a Plan without expenses can be deleted", async ({ page, context }) => {
   await page.getByRole("button", { name: /Eliminar Plan/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
   await expect(page).toHaveURL(/\/planes$/);
-  await expect(page.getByText("El Plan se eliminó")).toBeVisible();
+  await expect(page.getByText("El Plan está en la papelera")).toBeVisible();
   await expect(page.getByRole("link", { name: /Depa/ })).toBeVisible();
   await expect(page.getByText("Me equivoqué")).toBeHidden();
+
+  await tab(page, "Papelera").click();
+  const trashed = page.getByRole("listitem").filter({ hasText: "Me equivoqué" });
+  await expect(trashed).toContainText("Se borra en 30 días");
+  await trashed.getByRole("button", { name: "Recuperar" }).click();
+  await expect(page.getByText("El Plan está de vuelta en Tus Planes")).toBeVisible();
+  await expect(page.getByText("La papelera está vacía")).toBeVisible();
+  await tab(page, "Tus Planes").click();
+  await page.getByRole("link", { name: /Me equivoqué/ }).click();
+  await expect(heading(page, "Me equivoqué")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Agregar gasto" }).or(button(page, "Agregar gasto")).first(),
+  ).toBeVisible();
+});
+
+test("a Plan in the trash can be deleted forever, after asking", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  await trashPlan(ana, await newPlan(ana, { name: "Me equivoqué" }));
+  await ana.enter(context);
+  await page.goto("/planes?ver=papelera");
+
+  await button(page, "Borrar para siempre").click();
+  const question = page.getByRole("alertdialog", { name: "¿Borrar «Me equivoqué» para siempre?" });
+  await question.getByRole("button", { name: "Cancelar" }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByText("Me equivoqué", { exact: true })).toBeVisible();
+
+  await button(page, "Borrar para siempre").click();
+  await question.getByRole("button", { name: "Borrar para siempre" }).click();
+  await expect(page.getByText("El Plan se borró para siempre")).toBeVisible();
+  await expect(page.getByText("La papelera está vacía")).toBeVisible();
+  const { data } = await ana.client.rpc("my_plans");
+  expect(data).toEqual([]);
+});
+
+test("only an admin decides about a Plan in the trash", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  const beto = await createPerson("Beto");
+  const id = await newPlan(ana, { name: "Posada" });
+  await joinPlan(ana, beto, id);
+  await trashPlan(ana, id);
+  await beto.enter(context);
+
+  await page.goto("/planes?ver=papelera");
+  await expect(page.getByText("Un admin lo puede recuperar.")).toBeVisible();
+  await expect(button(page, "Recuperar")).toBeHidden();
+  await expect(button(page, "Borrar para siempre")).toBeHidden();
+
+  // Whoever opens it with its address can only read it.
+  await page.goto(`/planes/${id}`);
+  await expect(page.getByText("Este Plan está en la papelera")).toBeVisible();
+  await expect(button(page, "Agregar gasto")).toBeHidden();
+});
+
+test("the Plans go in the order that the person chose", async ({ page, context }) => {
+  const ana = await createPerson("Ana");
+  for (const name of ["Zacatecas", "Ánimas", "Mudanza"]) await newPlan(ana, { name });
+  await ana.enter(context);
+  await page.goto("/planes");
+  const names = async () =>
+    (await page.locator(".yq-plan-name").allInnerTexts()).map((text) => text.replace(/\W*/u, ""));
+  const order = page.getByRole("button", { name: /^Ordenados por/ });
+  await expect(order).toContainText("Último actualizado");
+  await expect.poll(async () => (await names()).join()).toMatch(/Mudanza.*nimas.*Zacatecas/);
+
+  await order.click();
+  await page.getByRole("dialog").getByText("Nombre, de la A a la Z").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Listo" }).click();
+  await expect(order).toContainText("Nombre, de la A a la Z");
+  await expect.poll(async () => (await names()).join()).toMatch(/nimas.*Mudanza.*Zacatecas/);
+
+  // This device remembers it.
+  await page.reload();
+  await expect(order).toContainText("Nombre, de la A a la Z");
+  await expect.poll(async () => (await names()).join()).toMatch(/nimas.*Mudanza.*Zacatecas/);
 });
 
 test("a Plan of other people looks like one that does not exist", async ({ page, context }) => {

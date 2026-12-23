@@ -1,6 +1,8 @@
 "use client";
 
 import { HandCoins, Plus, RotateCw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { AddExpenseMenu } from "@/components/expenses/add-expense-menu";
 import { WaitingList } from "@/components/invitations/waiting-list";
@@ -10,16 +12,19 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ListCard, ListRow } from "@/components/ui/list";
 import { Pill } from "@/components/ui/pill";
 import { EmptyState, ErrorState, ListSkeleton, Skeleton } from "@/components/ui/screen-states";
-import { Section } from "@/components/ui/section";
+import { Tabs } from "@/components/ui/tabs";
 import { queryCache } from "@/lib/data/query-cache";
 import { describeError } from "@/lib/errors/describe-error";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
-import type { Plan } from "@/lib/plans/plans";
+import type { Plan, PlanStatus } from "@/lib/plans/plans";
 import { summarizePlans, type CurrencyTotal } from "@/lib/plans/summarize-plans";
-import { planFacts } from "./plan-balance";
-import { PlanCard } from "./plan-card";
+import { TRASH_DAYS } from "@/lib/plans/trash";
+import { PlanEmoji } from "./plan-emoji";
+import { PlanOrderControl, usePlanOrder } from "./plan-order-control";
 import { plansQuery } from "./plan-queries";
+import { PlanStack } from "./plan-stack";
+import { PlanTrash } from "./plan-trash";
 import { SummaryCard } from "./summary-card";
 
 const NEW_PLAN_PATH = "/planes/nuevo";
@@ -59,77 +64,44 @@ function Summary({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   );
 }
 
-function OpenPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
+/** The title of a section, with a button next to it. */
+function SectionTitle({ children, action }: Readonly<{ children: string; action?: ReactNode }>) {
   return (
-    <ul className="grid gap-3 xs:grid-cols-2">
-      {plans.map((plan, index) => (
-        // The one with the latest news takes the whole width, and so does one left without a pair.
-        <li key={plan.id} className="first:col-span-full last:even:col-span-full">
-          <PlanCard
-            compact={index > 0}
-            href={planPath(plan.id)}
-            id={plan.id}
-            name={plan.name}
-            emoji={plan.emoji}
-            currency={plan.currency}
-            {...planFacts(plan)}
-          />
-        </li>
-      ))}
-    </ul>
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <h1 className="text-display text-ink">{children}</h1>
+      {action}
+    </div>
   );
 }
 
-function ArchivedPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
-  return (
-    <Section title="Archivados" description="Solo se pueden ver.">
-      <ListCard>
-        <ul className="divide-y divide-line">
-          {plans.map(({ id, name, emoji, members }) => (
-            <ListRow
-              key={id}
-              href={planPath(id)}
-              leading={
-                <span className="flex size-11 items-center justify-center rounded-full bg-panel text-[1.375rem]">
-                  {emoji}
-                </span>
-              }
-              title={name}
-              description={members.length === 1 ? "1 persona" : `${members.length} personas`}
-            />
-          ))}
-        </ul>
-      </ListCard>
-    </Section>
-  );
+type Ordered = Readonly<{ plans: readonly Plan[]; ordering: ReturnType<typeof usePlanOrder> }>;
+
+/** With one Plan there is nothing to put in order. */
+function OrderOf({ plans, ordering }: Ordered) {
+  if (plans.length < 2) return null;
+  return <PlanOrderControl order={ordering.order} onChoose={ordering.choose} />;
 }
 
-function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
-  const open = plans.filter(({ isReadOnly }) => !isReadOnly);
-  const archived = plans.filter(({ isReadOnly }) => isReadOnly);
+function OpenPlans({ plans, ordering, hasOthers }: Ordered & Readonly<{ hasOthers: boolean }>) {
+  const newPlan = (
+    <ButtonLink href={NEW_PLAN_PATH} size="sm" variant="secondary" icon={<Plus aria-hidden />}>
+      Nuevo Plan
+    </ButtonLink>
+  );
   return (
     <>
-      <Summary plans={open} />
-      <WaitingList plans={open} />
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6.5 pb-3.5">
-        <h1 className="text-display text-ink">Tus Planes</h1>
-        {open.length > 0 ? (
-          <ButtonLink
-            href={NEW_PLAN_PATH}
-            size="sm"
-            variant="secondary"
-            icon={<Plus aria-hidden />}
-          >
-            Nuevo Plan
-          </ButtonLink>
-        ) : null}
+      <Summary plans={plans} />
+      <WaitingList plans={plans} />
+      <div className="pt-6.5 pb-3.5">
+        <SectionTitle action={plans.length > 0 ? newPlan : null}>Tus Planes</SectionTitle>
+        <OrderOf plans={plans} ordering={ordering} />
       </div>
-      {open.length > 0 ? (
-        <OpenPlans plans={open} />
+      {plans.length > 0 ? (
+        <PlanStack plans={ordering.sort(plans)} />
       ) : (
         <EmptyState
           ticket="calm"
-          title={archived.length > 0 ? "No tienes Planes abiertos" : "Crea tu primer Plan"}
+          title={hasOthers ? "No tienes Planes abiertos" : "Crea tu primer Plan"}
           description="Para un viaje, la casa, una salida o lo que compartan. Agrega a tus amigos y dividan los gastos."
           action={
             <ButtonLink href={NEW_PLAN_PATH} icon={<Plus aria-hidden />}>
@@ -138,11 +110,118 @@ function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
           }
         />
       )}
-      {archived.length > 0 ? (
-        <div className="pt-8">
-          <ArchivedPlans plans={archived} />
-        </div>
-      ) : null}
+    </>
+  );
+}
+
+function ArchivedPlans({ plans, ordering }: Ordered) {
+  return (
+    <div className="flex flex-col gap-3 pt-3">
+      <SectionTitle>Archivados</SectionTitle>
+      {plans.length > 0 ? (
+        <>
+          <p className="text-body-sm text-ink-muted">
+            Se pueden ver, pero no cambiar. Un admin los puede reabrir.
+          </p>
+          <OrderOf plans={plans} ordering={ordering} />
+          <ListCard>
+            <ul className="divide-y divide-line">
+              {ordering.sort(plans).map(({ id, name, emoji, members }) => (
+                <ListRow
+                  key={id}
+                  href={planPath(id)}
+                  prefetch={false}
+                  leading={<PlanEmoji>{emoji}</PlanEmoji>}
+                  title={name}
+                  description={members.length === 1 ? "1 persona" : `${members.length} personas`}
+                />
+              ))}
+            </ul>
+          </ListCard>
+        </>
+      ) : (
+        <EmptyState
+          ticket="calm"
+          title="Nada archivado"
+          description="Cuando un Plan termine, archívalo desde sus ajustes. Aquí se queda guardado con todas sus cuentas."
+        />
+      )}
+    </div>
+  );
+}
+
+function TrashedPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
+  return (
+    <div className="flex flex-col gap-3 pt-3">
+      <SectionTitle>Papelera</SectionTitle>
+      {plans.length > 0 ? (
+        <>
+          <p className="text-body-sm text-ink-muted">
+            {`Un Plan eliminado se queda aquí ${TRASH_DAYS} días y después se borra para siempre.`}
+          </p>
+          <PlanTrash plans={plans} />
+        </>
+      ) : (
+        <EmptyState
+          ticket="settled"
+          title="La papelera está vacía"
+          description={`Si eliminas un Plan, se queda aquí ${TRASH_DAYS} días por si lo quieres recuperar.`}
+        />
+      )}
+    </div>
+  );
+}
+
+const SECTIONS = { open: null, archived: "archivados", trash: "papelera" } as const;
+type SectionId = keyof typeof SECTIONS;
+const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
+
+/** The open section stays in the address, so reloading or coming back to it shows the same one. */
+function useSection() {
+  const wanted = useSearchParams().get("ver");
+  const [section, setSection] = useState<SectionId>(
+    SECTION_IDS.find((id) => wanted !== null && SECTIONS[id] === wanted) ?? "open",
+  );
+  function show(id: string) {
+    const next = SECTION_IDS.find((known) => known === id) ?? "open";
+    setSection(next);
+    const query = SECTIONS[next] === null ? "" : `?ver=${SECTIONS[next]}`;
+    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+  }
+  return [section, show] as const;
+}
+
+function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
+  const [section, show] = useSection();
+  const ordering = usePlanOrder();
+  const withStatus = (wanted: PlanStatus) => plans.filter(({ status }) => status === wanted);
+  const open = withStatus("active");
+
+  // Only the section that shows is drawn: each one can have hundreds of Plans.
+  const content: Record<SectionId, () => ReactNode> = {
+    open: () => (
+      <OpenPlans plans={open} ordering={ordering} hasOthers={open.length < plans.length} />
+    ),
+    archived: () => <ArchivedPlans plans={withStatus("archived")} ordering={ordering} />,
+    trash: () => <TrashedPlans plans={withStatus("trashed")} />,
+  };
+  const labels: Record<SectionId, string> = {
+    open: "Tus Planes",
+    archived: "Archivados",
+    trash: "Papelera",
+  };
+  return (
+    <>
+      <Tabs
+        label="Secciones de tus Planes"
+        value={section}
+        onValueChange={show}
+        tabs={SECTION_IDS.map((id) => ({
+          id,
+          label: labels[id],
+          content: id === section ? content[id]() : null,
+        }))}
+      />
       {open.length > 0 ? <AddExpenseMenu plans={open} /> : null}
     </>
   );
@@ -173,6 +252,7 @@ function PlansContent() {
   }
   return (
     <>
+      <Skeleton className="mb-3.5 h-13 rounded-full" />
       <Skeleton className="h-49 rounded-lg" />
       <div className="pt-6.5">
         <ListSkeleton label="Cargando tus Planes" />

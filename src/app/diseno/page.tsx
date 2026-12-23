@@ -137,9 +137,10 @@ export default function DesignCatalogPage() {
       </Section>
 
       <Section title="Tarjetas de un Plan" bare>
-        <div className="grid gap-3 xs:grid-cols-2">
-          <div className="xs:col-span-2">
+        <div className="grid gap-3">
+          <div>
             <PlanCard
+              latest
               id="catalogo"
               href="/diseno/planes"
               name="Viaje a la playa"
@@ -152,7 +153,6 @@ export default function DesignCatalogPage() {
             />
           </div>
           <PlanCard
-            compact
             id="catalogo-depa"
             href="/diseno/planes"
             name="Depa"
@@ -164,7 +164,6 @@ export default function DesignCatalogPage() {
             memberCount={3}
           />
           <PlanCard
-            compact
             id="catalogo-cena"
             href="/diseno/planes"
             name="Cena de cumpleaños de Mariana Ochoa"
