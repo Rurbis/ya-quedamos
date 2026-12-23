@@ -35,7 +35,7 @@ import { settlementsQuery } from "./settlement-queries";
 function EverybodyEven() {
   const plan = usePlan();
   const [archiving, setArchiving] = useState(false);
-  const canArchive = plan.me.role === "admin" && !plan.isArchived;
+  const canArchive = plan.me.role === "admin" && !plan.isReadOnly;
   return (
     <ListCard>
       <div className="flex flex-col items-start gap-3 py-3">
@@ -79,7 +79,7 @@ function MissingPayments({ onPay }: Readonly<{ onPay: (transfer: Transfer) => vo
           );
           const records = canRecord(plan, transfer);
           // Owed to me and not paid yet: I can remind them.
-          const reminds = to === plan.me.id && !waits && !plan.isArchived && shown !== undefined;
+          const reminds = to === plan.me.id && !waits && !plan.isReadOnly && shown !== undefined;
           return (
             <ListRow
               key={`${from}-${to}`}
@@ -251,7 +251,7 @@ export function BalancesTab({ onPay }: Readonly<{ onPay: (transfer: Transfer) =>
         icon={<HandCoins />}
         title="Aquí verás quién le paga a quién"
         description={
-          plan.isArchived
+          plan.isReadOnly
             ? "Este Plan se archivó sin gastos."
             : "Con el primer gasto hacemos las cuentas, con los menos pagos posibles."
         }

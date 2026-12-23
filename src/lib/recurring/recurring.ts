@@ -141,9 +141,9 @@ export function asExpense(recurring: Recurring): Expense {
 
 /** Who may change it: whoever made it, or an admin, while the Plan is active. */
 export const canChangeRecurring = (
-  { me, isArchived }: { me: { id: string; role: "admin" | "member" }; isArchived: boolean },
+  { me, isReadOnly }: { me: { id: string; role: "admin" | "member" }; isReadOnly: boolean },
   { authorId }: Pick<Recurring, "authorId">,
-): boolean => !isArchived && (authorId === me.id || me.role === "admin");
+): boolean => !isReadOnly && (authorId === me.id || me.role === "admin");
 
 const PAUSED_BECAUSE: Readonly<Record<PauseReason, string>> = {
   paused: "En pausa",

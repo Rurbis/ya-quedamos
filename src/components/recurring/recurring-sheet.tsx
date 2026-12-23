@@ -205,7 +205,7 @@ export function RecurringSheet({
       <ChangeActions plan={plan} recurring={recurring} onGone={close} />
     ) : (
       <p className="text-body-sm text-ink-muted">
-        {plan.isArchived
+        {plan.isReadOnly
           ? "El Plan está archivado: nada se puede cambiar."
           : `Solo ${nameOf(crowd, recurring.authorId)}, que lo creó, o un admin lo puede cambiar.`}
       </p>

@@ -19,7 +19,7 @@ export function SettledParty() {
 
   if (isSettled !== wasSettled) {
     setWasSettled(isSettled);
-    setParty(isSettled && !plan.isArchived ? "coming" : "none");
+    setParty(isSettled && !plan.isReadOnly ? "coming" : "none");
   }
 
   useEffect(() => {

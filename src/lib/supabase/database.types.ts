@@ -648,6 +648,7 @@ export type Database = {
           last_activity_at: string;
           name: string;
           status: string;
+          trashed_at: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -660,6 +661,7 @@ export type Database = {
           last_activity_at?: string;
           name: string;
           status?: string;
+          trashed_at?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -671,6 +673,7 @@ export type Database = {
           last_activity_at?: string;
           name?: string;
           status?: string;
+          trashed_at?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -963,6 +966,7 @@ export type Database = {
       delete_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_plan: { Args: { plan_id: string }; Returns: undefined };
+      delete_plan_forever: { Args: { plan_id: string }; Returns: undefined };
       delete_recurring_expense: {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
@@ -1026,6 +1030,7 @@ export type Database = {
       my_plans: {
         Args: { only_plan?: string };
         Returns: {
+          created_at: string;
           created_by: string;
           currency: string;
           emoji: string;
@@ -1038,6 +1043,7 @@ export type Database = {
           name: string;
           pending_settlements: Json;
           status: string;
+          trashed_at: string;
         }[];
       };
       my_scans: {
@@ -1089,6 +1095,7 @@ export type Database = {
       request_to_join: { Args: { token: string }; Returns: boolean };
       resolve_platform_alert: { Args: { alert_id: number }; Returns: undefined };
       restore_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
+      restore_plan: { Args: { plan_id: string }; Returns: undefined };
       resume_recurring_expense: {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;

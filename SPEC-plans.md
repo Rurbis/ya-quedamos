@@ -11,9 +11,9 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 
 **Incluye:**
 - Crear un Plan con nombre, emoji y moneda.
-- "Tus Planes": la lista con el saldo de cada uno, los archivados aparte y el resumen de arriba.
+- "Tus Planes": las tarjetas con el saldo de cada uno, el orden que elija la persona y el resumen de arriba. Archivados y Papelera, cada uno en su sección.
 - La pantalla de un Plan, con su saldo y sus miembros.
-- Los ajustes del Plan: editarlo, agregar miembros pendientes, nombrar admins, sacar a alguien, salirse, archivar, reabrir y eliminar.
+- Los ajustes del Plan: editarlo, agregar miembros pendientes, nombrar admins, sacar a alguien, salirse, archivar, reabrir, eliminar y recuperar.
 - Lo que pasa en tus Planes cuando eliminas tu cuenta.
 - El registro de actividad, que empieza a guardarse desde aquí para no perder nada. Su pantalla llega en `ledger`.
 
@@ -34,7 +34,12 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 | Admins | Siempre hay al menos uno. Solo puede ser admin alguien con cuenta |
 | Salirse o sacar a alguien | Solo con saldo en $0. Su nombre sigue en lo que ya se registró |
 | Única persona con cuenta | No puede salirse, porque nadie podría volver a abrir el Plan: lo archiva o lo elimina ◆ |
-| Eliminar un Plan | Solo si no tiene gastos ni pagos ◆. Con gastos se archiva, para no borrar las cuentas de los demás |
+| Eliminar un Plan | Solo si no tiene gastos ni pagos ◆. Con gastos se archiva, para no borrar las cuentas de los demás. Eliminar lo manda a la papelera |
+| Papelera | Guarda el Plan 30 días ◆ y después se borra solo, en la tarea diaria. La ven todos sus miembros, para que a nadie se le pierda un Plan sin saber por qué ◆. Solo un admin lo recupera o lo borra para siempre. Mientras está ahí no se puede cambiar y sus links no sirven. Recuperado, vuelve abierto a "Tus Planes" ◆ |
+| Tarjetas | Una por renglón, con el nombre arriba. Todas miden lo mismo, menos la del Plan con el movimiento más reciente, que es más grande |
+| Tarjetero | Cuando no caben todas en la pantalla, se apilan como en una billetera: la de en medio se ve completa, las cercanas un poco y las lejanas casi nada. Tocar una de la que se alcanza a ver el nombre la abre; tocar una más escondida la trae al centro ◆ |
+| Orden | Último actualizado (de inicio), más recientes, más antiguos o por nombre ◆. Se recuerda en ese dispositivo |
+| Nombres largos | En las tarjetas, en Ajustes y en el menú de la foto van en un renglón y se difuminan en la orilla. En los ajustes del Plan se lee completo |
 | Archivado | Solo lectura. Cualquier admin lo reabre |
 | Eliminar la cuenta | En cada Plan apareces como "Usuario eliminado" y tus cuentas se quedan. Si eras el único admin, el rol pasa al miembro con cuenta más antiguo. Si nadie más tenía cuenta, el Plan se borra ◆ |
 | Resumen de "Tus Planes" | Suma por moneda, sin convertir. La tarjeta muestra la moneda que más usas y las demás van en notas ◆ |
@@ -45,7 +50,9 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 
 | Ruta | Qué tiene |
 |---|---|
-| `/planes` | El resumen, "Nuevo Plan", las tarjetas de los Planes activos y los archivados. Vacía, invita a crear el primero |
+| `/planes` | Arriba, las secciones "Tus Planes", "Archivados" y "Papelera", en una barra que se desliza de lado si no caben. En la primera: el resumen, "Nuevo Plan", el orden y las tarjetas. Vacía, invita a crear el primero |
+| `/planes?ver=archivados` | Los archivados, que solo se pueden ver |
+| `/planes?ver=papelera` | Los eliminados, con los días que les quedan, "Recuperar" y "Borrar para siempre" |
 | `/planes/nuevo` | Nombre, emoji y moneda |
 | `/planes/<id>` | El ticket, el saldo, los miembros y, cuando lleguen, los gastos |
 | `/planes/<id>/ajustes` | El Plan, sus miembros y las acciones de admin |
@@ -56,7 +63,7 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 
 | Tabla | Campos |
 |---|---|
-| `plans` | `id`, `name`, `emoji`, `currency`, `status` (`active`, `archived`), `created_by`, `created_at`, `updated_at`, `last_activity_at` |
+| `plans` | `id`, `name`, `emoji`, `currency`, `status` (`active`, `archived`, `trashed`), `created_by`, `created_at`, `updated_at`, `last_activity_at`, `trashed_at` |
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = sin cuenta), `display_name`, `avatar_path`, `role` (`admin`, `member`), `status` (`active`, `left`, `removed`, `deleted`), `position` (orden de llegada, da el color), `created_at` |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes`, `created_at` |
 
@@ -66,7 +73,8 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 |---|---|
 | `create_plan` | Cualquier persona con cuenta y nombre |
 | `my_plans` | Cada quien, solo los suyos |
-| `update_plan`, `archive_plan`, `reopen_plan`, `delete_plan` | Admin |
+| `update_plan`, `archive_plan`, `reopen_plan` | Admin |
+| `delete_plan` (a la papelera), `restore_plan`, `delete_plan_forever` (solo desde la papelera) | Admin |
 | `add_pending_member`, `rename_pending_member`, `set_member_role`, `remove_member` | Admin |
 | `leave_plan` | Cada quien, de sí mismo |
 
@@ -91,7 +99,9 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 8. Al eliminar tu cuenta quedas como "Usuario eliminado", sin foto ni correo.
 9. Cada error se explica en español y dice qué hacer.
 10. Las pantallas nuevas pasan las pruebas de accesibilidad y se sirven desde la caché estática.
-11. El autor lo probó en su celular y lo aprobó.
+11. Un Plan eliminado se puede recuperar durante 30 días, igual que estaba. Después, o si un admin lo decide, se borra para siempre.
+12. Con 3 o con 300 Planes, las tarjetas se recorren con el dedo, el teclado o un lector de pantalla. Con menos movimiento o con letra muy grande son una lista normal.
+13. El autor lo probó en su celular y lo aprobó.
 
 ## 8. Riesgos
 
@@ -106,3 +116,4 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 1. `activity_log` guarda al **miembro** que actuó (`actor_member_id`) y no a su cuenta, para que el historial siga completo cuando alguien la elimina.
 2. `plan_members` gana `avatar_path`, `position` y el estado `deleted`.
 3. `plans` pierde `deleted_at`: un Plan sin gastos se borra de verdad y uno con gastos se archiva.
+4. El 23 de diciembre de 2026, a petición del autor después de probar la app: papelera de Planes (`trashed_at`), secciones arriba de la lista, tarjetas en tarjetero y orden a elegir.

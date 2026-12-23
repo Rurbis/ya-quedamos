@@ -183,9 +183,9 @@ describe("asExpense", () => {
 });
 
 describe("who may change it", () => {
-  const plan = (id: string, role: "admin" | "member", isArchived = false) => ({
+  const plan = (id: string, role: "admin" | "member", isReadOnly = false) => ({
     me: { id, role },
-    isArchived,
+    isReadOnly,
   });
 
   it("is whoever made it, or an admin, while the Plan is active", () => {

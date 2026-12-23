@@ -147,6 +147,6 @@ export function describeStake(
 
 /** Whether somebody can change or delete an expense. The database checks it again. */
 export const canChange = (
-  { me, isArchived }: { me: { id: string; role: "admin" | "member" }; isArchived: boolean },
+  { me, isReadOnly }: { me: { id: string; role: "admin" | "member" }; isReadOnly: boolean },
   { authorId, deletedAt }: Pick<Expense, "authorId" | "deletedAt">,
-): boolean => !isArchived && deletedAt === null && (authorId === me.id || me.role === "admin");
+): boolean => !isReadOnly && deletedAt === null && (authorId === me.id || me.role === "admin");

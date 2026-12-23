@@ -19,10 +19,10 @@ const luis = member("luis", { role: "admin" });
 const sofia = member("sofia");
 const juan = member("juan", { userId: null });
 
-const planOf = (me: Member, isArchived = false) => ({
+const planOf = (me: Member, isReadOnly = false) => ({
   me,
   createdBy: "user-ana",
-  isArchived,
+  isReadOnly,
   members: [ana, luis, sofia, juan],
 });
 

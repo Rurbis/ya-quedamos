@@ -13,12 +13,14 @@ import {
   createPlan,
   currentMembers,
   deletePlan,
+  deletePlanForever,
   leavePlan,
   loadPlan,
   loadPlans,
   removeMember,
   renamePendingMember,
   reopenPlan,
+  restorePlan,
   setMemberRole,
   updatePlan,
   type Member,
@@ -62,7 +64,9 @@ const planRow = {
   status: "active",
   created_by: "user-ana",
   has_movements: true,
+  created_at: "2026-12-01T10:00:00Z",
   last_activity_at: "2026-12-19T10:00:00Z",
+  trashed_at: null,
   my_member_id: "ana",
   members: [
     memberRow("ana", { role: "admin", balance_minor: 500 }),
@@ -93,7 +97,11 @@ describe("loadPlans", () => {
     expect(calls).toEqual([["my_plans", { only_plan: undefined }]]);
     expect(plan).toMatchObject({
       id: ID,
-      isArchived: false,
+      status: "active",
+      isReadOnly: false,
+      createdAt: "2026-12-01T10:00:00Z",
+      lastActivityAt: "2026-12-19T10:00:00Z",
+      trashedAt: null,
       createdBy: "user-ana",
       hasMovements: true,
     });
@@ -113,8 +121,24 @@ describe("loadPlans", () => {
     ]);
   });
 
+  it("can only read one that is archived or in the trash", async () => {
+    const trashed_at = "2026-12-20T10:00:00Z";
+    const rows = [
+      { ...planRow, status: "archived" },
+      { ...planRow, status: "trashed", trashed_at },
+    ];
+    const plans = await loadPlans(fakeSupabase({ data: rows, error: null }).client);
+    expect(
+      plans.map(({ status, isReadOnly, trashedAt }) => ({ status, isReadOnly, trashedAt })),
+    ).toEqual([
+      { status: "archived", isReadOnly: true, trashedAt: null },
+      { status: "trashed", isReadOnly: true, trashedAt: trashed_at },
+    ]);
+  });
+
   it("does not trust an answer with another shape", async () => {
     const wrong = [
+      { ...planRow, status: "sold" },
       { ...planRow, members: [memberRow("ana", { balance_minor: 0.5 })] },
       { ...planRow, members: [memberRow("ana", { role: "owner" })] },
       { ...planRow, members: [memberRow("luis")] },
@@ -152,6 +176,8 @@ describe("the changes to a Plan", () => {
     await archivePlan(client, ID);
     await reopenPlan(client, ID);
     await deletePlan(client, ID);
+    await restorePlan(client, ID);
+    await deletePlanForever(client, ID);
     await leavePlan(client, ID);
     await addPendingMember(client, ID, "Tío Juan");
     await renamePendingMember(client, ID, "juan", "Juan");
@@ -164,6 +190,8 @@ describe("the changes to a Plan", () => {
       ["archive_plan", { plan_id: ID }],
       ["reopen_plan", { plan_id: ID }],
       ["delete_plan", { plan_id: ID }],
+      ["restore_plan", { plan_id: ID }],
+      ["delete_plan_forever", { plan_id: ID }],
       ["leave_plan", { plan_id: ID }],
       ["add_pending_member", { plan_id: ID, name: "Tío Juan" }],
       ["rename_pending_member", { plan_id: ID, member_id: "juan", name: "Juan" }],
@@ -216,13 +244,17 @@ describe("summarizePlans", () => {
     name: string,
     currency: string,
     balanceMinor: number,
-    isArchived = false,
+    isReadOnly = false,
   ): Plan => ({
     id: name,
     name,
     emoji: "🏖️",
     currency,
-    isArchived,
+    status: isReadOnly ? "archived" : "active",
+    isReadOnly,
+    createdAt: "2026-12-01T10:00:00Z",
+    lastActivityAt: "2026-12-19T10:00:00Z",
+    trashedAt: null,
     createdBy: null,
     hasMovements: true,
     me: member("ana", { balanceMinor }),

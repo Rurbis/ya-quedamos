@@ -7,10 +7,10 @@ export type MemberAction = "rename" | "promote" | "demote" | "remove";
  * has the last word: it checks every one of these again.
  */
 export function memberActions(
-  { me, createdBy, isArchived, members }: Pick<Plan, "me" | "createdBy" | "isArchived" | "members">,
+  { me, createdBy, isReadOnly, members }: Pick<Plan, "me" | "createdBy" | "isReadOnly" | "members">,
   member: Member,
 ): MemberAction[] {
-  if (me.role !== "admin" || isArchived || member.status !== "active") return [];
+  if (me.role !== "admin" || isReadOnly || member.status !== "active") return [];
   if (member.userId === null) return ["rename", "remove"];
   if (member.id === me.id) {
     return members.some(({ id, role }) => id !== me.id && role === "admin") ? ["demote"] : [];

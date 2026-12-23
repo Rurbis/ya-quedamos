@@ -22,11 +22,11 @@ import { Tabs } from "@/components/ui/tabs";
 import { planPath } from "@/lib/plans/plan-path";
 import { MAX_MEMBERS, countedMembers, currentMembers } from "@/lib/plans/plans";
 import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
-import { ArchivedNotice } from "./archived-notice";
 import { BalanceCard } from "./balance-card";
 import { planFacts } from "./plan-balance";
 import { PlanTravel } from "./plan-card";
 import { usePlan } from "./plan-provider";
+import { ReadOnlyNotice } from "./read-only-notice";
 
 type Tab = "expenses" | "balances";
 
@@ -89,7 +89,7 @@ export function PlanScreen() {
   const nextPayment = newSettlementDraft(plan);
 
   const canInvite =
-    plan.me.role === "admin" && !plan.isArchived && currentMembers(plan).length < MAX_MEMBERS;
+    plan.me.role === "admin" && !plan.isReadOnly && currentMembers(plan).length < MAX_MEMBERS;
 
   return (
     <>
@@ -123,10 +123,10 @@ export function PlanScreen() {
             settled: hasMovements ? balanceMinor === 0 : undefined,
           }))}
         />
-        <ArchivedNotice />
+        <ReadOnlyNotice />
         <JoinRequests />
         <ShortcutRow>
-          {plan.isArchived ? null : (
+          {plan.isReadOnly ? null : (
             <Shortcut icon={<ScanLine />} label="Escanear" onClick={() => setScanning(true)} />
           )}
           {canInvite ? (
@@ -174,7 +174,7 @@ export function PlanScreen() {
         </div>
       </div>
 
-      {plan.isArchived ? null : (
+      {plan.isReadOnly ? null : (
         <>
           <ActionDock>
             <Button onClick={add}>Agregar gasto</Button>

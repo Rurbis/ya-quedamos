@@ -164,9 +164,9 @@ describe("what an expense means for you", () => {
 
 describe("canChange", () => {
   const mine = { authorId: "me", deletedAt: null };
-  const plan = (role: "admin" | "member", isArchived = false) => ({
+  const plan = (role: "admin" | "member", isReadOnly = false) => ({
     me: { id: "me", role },
-    isArchived,
+    isReadOnly,
   });
 
   it("is for whoever wrote it down and for admins", () => {

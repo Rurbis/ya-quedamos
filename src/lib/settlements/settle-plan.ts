@@ -26,25 +26,25 @@ export function answersFor({ me, members }: Pick<Plan, "me" | "members">, receiv
 
 /** The payments that wait for this person's answer. */
 export const settlementsToAnswer = (plan: Plan): Settlement[] =>
-  plan.isArchived ? [] : plan.pendingSettlements.filter(({ toId }) => answersFor(plan, toId));
+  plan.isReadOnly ? [] : plan.pendingSettlements.filter(({ toId }) => answersFor(plan, toId));
 
 export const canAnswer = (plan: Plan, { status, toId }: Settlement): boolean =>
-  status === "pending" && !plan.isArchived && answersFor(plan, toId);
+  status === "pending" && !plan.isReadOnly && answersFor(plan, toId);
 
 /** One that waits, by whoever wrote it down. One that counts, by whoever received it. Admins, both. */
 export function canCancel(
-  { me, isArchived }: Pick<Plan, "me" | "isArchived">,
+  { me, isReadOnly }: Pick<Plan, "me" | "isReadOnly">,
   { status, authorId, toId }: Settlement,
 ): boolean {
-  if (isArchived || (status !== "pending" && status !== "confirmed")) return false;
+  if (isReadOnly || (status !== "pending" && status !== "confirmed")) return false;
   return me.role === "admin" || me.id === (status === "pending" ? authorId : toId);
 }
 
 /** Whoever paid or received it writes a payment down, or an admin. */
 export const canRecord = (
-  { me, isArchived }: Pick<Plan, "me" | "isArchived">,
+  { me, isReadOnly }: Pick<Plan, "me" | "isReadOnly">,
   { from, to }: Pick<Transfer, "from" | "to">,
-): boolean => !isArchived && (me.role === "admin" || me.id === from || me.id === to);
+): boolean => !isReadOnly && (me.role === "admin" || me.id === from || me.id === to);
 
 /** The payments that leave everybody even, with those of this person first. */
 export function missingTransfers({ me, members }: Pick<Plan, "me" | "members">): Transfer[] {

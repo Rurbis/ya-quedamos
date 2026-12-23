@@ -37,7 +37,7 @@ export function PlanMembers() {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const chosen = members.find(({ id }) => id === chosenId);
 
-  const canInvite = plan.me.role === "admin" && !plan.isArchived && members.length < MAX_MEMBERS;
+  const canInvite = plan.me.role === "admin" && !plan.isReadOnly && members.length < MAX_MEMBERS;
 
   return (
     <Section

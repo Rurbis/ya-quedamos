@@ -105,8 +105,8 @@ function ArchivedPlans({ plans }: Readonly<{ plans: readonly Plan[] }>) {
 }
 
 function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
-  const open = plans.filter(({ isArchived }) => !isArchived);
-  const archived = plans.filter(({ isArchived }) => isArchived);
+  const open = plans.filter(({ isReadOnly }) => !isReadOnly);
+  const archived = plans.filter(({ isReadOnly }) => isReadOnly);
   return (
     <>
       <Summary plans={open} />

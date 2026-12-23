@@ -256,7 +256,7 @@ set local role authenticated;
 select pg_temp.act_as('luis');
 select throws_ok($$ select public.leave_plan(pg_temp.the_plan()) $$, 'only_account', 'the only person with an account stays');
 select lives_ok($$ select public.delete_plan(pg_temp.the_plan()) $$, 'or deletes the Plan');
-select is_empty('select * from public.my_plans()', 'and it is gone');
+select is((select status from public.my_plans()), 'trashed', 'which waits in the trash (plan_trash.test.sql)');
 select lives_ok(
   $$ select public.create_plan('Plan ' || n, '🎉', 'MXN') from generate_series(1, 20) n $$, '20 Plans a day'
 );

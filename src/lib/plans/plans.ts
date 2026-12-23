@@ -55,12 +55,23 @@ const joinRequestSchema = z.pipe(
 /** Somebody who opened a link and waits for an admin. */
 export type JoinRequest = z.infer<typeof joinRequestSchema>;
 
+/** Open, put away by an admin, or deleted and waiting in the trash. */
+const PLAN_STATUSES = ["active", "archived", "trashed"] as const;
+export type PlanStatus = (typeof PLAN_STATUSES)[number];
+const planStatus = z.enum(PLAN_STATUSES);
+
 export type Plan = {
   id: string;
   name: string;
   emoji: string;
   currency: string;
-  isArchived: boolean;
+  status: PlanStatus;
+  /** Archived or in the trash: it can be seen, but nothing in it changes. */
+  isReadOnly: boolean;
+  createdAt: string;
+  lastActivityAt: string;
+  /** When it went to the trash. Null anywhere else. */
+  trashedAt: string | null;
   /** The account that created it. Null once it was deleted. */
   createdBy: string | null;
   /** Whether it has any expense or payment. */
@@ -80,12 +91,17 @@ async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
     const members = z.array(memberSchema).parse(row.members);
     const me = members.find(({ id }) => id === row.my_member_id);
     if (!me) throw new Error("my_plans() returned a Plan without its reader");
+    const status = planStatus.parse(row.status);
     return {
       id: row.id,
       name: row.name,
       emoji: row.emoji,
       currency: row.currency,
-      isArchived: row.status === "archived",
+      status,
+      isReadOnly: status !== "active",
+      createdAt: row.created_at,
+      lastActivityAt: row.last_activity_at,
+      trashedAt: row.trashed_at,
       createdBy: row.created_by,
       hasMovements: row.has_movements,
       me,
@@ -96,7 +112,7 @@ async function askForPlans(client: Client, planId?: string): Promise<Plan[]> {
   });
 }
 
-/** The person's Plans: the ones with the latest news first, and the archived ones at the end. */
+/** The person's Plans: the open ones with the latest news first, and then the others. */
 export const loadPlans = (client: Client) => askForPlans(client);
 
 /** Null when it does not exist or is not theirs: the database does not say which. */
@@ -135,8 +151,19 @@ export async function reopenPlan(client: Client, planId: string) {
   await answer(client.rpc("reopen_plan", { plan_id: planId }));
 }
 
+/** Sends it to the trash, where it stays for TRASH_DAYS. */
 export async function deletePlan(client: Client, planId: string) {
   await answer(client.rpc("delete_plan", { plan_id: planId }));
+}
+
+/** Out of the trash: it is open again. */
+export async function restorePlan(client: Client, planId: string) {
+  await answer(client.rpc("restore_plan", { plan_id: planId }));
+}
+
+/** Only for one that is in the trash. */
+export async function deletePlanForever(client: Client, planId: string) {
+  await answer(client.rpc("delete_plan_forever", { plan_id: planId }));
 }
 
 export async function leavePlan(client: Client, planId: string) {

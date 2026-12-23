@@ -193,6 +193,10 @@ export function describeActivity(
       return { topic: "plan", title: say("Archivaste", "archivó", "el Plan"), details: [] };
     case "plan.reopened":
       return { topic: "plan", title: say("Reabriste", "reabrió", "el Plan"), details: [] };
+    case "plan.trashed":
+      return { topic: "plan", title: say("Eliminaste", "eliminó", "el Plan"), details: [] };
+    case "plan.restored":
+      return { topic: "plan", title: say("Recuperaste", "recuperó", "el Plan"), details: [] };
 
     case "member.added":
       return {
