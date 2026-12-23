@@ -1,11 +1,11 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useId, useState, type MouseEvent, type ReactNode, type ToggleEvent } from "react";
+import { useId, useState, type ReactNode, type ToggleEvent } from "react";
 import { cx } from "@/lib/cx";
 
 /**
- * The round "+" button and its two actions (Agregar gasto · Escanear ticket). It sits next to
+ * The round "+" button and its actions, as MenuItem (Agregar gasto · Escanear ticket). It sits next to
  * the floating bar on phones and at the top of the side rail from 768 px.
  *
  * The menu is a native popover: the browser closes it on Escape or a tap outside, keeps it above the
@@ -43,37 +43,5 @@ export function AddMenu({ children }: Readonly<{ children: ReactNode }>) {
         <ul className="flex flex-col gap-0.5">{children}</ul>
       </div>
     </div>
-  );
-}
-
-type AddMenuItemProps = {
-  icon: ReactNode;
-  children: ReactNode;
-  onSelect: () => void;
-};
-
-/** One action of the "+" menu. Choosing it closes the menu first. */
-export function AddMenuItem({ icon, children, onSelect }: AddMenuItemProps) {
-  function choose(event: MouseEvent<HTMLButtonElement>) {
-    event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-    onSelect();
-  }
-
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={choose}
-        className="group flex min-h-14 w-full items-center gap-3 rounded-[1.25rem] py-1.5 pr-4 pl-2 text-left text-body font-semibold transition-colors duration-120 ease-out hover:bg-brand-tint"
-      >
-        <span
-          aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-ink transition-colors duration-120 group-hover:bg-surface [&_svg]:size-5"
-        >
-          {icon}
-        </span>
-        {children}
-      </button>
-    </li>
   );
 }
