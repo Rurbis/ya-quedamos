@@ -1,3 +1,4 @@
+import { createPerson } from "./accounts";
 import { SCREENS, expect, skipEntrance, test } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -194,4 +195,28 @@ test("the skip link jumps past the navigation to the content", async ({
 
   await page.keyboard.press("Enter");
   await expect(page.locator("#contenido")).toBeFocused();
+});
+
+test("a long name or email never takes a second line", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const name = "María Guadalupe Hernández de la Torre y Villaseñor";
+  const person = await createPerson(name);
+  await person.enter(context);
+
+  const staysOnOneLine = async (text: string) => {
+    const line = page.locator(".yq-one-line:visible", { hasText: text });
+    await expect(line).toHaveAttribute("data-cut");
+    const [box, size] = await Promise.all([
+      line.boundingBox(),
+      line.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+    ]);
+    expect(box?.height).toBeLessThan(size * 2);
+  };
+  await page.goto("/ajustes");
+  await staysOnOneLine(name);
+  await staysOnOneLine(person.email);
+  await page.goto("/planes");
+  await page.getByRole("button", { name: "Tu perfil" }).click();
+  await staysOnOneLine(name);
+  await staysOnOneLine(person.email);
 });

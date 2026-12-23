@@ -303,6 +303,108 @@
     transform: translateY(calc(var(--digit) * -10%));
   }
 
+  /* The name of a Plan on its card: a banner of the card's own color that melts into the picture. */
+  .yq-plan-name {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    background: linear-gradient(var(--yq-surface) 60%, transparent);
+    padding: 0.125rem 1rem 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  /*
+   * The card holder of "Tus Planes" (PlanStack). The track is as tall as the way through all of its
+   * cards, and the stage stays put while the page scrolls along it.
+   */
+  .yq-wallet {
+    --top: calc(0.5rem + env(safe-area-inset-top));
+    --stage: calc(100svh - var(--top) - 6.5rem - env(safe-area-inset-bottom));
+    height: calc(var(--stage) + var(--steps) * 15rem);
+  }
+
+  .yq-wallet-stage {
+    position: sticky;
+    top: var(--top);
+    height: var(--stage);
+    overflow: clip;
+    border-radius: 1.75rem;
+  }
+
+  .yq-wallet-card {
+    position: absolute;
+    inset: 0 0 auto;
+    will-change: transform;
+    border-radius: 1.75rem;
+    /* A line of the page's own color: where one card ends and the next one begins. */
+    box-shadow: 0 0 0 0.1875rem var(--yq-canvas);
+  }
+
+  .yq-wallet-card .yq-plan-name > * {
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .yq-wallet-card[data-thin] .yq-plan-name > * {
+    opacity: 0;
+  }
+
+  /* A long list of cards draws only the ones in sight. */
+  .yq-plan-row {
+    contain-intrinsic-block-size: auto 14rem;
+    content-visibility: auto;
+  }
+
+  @media (width >= 48rem) {
+    .yq-wallet {
+      --top: 1rem;
+      --stage: calc(100svh - 2rem);
+    }
+  }
+
+  /*
+   * A name that stays on one line (OneLine). When it does not fit, its end fades out instead of
+   * wrapping. Letters may hang below a tight line, so the box is a little taller than its line.
+   */
+  .yq-one-line {
+    display: block;
+    min-width: 0;
+    margin-block: -0.2em;
+    overflow-x: clip;
+    padding-block: 0.2em;
+    white-space: nowrap;
+  }
+
+  .yq-one-line > span {
+    display: inline-block;
+  }
+
+  .yq-one-line[data-cut] {
+    mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+  }
+
+  /* With very large letters nothing hides: there is no room to guess the rest. */
+  @media (width < 20rem) {
+    .yq-one-line {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .yq-one-line > span {
+      display: inline;
+    }
+
+    .yq-one-line[data-cut] {
+      mask-image: none;
+    }
+  }
+
   .yq-tint {
     background-color: color-mix(in oklab, var(--tint) 16%, var(--yq-surface));
     color: color-mix(in oklab, white var(--yq-icon-lift), var(--tint-ink, var(--tint)));

@@ -20,6 +20,7 @@ import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { IconButton } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
+import { OneLine } from "@/components/ui/one-line";
 import { Section } from "@/components/ui/section";
 import { toast } from "@/components/ui/toaster";
 import { withReturnPath } from "@/lib/auth/return-path";
@@ -45,8 +46,12 @@ function ProfileCard() {
     >
       <ProfilePhoto />
       <div className="min-w-0 flex-1 max-xs:basis-full">
-        <p className="text-heading wrap-anywhere text-ink">{account.profile.displayName}</p>
-        <p className="text-body-sm wrap-anywhere text-ink-muted">{account.email}</p>
+        <p className="text-heading text-ink">
+          <OneLine>{account.profile.displayName ?? ""}</OneLine>
+        </p>
+        <p className="text-body-sm text-ink-muted">
+          <OneLine>{account.email}</OneLine>
+        </p>
       </div>
       <IconButton
         label="Editar perfil"

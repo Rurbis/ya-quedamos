@@ -4,6 +4,7 @@ import { LogOut, Settings } from "lucide-react";
 import { useId, useState, type ToggleEvent } from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { MenuItem, MenuLink } from "@/components/ui/menu";
+import { OneLine } from "@/components/ui/one-line";
 import { ProfilePhoto } from "./profile-photo";
 import { SignOutSheet } from "./sign-out-sheet";
 
@@ -38,8 +39,12 @@ export function AccountMenu() {
         className="yq-pop yq-account-menu w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-surface-raised p-2 text-ink shadow-raised"
       >
         <div className="px-3 pt-2 pb-2.5">
-          <p className="text-heading wrap-anywhere">{profile.displayName}</p>
-          <p className="text-body-sm wrap-anywhere text-ink-muted">{email}</p>
+          <p className="text-heading">
+            <OneLine>{profile.displayName ?? ""}</OneLine>
+          </p>
+          <p className="text-body-sm text-ink-muted">
+            <OneLine>{email}</OneLine>
+          </p>
         </div>
         <ul className="flex flex-col gap-0.5">
           <MenuLink icon={<Settings />} href="/ajustes">
