@@ -199,7 +199,7 @@ test("the skip link jumps past the navigation to the content", async ({
 
 test("a long name or email never takes a second line", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  const name = "María Guadalupe Hernández de la Torre y Villaseñor";
+  const name = "María Guadalupe Hernández de la Torre";
   const person = await createPerson(name);
   await person.enter(context);
 

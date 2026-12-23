@@ -60,9 +60,10 @@ export function PlansScreen() {
           }
         />
         <h1 className="pt-6.5 pb-3.5 text-display text-ink">Tus Planes</h1>
-        <ul className="grid gap-3 xs:grid-cols-2">
-          <li className="xs:col-span-2">
+        <ul className="grid gap-3">
+          <li>
             <PlanCard
+              latest
               id="playa"
               href="/diseno/plan"
               name="Viaje a la playa"
@@ -76,7 +77,6 @@ export function PlansScreen() {
           </li>
           <li>
             <PlanCard
-              compact
               id="depa"
               onSelect={onlyTheBeach}
               name="Depa"
@@ -90,7 +90,6 @@ export function PlansScreen() {
           </li>
           <li>
             <PlanCard
-              compact
               id="cena"
               onSelect={onlyTheBeach}
               name="Cena de Dani"

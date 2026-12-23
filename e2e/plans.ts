@@ -22,6 +22,10 @@ export async function newPlan(
   return callDatabase(client.rpc("create_plan", { name, emoji, currency }));
 }
 
+/** Deletes a Plan the way the app does it: it stays in the trash. */
+export const trashPlan = ({ client }: Device, planId: string) =>
+  callDatabase(client.rpc("delete_plan", { plan_id: planId }));
+
 /** The token of a new link to join a Plan. */
 export const newInvite = ({ client }: Device, planId: string): Promise<string> =>
   callDatabase(client.rpc("create_invite", { plan_id: planId, days: 7 }));

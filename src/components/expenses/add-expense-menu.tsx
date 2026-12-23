@@ -3,6 +3,7 @@
 import { Layers, Receipt, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PlanEmoji } from "@/components/plan/plan-emoji";
 import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
 import { AddMenu } from "@/components/shell/add-menu";
 import { MenuItem } from "@/components/ui/menu";
@@ -64,14 +65,7 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
             return (
               <ListRow
                 key={option.id}
-                leading={
-                  <span
-                    aria-hidden
-                    className="flex size-11 items-center justify-center rounded-full bg-panel text-[1.375rem]"
-                  >
-                    {option.emoji}
-                  </span>
-                }
+                leading={<PlanEmoji>{option.emoji}</PlanEmoji>}
                 title={option.name}
                 description={count === 1 ? "1 persona" : `${count} personas`}
                 onSelect={() => addTo(option, way)}
