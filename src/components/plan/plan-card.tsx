@@ -4,8 +4,7 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { RollingAmount } from "@/components/ui/amount";
 import { OneLine } from "@/components/ui/one-line";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { planTone } from "@/lib/plans/plan-tone";
-import { describeSettled, describeStanding } from "./plan-balance";
+import { describeSettled, describeStanding, planTone } from "./plan-balance";
 
 /** The navigation from a card to its Plan: only then do the parts travel. */
 export const TRAVEL = "plan-travel";
@@ -56,7 +55,7 @@ type PlanCardProps = PlanSummary & {
   tabIndex?: number;
 } & ({ href: string; onSelect?: never } | { href?: never; onSelect: () => void });
 
-/** A Plan in the list, like the main card but shorter and of its own color. All of it opens it. */
+/** A Plan in the list, like the main card but shorter and in the color of your balance. All of it opens it. */
 export function PlanCard({ href, onSelect, folded = false, tabIndex, ...plan }: PlanCardProps) {
   const style = { "--card": `${CARD_HEIGHT}rem` } as CSSProperties;
   const className = folded
@@ -116,7 +115,7 @@ function CardContent({
   return (
     <>
       <PlanTravel id={id} part="ticket">
-        <span className="yq-plan-face" data-tone={planTone(id)}>
+        <span className="yq-plan-face" data-tone={planTone(amountMinor)}>
           <LogoMark className="absolute -bottom-20 -left-12 size-48 -rotate-12 opacity-10" />
         </span>
       </PlanTravel>

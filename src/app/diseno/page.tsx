@@ -32,7 +32,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { TextLink } from "@/components/ui/text-link";
 import { Tabs } from "@/components/ui/tabs";
-import { PLAN_TONES, planTone } from "@/lib/plans/plan-tone";
 import {
   CelebrationDemo,
   ConfirmDemo,
@@ -71,27 +70,33 @@ function Section({
   );
 }
 
-/** What the cards of the Plans say, one for each color. */
-const FACTS = [
-  { name: "Viaje a la playa", emoji: "🏖️", amountMinor: 125_000, settledCount: 3, memberCount: 6 },
-  { name: "Depa", emoji: "🏠", amountMinor: -64_000, settledCount: 1, memberCount: 3 },
+/** One card for each color: they owe you, you owe, and even. */
+const CARDS = [
   {
+    id: "playa",
+    name: "Viaje a la playa",
+    emoji: "🏖️",
+    amountMinor: 1_234_567_89,
+    settledCount: 3,
+    memberCount: 6,
+  },
+  {
+    id: "depa",
+    name: "Depa",
+    emoji: "🏠",
+    amountMinor: -64_000,
+    settledCount: 1,
+    memberCount: 3,
+  },
+  {
+    id: "cena",
     name: "Cena de cumpleaños de Mariana Ochoa",
     emoji: "🍝",
     amountMinor: 0,
     settledCount: 5,
     memberCount: 5,
   },
-  { name: "Concierto", emoji: "🎸", amountMinor: 1_234_567_89, settledCount: 0, memberCount: 9 },
-  { name: "Oaxaca", emoji: "🌮", amountMinor: -18_050, settledCount: 2, memberCount: 4 },
-  { name: "Oficina", emoji: "☕", amountMinor: 9_000, settledCount: 4, memberCount: 5 },
 ];
-const IDS = Array.from({ length: 60 }, (_, index) => `catalogo-${index}`);
-const CARDS = PLAN_TONES.flatMap((tone, index) => {
-  const facts = FACTS[index];
-  const id = IDS.find((candidate) => planTone(candidate) === tone);
-  return facts && id ? [{ id, ...facts }] : [];
-});
 
 const MEMBERS = [
   { name: "Ana García", colorIndex: 0 },

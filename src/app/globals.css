@@ -303,7 +303,7 @@
     transform: translateY(calc(var(--digit) * -10%));
   }
 
-  /* A Plan's card is like the main one, in the color of the Plan (src/lib/plans/plan-tone.ts). */
+  /* A Plan's card is like the main one, in the color of your balance there (plan-balance.ts). */
   .yq-plan-face {
     position: absolute;
     inset: 0;
@@ -312,28 +312,16 @@
     background: var(--yq-pattern), var(--tone);
   }
 
-  .yq-plan-face[data-tone="blue"] {
-    --tone: var(--yq-plan-blue);
+  .yq-plan-face[data-tone="owed"] {
+    --tone: var(--yq-plan-owed);
   }
 
-  .yq-plan-face[data-tone="green"] {
-    --tone: var(--yq-plan-green);
+  .yq-plan-face[data-tone="owes"] {
+    --tone: var(--yq-plan-owes);
   }
 
-  .yq-plan-face[data-tone="orange"] {
-    --tone: var(--yq-plan-orange);
-  }
-
-  .yq-plan-face[data-tone="pink"] {
-    --tone: var(--yq-plan-pink);
-  }
-
-  .yq-plan-face[data-tone="teal"] {
-    --tone: var(--yq-plan-teal);
-  }
-
-  .yq-plan-face[data-tone="night"] {
-    --tone: var(--yq-plan-night);
+  .yq-plan-face[data-tone="even"] {
+    --tone: var(--yq-plan-even);
   }
 
   .yq-plan-name {

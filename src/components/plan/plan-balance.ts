@@ -16,6 +16,12 @@ export function describeStanding(amountMinor: number): string {
   return amountMinor < 0 ? "Debes" : "Te deben";
 }
 
+/** The color of a Plan's card. The words of describeStanding always go with it. */
+export function planTone(amountMinor: number): "owed" | "owes" | "even" {
+  if (amountMinor === 0) return "even";
+  return amountMinor < 0 ? "owes" : "owed";
+}
+
 /** The ticket's mood from the numbers (DESIGN.md → Brand). */
 export function planMood(
   amountMinor: number,

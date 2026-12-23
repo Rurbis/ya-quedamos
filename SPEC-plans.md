@@ -36,7 +36,7 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 | Única persona con cuenta | No puede salirse, porque nadie podría volver a abrir el Plan: lo archiva o lo elimina ◆ |
 | Eliminar un Plan | Solo si no tiene gastos ni pagos ◆. Con gastos se archiva, para no borrar las cuentas de los demás. Eliminar lo manda a la papelera |
 | Papelera | Guarda el Plan 30 días ◆ y después se borra solo, en la tarea diaria. La ven todos sus miembros, para que a nadie se le pierda un Plan sin saber por qué ◆. Solo un admin lo recupera o lo borra para siempre. Mientras está ahí no se puede cambiar y sus links no sirven. Recuperado, vuelve abierto a "Tus Planes" ◆ |
-| Tarjetas | Una por renglón, todas del mismo tamaño y parecidas a la del resumen, pero más bajas. El nombre va arriba a la izquierda. Cada Plan tiene uno de seis colores, que sale de su identificador: es el mismo para todos sus miembros y no se guarda ◆ |
+| Tarjetas | Una por renglón, todas del mismo tamaño y parecidas a la del resumen, pero más bajas. El nombre va arriba a la izquierda. El color dice tu saldo en ese Plan: verde si te deben, naranja si debes y azul noche si están a mano o no hay gastos. También se dice con palabras |
 | Tarjetero | Cuando no caben todas en la pantalla, se apilan como en una billetera: la elegida queda en medio de la pantalla y completa; las cercanas enseñan su nombre y las lejanas casi nada. Se desliza libre y se acomoda solo al soltar. Tocar una de la que se alcanza a ver el nombre la abre; tocar una más escondida la trae al centro ◆ |
 | Orden | Último actualizado (de inicio), más recientes, más antiguos o por nombre ◆. Se recuerda en ese dispositivo |
 | Nombres largos | En las tarjetas, en Ajustes y en el menú de la foto van en un renglón y se difuminan en la orilla. En los ajustes del Plan se lee completo |
@@ -117,4 +117,4 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 2. `plan_members` gana `avatar_path`, `position` y el estado `deleted`.
 3. `plans` pierde `deleted_at`: un Plan sin gastos se borra de verdad y uno con gastos se archiva.
 4. El 23 de diciembre de 2026, a petición del autor después de probar la app: papelera de Planes (`trashed_at`), secciones arriba de la lista, tarjetas en tarjetero y orden a elegir.
-5. El mismo día, después de su segunda prueba: todas las tarjetas del mismo tamaño, con el nombre a la izquierda y un color por Plan, y el tarjetero se desliza libre con la tarjeta elegida en medio de la pantalla. El degradado gana un cuarto lugar: las tarjetas de Plan.
+5. El mismo día, después de su segunda prueba: todas las tarjetas del mismo tamaño, con el nombre a la izquierda y de color según el saldo (el diseño que eligió entre seis), y el tarjetero se desliza libre con la tarjeta elegida en medio de la pantalla. El degradado gana un cuarto lugar: las tarjetas de Plan.

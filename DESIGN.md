@@ -216,14 +216,16 @@ Los degradados son iguales en los dos temas y viven en `tokens.css`:
 | `--yq-hero` | Tarjeta principal | `#B04BD2` → `#6A1FC9` → `#6F27CE` → `#B94BD3`, a 118° |
 | `--yq-splash` | Entrada | `#7A22E2` → `#6119C4`, de arriba abajo |
 | `--yq-party` | Celebración | `#5E17BE` → `#7C27DF` → `magenta`, a 165° |
-| `--yq-plan-*` | Tarjetas de Plan: `blue`, `green`, `orange`, `pink`, `teal` y `night` | Cada uno va de su tono medio al hondo y de regreso, a 118° como la tarjeta principal |
+| `--yq-plan-owed` | Tarjeta de un Plan donde te deben | Verde: `#207B53` → `#0A573B` → `#0C6645` → `#1E8054`, a 118° |
+| `--yq-plan-owes` | Tarjeta de un Plan donde debes | Naranja: `#B05222` → `#8F3209` → `#A43D0C` → `#BD4F1B`, a 118° |
+| `--yq-plan-even` | Tarjeta de un Plan donde estás a mano | Azul noche: `#6262BF` → `#2A2766` → `#353181` → `#6463CB`, a 118° |
 
 Encima va una trama de tickets en blanco al 13 %. El texto sobre ellos es blanco; una prueba mide el contraste con los píxeles reales, porque axe no puede hacerlo sobre un degradado.
 
-El color de un Plan sale de su identificador: siempre es el mismo, todos sus miembros ven el mismo y no se guarda en ningún lado. No dice nada del saldo.
+El color de la tarjeta de un Plan dice cómo va tu saldo ahí, así que cada quien ve el suyo y cambia cuando cambian las cuentas. Un Plan sin gastos va en azul noche.
 
 ### Money
-- **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas. En la tarjeta principal y en las de Plan el monto va en blanco, con "Te deben", "Debes" o "Estás a mano" encima.
+- **Debes** va en `negative` (naranja) y **prestaste** o **te debe** en `positive` (verde), en las filas. En la tarjeta principal y en las de Plan el monto va en blanco, con "Te deben", "Debes" o "Estás a mano" encima; en las de Plan, el fondo es verde, naranja o azul noche.
 - El saldo grande de un Plan va en violeta cuando te deben o están a mano, y en naranja cuando debes.
 - El color nunca va solo: siempre lo acompaña "te deben", "debes" o "prestaste".
 
@@ -297,7 +299,7 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Botones:** 52 px de alto, o 44 px en su versión chica (pastilla). Cuatro variantes: principal (violeta), secundario (crema con borde), discreto (solo texto violeta) y peligroso (rojo). Al presionar se encogen un poco y regresan con rebote. Al cargar mantienen su ancho y muestran un indicador.
 - **Campos:** 54 px de alto, borde `line-strong` y foco violeta. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El monto de un gasto usa el campo enorme: 60 px, sin caja, con una línea debajo.
 - **Tarjeta principal:** el resumen de todos los Planes, violeta con degradado, el logo gigante de fondo y una trama de tickets.
-- **Tarjeta de Plan:** como la principal, pero más baja (9 rem) y de su propio color. Arriba a la izquierda, el emoji en un círculo crema y el nombre; abajo a la izquierda, "2 de 6 ya quedaron" o los pagos que esperan respuesta; abajo a la derecha, el saldo. De fondo, la trama de tickets y el logo gigante, muy tenue. Todas miden lo mismo. Con la letra muy grande crece lo que necesite.
+- **Tarjeta de Plan:** como la principal, pero más baja (9 rem) y del color de tu saldo: verde si te deben, naranja si debes y azul noche si están a mano. Arriba a la izquierda, el emoji en un círculo crema y el nombre; abajo a la izquierda, "2 de 6 ya quedaron" o los pagos que esperan respuesta; abajo a la derecha, el saldo. De fondo, la trama de tickets y el logo gigante, muy tenue. Todas miden lo mismo. Con la letra muy grande crece lo que necesite.
 - **Tarjetero:** cuando las tarjetas no caben en la pantalla se apilan como en una billetera, con una línea del color del fondo entre una y otra. La elegida queda en medio de la pantalla y se ve completa; las demás enseñan su nombre, y las más lejanas solo la orilla. Un monto nunca se ve cortado: aparece cuando la tarjeta casi está completa. La página se desliza libre, sin detenerse en cada tarjeta, y al soltarla se acomoda la más cercana. Hasta arriba, la primera queda debajo del título; hasta abajo, las dos últimas se ven completas. Con `prefers-reduced-motion`, en pantallas muy bajas o con la letra muy grande es una lista normal.
 - **Nombres en un renglón:** un nombre o un correo que no cabe en su tarjeta no baja de renglón: sus últimos 3 rem se difuminan. Con el cursor encima se lee completo, y los lectores de pantalla siempre lo leen completo. Con la letra al 200 % sí baja.
 - **Tarjeta de saldo:** la protagonista de un Plan. Etiqueta, monto que rueda, una pastilla con lo que falta y los miembros con palomita o reloj.
