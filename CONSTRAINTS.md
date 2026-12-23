@@ -28,7 +28,7 @@ La barra mínima para que un cambio entre a `main`. Cada número dice por qué e
 | Resto de `src/lib` | Cobertura ≥ 80 % en sentencias, ramas, funciones y líneas | `npm run test:coverage` (umbral en `vitest.config.mts`) | CI |
 | Reglas del dinero | Las partes de una división siempre suman el total | pruebas de propiedades con fast-check en `npm test` | CI |
 | Prueba de humo | La página principal carga en escritorio, en un Android y en un iPhone emulados | `npm run test:e2e` | CI |
-| Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
+| Entrar y cuenta | Cada recorrido de SPEC-identity §8 funciona contra un Supabase real: crear cuenta, código, contraseña, foto, tema, cerrar sesión y eliminar cuenta | `npm run test:e2e` (`e2e/identity.spec.ts`) | CI |
 | Planes y miembros | Cada recorrido de SPEC-plans §7 funciona contra un Supabase real: crear, editar, agregar y sacar personas, archivar y eliminar; un Plan ajeno no se distingue de uno que no existe | `npm run test:e2e` (`e2e/plans.spec.ts`) | CI |
 | Invitaciones | Cada recorrido de SPEC-invitations §7 funciona con dos personas a la vez: invitar, pedir unirse, aceptar como miembro sin cuenta, rechazar y cancelar; un link que no sirve dice lo mismo sea cual sea la razón | `npm run test:e2e` (`e2e/invitations.spec.ts`) | CI |
 | Gastos | Cada recorrido de SPEC-ledger §7 funciona contra un Supabase real: las cuatro formas de dividir, varios pagadores, editar, eliminar y restaurar; lo que se ve antes de guardar es lo que se guarda | `npm run test:e2e` (`e2e/ledger.spec.ts`) | CI |

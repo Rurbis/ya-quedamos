@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 22 de diciembre de 2026, módulo `launch`: es el último, ya está todo.
+- **Última actualización:** 23 de diciembre de 2026: crear cuenta tiene su propio botón, "Último usado" y el menú de tu foto (2.4 a 2.8, 5.12, 6.3 y 6.4).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -40,13 +40,18 @@ Cuando estén puestas, avísame (sin pegar ninguna): falta medir cuánto gastan 
 
 ## 1. Página principal
 
-- [ ] **1.1** Abre la dirección. **Debe pasar:** fondo violeta, el título "Cuentas claras, amistades largas", el botón **Crear mi primer Plan** y un ticket con cara que sostiene un celular con la app. La página completa se prueba en la sección 16.
+- [ ] **1.1** Abre la dirección. **Debe pasar:** fondo violeta, el título "Cuentas claras, amistades largas", el botón **Crear mi primer Plan**, arriba **Entrar** y **Crear cuenta**, y un ticket con cara que sostiene un celular con la app. La página completa se prueba en la sección 16.
 
-## 2. Entrar con Google
+## 2. Entrar y crear tu cuenta
 
-- [ ] **2.1** Escribe la dirección y agrega `/ajustes` al final. **Debe pasar:** como no has entrado, te manda a "Entra o crea tu cuenta".
+- [ ] **2.1** Escribe la dirección y agrega `/ajustes` al final. **Debe pasar:** como no has entrado, te manda a "Entra a tu cuenta".
 - [ ] **2.2** Toca **Continuar con Google** y, cuando Google pregunte qué cuenta usar, cancela o regresa. **Debe pasar:** vuelves a la app y puedes intentarlo otra vez. Si Google te regresa con un aviso, dice "No pudiste entrar con Google" y el botón **Volver a intentar** te lleva a la pantalla de entrar.
 - [ ] **2.3** Toca **Continuar con Google** y elige tu cuenta. **Debe pasar:** ves "Entrando…" un momento y luego "¿Cómo te dicen tus amigos?", con tu nombre de Google ya escrito. (Google menciona "supabase.co" en su pantalla: es normal hasta tener dominio.)
+- [ ] **2.4** Cierra sesión y abre la página principal. Toca **Crear cuenta**, arriba a la derecha. **Debe pasar:** se abre "Crea tu cuenta", con esa opción marcada en violeta, junto a **Entrar**.
+- [ ] **2.5** Escribe un correo cualquiera, sin mandarlo, y toca **Entrar** y otra vez **Crear cuenta**. **Debe pasar:** el fondo violeta se desliza, cambian los textos y el correo sigue escrito.
+- [ ] **2.6** En **Crear cuenta** toca **Créala aquí** (la contraseña) y luego **Regresar**. **Debe pasar:** vuelves a **Crear cuenta**.
+- [ ] **2.7** En **Crear cuenta** toca **Continuar con Google** y elige una cuenta con la que nunca hayas entrado, si tienes otra en la lista de prueba. **Debe pasar:** se crea y te da la bienvenida. Con una que ya existía, entras a esa misma: nadie se queda fuera por elegir la opción equivocada.
+- [ ] **2.8** Cierra sesión. **Debe pasar:** en **Entrar**, el botón con el que entraste la última vez dice "Último usado". Sale desde la segunda vez que entras en ese dispositivo.
 
 ## 3. Bienvenida
 
@@ -82,11 +87,14 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **5.9** En la pantalla de entrar toca **Usar contraseña**, escribe tu correo y una contraseña equivocada. **Debe pasar:** "El correo o la contraseña no coinciden".
 - [ ] **5.10** Ahora con la contraseña buena. **Debe pasar:** entras.
 - [ ] **5.11** Cierra sesión y entra con **Mandarme un código** usando el mismo correo de Google. **Debe pasar:** es la misma cuenta, con tu nombre y tu foto.
+- [ ] **5.12** Cierra sesión otra vez. **Debe pasar:** "Último usado" ahora está en **Mandarme un código**.
 
 ## 6. Navegación
 
 - [ ] **6.1** Toca **Planes**, **Avisos** y **Ajustes** en la barra de abajo. **Debe pasar:** la burbuja se desliza a la sección que tocas y cada una abre su pantalla.
 - [ ] **6.2** Pon el celular en modo avión y toca **Cerrar sesión** y **En todos mis dispositivos**. **Debe pasar:** dice que no hay conexión y no te saca. Quita el modo avión.
+- [ ] **6.3** En **Planes** toca tu foto, arriba a la derecha. **Debe pasar:** se abre un menú con tu nombre, tu correo, **Ajustes** y **Cerrar sesión**. Se cierra tocando fuera.
+- [ ] **6.4** En ese menú toca **Ajustes**; luego regresa, ábrelo otra vez y toca **Cerrar sesión**. **Debe pasar:** el primero abre Ajustes y el segundo pregunta si en este dispositivo o en todos.
 
 ## 7. Planes
 
@@ -114,7 +122,7 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.2** Toca **Crear link**. **Debe pasar:** aparece el link con los botones **Mandar por WhatsApp** y **Copiar** (en celular también **Compartir**). Abajo, en "Links activos", dice cuándo vence y que lo creaste tú.
 - [ ] **8.3** Toca **Mandar por WhatsApp**. **Debe pasar:** se abre WhatsApp con el mensaje ya escrito, para elegir a quién. Mándaselo a la otra persona.
 - [ ] **8.4** Regresa y toca **Copiar** y, en celular, **Compartir**. **Debe pasar:** el primero avisa "Link copiado"; el segundo abre el menú de tu celular.
-- [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan". Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
+- [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan", con **Crear cuenta** marcada si nadie ha entrado en ese dispositivo. Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
 - [ ] **8.6** Ahí ve quién la invita y el nombre del Plan. **Debe pasar:** no ve montos ni quién más está.
 - [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo. Que deje esa pantalla abierta.
 - [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". Al tocarlo llegas al Plan, con la sección "Quieren unirse".
@@ -455,7 +463,7 @@ Lo que ve alguien que todavía no tiene cuenta. No hace falta entrar, salvo dond
 
 **Del nombre al primer Plan**
 
-- [ ] **16.10** Con la sesión cerrada, escribe un nombre en "Nombre del Plan" y toca **Crear mi primer Plan**. **Debe pasar:** te pide entrar y, al entrar, "Nuevo Plan" ya tiene ese nombre escrito.
+- [ ] **16.10** Con la sesión cerrada, escribe un nombre en "Nombre del Plan" y toca **Crear mi primer Plan**. **Debe pasar:** te pide crear tu cuenta o entrar y, al entrar, "Nuevo Plan" ya tiene ese nombre escrito.
 - [ ] **16.11** Con tu sesión abierta, toca **Entrar** arriba a la derecha. **Debe pasar:** abre tus Planes sin pedirte nada.
 
 **Privacidad y términos**
