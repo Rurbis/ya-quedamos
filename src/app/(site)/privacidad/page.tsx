@@ -148,7 +148,8 @@ export default function PrivacyPage() {
             en la papelera del Plan, de donde se puede restaurar.
           </li>
           <li>
-            Un Plan desaparece cuando alguien que lo administra lo elimina, si ya no tiene gastos, o
+            Un Plan sin gastos que alguien elimina se queda 30 días en la papelera, de donde un
+            admin lo puede recuperar o borrar para siempre. Después se borra solo. También se borra
             cuando no queda en él nadie con cuenta.
           </li>
           <li>La foto de un ticket que quitas se borra en uno o dos días.</li>
@@ -197,9 +198,9 @@ export default function PrivacyPage() {
       <Clause title="Cookies y lo que se guarda en tu navegador">
         <p>
           Usamos solo lo indispensable: las cookies que mantienen tu sesión abierta y, en tu
-          navegador, el tema que elegiste, la forma en que entraste la última vez y la pantalla a la
-          que ibas. Cloudflare puede guardar una cookie para comprobar que no eres un robot. No hay
-          cookies de publicidad ni de medición.
+          navegador, el tema que elegiste, el orden de tus Planes, la forma en que entraste la
+          última vez y la pantalla a la que ibas. Cloudflare puede guardar una cookie para comprobar
+          que no eres un robot. No hay cookies de publicidad ni de medición.
         </p>
       </Clause>
 

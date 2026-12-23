@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 23 de diciembre de 2026: crear cuenta tiene su propio botón, "Último usado" y el menú de tu foto (2.4 a 2.8, 5.12, 6.3 y 6.4).
+- **Última actualización:** 23 de diciembre de 2026: tarjetas de Plan tipo billetera, orden, secciones y papelera (7.4, 7.5, 7.10 a 7.12 y 7.16 a 7.23), y nombres largos en un renglón (4.7).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -71,6 +71,7 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **4.4** Abre el lápiz otra vez, cambia el nombre y la foto y toca **Guardar**. **Debe pasar:** la hoja se cierra, sale "Perfil guardado" y la tarjeta muestra lo nuevo.
 - [ ] **4.5** En Tema, toca **Oscuro**, **Claro** y **Automático**. **Debe pasar:** toda la app cambia al instante y se lee bien en los tres. Automático usa el tema de tu celular.
 - [ ] **4.6** Elige el que más te guste, cierra la página y vuelve a abrirla. **Debe pasar:** abre con ese tema, sin un destello del otro.
+- [ ] **4.7** Pon un nombre muy largo, de unas 40 letras (es lo más que cabe), y guarda. Mira la tarjeta de arriba y luego, en **Planes**, el menú de tu foto. **Debe pasar:** el nombre se queda en un renglón y su final se difumina; con tu correo pasa lo mismo si no cabe. Vuelve a poner tu nombre.
 
 ## 5. Contraseña, código y cerrar sesión
 
@@ -101,18 +102,29 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **7.1** Toca **Planes** en la barra de abajo. **Debe pasar:** como no tienes ninguno, el ticket te invita a "Crea tu primer Plan".
 - [ ] **7.2** Toca **Nuevo Plan** y luego **Crear Plan** sin escribir nada. **Debe pasar:** te pide "Ponle un nombre al Plan".
 - [ ] **7.3** Escribe un nombre, elige un emoji y deja la moneda en peso mexicano. Toca **Crear Plan**. **Debe pasar:** llegas a la pantalla de tu Plan, con saldo de $0.00, "Sin gastos todavía" y las pestañas **Gastos** y **Saldos**.
-- [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista con su emoji, y la tarjeta violeta de arriba dice "Estás a mano".
+- [ ] **7.4** Regresa con la flecha. **Debe pasar:** tu Plan está en la lista. Su emoji y su nombre están arriba de su tarjeta, en una franja que se difumina, y la tarjeta violeta dice "Estás a mano".
 - [ ] **7.5** Toca la tarjeta. **Debe pasar:** el ticket viaja de una pantalla a la otra.
 - [ ] **7.6** Toca **Invitar** y luego **Agregar a alguien sin cuenta**. Escribe "Tío Juan" y toca **Agregar al Plan**. Ahora toca el botón de arriba a la derecha (Ajustes del Plan). **Debe pasar:** en "Miembros" estás tú ("Tú · Creó el Plan") y él, con un círculo punteado y "Sin cuenta". Regresa y toca **Agregar gasto**: ya dice "Pagaste tú, entre 2". Ciérralo sin guardar.
 - [ ] **7.7** Toca a Tío Juan y **Cambiar nombre**. Guarda otro nombre. **Debe pasar:** cambia en la lista.
 - [ ] **7.8** Tócalo otra vez, **Sacar del Plan** y primero **Mejor no**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece de la lista.
 - [ ] **7.9** En esos mismos ajustes toca el **lápiz**. Cambia el nombre, el emoji y la moneda. **Debe pasar:** se guardan los tres.
-- [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Invitar**. En "Tus Planes" ahora está en "Archivados".
+- [ ] **7.10** Toca **Archivar Plan** y confirma. **Debe pasar:** un aviso dice que está archivado y desaparecen el lápiz y **Invitar**. En **Planes**, arriba, toca **Archivados**: ahí está.
 - [ ] **7.11** Ábrelo y toca **Reabrir**. **Debe pasar:** todo vuelve a poderse cambiar.
-- [ ] **7.12** Crea otro Plan, entra a sus ajustes, toca **Eliminar Plan** y confirma. **Debe pasar:** regresas a la lista y ya no está.
+- [ ] **7.12** Crea otro Plan, entra a sus ajustes, toca **Eliminar Plan** y confirma. **Debe pasar:** regresas a la lista, ya no está y sale "El Plan está en la papelera".
 - [ ] **7.13** Cambia tu nombre en Ajustes y abre los ajustes del Plan. **Debe pasar:** tu nombre nuevo también sale ahí.
 - [ ] **7.14** Con un Plan abierto, pon el celular en modo avión, toca **Invitar**, luego **Agregar a alguien sin cuenta**, escribe un nombre y guarda. **Debe pasar:** dice que no hay conexión y lo que escribiste sigue ahí. Quita el modo avión y guarda: ahora sí se agrega.
 - [ ] **7.15** Escribe una dirección inventada, por ejemplo `/hola`. **Debe pasar:** "Esta página no existe", con un botón a tus Planes.
+
+### Papelera, tarjetas y orden
+
+- [ ] **7.16** En **Planes** toca **Papelera**, arriba. **Debe pasar:** ahí está el Plan de 7.12, con "Se borra en 30 días".
+- [ ] **7.17** Toca **Recuperar**. **Debe pasar:** sale "El Plan está de vuelta en Tus Planes" y ahí está otra vez.
+- [ ] **7.18** Elimínalo de nuevo. En la papelera toca **Borrar para siempre** y primero **Cancelar**. Repite y confirma. **Debe pasar:** la primera vez no pasa nada; la segunda desaparece y la papelera queda vacía.
+- [ ] **7.19** Crea ocho Planes o más, uno con un nombre muy largo. **Debe pasar:** cada tarjeta ocupa todo el ancho, todas miden lo mismo menos la del último movimiento, que es más grande, y el nombre largo se difumina en vez de bajar de renglón.
+- [ ] **7.20** Desliza hacia abajo y suelta. **Debe pasar:** las tarjetas se apilan como en una billetera: la de en medio se ve completa, las cercanas un poco y las lejanas casi nada. Al soltar, siempre queda una completa.
+- [ ] **7.21** Toca la orilla de una tarjeta lejana. **Debe pasar:** se viene al centro. Tócala otra vez: ahora sí se abre. Regresa: sigues en el mismo lugar de la lista.
+- [ ] **7.22** Debajo de "Tus Planes" toca **Último actualizado** y elige **Nombre, de la A a la Z**. Prueba también los otros. **Debe pasar:** los Planes cambian de orden. Cierra la app y ábrela: recuerda el que elegiste.
+- [ ] **7.23** Agrega un gasto a un Plan y entra a sus ajustes. **Debe pasar:** ya no se puede eliminar, solo archivar: así nadie pierde sus cuentas.
 
 ## 8. Invitaciones
 
@@ -595,5 +607,5 @@ Antes de borrarla, deja al menos un Plan creado.
 - [ ] **Z.1** En Ajustes toca **Eliminar mi cuenta**. **Debe pasar:** si entraste hace más de 15 minutos, primero te pide **Volver a entrar** y después te regresa a Ajustes.
 - [ ] **Z.2** Con una entrada reciente, toca **Eliminar mi cuenta** sin escribir nada. **Debe pasar:** te pide escribir ELIMINAR y no borra nada.
 - [ ] **Z.3** Escribe `ELIMINAR` y confirma. **Debe pasar:** vuelves a la pantalla de entrar y sale "Tu cuenta se eliminó".
-- [ ] **Z.4** Entra otra vez con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto. Si te faltaba la sección 3, pruébala aquí. Para volver a ver tu panel de autor, repite 15.1.
+- [ ] **Z.4** Crea la cuenta otra vez, ahora con tu correo: toca **Crear cuenta**, escríbelo y usa el código que te llega. Solo funciona con el correo de tu cuenta de Resend, porque sin dominio Resend no le manda a nadie más; si no llega, entra con Google. **Debe pasar:** eres una persona nueva: sale la bienvenida, sin tu nombre anterior ni tu foto. Si te faltaba la sección 3, pruébala aquí. Para volver a ver tu panel de autor, repite 15.1.
 - [ ] **Z.5** Toca **Planes**. **Debe pasar:** no hay ninguno: los Planes donde solo tú tenías cuenta se borraron con ella.
