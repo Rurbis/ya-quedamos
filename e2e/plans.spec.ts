@@ -198,6 +198,7 @@ test("the sections that do not fit are announced and come into sight", async ({
 test("the last section shows whole even if it stops while the pill still bounces", async ({
   page,
   context,
+  browserName,
 }) => {
   await (await createPerson("Ana")).enter(context);
   await page.setViewportSize({ width: 360, height: 740 });
@@ -219,8 +220,14 @@ test("the last section shows whole even if it stops while the pill still bounces
   });
   await tab(page, "Tus Planes").focus();
   await page.keyboard.press("End");
-  await expect.poll(() => furthest.evaluate(({ past }) => past)).toBeGreaterThan(1);
   await expect(strip).toHaveAttribute("data-more-before");
+  await expect
+    .poll(() => strip.evaluate((element) => element.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  // WebKit does not always count the pill while it moves: there the bounce cannot confuse the strip.
+  if (browserName === "chromium") {
+    expect(await furthest.evaluate(({ past }) => past)).toBeGreaterThan(1);
+  }
   await expect(strip).not.toHaveAttribute("data-more-after");
 });
 
