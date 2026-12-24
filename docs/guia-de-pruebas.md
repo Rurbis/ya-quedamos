@@ -10,11 +10,10 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 ## Antes de empezar
 
-- La versión de desarrollo está **cerrada**: solo entran los correos agregados a la lista de prueba.
+- A la versión de desarrollo entra **cualquiera que tenga la dirección** y una cuenta de Google. Compártela solo con quien te ayude a probar.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16 y la 17, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora. Su correo también tiene que estar en la lista de prueba.
-- **Para agregar a alguien a la lista de prueba:** abre https://console.cloud.google.com/auth/audience con la cuenta dueña del proyecto y elige arriba el proyecto de Ya Quedamos. En **Usuarios de prueba** (*Test users*) toca **Agregar usuarios** (*Add users*), escribe su Gmail y guarda. Caben 100. Sin esto, Google no la deja entrar.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16 y la 17, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -50,7 +49,7 @@ Cuando estén puestas, avísame (sin pegar ninguna): falta medir cuánto gastan 
 - [ ] **2.4** Cierra sesión y abre la página principal. Toca **Crear cuenta**, arriba a la derecha. **Debe pasar:** se abre "Crea tu cuenta", con esa opción marcada en violeta, junto a **Entrar**.
 - [ ] **2.5** Escribe un correo cualquiera, sin mandarlo, y toca **Entrar** y otra vez **Crear cuenta**. **Debe pasar:** el fondo violeta se desliza, cambian los textos y el correo sigue escrito.
 - [ ] **2.6** En **Crear cuenta** toca **Créala aquí** (la contraseña) y luego **Regresar**. **Debe pasar:** vuelves a **Crear cuenta**.
-- [ ] **2.7** En **Crear cuenta** toca **Continuar con Google** y elige una cuenta con la que nunca hayas entrado, si tienes otra en la lista de prueba. **Debe pasar:** se crea y te da la bienvenida. Con una que ya existía, entras a esa misma: nadie se queda fuera por elegir la opción equivocada.
+- [ ] **2.7** En **Crear cuenta** toca **Continuar con Google** y elige una cuenta con la que nunca hayas entrado, si tienes otra. **Debe pasar:** se crea y te da la bienvenida. Con una que ya existía, entras a esa misma: nadie se queda fuera por elegir la opción equivocada.
 - [ ] **2.8** Cierra sesión. **Debe pasar:** en **Entrar**, el botón con el que entraste la última vez dice "Último usado". Sale desde la segunda vez que entras en ese dispositivo.
 
 ## 3. Bienvenida
@@ -129,6 +128,9 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **7.25** En un Plan con alguien más donde ya no se deba nada (registra el pago que falte), toca la flecha de regreso. **Debe pasar:** llegas a la sección **Ya quedaron**, y ahí está el Plan. En **Tus Planes** ya no sale.
 - [ ] **7.26** Desde **Ya quedaron** abre el Plan, agrega un gasto y regresa. **Debe pasar:** el Plan está otra vez en **Tus Planes**. Uno recién creado, sin gastos, nunca pasa a **Ya quedaron**.
 - [ ] **7.27** Desliza de lado la barra de secciones. **Debe pasar:** la orilla se difumina mientras hay más secciones de ese lado, y la que tocas queda a la vista.
+- [ ] **7.28** Mira las tarjetas de **Planes**. **Debe pasar:** cada una dice, en letra chica, cuándo se creó: "Creado hoy", "Creado ayer" o "Creado el 23 dic".
+- [ ] **7.29** Crea un Plan nuevo. **Debe pasar:** una pista, "Invita aquí a los demás", señala el botón **Invitar**. Ciérrala con la **X** y vuelve a entrar al Plan: ya no sale.
+- [ ] **7.30** En ese Plan agrega a alguien sin cuenta. **Debe pasar:** ahora la pista dice "Anota aquí el primer gasto" y señala **Agregar gasto**. Al tocar el botón se va, y ya no vuelve.
 
 ## 8. Invitaciones
 
@@ -141,14 +143,16 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan", con **Crear cuenta** marcada si nadie ha entrado en ese dispositivo. Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
 - [ ] **8.6** Ahí ve quién la invita y el nombre del Plan. **Debe pasar:** no ve montos ni quién más está.
 - [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo. Que deje esa pantalla abierta.
-- [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". Al tocarlo llegas al Plan, con la sección "Quieren unirse".
-- [ ] **8.9** Toca su nombre. **Debe pasar:** ves su nombre y su foto, y la pregunta "¿Es alguien que ya agregaste?".
+- [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". La tarjeta del Plan lleva un **1** y dice "1 quiere unirse". Al tocar el aviso llegas al Plan, y hasta arriba, sin deslizar, dice "(su nombre) quiere unirse".
+- [ ] **8.9** Toca **Contestar**. **Debe pasar:** ves su nombre y su foto, y la pregunta "¿Es alguien que ya agregaste?".
 - [ ] **8.10** Elige **Sí, es Tío Juan** y toca **Aceptar**. **Debe pasar:** ya no hay "Tío Juan": en su lugar está la otra persona, con su nombre. El número de miembros no cambió.
 - [ ] **8.11** Mira la pantalla de la otra persona. **Debe pasar:** sin recargar, el Plan ya no está en espera, sino entre sus Planes, y en **Avisos** salió un 1: "(tu nombre) te aceptó en el Plan". Lo puede abrir, y no ve el botón **Invitar**, porque no es admin.
 - [ ] **8.12** En los ajustes del Plan, sácala. Pídele que abra el mismo link, lo solicite otra vez y se quede en "Listo, ya pediste unirte". **Debe pasar:** a ti te dice "Ya estuvo en este Plan". Al aceptarla recupera su lugar, y su pantalla cambia sola a "Ya estás en el Plan".
 - [ ] **8.13** Sácala otra vez y que vuelva a pedir. Ahora toca **Rechazar**. **Debe pasar:** al abrir el link, ve "No te aceptaron en el Plan".
 - [ ] **8.14** Toca **Invitar** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
+- [ ] **8.16** Con el mismo Plan abierto en los dos celulares, la otra persona agrega un gasto, lo edita y lo elimina. **Debe pasar:** en el tuyo cambia todo sin recargar, aunque tengas apagados los avisos de gastos en **Ajustes**.
+- [ ] **8.17** Cambia a otra app o bloquea tu celular un minuto. Mientras, la otra persona agrega un gasto. Regresa a Ya Quedamos. **Debe pasar:** el gasto aparece solo en un par de segundos, y lo siguiente que haga la otra persona también.
 
 ## 9. Gastos
 
@@ -221,8 +225,8 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 
 - [ ] **10.10** La otra persona, que te debe, abre el Plan y toca **Registrar pago** y **Guardar pago**. **Debe pasar:** son tres toques. En "Pagos" dice "Falta que (tu nombre) lo confirme", y su saldo no cambió.
 - [ ] **10.11** Ella toca **Registrar pago** otra vez. **Debe pasar:** le avisa que ya hay un pago por confirmar entre ustedes. Que cierre sin guardar.
-- [ ] **10.12** Tú abres **Planes**. **Debe pasar:** la tarjeta del Plan dice "1 pago por confirmar".
-- [ ] **10.13** Entra al Plan. **Debe pasar:** arriba de las pestañas dice "(Su nombre) dice que te pagó…", con **No me llegó** y **Confirmar**.
+- [ ] **10.12** Tú abres **Planes**. **Debe pasar:** la tarjeta del Plan lleva un **1** y dice "1 por confirmar".
+- [ ] **10.13** Entra al Plan. **Debe pasar:** hasta arriba, sin deslizar, dice "(Su nombre) dice que te pagó…", con **No me llegó** y **Confirmar**.
 - [ ] **10.14** Toca **No me llegó** y confirma. **Debe pasar:** el aviso se va y los saldos no cambian. En "Pagos", ella ve "(Tu nombre) no lo confirmó".
 - [ ] **10.15** Que lo registre de nuevo, y ahora toca **Confirmar**. **Debe pasar:** ahora sí baja lo que te debe, en los dos celulares; el de ella cambia sin recargar.
 - [ ] **10.16** Los dos tocan **Actividad**. **Debe pasar:** están los pagos registrados, confirmados, no confirmados y cancelados, con quién lo hizo.
@@ -545,7 +549,7 @@ Tiene tres partes. Las dos primeras se hacen ya. La tercera espera a que tengas 
 
 ### Abrir la app a todos (cuando tengas un dominio)
 
-Mientras no haya dominio, la app sigue cerrada y no hay nada que hacer aquí. El día que lo compres, avísame antes de empezar: lo que dice **(yo)** lo hago yo, y te acompaño en lo que dice **(tú)**. Lo único que cuesta es el dominio; lo demás sigue en planes gratis. Los detalles de cada ajuste están en [produccion.md](produccion.md).
+Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, avísame antes de empezar: lo que dice **(yo)** lo hago yo, y te acompaño en lo que dice **(tú)**. Lo único que cuesta es el dominio; lo demás sigue en planes gratis. Los detalles de cada ajuste están en [produccion.md](produccion.md).
 
 - [ ] **17.9 (tú)** Compra el dominio en https://dash.cloudflare.com, en **Domain Registration → Register Domains**, con la misma cuenta donde está el Worker. Uno `.com` cuesta alrededor de 10 USD al año. **Debe pasar:** sale en tu lista de dominios como **Active**.
 - [ ] **17.10 (yo)** Creo el segundo proyecto de Supabase, `ya-quedamos`, para que los datos de verdad no se mezclen con los de prueba. **(tú)** pones su contraseña cuando la pida y la guardas. **Debe pasar:** hay dos proyectos en tu organización, que es el máximo del plan gratis.
@@ -598,7 +602,7 @@ Son datos inventados para ver cómo se sentirá la app. No se guardan: al recarg
 
 Son las metas del proyecto. Para las dos primeras usa un cronómetro.
 
-- [ ] **D.1** Pide a alguien que nunca haya visto la app (y cuyo correo esté en la lista de prueba) que entre con Google, cree un Plan, te mande la invitación por WhatsApp, te acepte y anote un gasto. No le ayudes. **Debe pasar:** lo logra en menos de 2 minutos. Anota dónde se detuvo a pensar: ahí es donde hay que mejorar.
+- [ ] **D.1** Pide a alguien que nunca haya visto la app que entre con Google, cree un Plan, te mande la invitación por WhatsApp, te acepte y anote un gasto. No le ayudes. **Debe pasar:** lo logra en menos de 2 minutos. Anota dónde se detuvo a pensar: ahí es donde hay que mejorar.
 - [ ] **D.2** Toma el tiempo desde que tocas **Agregar gasto** hasta que se guarda, con monto, concepto y todos por partes iguales. **Debe pasar:** menos de 30 segundos en el celular.
 - [ ] **D.3** Usa la app en una salida o una compra de verdad con dos o tres personas. **Debe pasar:** al final todos están de acuerdo con lo que dice **Saldos**. Haz la cuenta aparte una vez: debe dar lo mismo, al centavo.
 - [ ] **D.4** Deja la app abierta en tu Plan toda la noche, sin cerrarla. Al día siguiente vuelve a ella y toca **Agregar gasto**. **Debe pasar:** la fecha es la de hoy, no la de ayer. Ciérralo sin guardar.

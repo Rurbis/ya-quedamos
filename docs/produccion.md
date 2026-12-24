@@ -29,7 +29,7 @@ Va en este orden, porque cada paso usa el anterior. Las llaves, las contraseñas
 3. **Turnstile.** Crear un widget que solo acepte el dominio nuevo.
 4. **Resend.** Verificar el dominio (son registros DNS en Cloudflare) y crear una llave de envío.
    - **El logo junto al correo.** La imagen del remitente la pone cada app de correo, no el correo. Sin dominio propio no se puede cambiar. Con dominio hay dos formas gratis: una cuenta de Google para la dirección del remitente, con el logo como foto de perfil (se ve en Gmail), y [Apple Branded Mail](https://www.resend.com/docs/knowledge-base/how-do-i-set-up-apple-branded-mail.md) (se ve en Mail del iPhone). La tercera, [BIMI](https://support.google.com/a/answer/10911320?hl=en), pide un certificado de paga.
-5. **Google.** Agregar `https://<proyecto>.supabase.co/auth/v1/callback` a las direcciones autorizadas del cliente y publicar la pantalla de consentimiento, que ya no será solo para la lista de prueba.
+5. **Google.** Agregar `https://<proyecto>.supabase.co/auth/v1/callback` a las direcciones autorizadas del cliente y publicar la pantalla de consentimiento (**Publish app**).
 6. **Ajustes de acceso de Supabase.** Los de la tabla de abajo.
 7. **Llaves para los avisos.** Un par nuevo con `npm run vapid`: no se comparten con desarrollo.
 8. **GitHub, entorno `production`.** Las variables y el secreto de la otra tabla.
