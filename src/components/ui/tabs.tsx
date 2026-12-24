@@ -25,15 +25,16 @@ type TabsProps = {
 };
 
 /** Marks the ends where there are more tabs out of sight: there the pill fades instead of closing. */
-function watchEnds(strip: HTMLDivElement) {
+function watchEnds(strip: HTMLDivElement, list: HTMLDivElement) {
   const measure = () => {
-    const { scrollLeft, clientWidth, scrollWidth } = strip;
+    const { scrollLeft, clientWidth } = strip;
     strip.toggleAttribute("data-more-before", scrollLeft > 1);
-    strip.toggleAttribute("data-more-after", scrollLeft + clientWidth < scrollWidth - 1);
+    // Not scrollWidth: it also counts the thumb, which goes a little past the end before it settles.
+    strip.toggleAttribute("data-more-after", scrollLeft + clientWidth < list.offsetWidth - 1);
   };
   const sizes = new ResizeObserver(measure);
   sizes.observe(strip);
-  if (strip.firstElementChild) sizes.observe(strip.firstElementChild);
+  sizes.observe(list);
   strip.addEventListener("scroll", measure, { passive: true });
   measure();
   return () => {
@@ -57,11 +58,15 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
     onValueChange?.(id);
   }
   const strip = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const hasOpened = useRef(false);
   const baseId = useId();
 
-  useLayoutEffect(() => (strip.current ? watchEnds(strip.current) : undefined), []);
+  useLayoutEffect(
+    () => (strip.current && list.current ? watchEnds(strip.current, list.current) : undefined),
+    [],
+  );
 
   // In the middle, so that the ones at its sides also show. It only slides once it is on the screen.
   useLayoutEffect(() => {
@@ -102,6 +107,7 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
         className="yq-strip [scrollbar-width:none] overflow-x-auto rounded-full motion-safe:scroll-smooth"
       >
         <div
+          ref={list}
           role="tablist"
           aria-label={label}
           onKeyDown={onKeyDown}
