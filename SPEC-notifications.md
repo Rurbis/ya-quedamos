@@ -10,7 +10,8 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 ## 2. Alcance
 
 **Incluye:**
-- La campanita: la pestaña **Avisos** con cuántos hay sin leer, y la pantalla `/notificaciones`, que se actualizan solas mientras la app está abierta (Supabase Realtime).
+- La campanita: la pestaña **Avisos** con cuántos hay sin leer, y la pantalla `/notificaciones`.
+- Que toda la app se actualice sola mientras está abierta: lo que alguien cambia en un Plan se ve en los demás dispositivos sin recargar (Supabase Realtime).
 - Avisos push en el celular o la computadora, si la persona los activa y da permiso.
 - Qué avisos recibe cada quien, por cada canal, en Ajustes.
 - "Recordar" y "Recordar por WhatsApp" en Saldos.
@@ -29,6 +30,8 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 | A quién | Solo a personas con cuenta y activas en el Plan, nunca a quien lo hizo. Gasto nuevo: a todos los demás ◆. Pide unirse: a los admins. Te aceptaron: a quien pidió unirse; si lo rechazan no hay aviso, lo ve al abrir el link ◆. Pago por confirmar: a quien lo recibe. Pago confirmado o rechazado: a quien pagó y a quien lo registró, si no fue quien respondió. Recordatorio: a quien debe |
 | Qué dice | Quién, qué, cuánto y en qué Plan: "Ana agregó «Tacos» · $480.00 en Viaje a Oaxaca". Se guarda como era en ese momento ◆, aunque después cambien los nombres |
 | Grupos para elegir | Cuatro ◆: **Gastos nuevos** (también los recurrentes), **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse** (también cuando te aceptan). Cada uno con dos canales: campanita y push. Todo viene encendido |
+| Lo que se actualiza solo | Todo lo que queda en Actividad (gastos, pagos, miembros, el Plan), las solicitudes para unirse y los recordatorios ◆. Se entera cada persona activa del Plan, también quien hizo el cambio, por si lo tiene abierto en otro dispositivo. No depende de los avisos que cada quien eligió |
+| Volver a la app | Un celular corta la conexión de lo que nadie está viendo. Al regresar después de 5 segundos, o al recuperar internet, la app se conecta de nuevo y vuelve a pedir los datos ◆. Mientras no logra conectarse, los pide cada 20 segundos ◆ |
 | Leídos | Se marcan todos como leídos al abrir Avisos ◆. Los nuevos se distinguen de los ya vistos |
 | Cuánto duran | 60 días ◆. La tarea diaria borra los más viejos. La pantalla muestra los 50 más recientes |
 | Tocar un aviso | Lleva a donde se atiende: el gasto en su Plan, Saldos para un pago o un recordatorio, y el Plan para una solicitud, que ahí se acepta o rechaza, o si te aceptaron |
@@ -62,6 +65,8 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 
 Los avisos los escribe la base de datos al mismo tiempo que la acción: un trigger sobre `activity_log` (gastos y pagos) y otro sobre `join_requests`. Así ninguna pantalla se puede saltar un aviso.
 
+Con otros triggers sobre las mismas tablas, la base de datos avisa a la app que algo cambió: manda un mensaje vacío por el canal privado `person:<id>` de cada persona (Realtime Broadcast), y la app vuelve a pedir lo que tiene a la vista. El mensaje no dice qué cambió: los datos siempre salen de una consulta que pasa por RLS.
+
 **Funciones (RPC):**
 - `mark_notifications_read()`, `save_notification_settings(...)`, `save_push_subscription(...)` y `forget_push_subscription(endpoint)`: de cada quien. Sin `endpoint`, olvida todos los dispositivos de esa persona (cerrar sesión en todos).
 - `remind_debt(plan_id, member_id)`: revisa que quien llama esté a favor, que la otra persona deba y el límite.
@@ -88,6 +93,7 @@ Cron diario ─► también manda lo que quedó pendiente
 
 - Cada quien ve solo sus avisos y sus dispositivos (RLS). Nadie puede escribir un aviso directamente.
 - Un aviso solo nace de algo que la base de datos ya permitió: nadie avisa a otro Plan.
+- Cada quien solo puede escuchar su propio canal (política de `realtime.messages`), y nadie puede mandar mensajes por él desde la app.
 - Las llaves de push de los dispositivos solo las lee el Worker con la llave secreta.
 - Los registros del Worker llevan cuántos push salieron y fallaron, nunca a quién ni qué decían.
 
@@ -96,6 +102,8 @@ Cron diario ─► también manda lo que quedó pendiente
 | Qué | Cómo |
 |---|---|
 | Quién recibe qué, preferencias, límite de recordatorios y permisos | pgTAP (`supabase/tests/notifications.test.sql`) |
+| Quién se entera de cada cambio y quién puede escuchar | pgTAP (`supabase/tests/live_changes.test.sql`) |
+| Conectarse, reconectarse y qué hacer sin conexión | Vitest (`src/lib/live`). Con Playwright (`e2e/live.spec.ts`): todo cambia solo con los avisos apagados, y también después de que el celular congeló la app |
 | Cifrado y firma del push | Vitest con los vectores de prueba de RFC 8291 y una firma VAPID que se verifica |
 | Lo que hace el Worker | Vitest con un Supabase y un servicio de push de mentira; el service worker (`public/sw.js`) con un `self` de mentira |
 | De punta a punta | Playwright: dos personas en un Plan, la campanita que se enciende sola, leer, preferencias, recordar, y un push que llega cifrado a un servicio de push de mentira (`e2e/fake-push.ts`, que revisa la firma VAPID) y se descifra con las llaves del dispositivo. El service worker recibe un push real por el protocolo de DevTools de Chrome. Las llaves VAPID de las pruebas se hacen en cada corrida |
@@ -105,7 +113,7 @@ Cron diario ─► también manda lo que quedó pendiente
 ## 9. Criterios de aceptación
 
 1. Cada acción de §3 avisa a quien debe, una sola vez, nunca a quien la hizo ni a nadie fuera del Plan.
-2. La campanita cambia sin recargar cuando llega un aviso, y se apaga al abrir Avisos.
+2. La campanita cambia sin recargar cuando llega un aviso, y se apaga al abrir Avisos. Lo que otra persona cambia en un Plan se ve sin recargar, con los avisos encendidos o apagados.
 3. Apagar un grupo en un canal hace que ese canal deje de avisarlo.
 4. El push llega cifrado, se puede descifrar con las llaves del dispositivo y abre la pantalla correcta.
 5. "Recordar" sale una vez cada 24 horas por persona y solo de quien está a favor a quien debe.
@@ -117,7 +125,8 @@ Cron diario ─► también manda lo que quedó pendiente
 
 Consultadas el 22 de diciembre de 2026.
 
-- Supabase Realtime, cambios de Postgres: https://supabase.com/docs/guides/realtime/postgres-changes
+- Supabase Realtime, mensajes desde la base de datos: https://supabase.com/docs/guides/realtime/broadcast
+- Supabase Realtime, canales privados: https://supabase.com/docs/guides/realtime/authorization
 - Límites de Realtime: https://supabase.com/docs/guides/realtime/limits
 - Push API: https://developer.mozilla.org/en-US/docs/Web/API/Push_API
 - Web Push en iPhone (app en la pantalla de inicio, iOS 16.4+): https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/
@@ -126,3 +135,7 @@ Consultadas el 22 de diciembre de 2026.
 - RFC 8291 (cifrado): https://www.rfc-editor.org/rfc/rfc8291
 - RFC 8292 (VAPID): https://www.rfc-editor.org/rfc/rfc8292
 - Límites de los Workers (10 ms de CPU y 50 llamadas por vuelta en el plan gratis): https://developers.cloudflare.com/workers/platform/limits/
+
+## 11. Cambios a esta especificación
+
+1. El 23 de diciembre de 2026, después de que el autor probó la app en un Samsung: las pantallas solo se actualizaban cuando llegaba un aviso a la campanita. Con un grupo apagado, al editar o al eliminar no cambiaba nada, y al regresar a la app la conexión seguía cortada. Ahora cada cambio avisa por un canal propio (§3 y §5).

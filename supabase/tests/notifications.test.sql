@@ -451,13 +451,5 @@ select throws_ok(
 );
 reset role;
 
--- ── Live ────────────────────────────────────────────────────────────────────────────────────────
-
-select is(
-  (select count(*) from pg_publication_tables
-   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications')::integer,
-  1, 'the bell changes while the app is open'
-);
-
 select * from finish();
 rollback;
