@@ -132,7 +132,8 @@ Se describe en la sección 6.
 - El detalle está en [SPEC-recurring](SPEC-recurring.md). El aviso a los miembros llega con `notifications`.
 
 ### 4.9 Notificaciones (`notifications`)
-- **Campanita en la app**, en tiempo real con Supabase Realtime. Avisa de:
+- **Todo se actualiza solo:** lo que alguien cambia en un Plan se ve en los demás dispositivos sin recargar (Supabase Realtime), sin importar qué avisos eligió cada quien.
+- **Campanita en la app.** Avisa de:
   - un nuevo gasto;
   - una solicitud para unirse (solo a los admins);
   - un pago por confirmar;
