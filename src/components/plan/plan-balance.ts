@@ -48,6 +48,22 @@ export function describeSettled(settled: number, total: number, hasMovements = t
   return settled === 1 ? `1 de ${total} ya quedó` : `${settled} de ${total} ya quedaron`;
 }
 
+/**
+ * What waits for an answer of this person: how many things, in the few words that fit in the card of a
+ * Plan, and all of it for screen readers. Null when nothing does.
+ */
+export function describeWaiting(toConfirm: number, toLetIn: number) {
+  const count = toConfirm + toLetIn;
+  if (count === 0) return null;
+  const payments = `${toConfirm} ${toConfirm === 1 ? "pago" : "pagos"} por confirmar`;
+  const people = toLetIn === 1 ? "1 persona quiere unirse" : `${toLetIn} personas quieren unirse`;
+  if (toLetIn === 0) return { count, short: `${toConfirm} por confirmar`, full: payments };
+  if (toConfirm === 0) {
+    return { count, short: `${count} ${count === 1 ? "quiere" : "quieren"} unirse`, full: people };
+  }
+  return { count, short: `${count} por contestar`, full: `${payments} y ${people}` };
+}
+
 /** Everything that a card or the screen of a Plan says about its accounts. */
 export function planFacts(plan: Plan) {
   const { hasMovements } = plan;
@@ -62,6 +78,8 @@ export function planFacts(plan: Plan) {
     memberCount: members.length,
     /** Payments that wait for an answer of this person. */
     toConfirm: settlementsToAnswer(plan).length,
+    /** People who ask to come in. Only its admins see them. */
+    toLetIn: plan.isReadOnly ? 0 : plan.joinRequests.length,
     settledCount: members.filter(({ balanceMinor }) => balanceMinor === 0).length,
   };
 }

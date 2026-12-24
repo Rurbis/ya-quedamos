@@ -8,6 +8,7 @@ import { RollingAmount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { Celebration } from "@/components/ui/celebration";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
+import { Hint } from "@/components/ui/hint";
 import { AmountEntry, MoneyField, SelectField, TextField } from "@/components/ui/field";
 import { Pill } from "@/components/ui/pill";
 import { ErrorState } from "@/components/ui/screen-states";
@@ -247,7 +248,17 @@ export function CelebrationDemo() {
         open={open}
         onOpenChange={setOpen}
         description="4 gastos, $5,460.00 entre 6 amigos. Nadie le debe nada a nadie."
+        note="¿Falta algo? El Plan está en Ya quedaron, dentro de Planes."
       />
     </>
   );
+}
+
+export function HintDemo() {
+  const [open, setOpen] = useState(true);
+  return open ? (
+    <Hint at={3 / 8} atNarrow={3 / 4} onClose={() => setOpen(false)}>
+      Invita aquí a los demás
+    </Hint>
+  ) : null;
 }

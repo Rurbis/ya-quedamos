@@ -7,27 +7,31 @@ import { TicketPanel } from "@/components/brand/ticket";
 import { ExpenseList } from "@/components/expenses/expense-list";
 import { ExpenseSheet } from "@/components/expenses/expense-sheet";
 import { InviteSheet } from "@/components/invitations/invite-sheet";
-import { JoinRequests } from "@/components/invitations/join-requests";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
 import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
 import { BalancesTab } from "@/components/settlements/balances-tab";
 import { SettledParty } from "@/components/settlements/settled-party";
-import { SettlementNotices } from "@/components/settlements/settlement-notices";
 import { SettlementSheet } from "@/components/settlements/settlement-sheet";
 import { ActionDock } from "@/components/shell/action-dock";
 import { TopBar } from "@/components/shell/top-bar";
 import { Button, IconLink } from "@/components/ui/button";
+import { Hint } from "@/components/ui/hint";
 import { Shortcut, ShortcutRow } from "@/components/ui/shortcut";
 import { Tabs } from "@/components/ui/tabs";
+import { cx } from "@/lib/cx";
+import { canInvite, closeHint, isHintClosed, nextHint, type PlanHint } from "@/lib/plans/plan-hint";
 import { planPath } from "@/lib/plans/plan-path";
 import { sectionOf, sectionPath } from "@/lib/plans/plan-section";
-import { MAX_MEMBERS, countedMembers, currentMembers } from "@/lib/plans/plans";
+import { countedMembers, type Plan } from "@/lib/plans/plans";
 import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
 import { BalanceCard } from "./balance-card";
+import { PlanAttention } from "./plan-attention";
 import { planFacts } from "./plan-balance";
-import { PlanTravel } from "./plan-card";
+import { PlanTravel } from "./plan-travel";
 import { usePlan } from "./plan-provider";
 import { ReadOnlyNotice } from "./read-only-notice";
+
+const HINTS: readonly PlanHint[] = ["invite", "expense"];
 
 type Tab = "expenses" | "balances";
 
@@ -41,6 +45,20 @@ function useTab() {
     window.history.replaceState(null, "", `${window.location.pathname}${query}`);
   }
   return [tab, showTab] as const;
+}
+
+/** What to do next in a Plan that is just starting, unless they already did it or closed it. */
+function useHint(plan: Plan) {
+  const next = nextHint(plan);
+  const [closed, setClosed] = useState<readonly PlanHint[]>(() =>
+    HINTS.filter((hint) => isHintClosed(plan.id, hint)),
+  );
+  function close(hint: PlanHint) {
+    if (next !== hint || closed.includes(hint)) return;
+    closeHint(plan.id, hint);
+    setClosed([...closed, hint]);
+  }
+  return [next !== null && closed.includes(next) ? null : next, close] as const;
 }
 
 /** A row is new only for a moment: coming back later must not drop it in again. */
@@ -67,13 +85,16 @@ export function PlanScreen() {
     saved: boolean;
     start?: ExpenseStart;
   }>({ open: false, number: 0, saved: false });
-  const add = () =>
+  const [hint, dismissHint] = useHint(plan);
+  function add() {
+    dismissHint("expense");
     setForm(({ number, saved, start }) => ({
       open: true,
       number: saved ? number + 1 : number,
       saved: false,
       start: saved ? undefined : start,
     }));
+  }
   const [scanning, setScanning] = useState(false);
 
   const [tab, showTab] = useTab();
@@ -88,9 +109,6 @@ export function PlanScreen() {
   const pay = (draft: SettlementDraft) =>
     setPayment(({ number }) => ({ open: true, number: number + 1, draft }));
   const nextPayment = newSettlementDraft(plan);
-
-  const canInvite =
-    plan.me.role === "admin" && !plan.isReadOnly && currentMembers(plan).length < MAX_MEMBERS;
 
   return (
     <>
@@ -107,10 +125,20 @@ export function PlanScreen() {
         }
       />
       <PlanTravel id={plan.id} part="ticket">
-        <TicketPanel mood={mood} className="h-57 pb-8.5 md:rounded-b-lg" />
+        <TicketPanel
+          mood={mood}
+          className={cx(
+            "pb-8.5 md:rounded-b-lg",
+            // On a short screen it makes room, so that "Invitar" shows over the dock with its hint.
+            // It stays like that once the hint is closed: nothing jumps.
+            nextHint(plan) === "invite" ? "h-[clamp(7.5rem,100svh-32rem,14.25rem)]" : "h-57",
+          )}
+        />
       </PlanTravel>
 
       <div className="relative -mt-11 grid grid-cols-[minmax(0,1fr)] gap-3.5 px-4">
+        {/* The buttons of an answered payment go away: the focus goes to what changed. */}
+        <PlanAttention onAnswered={() => accounts.current?.focus({ preventScroll: true })} />
         <BalanceCard
           planId={plan.id}
           amountMinor={amountMinor}
@@ -126,13 +154,26 @@ export function PlanScreen() {
           }))}
         />
         <ReadOnlyNotice />
-        <JoinRequests />
+        {hint === "invite" ? (
+          // Over the second of four, or of two when the letters are very large.
+          <Hint at={3 / 8} atNarrow={3 / 4} onClose={() => dismissHint("invite")}>
+            Invita aquí a los demás
+          </Hint>
+        ) : null}
         <ShortcutRow>
           {plan.isReadOnly ? null : (
             <Shortcut icon={<ScanLine />} label="Escanear" onClick={() => setScanning(true)} />
           )}
-          {canInvite ? (
-            <Shortcut icon={<UserPlus />} label="Invitar" onClick={() => setInviting(true)} />
+          {canInvite(plan) ? (
+            <Shortcut
+              icon={<UserPlus />}
+              label="Invitar"
+              highlighted={hint === "invite"}
+              onClick={() => {
+                dismissHint("invite");
+                setInviting(true);
+              }}
+            />
           ) : null}
           <Shortcut icon={<ChartColumn />} label="Gráficas" href={planPath(plan.id, "graficas")} />
           <Shortcut
@@ -148,8 +189,6 @@ export function PlanScreen() {
           tabIndex={-1}
           className="flex flex-col gap-3.5 rounded-lg"
         >
-          {/* The buttons of an answered payment go away: the focus stays next to what changed. */}
-          <SettlementNotices onAnswered={() => accounts.current?.focus({ preventScroll: true })} />
           <Tabs
             label="Secciones del Plan"
             value={tab}
@@ -178,7 +217,19 @@ export function PlanScreen() {
 
       {plan.isReadOnly ? null : (
         <>
-          <ActionDock>
+          <ActionDock
+            hint={
+              hint === "expense" ? (
+                <Hint
+                  at={nextPayment ? 1 / 4 : 1 / 2}
+                  atNarrow={1 / 2}
+                  onClose={() => dismissHint("expense")}
+                >
+                  Anota aquí el primer gasto
+                </Hint>
+              ) : null
+            }
+          >
             <Button onClick={add}>Agregar gasto</Button>
             {nextPayment ? (
               <Button variant="secondary" onClick={() => pay(nextPayment)}>

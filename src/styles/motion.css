@@ -218,6 +218,11 @@
     animation: yq-pop-in 800ms var(--ease-bounce) 150ms both;
   }
 
+  /* Later than the rest, so it is seen but does not get in the way of what they came for. */
+  .yq-hint {
+    animation: yq-drop-in 700ms var(--ease-spring) 900ms both;
+  }
+
   /* A state that just changed: "Confirmado", the check on a member. */
   .yq-pop-in {
     animation: yq-pop-in 700ms var(--ease-bounce) both;
@@ -521,6 +526,7 @@
     }
 
     .yq-enter,
+    .yq-hint,
     .yq-pop-in,
     .yq-party-ticket,
     .yq-party-word,

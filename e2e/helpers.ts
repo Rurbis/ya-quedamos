@@ -35,6 +35,9 @@ const SCREEN_VIEWERS = {
   "/planes/[plan]/actividad": "member",
   "/planes/[plan]/graficas": "member",
   "/planes/[plan]/ajustes": "member",
+  // Two Plans that are just starting, each with its hint (see startingPlans).
+  "/planes/[alone]": "member",
+  "/planes/[together]": "member",
   // [invite] is a link to a Plan of somebody else (see sampleInvite).
   "/unirse/[invite]": "member",
   "/unirse/cortado": "member",
@@ -64,7 +67,9 @@ type WorkerFixtures = {
   newcomer: Device;
   /** The author of the app, who sees the panel of the platform. */
   author: Device;
-  /** Id of the member's Plan with the latest news. They have another one open, one settled, one archived and two in the trash. */
+  /** Two Plans of the member without expenses: one where they are alone and one with somebody else. */
+  startingPlans: { alone: string; together: string };
+  /** Id of the member's Plan with the latest news. They have three more open, one settled, one archived and two in the trash. */
   samplePlan: string;
   /** Token of a link that the member has not used. They wait to be let into another Plan. */
   sampleInvite: string;
@@ -100,7 +105,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     { scope: "worker" },
   ],
   samplePlan: [
-    async ({ member }, provide) => {
+    // The starting ones come first, so that this one has the latest news.
+    async ({ member, startingPlans }, provide) => {
+      expect(startingPlans.alone).toBeTruthy();
       const old = await newPlan(member, { name: "Cena de Dani", emoji: "🌮" });
       await callDatabase(member.client.rpc("archive_plan", { plan_id: old }));
       await trashPlan(member, await newPlan(member, { name: "Plan repetido" }));
@@ -163,6 +170,17 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
+  startingPlans: [
+    async ({ member }, provide) => {
+      const alone = await newPlan(member, { name: "Mudanza" });
+      const together = await newPlan(member, { name: "Concierto" });
+      await callDatabase(
+        member.client.rpc("add_pending_member", { plan_id: together, name: "Luis Pérez" }),
+      );
+      await provide({ alone, together });
+    },
+    { scope: "worker" },
+  ],
   sampleInvite: [
     async ({ member }, provide) => {
       const friend = await createPerson("Ximena");
@@ -176,7 +194,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     { scope: "worker" },
   ],
   openScreen: async (
-    { page, context, member, newcomer, author, samplePlan, sampleInvite },
+    { page, context, member, newcomer, author, samplePlan, startingPlans, sampleInvite },
     provide,
   ) => {
     await provide(async (path) => {
@@ -185,7 +203,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (viewer === "member") await member.enter(context);
       if (viewer === "newcomer") await newcomer.enter(context);
       if (viewer === "author") await author.enter(context);
-      await page.goto(path.replace("[plan]", samplePlan).replace("[invite]", sampleInvite));
+      await page.goto(
+        path
+          .replace("[plan]", samplePlan)
+          .replace("[alone]", startingPlans.alone)
+          .replace("[together]", startingPlans.together)
+          .replace("[invite]", sampleInvite),
+      );
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // The forms to sign in turn their buttons on once the page reacts to the person.
       await expect(page.locator("form button:disabled")).toHaveCount(0);

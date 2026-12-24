@@ -363,6 +363,40 @@
     line-height: 1;
   }
 
+  /* The tip of a hint, over the button that it points at. */
+  .yq-hint::after {
+    content: "";
+    position: absolute;
+    bottom: -0.3125rem;
+    left: var(--at);
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 0.1875rem;
+    background: var(--yq-deep);
+    transform: translateX(-50%) rotate(45deg);
+
+    @media (width < 20rem) {
+      left: var(--at-narrow);
+    }
+  }
+
+  /* How many things wait for an answer in the Plan. */
+  .yq-plan-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.375rem;
+    border-radius: 9999px;
+    background: var(--yq-cream);
+    color: var(--yq-deep);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
   /*
    * The card holder of the Plans (PlanStack). The track is as tall as the way through all of its cards,
    * and the stage stays put while the page scrolls along it. It starts over what is above the list

@@ -74,7 +74,7 @@ const StackedCard = memo(function StackedCard({
   folded,
   tabIndex,
 }: Readonly<{ plan: Plan; folded?: boolean; tabIndex?: number }>) {
-  const { id, name, emoji, currency } = plan;
+  const { id, name, emoji, currency, createdAt } = plan;
   return (
     <PlanCard
       href={planPath(id)}
@@ -82,6 +82,7 @@ const StackedCard = memo(function StackedCard({
       name={name}
       emoji={emoji}
       currency={currency}
+      createdAt={createdAt}
       folded={folded}
       tabIndex={tabIndex}
       {...planFacts(plan)}

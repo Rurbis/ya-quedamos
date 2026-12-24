@@ -198,9 +198,10 @@ export default function PrivacyPage() {
       <Clause title="Cookies y lo que se guarda en tu navegador">
         <p>
           Usamos solo lo indispensable: las cookies que mantienen tu sesión abierta y, en tu
-          navegador, el tema que elegiste, el orden de tus Planes, la forma en que entraste la
-          última vez y la pantalla a la que ibas. Cloudflare puede guardar una cookie para comprobar
-          que no eres un robot. No hay cookies de publicidad ni de medición.
+          navegador, el tema que elegiste, el orden de tus Planes, las pistas que ya cerraste, la
+          forma en que entraste la última vez y la pantalla a la que ibas. Cloudflare puede guardar
+          una cookie para comprobar que no eres un robot. No hay cookies de publicidad ni de
+          medición.
         </p>
       </Clause>
 

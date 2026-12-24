@@ -3,6 +3,7 @@ import {
   describeBalance,
   describeMissing,
   describeSettled,
+  describeWaiting,
   describeStanding,
   planMood,
   planTone,
@@ -53,6 +54,30 @@ describe("the words under a balance", () => {
     expect(describeSettled(3, 6)).toBe("3 de 6 ya quedaron");
     expect(describeSettled(1, 6)).toBe("1 de 6 ya quedó");
     expect(describeSettled(6, 6)).toBe("Todos están a mano");
+  });
+
+  it("say what waits for an answer, short for the card and whole for screen readers", () => {
+    expect(describeWaiting(0, 0)).toBeNull();
+    expect(describeWaiting(1, 0)).toEqual({
+      count: 1,
+      short: "1 por confirmar",
+      full: "1 pago por confirmar",
+    });
+    expect(describeWaiting(3, 0)?.full).toBe("3 pagos por confirmar");
+    expect(describeWaiting(0, 1)).toEqual({
+      count: 1,
+      short: "1 quiere unirse",
+      full: "1 persona quiere unirse",
+    });
+    expect(describeWaiting(0, 2)).toMatchObject({
+      short: "2 quieren unirse",
+      full: "2 personas quieren unirse",
+    });
+    expect(describeWaiting(2, 1)).toEqual({
+      count: 3,
+      short: "3 por contestar",
+      full: "2 pagos por confirmar y 1 persona quiere unirse",
+    });
   });
 
   it("say that there is nothing to settle yet", () => {

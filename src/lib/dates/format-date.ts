@@ -1,5 +1,6 @@
 const DAY = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long" });
 const WEEKDAY = new Intl.DateTimeFormat("es-MX", { weekday: "long" });
+const MONTH = new Intl.DateTimeFormat("es-MX", { month: "short" });
 const TIME = new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" });
 
 const startOfDay = (date: Date) =>
@@ -13,6 +14,15 @@ export function describeDay(date: Date, now: Date = new Date()): string {
   if (daysAway === 0) return "hoy";
   if (daysAway === 1) return "mañana";
   return `el ${DAY.format(date)}`;
+}
+
+/** "Creado hoy", "Creado ayer", "Creado el 23 dic" or, of another year, "Creado el 23 dic 2025". */
+export function describeCreation(date: Date, now: Date = new Date()): string {
+  const daysAway = daysBetween(date, now);
+  if (daysAway === 0) return "Creado hoy";
+  if (daysAway === -1) return "Creado ayer";
+  const year = date.getFullYear() === now.getFullYear() ? "" : ` ${date.getFullYear()}`;
+  return `Creado el ${date.getDate()} ${MONTH.format(date).replace(".", "")}${year}`;
 }
 
 /*

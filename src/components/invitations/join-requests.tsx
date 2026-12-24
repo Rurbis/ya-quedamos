@@ -105,14 +105,44 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
   );
 }
 
-/** Who opened a link and waits for an admin. Nothing when nobody does. */
-export function JoinRequests() {
-  const { joinRequests, members } = usePlan();
+/**
+ * Who opened a link and waits for an admin, and the sheet to answer them. It keeps the request itself,
+ * not its id: the Plan can be asked for again while the sheet is open, and if the request is gone by then
+ * the sheet has to stay to say so.
+ */
+export function useJoinRequests() {
+  const { joinRequests } = usePlan();
   const photos = usePhotoUrls(joinRequests.map(({ photoPath }) => photoPath));
-  // The request itself, not its id: a notice can ask again for the Plan while the sheet is open, and if
-  // the request is gone by then the sheet has to stay to say so.
   const [chosen, setChosen] = useState<JoinRequest | null>(null);
   const photoOf = ({ photoPath }: JoinRequest) => (photoPath ? photos[photoPath] : undefined);
+
+  return {
+    joinRequests,
+    photoOf,
+    choose: setChosen,
+    sheet: (
+      <Sheet
+        open={chosen !== null}
+        onOpenChange={() => setChosen(null)}
+        title={chosen ? `${chosen.name} quiere unirse` : ""}
+      >
+        {chosen ? (
+          <Decision
+            key={chosen.id}
+            request={chosen}
+            photoUrl={photoOf(chosen)}
+            onDone={() => setChosen(null)}
+          />
+        ) : null}
+      </Sheet>
+    ),
+  };
+}
+
+/** The list of them in Ajustes del Plan. Nothing when nobody waits. */
+export function JoinRequests() {
+  const { members } = usePlan();
+  const { joinRequests, photoOf, choose, sheet } = useJoinRequests();
 
   return (
     <>
@@ -137,27 +167,14 @@ export function JoinRequests() {
                   trailing={
                     <ChevronRight aria-hidden className="size-5 text-ink-muted max-xs:hidden" />
                   }
-                  onSelect={() => setChosen(request)}
+                  onSelect={() => choose(request)}
                 />
               ))}
             </ul>
           </ListCard>
         </Section>
       ) : null}
-      <Sheet
-        open={chosen !== null}
-        onOpenChange={() => setChosen(null)}
-        title={chosen ? `${chosen.name} quiere unirse` : ""}
-      >
-        {chosen ? (
-          <Decision
-            key={chosen.id}
-            request={chosen}
-            photoUrl={photoOf(chosen)}
-            onDone={() => setChosen(null)}
-          />
-        ) : null}
-      </Sheet>
+      {sheet}
     </>
   );
 }

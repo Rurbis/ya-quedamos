@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createPerson } from "./accounts";
 import { skipEntrance } from "./helpers";
-import { newPlan } from "./plans";
+import { callDatabase, newInvite, newPlan } from "./plans";
 
 const animationNames = (locator: Locator) =>
   locator.evaluate((node) => getComputedStyle(node).animationName);
@@ -17,7 +17,7 @@ async function settlePlan(page: Page) {
   await expect(sheet).toBeHidden();
 }
 
-// WebKit used to crash here: see overflow-y in globals.css.
+// WebKit used to crash in these two: see overflow-y in globals.css, and plan-travel.tsx.
 test("going from a short screen back to a longer one keeps the app alive", async ({
   page,
   context,
@@ -30,6 +30,27 @@ test("going from a short screen back to a longer one keeps the app alive", async
   await expect(page.getByText("Creaste el Plan")).toBeVisible();
   await page.getByRole("link", { name: "Regresar a Viaje a la playa" }).click();
   await expect(page.getByText("Aquí van los gastos")).toBeVisible();
+});
+
+test("closing a sheet in a Plan that was not opened from its card keeps the app alive", async ({
+  page,
+  context,
+}) => {
+  await skipEntrance(page);
+  const ana = await createPerson("Ana");
+  const luis = await createPerson("Luis");
+  const id = await newPlan(ana);
+  const token = await newInvite(ana, id);
+  await callDatabase(luis.client.rpc("request_to_join", { token }));
+  await ana.enter(context);
+  await page.goto("/planes");
+  await page.getByRole("link", { name: /Luis Quiere unirse a/ }).click();
+  await page.getByRole("button", { name: "Contestar a Luis" }).click();
+  const sheet = page.getByRole("dialog", { name: "Luis quiere unirse" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Cerrar" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("button", { name: "Contestar a Luis" })).toBeVisible();
 });
 
 test.describe("the entrance", () => {
