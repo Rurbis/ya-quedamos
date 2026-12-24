@@ -37,7 +37,7 @@ Anotar un gasto en la mesa, con una mano, en menos de 15 segundos: monto, en qu�
 | Nota | Hasta 500 caracteres ◆ |
 | Quién participa | Los miembros actuales. Al editar, también quienes ya estaban en ese gasto aunque hayan salido del Plan |
 | Editar y eliminar | Quien lo registró o un admin, con el Plan abierto |
-| Dos personas editan a la vez | La segunda recibe un aviso y ve la versión nueva, en lugar de borrar el cambio de la primera ◆ |
+| Dos personas editan a la vez | La segunda recibe un aviso y ve la versión nueva, en lugar de borrar el cambio de la primera ◆. Lo que se compara es el gasto como estaba al tocar "Editar", aunque la pantalla de atrás ya se haya actualizado sola |
 | Internet lento | Guardar dos veces el mismo gasto lo crea una sola vez ◆ |
 | Papelera | No se vacía. Todos la ven y solo un admin restaura |
 | Plan con gastos | Solo se archiva. Si todos sus gastos están en la papelera, sí se puede eliminar ◆. La moneda ya no cambia desde el primer gasto, aunque esté en la papelera |

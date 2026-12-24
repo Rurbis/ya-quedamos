@@ -11,7 +11,7 @@ import {
 import { createPerson, type Device } from "./accounts";
 import { asOwner } from "./database";
 import { expect, skipEntrance, test } from "./helpers";
-import { callDatabase, joinPlan, newExpense, newPlan } from "./plans";
+import { callDatabase, joinPlan, memberIds, newExpense, newPlan } from "./plans";
 
 // SPEC-recurring.md §9. Who may do what, and the days, are tested in supabase/tests/recurring.test.sql.
 
@@ -127,6 +127,44 @@ test("an expense repeats only when asked, and only when it is new", async ({ pag
   const edit = sheet(page, "Editar gasto");
   await expect(edit.getByLabel("Monto del gasto")).toHaveValue("300");
   await expect(edit.getByRole("button", { name: /No se repite/ })).toHaveCount(0);
+});
+
+test("the second of two people changing it at once does not erase the first", async ({
+  page,
+  context,
+}) => {
+  const ana = await createPerson("Ana");
+  const id = await planWith(ana, "Luis");
+  await newExpense(ana, id, { description: "Internet", repeats: "monthly" });
+  await ana.enter(context);
+  await page.goto(`/planes/${id}/ajustes`);
+  await page.getByRole("button", { name: /Internet/ }).click();
+  await button(page, "Editar").click();
+  const form = page.getByRole("dialog", { name: /^Editar/ });
+  await form.getByLabel("¿En qué se fue?").fill("Internet y tele");
+
+  // Meanwhile, from another phone.
+  const [recurring] = await readRecurring(ana, id);
+  const everybody = await memberIds(ana, id);
+  await callDatabase(
+    ana.client.rpc("update_recurring_expense", {
+      plan_id: id,
+      recurring_id: recurring?.id ?? "",
+      version: 1,
+      description: "Fibra",
+      amount_minor: 50_000,
+      frequency: "monthly",
+      next_on: recurring?.next_on ?? "",
+      category: "services",
+      split_method: "equal",
+      payers: [{ member_id: everybody[0] ?? "", amount_minor: 50_000 }],
+      split: everybody.map((member_id) => ({ member_id, value: 1 })),
+    }),
+  );
+  await expect(page.getByText("Fibra").first()).toBeAttached();
+  await form.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(form.getByRole("alert")).toContainText("cambió");
+  expect(await readRecurring(ana, id)).toMatchObject([{ description: "Fibra" }]);
 });
 
 test("a Plan has twenty recurring expenses at most", async ({ page, context }) => {

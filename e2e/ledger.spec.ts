@@ -334,6 +334,8 @@ test("the second of two people editing at once does not erase the first", async 
       split: everybody.map((member_id) => ({ member_id, value: 1 })),
     }),
   );
+  // Her screen hears of it behind the form, which still counts from what she started to change.
+  await expect(page.getByText("Cena").first()).toBeAttached();
   await form.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(form.getByRole("alert")).toContainText("cambió");
   expect(await readExpenses(ana, id)).toMatchObject([{ description: "Cena" }]);

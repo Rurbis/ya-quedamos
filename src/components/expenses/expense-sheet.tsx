@@ -185,11 +185,15 @@ export function ExpenseSheet({
   open,
   onOpenChange,
   plan,
-  expense,
-  recurring,
+  expense: latestExpense,
+  recurring: latestRecurring,
   start,
   onSaved,
 }: ExpenseSheetProps) {
+  // As it was when they started to change it. If somebody else saves another version meanwhile, the
+  // database compares it with this one and refuses, instead of erasing what the other person did.
+  const [expense] = useState(latestExpense);
+  const [recurring] = useState(latestRecurring);
   // A recurring one is changed in the same form, as an expense on its next day.
   const [saved] = useState(() => (recurring ? asExpense(recurring) : expense));
   const [frequency, setFrequency] = useState<Frequency>(recurring?.frequency ?? "monthly");
