@@ -195,6 +195,35 @@ test("the sections that do not fit are announced and come into sight", async ({
   expect(await isWhole("Papelera")).toBe(true);
 });
 
+test("the last section shows whole even if it stops while the pill still bounces", async ({
+  page,
+  context,
+}) => {
+  await (await createPerson("Ana")).enter(context);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/planes");
+  const strip = page.locator(".yq-strip");
+  // Whenever the pill gets further past the end, the strip hears of a scroll, as when it stops there.
+  const furthest = await strip.evaluateHandle((element) => {
+    const seen = { past: 0 };
+    const look = () => {
+      const past = element.scrollWidth - (element.firstElementChild as HTMLElement).offsetWidth;
+      if (past > seen.past) {
+        seen.past = past;
+        element.dispatchEvent(new Event("scroll"));
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+    return seen;
+  });
+  await tab(page, "Tus Planes").focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => furthest.evaluate(({ past }) => past)).toBeGreaterThan(1);
+  await expect(strip).toHaveAttribute("data-more-before");
+  await expect(strip).not.toHaveAttribute("data-more-after");
+});
+
 test("a deleted Plan waits in the trash until somebody wants it back", async ({
   page,
   context,
