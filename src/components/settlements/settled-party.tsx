@@ -40,6 +40,12 @@ export function SettledParty() {
       open={party === "on"}
       onOpenChange={(open) => setParty(open ? "on" : "none")}
       description={`${plan.name} quedó en ceros. Nadie le debe nada a nadie.`}
+      note={
+        <>
+          ¿Falta algo? El Plan está en <b className="font-semibold">Ya quedaron</b>, dentro de
+          Planes. Ahí pueden agregar o cambiar gastos.
+        </>
+      }
     />
   );
 }

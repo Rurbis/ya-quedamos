@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { TicketPanel } from "@/components/brand/ticket";
 import { BalanceCard } from "@/components/plan/balance-card";
 import { planMood } from "@/components/plan/plan-balance";
-import { PlanTravel } from "@/components/plan/plan-card";
+import { PlanTravel } from "@/components/plan/plan-travel";
 import { ActionDock } from "@/components/shell/action-dock";
 import { TopBar } from "@/components/shell/top-bar";
 import { RowAmount } from "@/components/ui/amount";

@@ -3,7 +3,7 @@ import { RollingAmount } from "@/components/ui/amount";
 import { MemberStatusList, type MemberStatus } from "@/components/ui/avatar";
 import { Pill } from "@/components/ui/pill";
 import { describeBalance, describeMissing, describeSettled } from "./plan-balance";
-import { PlanTravel } from "./plan-card";
+import { PlanTravel } from "./plan-travel";
 
 type BalanceCardProps = {
   planId: string;

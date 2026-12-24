@@ -13,14 +13,19 @@ const THEMES = ["light", "dark"] as const;
 
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** Entrances fade in: measure colors once everything that ends has ended. */
+/**
+ * Entrances fade in: measure colors once everything that ends has ended. It looks at the state of each
+ * animation because `finished` never comes in WebKit for one that is out of the screen.
+ */
 async function settle(page: Page) {
-  await page.evaluate(async () => {
-    const finite = document
+  await page.waitForFunction(() =>
+    document
       .getAnimations()
-      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.allSettled(finite.map((animation) => animation.finished));
-  });
+      .every(
+        ({ effect, playState }) =>
+          playState !== "running" || effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
 }
 
 async function expectNoViolations(page: Page, scope?: string) {
@@ -548,7 +553,7 @@ test.describe("text over the brand's gradient", () => {
     const found: string[] = [];
     for (const card of await cards.all()) {
       const { measured, faint } = await faintText(page, card);
-      expect(measured).toBe(4);
+      expect(measured).toBe(5);
       found.push(...faint);
     }
     expect(found).toEqual([]);
@@ -559,7 +564,7 @@ test.describe("text over the brand's gradient", () => {
     await page.getByRole("button", { name: "Ver ¡Ya quedaron!" }).click();
     await expect(page.getByRole("button", { name: "Listo" })).toBeVisible();
     const { measured, faint } = await faintText(page, page.locator("dialog.yq-party"));
-    expect(measured).toBeGreaterThanOrEqual(2);
+    expect(measured).toBeGreaterThanOrEqual(3);
     expect(faint).toEqual([]);
   });
 });

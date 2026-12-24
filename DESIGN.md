@@ -205,7 +205,7 @@ Cada color tiene un trabajo. Los valores de tema oscuro llevan el sufijo `-dark`
 - **Violeta** (`brand`): relleno de lo que se puede tocar (botón principal, "+", opción elegida).
 - **Violeta para texto** (`brand-ink`): títulos de un Plan, montos protagonistas, enlaces e íconos que se tocan.
 - **Violeta suave** (`brand-tint`): la sección activa de la barra y los avisos que piden una acción.
-- **Violeta hondo** (`deep`), **magenta**, **orquídea**, **crema** y **oro**: solo en la tarjeta principal, la entrada, la celebración y los avisos flotantes.
+- **Violeta hondo** (`deep`), **magenta**, **orquídea**, **crema** y **oro**: solo en la tarjeta principal, la entrada, la celebración, los avisos flotantes y las pistas (en violeta hondo).
 - **Lila** (`lilac`) pinta los renglones del ticket sobre violeta; **rosa** (`rose`), el logo gigante de la tarjeta principal; **oro hondo** (`gold-deep`), el canto de la moneda; **menta** (`mint`) y **durazno** (`peach`), el confeti. No se usan en nada más.
 
 ### Gradients
@@ -299,10 +299,12 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Botones:** 52 px de alto, o 44 px en su versión chica (pastilla). Cuatro variantes: principal (violeta), secundario (crema con borde), discreto (solo texto violeta) y peligroso (rojo). Al presionar se encogen un poco y regresan con rebote. Al cargar mantienen su ancho y muestran un indicador.
 - **Campos:** 54 px de alto, borde `line-strong` y foco violeta. La etiqueta va arriba, la ayuda abajo en `ink-muted` y el error abajo en `danger`, con ícono. El monto de un gasto usa el campo enorme: 60 px, sin caja, con una línea debajo.
 - **Tarjeta principal:** el resumen de todos los Planes, violeta con degradado, el logo gigante de fondo y una trama de tickets.
-- **Tarjeta de Plan:** como la principal, pero más baja (9 rem) y del color de tu saldo: verde si te deben, naranja si debes y azul noche si están a mano. Arriba a la izquierda, el emoji en un círculo crema y el nombre; abajo a la izquierda, "2 de 6 ya quedaron" o los pagos que esperan respuesta; abajo a la derecha, el saldo. De fondo, la trama de tickets y el logo gigante, muy tenue. Todas miden lo mismo. Con la letra muy grande crece lo que necesite.
+- **Tarjeta de Plan:** como la principal, pero más baja (9 rem) y del color de tu saldo: verde si te deben, naranja si debes y azul noche si están a mano. Arriba a la izquierda, el emoji en un círculo crema y el nombre; abajo a la izquierda, cuándo se creó en `micro` y, debajo, "2 de 6 ya quedaron" o lo que espera tu respuesta; abajo a la derecha, el saldo. Si algo espera tu respuesta, arriba a la derecha va cuánto, en un círculo crema que también se ve con la tarjeta encimada. De fondo, la trama de tickets y el logo gigante, muy tenue. Todas miden lo mismo. Con la letra muy grande crece lo que necesite.
 - **Tarjetero:** cuando las tarjetas no caben en la pantalla se apilan como en una billetera, con una línea del color del fondo entre una y otra. La elegida queda en medio de la pantalla y se ve completa; las demás enseñan su nombre, y las más lejanas solo la orilla. Un monto nunca se ve cortado: aparece cuando la tarjeta casi está completa. La página se desliza libre, sin detenerse en cada tarjeta, y al soltarla se acomoda la más cercana. Hasta arriba, la primera queda debajo del título; hasta abajo, las dos últimas se ven completas. Con `prefers-reduced-motion`, en pantallas muy bajas o con la letra muy grande es una lista normal.
 - **Nombres en un renglón:** un nombre o un correo que no cabe en su tarjeta no baja de renglón: sus últimos 3 rem se difuminan. Con el cursor encima se lee completo, y los lectores de pantalla siempre lo leen completo. Con la letra al 200 % sí baja.
 - **Tarjeta de saldo:** la protagonista de un Plan. Etiqueta, monto que rueda, una pastilla con lo que falta y los miembros con palomita o reloj.
+- **Lo que espera tu respuesta:** en un Plan, los pagos por confirmar y quien quiere unirse van en una tarjeta violeta lisa encima de la de saldo, a la vista sin deslizar. El botón que resuelve va en crema y el otro con contorno (`onBrand` y `onBrandOutline`). Enseña dos y "Ver N más". Es lo único violeta lleno en esa parte de la pantalla: por eso se nota sin parpadear ni moverse.
+- **Pistas:** una burbuja en `deep` con pocas palabras, cuya punta señala el botón que sigue. Sale una a la vez, un segundo después que lo demás, nunca tapa el botón que señala y se cierra con una X para no volver.
 - **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
 - **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno.
 - **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado. Si no caben, se deslizan de lado: la pastilla se difumina 3 rem en la orilla donde hay más, y la elegida queda en medio. En Planes son las secciones: Tus Planes · Ya quedaron · Archivados · Papelera.
@@ -315,9 +317,9 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Carácter:** rebote corto, como una calcomanía que se pega. Dos resortes hechos con `linear()` de CSS: `--ease-spring` (pasa 4 % y regresa) para lo que se desliza, y `--ease-bounce` (pasa 18 %) para lo que aparece chico y festivo.
 - **Duraciones:** 120 ms para presionar, 350 a 600 ms para lo que lleva resorte, 240 ms para salir. Lo que se va, se va sin rebote.
 - **Cifras que ruedan:** cuando cambia un saldo, cada dígito gira hasta su valor.
-- **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar.
+- **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar. Solo al tocar la tarjeta: desde un aviso, el Plan simplemente aparece.
 - **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
-- **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. Se cierra con "Listo".
+- **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. En letra chica dice dónde encontrar el Plan si falta algo. Se cierra con "Listo".
 - Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.
 
 ## Página principal

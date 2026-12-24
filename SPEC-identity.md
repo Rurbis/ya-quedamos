@@ -23,7 +23,7 @@ Es el primer módulo que guarda datos de personas. Por eso aquí nace también l
 **No incluye:**
 - Las preferencias de notificaciones. SPEC.md las pone en el perfil, pero todavía no hay nada que notificar: llegan en `notifications`.
 - Que tus amigos vean tu nombre y tu foto, y el "Usuario eliminado" dentro de un Plan: llegan en `plans`, cuando existan los Planes.
-- El aviso de privacidad y los términos: llegan en `landing`. Mientras no existan, la versión de desarrollo queda cerrada (sección 4).
+- El aviso de privacidad y los términos: llegan en `landing`. Mientras no existan, la dirección de la versión de desarrollo no se comparte (sección 4).
 - Comprar el dominio, cambiar el correo de la cuenta, verificación en dos pasos y entrar con Apple o Facebook.
 
 ## 3. Lo que necesito de ti
@@ -59,7 +59,7 @@ Nada de esto cuesta dinero. Claude prepara cada panel en tu Chrome y tú pegas l
 | Cerrar sesión | En este dispositivo o en todos. Está en Ajustes y en el menú que se abre al tocar tu foto, que también dice de quién es la cuenta y lleva a Ajustes |
 | Eliminar cuenta | Desde Ajustes, en dos pasos: lee qué se borra y escribe ELIMINAR. Si entraste hace más de 15 minutos, primero pide entrar de nuevo, por si alguien tomó tu celular abierto. Borra la foto, el perfil y la cuenta de inmediato; no se puede deshacer |
 | Cómo se borra | Con una función de Postgres que solo puede borrar a quien la llama. No hace falta llevar la llave secreta de Supabase al Worker |
-| Versión de desarrollo cerrada | Hasta tener aviso de privacidad solo entran tú y quien agregues. Se logra sin código extra: Google queda en modo de prueba, con una lista de máximo 100 personas, y Resend sin dominio solo le escribe a tu propio correo |
+| Versión de desarrollo | Es para el autor y quien reciba la dirección. **No está cerrada:** con Google entra cualquiera que la tenga, porque la lista de usuarios de prueba de Google no aplica cuando la app solo pide nombre, correo y foto (se comprobó el 23 de diciembre de 2026). Con correo solo entra el autor: Resend sin dominio no le escribe a nadie más |
 | Correos | Resend conectado a Supabase. Supabase gratis no deja cambiar el diseño ni el texto de sus correos hasta conectar un servicio propio, y solo manda 2 por hora. Las plantillas viven en el repo |
 | Encabezados de seguridad | Se activan aquí los que ya se pueden: nadie puede meter la app dentro de otra página, la conexión siempre es cifrada, y el navegador solo puede hablar con nuestro dominio, Supabase y Turnstile. La lista estricta de scripts queda para `launch` |
 | Dependencias nuevas | Solo `zod`, ya elegida en SPEC.md §7, para validar lo que se escribe. React Hook Form espera al formulario de gastos, que sí lo necesita. Turnstile se carga con su script oficial, sin librería |

@@ -36,6 +36,7 @@ import {
   CelebrationDemo,
   ConfirmDemo,
   EntranceDemo,
+  HintDemo,
   LoadingButtonDemo,
   MoneyFieldDemo,
   RetryDemo,
@@ -79,6 +80,7 @@ const CARDS = [
     amountMinor: 1_234_567_89,
     settledCount: 3,
     memberCount: 6,
+    createdAt: "2025-12-20T18:00:00Z",
   },
   {
     id: "depa",
@@ -87,6 +89,7 @@ const CARDS = [
     amountMinor: -64_000,
     settledCount: 1,
     memberCount: 3,
+    createdAt: "2025-11-08T18:00:00Z",
   },
   {
     id: "cena",
@@ -95,6 +98,7 @@ const CARDS = [
     amountMinor: 0,
     settledCount: 5,
     memberCount: 5,
+    createdAt: "2025-09-30T18:00:00Z",
   },
 ];
 
@@ -182,9 +186,10 @@ export default function DesignCatalogPage() {
       </Section>
 
       <Section title="Accesos" bare>
+        <HintDemo />
         <ShortcutRow>
           <Shortcut icon={<ScanLine />} label="Escanear" />
-          <Shortcut icon={<UserPlus />} label="Invitar" />
+          <Shortcut icon={<UserPlus />} label="Invitar" highlighted />
           <Shortcut icon={<ChartPie />} label="Gráficas" />
           <Shortcut icon={<RotateCcwClock />} label="Actividad" />
         </ShortcutRow>

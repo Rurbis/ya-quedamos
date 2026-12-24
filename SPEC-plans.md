@@ -40,6 +40,8 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 | Tarjetero | Cuando no caben todas en la pantalla, se apilan como en una billetera: la elegida queda en medio de la pantalla y completa; las cercanas enseñan su nombre y las lejanas casi nada. Se desliza libre y se acomoda solo al soltar. Tocar una de la que se alcanza a ver el nombre la abre; tocar una más escondida la trae al centro ◆ |
 | Ya quedaron | Un Plan donde nadie debe nada ni falta confirmar un pago sale de "Tus Planes" y pasa solo a su propia sección. Sigue abierto: con otro gasto regresa. Uno sin gastos, o donde solo está una persona, se queda en "Tus Planes" ◆. La flecha de regreso lleva a la sección donde está el Plan ◆ |
 | Orden | Último actualizado (de inicio), más recientes, más antiguos o por nombre ◆. Se recuerda en ese dispositivo |
+| Fecha de creación | Cada tarjeta dice cuándo se creó el Plan, en letra chica: "Creado hoy", "Creado ayer", "Creado el 23 dic", con el año si no es el actual ◆ |
+| Plan que empieza | Una pista señala el siguiente paso: **Invitar** si estás a solas y puedes invitar, y **Agregar gasto** si ya hay alguien pero ningún gasto. Sale una a la vez. No vuelve si la cierras, si la sigues o si ya no hace falta; lo recuerda cada dispositivo ◆. Si alguien pide unirse, primero va eso |
 | Nombres largos | En las tarjetas, en Ajustes y en el menú de la foto van en un renglón y se difuminan en la orilla. En los ajustes del Plan se lee completo |
 | Archivado | Solo lectura. Cualquier admin lo reabre |
 | Eliminar la cuenta | En cada Plan apareces como "Usuario eliminado" y tus cuentas se quedan. Si eras el único admin, el rol pasa al miembro con cuenta más antiguo. Si nadie más tenía cuenta, el Plan se borra ◆ |
@@ -122,3 +124,4 @@ Un Plan que no existe y uno que no es tuyo muestran lo mismo: "Este Plan no exis
 4. El 23 de diciembre de 2026, a petición del autor después de probar la app: papelera de Planes (`trashed_at`), secciones arriba de la lista, tarjetas en tarjetero y orden a elegir.
 5. El mismo día, después de su segunda prueba: todas las tarjetas del mismo tamaño, con el nombre a la izquierda y de color según el saldo (el diseño que eligió entre seis), y el tarjetero se desliza libre con la tarjeta elegida en medio de la pantalla. El degradado gana un cuarto lugar: las tarjetas de Plan.
 6. El mismo día, al aprobar esta parte: la sección "Ya quedaron".
+7. El mismo día, después de su siguiente prueba: la fecha de creación en las tarjetas, las pistas de un Plan que empieza, y lo que espera respuesta hasta arriba del Plan y con un número en su tarjeta.

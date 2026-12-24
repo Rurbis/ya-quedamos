@@ -17,9 +17,12 @@ import { createClient } from "@/lib/supabase/client";
 /** Says whether a payment arrived. Only for who can answer it: see canAnswer(). */
 export function AnswerSettlement({
   settlement,
+  onBrand = false,
   onAnswered,
 }: Readonly<{
   settlement: Settlement;
+  /** On a violet card. */
+  onBrand?: boolean;
   /** Once the answer shows. This may be gone by then, so whoever uses it decides where the focus goes. */
   onAnswered: () => void;
 }>) {
@@ -32,11 +35,19 @@ export function AnswerSettlement({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <FormError>{confirmation.error}</FormError>
+      <div
+        className={
+          onBrand
+            ? "absolute has-[p]:static has-[p]:rounded-md has-[p]:bg-surface-raised"
+            : "contents"
+        }
+      >
+        <FormError>{confirmation.error}</FormError>
+      </div>
       <div className="grid grid-cols-2 gap-2.5 max-xs:grid-cols-1">
         <Button
           size="sm"
-          variant="secondary"
+          variant={onBrand ? "onBrandOutline" : "secondary"}
           disabled={confirmation.busy}
           onClick={() => {
             rejection.clearError();
@@ -47,6 +58,7 @@ export function AnswerSettlement({
         </Button>
         <Button
           size="sm"
+          variant={onBrand ? "onBrand" : "primary"}
           loading={confirmation.busy}
           onClick={() =>
             void confirmation.run(async () => {

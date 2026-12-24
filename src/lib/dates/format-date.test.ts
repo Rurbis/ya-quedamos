@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { describeDay, groupByDay, nameDay, nameDayInside, nameTime, toDay } from "./format-date";
+import {
+  describeCreation,
+  describeDay,
+  groupByDay,
+  nameDay,
+  nameDayInside,
+  nameTime,
+  toDay,
+} from "./format-date";
 
 describe("describeDay", () => {
   const now = new Date(2026, 11, 19, 23, 50);
@@ -16,6 +24,18 @@ describe("describeDay", () => {
 
   it("is not fooled by the day the clocks change", () => {
     expect(describeDay(new Date(2026, 2, 9, 1), new Date(2026, 2, 8, 1))).toBe("mañana");
+  });
+});
+
+describe("describeCreation", () => {
+  const now = new Date(2026, 11, 19, 0, 10);
+
+  it("is short, and only says the year of another one", () => {
+    expect(describeCreation(new Date(2026, 11, 19, 0, 5), now)).toBe("Creado hoy");
+    expect(describeCreation(new Date(2026, 11, 18, 23, 50), now)).toBe("Creado ayer");
+    expect(describeCreation(new Date(2026, 11, 3), now)).toBe("Creado el 3 dic");
+    expect(describeCreation(new Date(2026, 8, 30), now)).toBe("Creado el 30 sep");
+    expect(describeCreation(new Date(2025, 11, 31), now)).toBe("Creado el 31 dic 2025");
   });
 });
 

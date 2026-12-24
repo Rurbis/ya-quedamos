@@ -46,6 +46,8 @@ type CelebrationProps = LayerState & {
   title?: string;
   /** What was settled, e.g. "4 gastos, $5,460.00 entre 6 amigos. Nadie le debe nada a nadie." */
   description?: ReactNode;
+  /** Something useful for later, in smaller letters. */
+  note?: ReactNode;
   closeLabel?: string;
 };
 
@@ -58,6 +60,7 @@ export function Celebration({
   onOpenChange,
   title = "¡Ya quedaron!",
   description = "Nadie le debe nada a nadie.",
+  note,
   closeLabel = "Listo",
 }: CelebrationProps) {
   const ref = useModalDialog({ open, onOpenChange });
@@ -95,12 +98,12 @@ export function Celebration({
               </span>
             ))}
           </h2>
-          <p
-            id={textId}
-            className="yq-party-text mt-4 max-w-[25ch] text-[1.125rem] leading-snug text-balance tabular-nums"
-          >
-            {description}
-          </p>
+          <div id={textId} className="yq-party-text mt-4 flex flex-col items-center gap-4">
+            <p className="max-w-[25ch] text-[1.125rem] leading-snug text-balance tabular-nums">
+              {description}
+            </p>
+            {note ? <p className="max-w-[32ch] text-body-sm text-balance">{note}</p> : null}
+          </div>
         </div>
         <div className="yq-party-action mx-auto w-full max-w-md">
           <button

@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "onBrand";
+export type ButtonVariant =
+  "primary" | "secondary" | "quiet" | "danger" | "onBrand" | "onBrandOutline";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
@@ -13,8 +14,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "bg-surface-raised text-ink inset-ring-[1.5px] inset-ring-line-strong hover:bg-brand-tint",
   quiet: "text-brand-ink hover:bg-brand-tint",
   danger: "bg-danger text-on-danger hover:bg-danger/90",
-  // On a violet field, as in the celebration.
+  // On a violet field, as in the celebration or what waits for an answer in a Plan.
   onBrand: "bg-cream text-deep hover:bg-lilac focus-visible:outline-cream",
+  onBrandOutline:
+    "text-on-brand inset-ring-[1.5px] inset-ring-on-brand/70 hover:bg-on-brand/12 focus-visible:outline-cream",
 };
 
 // The small size is still 44 px tall, the touch target from DESIGN.md → Components.

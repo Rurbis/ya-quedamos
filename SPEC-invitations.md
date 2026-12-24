@@ -42,10 +42,11 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 | Dónde | Qué tiene |
 |---|---|
 | `/planes/<id>`, "Invitar" | Cuánto dura, "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos y "Agregar a alguien sin cuenta" |
-| `/planes/<id>`, "Quieren unirse" | Solo para admins y solo si hay solicitudes. Al tocar a alguien: quién es, Aceptar o Rechazar |
+| `/planes/<id>`, solicitudes | Solo para admins y solo si hay. Hasta arriba, a la vista sin deslizar: "Luis quiere unirse" y **Contestar**, que abre quién es, Aceptar o Rechazar. En los ajustes del Plan está la lista completa, "Quieren unirse" |
 | `/unirse/<clave>` | La invitación. Si no has entrado, primero te pide crear tu cuenta o entrar y te regresa aquí. Mientras esperas, cambia sola cuando te aceptan |
 | `/planes`, "En espera" | Los Planes donde pediste unirte, con la opción de cancelar |
 | `/planes`, aviso arriba | Para admins: "Luis quiere unirse a Depa" |
+| `/planes`, tarjeta del Plan | Para admins: "1 quiere unirse" y un número con todo lo que espera tu respuesta |
 
 ## 5. Datos
 

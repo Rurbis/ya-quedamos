@@ -45,12 +45,13 @@ Que el grupo quede a mano con el menor número de pagos, y que nadie pueda decir
 
 | Dónde | Qué tiene |
 |---|---|
-| `/planes/<id>` | Pestañas **Gastos** y **Saldos**. Arriba de ellas, los pagos que esperan tu respuesta. Abajo, "Agregar gasto" y "Registrar pago" |
+| `/planes/<id>` | Pestañas **Gastos** y **Saldos**. Hasta arriba, antes del saldo y a la vista sin deslizar, los pagos que esperan tu respuesta (junto con las solicitudes para unirse). Abajo, "Agregar gasto" y "Registrar pago" |
 | Pestaña "Saldos" | "Para quedar a mano" (quién le paga a quién), "Cómo va cada quien" y "Pagos" |
 | Hoja "Registrar pago" | El monto, quién pagó, quién recibió y qué pasa al guardarlo |
 | Hoja "Las cuentas de Ana" | Cada gasto y pago que la afecta, del más nuevo al más viejo, y su saldo |
 | Hoja de un pago | Quién, a quién, cuánto, cuándo y en qué va. Confirmar, rechazar o cancelar, si puedes |
-| `/planes` | La tarjeta del Plan dice si tienes pagos por confirmar |
+| `/planes` | La tarjeta del Plan dice si tienes pagos por confirmar y lleva un número con todo lo que espera tu respuesta |
+| Celebración | Al saldarse el Plan dice dónde encontrarlo después: en **Ya quedaron**, por si falta agregar o cambiar algo |
 
 Los textos dicen siempre quién y a quién: "Luis te paga", "Le pagas a Ana", "Luis le paga a Ana". A quien debe nunca se le regaña.
 
