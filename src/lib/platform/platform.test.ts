@@ -4,10 +4,9 @@ import type { Database } from "@/lib/supabase/database.types";
 import {
   DAILY_STEPS,
   SCAN_FAILURES,
-  USD_PER_ANSWER,
   amIPlatformAdmin,
   describeAlert,
-  estimatedCost,
+  estimatedNeurons,
   loadOverview,
   nameSpace,
   percentUsed,
@@ -165,8 +164,8 @@ describe("scanState", () => {
 
 describe("describeAlert", () => {
   it("says what happened and what to check", () => {
-    expect(describeAlert("scan_out_of_credit").title).toBe("Se acabó el crédito de la IA");
-    expect(describeAlert("scan_misconfigured").check).toContain("GEMINI_API_KEY");
+    expect(describeAlert("scan_out_of_credit").title).toBe("Se acabó el cupo de la IA");
+    expect(describeAlert("scan_misconfigured").check).toContain("RECEIPT_MODEL");
     expect(describeAlert("database_almost_full").check).toContain("500 MB");
     expect(describeAlert("photos_almost_full").check).toContain("subir fotos");
   });
@@ -179,14 +178,15 @@ describe("describeAlert", () => {
   });
 });
 
-describe("estimatedCost", () => {
-  it("counts each time the AI answered, not the times it was busy", () => {
-    // read 8 + not a receipt 1 + an answer that could not be read 1.
-    expect(estimatedCost(MONTH)).toBeCloseTo(10 * USD_PER_ANSWER);
+describe("estimatedNeurons", () => {
+  it("counts what was read and what was written, like Cloudflare", () => {
+    // What it said for one ticket: 811 in and 220 out were 13.37 neurons.
+    expect(estimatedNeurons({ input_tokens: 811, output_tokens: 220 })).toBe(14);
+    expect(estimatedNeurons(MONTH)).toBe(115);
   });
 
   it("is zero without tickets", () => {
-    expect(estimatedCost({ ...MONTH, read: 0, not_a_receipt: 0, bad_answer: 0 })).toBe(0);
+    expect(estimatedNeurons({ input_tokens: 0, output_tokens: 0 })).toBe(0);
   });
 });
 

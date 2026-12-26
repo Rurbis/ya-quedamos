@@ -2,7 +2,7 @@ import type { Receipt } from "@/lib/receipts/receipt";
 
 /*
  * Whoever reads the photos of the tickets. The rest of the app only knows this, so changing the AI means
- * writing another file like gemini.ts.
+ * writing another file like workers-ai.ts.
  */
 
 /** Why a ticket could not be read. The same words that finish_receipt_scan() of the database takes. */
@@ -11,9 +11,9 @@ export type ReceiptFailure =
   | "busy"
   /** It answered something that is not a ticket as we asked for it. */
   | "bad_answer"
-  /** Nobody can read until the author adds credit. */
+  /** Nobody can read until there is credit again, or free use. */
   | "out_of_credit"
-  /** Nobody can read until the author fixes the key or the model. */
+  /** Nobody can read until the author fixes the model or its key. */
   | "misconfigured";
 
 /** What a reading cost. */

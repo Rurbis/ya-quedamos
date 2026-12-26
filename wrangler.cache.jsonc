@@ -1,0 +1,8 @@
+// For `opennextjs-cloudflare populateCache`, which copies the finished pages to where the Worker looks for
+// them. It opens every connection of the settings it reads, and the one to the AI of wrangler.jsonc needs
+// somebody signed in to Cloudflare: neither the tests nor that copy use it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ya-quedamos-cache",
+  "compatibility_date": "2026-12-10",
+}

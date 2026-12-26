@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage } from "node:http";
 
 /*
- * Stands in for Gemini in the tests: it speaks the same HTTP (src/lib/ai/gemini.ts), costs nothing and
- * always answers the same. What it answers depends on how wide the photo is: see e2e/tickets.ts.
- * Run by playwright.config.ts with `node e2e/fake-gemini.ts`.
+ * Stands in for the AI of Cloudflare in the tests (src/lib/ai/workers-ai.ts): it costs nothing and always
+ * answers the same. What it answers depends on how wide the photo is: see e2e/tickets.ts.
+ * Run by playwright.config.ts with `node e2e/fake-ai.ts`.
  */
 
 const RECEIPT = {
@@ -42,37 +42,36 @@ function widthOf(photo: Buffer): number {
   return 0;
 }
 
-type Interaction = { input: { type: string; data?: string }[] };
+type Part = { type: string; image_url?: { url: string } };
+type Question = { messages: { content: string | Part[] }[] };
 
-async function readBody(request: IncomingMessage): Promise<Interaction> {
+async function readBody(request: IncomingMessage): Promise<Question> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  return JSON.parse(Buffer.concat(chunks).toString()) as Interaction;
+  return JSON.parse(Buffer.concat(chunks).toString()) as Question;
 }
 
 createServer((request, response) => {
-  const reply = (status: number, body: object) => {
-    response.writeHead(status, { "Content-Type": "application/json" });
-    response.end(JSON.stringify(body));
-  };
   // Playwright asks whether it is ready.
-  if (request.method === "GET") return reply(200, {});
+  if (request.method === "GET") return response.end();
 
-  void readBody(request).then(({ input }) => {
-    const photo = input.find(({ type }) => type === "image")?.data ?? "";
-    const answer = ANSWERS[widthOf(Buffer.from(photo, "base64"))];
+  void readBody(request).then(({ messages }) => {
+    const parts = messages.flatMap(({ content }) => (typeof content === "string" ? [] : content));
+    const url = parts.find(({ type }) => type === "image_url")?.image_url?.url ?? "";
+    const answer = ANSWERS[widthOf(Buffer.from(url.slice(url.indexOf(",") + 1), "base64"))];
     // Long enough to see that it is reading, like the real one.
     setTimeout(() => {
       if (!answer) {
-        return reply(503, { error: { code: "service_unavailable", message: "Overloaded" } });
+        response.writeHead(429);
+        return response.end("3040: Capacity temporarily exceeded, please try again.");
       }
-      reply(200, {
-        status: "completed",
-        steps: [
-          { type: "model_output", content: [{ type: "text", text: JSON.stringify(answer) }] },
-        ],
-        usage: { total_input_tokens: 1500, total_output_tokens: 300 },
-      });
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer) } }],
+          usage: { prompt_tokens: 800, completion_tokens: 200 },
+        }),
+      );
     }, 700);
   });
 }).listen(3901, "127.0.0.1");

@@ -6,8 +6,8 @@ import { FAKE_PUSH, testVapidKeys } from "./e2e/push";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PORT = 3000;
-/** Where e2e/fake-gemini.ts waits: the tests never reach the real one. */
-const GEMINI_URL = "http://127.0.0.1:3901";
+/** Where e2e/fake-ai.ts waits: the tests never reach the real one. */
+const AI_URL = "http://127.0.0.1:3901";
 const isCI = Boolean(process.env.CI);
 /** The tests that change what every other test shares (SPEC-platform-admin §8). */
 const SHARED_SWITCH = /platform-controls\.spec\.ts/;
@@ -43,7 +43,7 @@ export default defineConfig({
     },
   ],
   webServer: [
-    { command: "node e2e/fake-gemini.ts", url: GEMINI_URL, reuseExistingServer: !isCI },
+    { command: "node e2e/fake-ai.ts", url: AI_URL, reuseExistingServer: !isCI },
     { command: "node e2e/fake-push.ts", url: FAKE_PUSH, reuseExistingServer: !isCI },
     {
       // In CI the build already ran in an earlier step; locally build first so tests hit production output.
@@ -52,8 +52,9 @@ export default defineConfig({
       reuseExistingServer: !isCI,
       timeout: 180_000,
       env: {
-        GEMINI_API_KEY: "only-for-tests",
-        GEMINI_API_URL: GEMINI_URL,
+        WORKERS_AI_URL: AI_URL,
+        // Not the one that .env.local may ask for.
+        RECEIPT_MODEL: "",
         PUSH_TEST_ORIGIN: FAKE_PUSH,
       },
     },

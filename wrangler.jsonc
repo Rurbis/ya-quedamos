@@ -32,6 +32,10 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
+  // Reads the tickets, within the free neurons of each day (ADR-0005). It is always the real one, also from
+  // this computer: hence wrangler.cache.jsonc and the `--local` of e2e/cloudflare.ts.
+  // https://developers.cloudflare.com/workers-ai/configuration/bindings/
+  "ai": { "binding": "AI", "remote": true },
   "services": [
     {
       // Must match "name" above.
@@ -46,6 +50,8 @@
       "name": "ya-quedamos",
       // Only on its own domain: a second address would split the sessions and the installed apps.
       "workers_dev": false,
+      // An environment does not take the connections of the one above.
+      "ai": { "binding": "AI", "remote": true },
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ya-quedamos" }],
     },
   },

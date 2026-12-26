@@ -4,7 +4,7 @@ import { expect, skipEntrance, test } from "./helpers";
 import { callDatabase, daysAgo, newExpense, newPlan, readExpenses } from "./plans";
 import { ticketPhoto } from "./tickets";
 
-// SPEC-receipts.md §7. The AI is e2e/fake-gemini.ts. Who may do what, the limits and the math are tested
+// SPEC-receipts.md §7. The AI is e2e/fake-ai.ts. Who may do what, the limits and the math are tested
 // in supabase/tests/receipts.test.sql.
 
 test.beforeEach(async ({ page }) => {

@@ -22,11 +22,11 @@ import { nameDay, nameDayInside, nameTime, toDay } from "@/lib/dates/format-date
 import { describeError } from "@/lib/errors/describe-error";
 import {
   DAILY_STEPS,
+  FREE_NEURONS_A_DAY,
   SCAN_FAILURES,
   SCAN_LIMITS,
-  USD_PER_ANSWER,
   describeAlert,
-  estimatedCost,
+  estimatedNeurons,
   nameSpace,
   percentUsed,
   resolveAlert,
@@ -44,11 +44,6 @@ import { cx } from "@/lib/cx";
 import { platformQuery } from "./platform-queries";
 
 const NUMBER = new Intl.NumberFormat("es-MX");
-const USD = new Intl.NumberFormat("es-MX", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
 const SHORT_DAY = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" });
 
 const plural = (count: number, one: string, many: string) =>
@@ -259,7 +254,7 @@ function LimitsSheet({
         <TextField
           name="daily"
           label="Lecturas de todos al día"
-          help={`De ${daily.min} a ${daily.max}. Con ${daily.max}, el peor mes cuesta unos ${USD.format(daily.max * 30 * USD_PER_ANSWER)}.`}
+          help={`De ${daily.min} a ${daily.max}. El cupo gratis de la IA alcanza para unas 300.`}
           error={errors.daily}
           inputMode="numeric"
           autoComplete="off"
@@ -390,9 +385,9 @@ function Usage({ scans }: Readonly<{ scans: ScanUsage }>) {
             note: `${plural(month.read, "leído", "leídos")} · ${plural(month.not_a_receipt, "no era ticket", "no eran tickets")}`,
           },
           {
-            name: "Costo estimado del mes",
-            value: `≈ ${USD.format(estimatedCost(month))}`,
-            note: "a 0.0025 USD cada vez que respondió la IA",
+            name: "Neuronas del mes",
+            value: `≈ ${NUMBER.format(estimatedNeurons(month))}`,
+            note: `gratis hasta ${NUMBER.format(FREE_NEURONS_A_DAY)} al día`,
           },
           {
             name: "Tokens del mes",

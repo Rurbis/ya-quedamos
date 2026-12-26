@@ -11,15 +11,15 @@ export function describeAlert(kind: string): { title: string; check: string } {
   switch (kind) {
     case "scan_out_of_credit":
       return {
-        title: "Se acabó el crédito de la IA",
+        title: "Se acabó el cupo de la IA",
         check:
-          "Gemini dijo que no hay saldo o que se llegó a la cuota. La lectura de tickets se pausa una hora y vuelve a probar sola. Revisa el saldo y el tope de gasto en Google AI Studio, en Billing y en Spend.",
+          "Cloudflare ya no lee más por hoy: se usaron las 10,000 neuronas gratis del día. No cobra nada. El cupo vuelve solo a las 00:00 UTC, las 6 de la tarde en el centro de México. Mientras tanto la lectura de tickets se pausa y vuelve a probar cada hora. Si pasa seguido, baja los límites en el panel.",
       };
     case "scan_misconfigured":
       return {
-        title: "La llave de la IA no funciona",
+        title: "El modelo de la IA no funciona",
         check:
-          "Gemini rechazó la llave o el modelo. La lectura de tickets se pausa una hora y vuelve a probar sola. Revisa el secreto GEMINI_API_KEY del Worker y la variable RECEIPT_MODEL.",
+          "Cloudflare rechazó el modelo que lee los tickets: quizá lo retiró. La lectura de tickets se pausa una hora y vuelve a probar sola. Revisa la variable RECEIPT_MODEL del Worker y la lista de modelos de Workers AI.",
       };
     case "database_almost_full":
       return {

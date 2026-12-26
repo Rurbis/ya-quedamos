@@ -13,8 +13,7 @@ const settings = {
   SUPABASE_SECRET_KEY: env.SUPABASE_SECRET_KEY,
   VAPID_PUBLIC_KEY: env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY: env.VAPID_PRIVATE_KEY,
-  GEMINI_API_KEY: env.GEMINI_API_KEY,
-  GEMINI_API_URL: env.GEMINI_API_URL,
+  WORKERS_AI_URL: env.WORKERS_AI_URL,
   PUSH_TEST_ORIGIN: env.PUSH_TEST_ORIGIN,
 };
 
@@ -34,6 +33,8 @@ const worker = spawn(
     "node_modules/wrangler/bin/wrangler.js",
     "dev",
     "--port=3000",
+    // Without the real AI, which needs somebody signed in to Cloudflare.
+    "--local",
     "--env-file=.wrangler/tests.env",
     "--show-interactive-dev-session=false",
   ],

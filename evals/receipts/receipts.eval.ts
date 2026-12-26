@@ -2,18 +2,21 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { expect, it } from "vitest";
+import { getPlatformProxy } from "wrangler";
 import { createGeminiParser } from "@/lib/ai/gemini";
-import { ReceiptParserError, type TokenUsage } from "@/lib/ai/receipt-parser";
+import { ReceiptParserError, type ReceiptParser, type TokenUsage } from "@/lib/ai/receipt-parser";
+import { createWorkersAiParser, type WorkersAi } from "@/lib/ai/workers-ai";
 import { MAX_TICKET_BYTES, fitTicket } from "@/lib/receipts/ticket-photo";
+import { DEFAULT_MODEL } from "@/lib/worker/secret-routes";
 import { average, expectedSchema, scoreReceipt, type ExpectedTicket, type Score } from "./score";
 
 /*
- * Measures how well the AI reads real tickets (SPEC-receipts.md §7). It spends credit, so it is run by
- * hand: `npm run eval:receipts`. README.md, in this folder, says how.
+ * Measures how well the AI reads real tickets (SPEC-receipts.md §7). It uses the real AI and the free
+ * neurons of the day, so it is run by hand: `npm run eval:receipts`. README.md, in this folder, says how.
  */
 
 const FOLDER = path.resolve(process.env.RECEIPTS_DIR ?? "../tickets-reales");
-const MODELS = (process.env.RECEIPT_MODELS ?? "gemini-3.5-flash-lite").split(",");
+const MODELS = (process.env.RECEIPT_MODELS ?? DEFAULT_MODEL).split(",");
 /** SPEC.md §20. */
 const GOALS = { shop: 0.9, date: 0.9, total: 0.9, items: 0.8 };
 const AT_ONCE = 4;
@@ -47,12 +50,33 @@ async function readTickets(): Promise<Ticket[]> {
   );
 }
 
+/** The one the app would use for this model. */
+async function connect(
+  model: string,
+): Promise<{ parser: ReceiptParser; disconnect?: () => Promise<void> }> {
+  if (!model.startsWith("@cf/")) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Write GEMINI_API_KEY in .env.local first");
+    return { parser: createGeminiParser({ apiKey, model }) };
+  }
+  // https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy
+  const { env, dispose } = await getPlatformProxy<{ AI: WorkersAi }>({
+    configPath: path.join(import.meta.dirname, "wrangler.jsonc"),
+    envFiles: [],
+    persist: false,
+  });
+  // From here the binding cannot take a time limit: the test has its own.
+  const ai: WorkersAi = {
+    run: (name, input) =>
+      (env.AI.run as (name: string, input: object) => Promise<unknown>)(name, input),
+  };
+  return { parser: createWorkersAiParser({ ai, model }), disconnect: dispose };
+}
+
 const percent = (value: number) => `${Math.round(value * 100)} %`;
 
 it.each(MODELS)("%s reads real tickets well enough", async (model) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Write GEMINI_API_KEY in .env.local first");
-  const parser = createGeminiParser({ apiKey, model, url: process.env.GEMINI_API_URL });
+  const { parser, disconnect } = await connect(model);
   const today = new Date().toISOString().slice(0, 10);
   const tickets = await readTickets();
   expect(tickets.length, `photos in ${FOLDER}`).toBeGreaterThan(0);
@@ -80,6 +104,7 @@ it.each(MODELS)("%s reads real tickets well enough", async (model) => {
     }
   }
   await Promise.all(Array.from({ length: AT_ONCE }, work));
+  await disconnect?.();
 
   const result = average(scores);
   const tokens = (kind: keyof TokenUsage) =>
