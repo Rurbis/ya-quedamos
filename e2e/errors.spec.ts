@@ -67,6 +67,8 @@ test("a mistake of ours does not leave the screen blank, nor in English", async 
   });
   await page.getByRole("link", { name: "Gráficas" }).click();
   await expect(heading(page, "Algo no salió bien")).toBeVisible();
+  // The Plan may fail first, while the other screen is on its way. Reloading then stays in the Plan.
+  await expect(page).toHaveURL(/\/graficas$/);
   await page.getByRole("button", { name: "Recargar" }).click();
   await expect(heading(page, "Gráficas")).toBeVisible();
 });
