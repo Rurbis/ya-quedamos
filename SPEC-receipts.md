@@ -17,7 +17,7 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 - La herramienta para medir qué tan bien lee la IA los tickets reales.
 
 **No incluye:**
-- El correo al autor cuando se acaba el crédito y el interruptor en `/admin`: `notifications` y `platform-admin`. Aquí quedan guardadas las alertas y la configuración que van a usar.
+- El correo al autor cuando se acaba el cupo y el interruptor en `/admin`: `notifications` y `platform-admin`. Aquí quedan guardadas las alertas y la configuración que van a usar.
 - Borrar las fotos que se queden sueltas (por ejemplo, las de un Plan eliminado): lo hace la tarea diaria de `recurring`.
 
 ## 3. Decisiones del módulo
@@ -27,8 +27,8 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Dónde se escanea | En una hoja sobre el Plan, no en otra pantalla ◆. Se llega con "Escanear" en el Plan, con el "+" de "Tus Planes" y desde el propio gasto |
 | La foto | Se reduce en el teléfono a unos 2.4 millones de puntos y menos de 400 KB ◆. Se limita el total y no el lado mayor, para que un ticket largo y angosto se siga leyendo |
 | Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono: si la persona se arrepiente, no queda nada guardado |
-| Quién lee | `gemini-3.5-flash-lite` ◆, el modelo estable que Google recomienda para leer documentos. Cuesta cerca de 0.0025 USD por ticket. El modelo se cambia con una variable |
-| Cómo se le pide | Con la API Interactions por HTTP directo y sin la librería oficial ◆: es una sola petición y así el Worker no crece. Con `store: false`, para que Google no guarde la foto |
+| Quién lee | `@cf/google/gemma-4-26b-a4b-it`, un modelo abierto que corre en Cloudflare ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)). Es gratis dentro del cupo de cada día. El modelo se cambia con una variable |
+| Cómo se le pide | Con la conexión propia del Worker (`AI`), sin llave ni librería ◆. Sin razonamiento previo y con la respuesta en un renglón: es lo que más baja la espera. Cloudflare no guarda la foto |
 | Qué se le manda | La foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
 | Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (menos de un peso de diferencia no importa), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
 | Fecha imposible o ilegible | Se pone la de hoy y se avisa |
@@ -41,9 +41,9 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Quién ve la foto | Los miembros del Plan, con una dirección que vence en 10 minutos ◆ |
 | Quitar la foto | Quien puede editar el gasto. Se borra de verdad y el historial lo dice |
 | Límite por persona | 30 tickets al mes (hora del centro de México) y 15 intentos por hora ◆. Si la IA falla, no cuenta para los 30 |
-| Tope de todos | 100 lecturas al día ◆: en el peor caso, unos 7.50 USD al mes |
-| Se acaba el crédito | El escaneo se pausa una hora ◆, queda una alerta y la app invita a anotar a mano. Pasada la hora se vuelve a probar solo |
-| Sin llave de Gemini | Todo funciona menos la lectura: la foto se guarda y el gasto se llena a mano |
+| Tope de todos | 100 lecturas al día ◆: como mucho, la tercera parte del cupo gratis |
+| Se acaba el cupo | El escaneo se pausa una hora ◆, queda una alerta y la app invita a anotar a mano. Pasada la hora se vuelve a probar solo |
+| Sin la llave secreta de Supabase | Todo funciona menos la lectura: la foto se guarda y el gasto se llena a mano |
 
 ## 4. Pantallas
 
@@ -82,11 +82,11 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 | `start_receipt_scan` | Un miembro del Plan. Aparta una lectura si hay cupo |
 | `finish_receipt_scan` | Solo el servidor, con la llave secreta. Dice cómo terminó |
 
-**Ruta del Worker:** `POST /api/receipts/scan`. Recibe la foto y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita `GEMINI_API_KEY` y `SUPABASE_SECRET_KEY`. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)); `src/app/api` usa el mismo código con `next start`.
+**Ruta del Worker:** `POST /api/receipts/scan`. Recibe la foto y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita la conexión `AI` de `wrangler.jsonc` y `SUPABASE_SECRET_KEY`. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)); `src/app/api` usa el mismo código con `next start`.
 
 ## 6. Seguridad
 
-- Las dos llaves solo existen en el Worker. La secreta de Supabase se usa para una sola cosa: anotar cómo terminó una lectura. Así nadie puede devolverse lecturas ni apagar el escaneo de los demás.
+- La llave secreta de Supabase solo existe en el Worker y se usa para una sola cosa: anotar cómo terminó una lectura. Así nadie puede devolverse lecturas ni apagar el escaneo de los demás.
 - La base de datos decide si alguien puede escanear, con la sesión de esa persona. La ruta no confía en nada de lo que mande el navegador.
 - El servidor revisa el tipo real del archivo (que empiece como un JPEG) y su tamaño.
 - Lo que diga el ticket es un dato, nunca una instrucción: la IA no tiene herramientas, su respuesta se valida contra un esquema y en pantalla solo es texto.
@@ -98,9 +98,9 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 |---|---|
 | Reparto por artículo, permisos, límites y fotos | pgTAP, con los mismos casos de reparto que en el navegador |
 | Leer la respuesta de la IA, revisarla y repartir | Vitest, con propiedades (fast-check) para el dinero |
-| De punta a punta | Playwright, con un Gemini de mentira que contesta por HTTP: ticket bueno, que no suma, que no es ticket y sin crédito |
+| De punta a punta | Playwright, con una IA de mentira que contesta por HTTP: ticket bueno, que no suma, que no es ticket y sin cupo |
 | Accesibilidad | axe en cada hoja, en claro y oscuro |
-| Qué tan bien lee | `npm run eval:receipts` con tickets reales ([cómo se usa](evals/receipts/README.md)). A mano, porque gasta crédito |
+| Qué tan bien lee | `npm run eval:receipts` con tickets reales ([cómo se usa](evals/receipts/README.md)). A mano, porque usa la IA de verdad y gasta cupo |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 11 |
 
 ## 8. Criterios de aceptación
@@ -110,19 +110,20 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 3. Lo que no cuadra se dice con palabras y en el lugar donde se corrige.
 4. Por artículo, las partes suman el total exacto y son las mismas en la pantalla y en la base de datos, con propina, impuestos o descuentos.
 5. Nadie ve ni borra fotos de un Plan ajeno, y nadie pasa del límite aunque llame a la API a mano.
-6. Si la IA no está, está ocupada o no tiene crédito, la persona lo entiende y sigue a mano sin perder la foto.
+6. Si la IA no está, está ocupada o no tiene cupo, la persona lo entiende y sigue a mano sin perder la foto.
 7. 0 violaciones de axe en claro y oscuro, y todo se usa con una mano.
 8. CI en verde.
-9. Cuando el autor ponga las llaves: con 20 tickets reales, total, tienda y fecha salen bien en al menos 90 %, y los artículos en al menos 80 % (SPEC §20).
+9. Cuando el autor ponga la llave: con 20 tickets reales, total, tienda y fecha salen bien en al menos 90 %, y los artículos en al menos 80 % (SPEC §20).
 
 ## 9. Fuentes
 
-Consultadas el 19 de diciembre de 2026.
+Consultadas el 19 de diciembre de 2026; las de Cloudflare, el 26.
 
-- API Interactions de Gemini: https://ai.google.dev/gemini-api/docs/interactions-overview
+- Workers AI: https://developers.cloudflare.com/workers-ai/configuration/bindings/, https://developers.cloudflare.com/workers-ai/features/json-mode/ y las del [ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)
+- API Interactions de Gemini, el otro adaptador: https://ai.google.dev/gemini-api/docs/interactions-overview
 - Respuestas con esquema: https://ai.google.dev/gemini-api/docs/structured-output
 - Imágenes y resolución: https://ai.google.dev/gemini-api/docs/image-understanding y https://ai.google.dev/gemini-api/docs/media-resolution
 - Modelos y precios: https://ai.google.dev/gemini-api/docs/pricing
 - Errores: https://ai.google.dev/gemini-api/docs/api-errors
-- Uso de los datos: https://ai.google.dev/gemini-api/terms. También piden que las apps que usan la API no se dirijan a menores de 18 años: lo recogen los términos de `landing`.
+- Uso de los datos: https://ai.google.dev/gemini-api/terms
 - Permisos de Supabase Storage: https://supabase.com/docs/guides/storage/security/access-control

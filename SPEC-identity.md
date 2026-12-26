@@ -33,7 +33,7 @@ Nada de esto cuesta dinero. Claude prepara cada panel en tu Chrome y tú pegas l
 | Cuándo | Qué | Para qué |
 |---|---|---|
 | Listo | Aprobar esta especificación, incluidos los cambios de la sección 10 (18 de diciembre de 2026) | No escribo código antes |
-| A la mitad | En **Google Cloud**, crear el acceso "Entrar con Google" y pegar sus dos llaves en Supabase | Sin eso no existe el botón de Google. El mismo proyecto servirá después para Gemini |
+| A la mitad | En **Google Cloud**, crear el acceso "Entrar con Google" y pegar sus dos llaves en Supabase | Sin eso no existe el botón de Google. |
 | A la mitad | En **Cloudflare**, crear un widget de Turnstile. La llave secreta va a Supabase; la pública me la puedes pasar | Protección contra bots |
 | A la mitad | Crear tu cuenta gratuita de **Resend** y pegar su llave en Supabase | Mandar los correos |
 | Al final | Seguir la [guía de pruebas](docs/guia-de-pruebas.md) en tu celular | Google no se puede probar de forma automática |
