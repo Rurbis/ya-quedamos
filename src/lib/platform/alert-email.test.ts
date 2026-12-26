@@ -96,7 +96,9 @@ describe("writeAlertEmail", () => {
     expect(subject).toBe("Ya Quedamos: se acabó el crédito de la IA");
     expect(text).toContain("- Se acabó el crédito de la IA (2 veces desde el 22 de diciembre");
     expect(text).toContain("3:05 p.m."); // 21:05 UTC is 15:05 in central Mexico.
-    expect(text).toContain("Revisa la facturación y las cuotas del proyecto en Google Cloud.");
+    expect(text).toContain(
+      "Revisa el saldo y el tope de gasto en Google AI Studio, en Billing y en Spend.",
+    );
     expect(text).toContain("pausó la lectura de tickets una hora y después vuelve a probar sola");
     expect(text).toContain("Revisa el panel: https://app.example/admin");
   });

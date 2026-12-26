@@ -4,9 +4,21 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 23 de diciembre de 2026: tarjetas de Plan del mismo tamaño, de color según tu saldo y con el nombre a la izquierda, y deslizamiento libre (7.4, 7.5, 7.19 a 7.21 y 7.24). La papelera y el orden ya funcionan (7.16 a 7.18 y 7.22).
+- **Última actualización:** 26 de diciembre de 2026: la lista de lo que falta por probar y los pasos nuevos de Google para leer tickets (11.1 a 11.4).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
+
+## Lo que falta por probar
+
+Al 26 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas solo falta revisar los últimos cambios.
+
+| Orden | Qué | Puntos |
+|---|---|---|
+| 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
+| 2 | Gastos | Sección 9 |
+| 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
+| 4 | Tickets. Antes, las dos llaves: 11.1 a 11.4 | Sección 11 |
+| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 
 ## Antes de empezar
 
@@ -251,10 +263,20 @@ Usa el Plan de la sección 9. Ten a la mano un ticket de verdad, de preferencia 
 
 Son dos llaves secretas. Nunca las pegues en el chat.
 
-- [ ] **11.1** Entra a https://aistudio.google.com/apikey con tu cuenta del plan Google AI Pro y crea una llave en un proyecto con **facturación activada**. **Debe pasar:** tienes una llave. Guárdala en tu bloc de notas.
-- [ ] **11.2** En la consola de Google Cloud, en **Facturación → Presupuestos y alertas**, crea un presupuesto de 5 USD con avisos al 50, 90 y 100 %. **Debe pasar:** aparece en la lista. (La app tiene sus propios topes; esto es por si acaso.)
-- [ ] **11.3** En el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys** y copia la **secret key**.
-- [ ] **11.4** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega dos de tipo **Secret**: `GEMINI_API_KEY` (la de Google) y `SUPABASE_SECRET_KEY` (la de Supabase). Toca **Deploy**. **Debe pasar:** las dos salen en la lista, con su valor oculto.
+- [ ] **11.1** Entra a https://aistudio.google.com con tu cuenta del plan Google AI Pro y toca **Claim monthly credits** (reclamar los créditos del mes) en el menú de la izquierda. Deja el proyecto y la llave que propone, o elige los tuyos. En **Set up billing** pones tu tarjeta y Google pide un primer pago, normalmente de 5 USD: sin él no deja usar los créditos. Si te da a escoger, elige **Prepay**. **Debe pasar:** la página de **Billing** muestra tu saldo y los créditos de 10 USD al mes de tu plan. Google gasta primero los créditos.
+- [ ] **11.2** En **Billing** deja apagada la recarga automática (**Auto-reload**). En **Spend** pon un tope al mes de 5 USD para el proyecto (**Monthly spend cap**). **Debe pasar:** el tope aparece en la página. Cada ticket cuesta cerca de 0.0025 USD, y si el saldo se acaba la app deja de leer tickets, sin cobrarte más.
+- [ ] **11.3** En https://aistudio.google.com/apikey copia la llave del proyecto y ponla en la app con el primer comando de abajo. Luego, en el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys**, copia la **secret key** y ponla con el segundo. Los dos se corren en la carpeta `ya-quedamos`. Cada uno te pide el valor: pégalo y da Enter. Al pegarlo solo se ven asteriscos.
+
+  ```powershell
+  npx wrangler secret put GEMINI_API_KEY --name ya-quedamos-dev
+  ```
+
+  ```powershell
+  npx wrangler secret put SUPABASE_SECRET_KEY --name ya-quedamos-dev
+  ```
+
+  **Debe pasar:** los dos terminan con "Success!". También se puede en Cloudflare: **Workers → ya-quedamos-dev → Settings → Variables and Secrets**, dos de tipo **Secret** con esos nombres, y **Deploy**.
+- [ ] **11.4** Guarda las dos llaves en tu bloc de notas y avísame, sin pegarlas en el chat. **Debe pasar:** yo confirmo que las dos están puestas (se ve el nombre, nunca el valor) y mido la primera lectura.
 
 **Escanear**
 

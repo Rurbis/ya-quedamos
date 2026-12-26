@@ -246,13 +246,13 @@ Se describe en la sección 6.
 **Datos que se extraen:** tienda, fecha, moneda, artículos (nombre, cantidad e importe), impuestos que se suman, propina, descuentos, total, categoría sugerida y qué no se leía bien.
 
 **Proveedor y costos:**
-- Se usa la API de Gemini en un proyecto de Google Cloud con facturación activada. Así cuenta como servicio de pago y Google no usa las fotos para entrenar. Los créditos mensuales del plan Google AI Pro del autor cubren el consumo.
+- Se usa la API de Gemini en un proyecto de Google Cloud con facturación activada. Así cuenta como servicio de pago y Google no usa las fotos para entrenar. Los créditos mensuales del plan Google AI Pro del autor cubren el consumo; para usarlos, Google pide un primer pago, normalmente de 5 USD.
 - El modelo es `gemini-3.5-flash-lite`: cuesta unos 0.0025 USD por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
 - **Protecciones contra cobros sorpresa:**
   1. un límite de 30 escaneos por usuario al mes;
   2. un tope diario global de 100 lecturas dentro de la app;
-  3. un tope de cuota de la API en Google Cloud;
-  4. una alerta de presupuesto en la facturación de Google Cloud;
+  3. saldo prepagado en Google AI Studio, sin recarga automática ◆: si se acaba, el escaneo se pausa y no se cobra más;
+  4. un tope de gasto al mes para el proyecto, también en Google AI Studio;
   5. un interruptor en `/admin` para apagar el escaneo.
 - **Cambiar de proveedor:** el código usa una interfaz `ReceiptParser` con un adaptador por proveedor (Gemini ahora; Claude u otro después), y cuál se usa lo decide una variable de entorno. Cambiar de modelo no obliga a tocar el resto de la app.
 - **Seguridad:** el texto del ticket se trata como dato, nunca como instrucción. La IA no tiene herramientas ni acceso a nada más, y su respuesta siempre se valida contra el esquema.
