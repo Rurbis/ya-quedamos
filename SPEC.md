@@ -33,11 +33,11 @@
 | Participantes sin usuario | Sí, como "miembros pendientes" que la persona puede reclamar después |
 | Invitaciones | Link con expiración y aprobación del admin. Se puede compartir por WhatsApp |
 | Permisos | Cada quien edita o borra lo que registró; el admin puede todo |
-| IA de tickets | API de Gemini con facturación activada, pagada con los créditos mensuales de Google Cloud que trae el plan Google AI Pro del autor. El código queda listo para cambiar de proveedor |
+| IA de tickets | Un modelo de Cloudflare (Workers AI), dentro de su cupo gratis de cada día ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)). El código queda listo para cambiar de proveedor |
 | Datos que extrae la IA | Total, tienda, fecha y hora, artículos (cantidad y precio), impuestos, propina y descuentos, y una categoría sugerida |
 | Foto del ticket | Se guarda comprimida como comprobante |
 | Límite de IA | 30 escaneos gratis por usuario al mes; más en premium (a futuro) |
-| Alerta de cuota | Si se acaba la cuota o el crédito de Gemini, llega un correo al autor y aparece un aviso en su panel de administrador |
+| Alerta de cuota | Si se acaba el cupo gratis de la IA, llega un correo al autor y aparece un aviso en su panel de administrador |
 | Hosting | Cloudflare para la app y Supabase para base de datos, login y archivos |
 | Framework | Next.js + TypeScript |
 | Alcance | Todo sale junto en el lanzamiento. Se construye módulo por módulo, en orden y sin fechas límite |
@@ -148,9 +148,9 @@ Se describe en la sección 6.
 - El detalle está en [SPEC-notifications](SPEC-notifications.md).
 
 ### 4.10 Panel de la plataforma (`platform-admin`)
-- Solo lo ve el autor; para cualquier otra persona `/admin` es una página que no existe ◆. Muestra los escaneos de IA por día y por mes, los errores, los tokens y el costo estimado, las personas y Planes activos, los push, la tarea diaria y las alertas abiertas. Todo son conteos: nada dice quién es una persona ni de qué Plan se trata ◆.
+- Solo lo ve el autor; para cualquier otra persona `/admin` es una página que no existe ◆. Muestra los escaneos de IA por día y por mes, los errores, los tokens y las neuronas gastadas, las personas y Planes activos, los push, la tarea diaria y las alertas abiertas. Todo son conteos: nada dice quién es una persona ni de qué Plan se trata ◆.
 - Desde ahí el autor apaga o enciende la lectura de tickets para todos y cambia sus límites (de 0 a 100 tickets por persona al mes y de 0 a 500 lecturas al día ◆).
-- **Alerta de cuota de IA:** si Gemini responde que se acabó la cuota o el crédito, o que su llave no sirve:
+- **Alerta de cuota de IA:** si Cloudflare responde que se acabó el cupo del día, o que el modelo no sirve:
   - le llega un correo al autor (máximo uno cada 24 h), con Resend desde su dirección de prueba hasta que haya dominio ◆;
   - aparece un aviso en este panel, que el autor cierra con "Ya lo resolví";
   - la lectura se pausa una hora con un mensaje amable para los usuarios, y registrar gastos a mano sigue funcionando. El autor la puede reanudar antes.
@@ -218,8 +218,8 @@ Se describe en la sección 6.
 - **Límites contra abusos:** en escaneos (por usuario y un tope global diario), recordatorios, intentos de invitación y creación de Planes.
 - **Dinero:** siempre se guarda como entero en la unidad mínima (centavos), nunca como decimal de punto flotante.
 - **Privacidad:**
-  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google/Gemini, Resend, GitHub (solo el respaldo semanal, que guarda cifrado) y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
-  - A Gemini solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
+  - El aviso de privacidad lista a los servicios que procesan datos: Supabase, Cloudflare, Google (para entrar), Resend, GitHub (solo el respaldo semanal, que guarda cifrado) y los servicios de push de los navegadores (Google, Mozilla, Apple y Microsoft), que reciben los avisos push cifrados y no los pueden leer.
+  - A la IA solo se le manda la foto sin metadatos, la moneda del Plan y la fecha de hoy. Nunca nombres ni correos.
   - Al eliminar la cuenta se borran los datos personales.
 - **Respaldos:** el plan gratis de Supabase no hace respaldos automáticos. Cada domingo se hace uno cifrado, en un repositorio privado y **nunca** en el público, y se recupera en una base vacía para comprobar que sirve ([ops/backup](ops/backup/README.md)).
 
@@ -229,7 +229,7 @@ Se describe en la sección 6.
 
 1. **Capturar:** el botón "Escanear ticket" abre la cámara trasera en el celular; en computadora se sube un archivo. Acepta JPG, PNG, WebP y HEIC (los HEIC se convierten en el navegador).
 2. **Preparar, en el navegador:** se reduce la imagen a unos 2.4 millones de puntos (así un ticket largo se sigue leyendo), se comprime a menos de 400 KB y se le quitan los metadatos EXIF.
-3. **Analizar, en el servidor:** una ruta del servidor manda la imagen a Gemini y le pide la respuesta en un formato JSON estricto. La llave de la API nunca llega al navegador.
+3. **Analizar, en el servidor:** una ruta del servidor le pasa la imagen a la IA de Cloudflare y le pide la respuesta en un formato JSON estricto.
 4. **Validar:** la respuesta se revisa contra el esquema (con Zod) y se comprueba que cuadre:
    - artículos + impuestos + propina − descuentos ≈ total (menos de un peso de diferencia no importa);
    - la fecha no está en el futuro;
@@ -246,15 +246,14 @@ Se describe en la sección 6.
 **Datos que se extraen:** tienda, fecha, moneda, artículos (nombre, cantidad e importe), impuestos que se suman, propina, descuentos, total, categoría sugerida y qué no se leía bien.
 
 **Proveedor y costos:**
-- Se usa la API de Gemini en un proyecto de Google Cloud con facturación activada. Así cuenta como servicio de pago y Google no usa las fotos para entrenar. Los créditos mensuales del plan Google AI Pro del autor cubren el consumo; para usarlos, Google pide un primer pago, normalmente de 5 USD.
-- El modelo es `gemini-3.5-flash-lite`: cuesta unos 0.0025 USD por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
-- **Protecciones contra cobros sorpresa:**
+- Los lee un modelo abierto en Workers AI, de Cloudflare, que no guarda las fotos ni las usa para entrenar. Es gratis hasta 10,000 neuronas al día; al acabarse deja de responder hasta las 00:00 UTC y no cobra ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)).
+- El modelo es `@cf/google/gemma-4-26b-a4b-it`: gasta de 10 a 35 neuronas por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
+- **Protecciones para que el cupo alcance:**
   1. un límite de 30 escaneos por usuario al mes;
   2. un tope diario global de 100 lecturas dentro de la app;
-  3. saldo prepagado en Google AI Studio, sin recarga automática ◆: si se acaba, el escaneo se pausa y no se cobra más;
-  4. un tope de gasto al mes para el proyecto, también en Google AI Studio;
-  5. un interruptor en `/admin` para apagar el escaneo.
-- **Cambiar de proveedor:** el código usa una interfaz `ReceiptParser` con un adaptador por proveedor (Gemini ahora; Claude u otro después), y cuál se usa lo decide una variable de entorno. Cambiar de modelo no obliga a tocar el resto de la app.
+  3. el plan gratis de Cloudflare, sin tarjeta: no puede cobrar;
+  4. un interruptor en `/admin` para apagar el escaneo.
+- **Cambiar de proveedor:** el código usa una interfaz `ReceiptParser` con un adaptador por proveedor (Cloudflare ahora; el de Gemini está listo), y cuál se usa lo decide una variable de entorno. Cambiar de modelo no obliga a tocar el resto de la app.
 - **Seguridad:** el texto del ticket se trata como dato, nunca como instrucción. La IA no tiene herramientas ni acceso a nada más, y su respuesta siempre se valida contra el esquema.
 - **Medir la precisión:** el autor juntará 20–30 fotos de tickets reales con sus valores correctos. Con ellas se comparan modelos y prompts antes del lanzamiento.
 
@@ -266,7 +265,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
                  │     ├─ rutas de servidor solo para lo que usa llaves secretas: escaneo IA, push, alertas
                  │     ├─ Cron Trigger diario (recurrentes + mantener Supabase activo)
                  │     ├──► Supabase con la llave secreta (solo cron y alertas)
-                 │     ├──► API de Gemini (Google Cloud, pagada con créditos)
+                 │     ├──► Workers AI, de Cloudflare (dentro del cupo gratis)
                  │     └──► Resend (correos de login y avisos)
                  │
                  └─► Supabase con la sesión del usuario: Postgres + RLS, Auth, Storage, Realtime
@@ -288,7 +287,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | Interfaz | Tailwind CSS + componentes accesibles propios, sobre `<dialog>` y los controles del navegador | Sin librería de componentes, para que no parezca plantilla |
 | Formularios y validación | Formularios de React y Zod para lo que llega de fuera (la IA, las rutas del Worker, los links) | Lo que llega a la base de datos lo validan además las restricciones y funciones de Postgres |
 | Base de datos y login | Supabase (Postgres, Auth, Storage, Realtime) | Migraciones SQL versionadas con la CLI de Supabase |
-| IA | API Interactions de Gemini por HTTP, detrás de la interfaz `ReceiptParser` | Sin la librería oficial: es una sola petición y así el Worker no crece |
+| IA | Workers AI con la conexión propia del Worker, detrás de la interfaz `ReceiptParser` | Sin llave ni librería: es una sola petición y así el Worker no crece |
 | Correo | Resend, como SMTP de Supabase Auth y para las alertas del autor | Plantillas en HTML (`supabase/templates/`), sin librería |
 | Push | Web Push (VAPID) + service worker | Cifrado y firma propios con WebCrypto: funciona en Workers y no agrega librerías ([SPEC-notifications](SPEC-notifications.md)) |
 | Gráficas | HTML y CSS con los colores del sistema, sin librería | Son barras: así pesan casi nada ([SPEC-insights](SPEC-insights.md)) |
@@ -310,7 +309,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | Cloudflare Workers | 100,000 peticiones al día y **10 ms de CPU por petición** (el tiempo esperando a la base de datos o a la IA no cuenta). Tamaño: 64 MiB sin comprimir; desde el 4 de septiembre de 2026 ya no hay límite comprimido | Que el render de Next.js pase de 10 ms. **Medido:** renderizar el panel en el servidor usa 13–22 ms de mediana; las pantallas prerenderizadas, de 1 a 5 ms. El Worker pesa el 9.9 % del límite | Pantallas armadas en el navegador y rutas del Worker solo para secretos (sección 7 y [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)). Medido otra vez en `launch`, sin errores 1102; si aparecen, Workers Paid ($5 USD al mes, requiere aprobación) |
 | Supabase | 500 MB de base de datos por proyecto, 1 GB de archivos, 50,000 usuarios activos al mes y 2 proyectos activos. **Se pausa tras 7 días sin actividad** y **no hace respaldos automáticos** | Que se pause, que se llene el espacio de fotos o perder datos | El cron diario lo mantiene activo y mide el espacio: al 80 % de la base o de las fotos (~4,000–6,000 tickets) le avisa al autor en `/admin` y por correo. Entonces las fotos se mueven a Cloudflare R2 o se borran las más viejas. Hay un respaldo semanal propio ([ops/backup](ops/backup/README.md)) |
 | Resend | 100 correos al día y 3,000 al mes | Que un día con muchos logins acabe el cupo | Google como forma principal de entrar y los avisos sobre todo por campanita y push. Si la app crece, un plan de pago de correo. **Para mandar correos a otras personas hace falta un dominio propio verificado**, así que el dominio se compra antes de abrir a otros usuarios, no al lanzar |
-| API de Gemini | Se paga por uso con los créditos de AI Pro | Que se acaben los créditos | Los topes y alertas de la sección 6 |
+| Workers AI | 10,000 neuronas al día para toda la cuenta de Cloudflare: unos 300 tickets largos | Que se acabe el cupo del día | Los topes y alertas de la sección 6 |
 | Dominio | — | — | Comprarlo antes de la beta con otras personas (por los correos) |
 
 Las cifras vienen de la documentación pública a diciembre de 2026 y se vuelven a revisar al configurar cada servicio.
@@ -446,7 +445,7 @@ Desde el 19 de diciembre de 2026 el autor pidió avanzar módulo por módulo sin
 | Reglas de calidad | `constraint-driven-development` | `CONSTRAINTS.md` con cobertura, accesibilidad y rendimiento, para que nadie baje la barra |
 | Git y portafolio | `git-workflow-and-versioning` | Commits atómicos, ramas, PRs, versiones y changelog |
 | CI/CD | `ci-cd-and-automation` | GitHub Actions y despliegue a Cloudflare |
-| Documentación oficial | `source-driven-development` | Revisar Next.js, OpenNext, Supabase y Gemini contra su documentación vigente, porque cambian rápido |
+| Documentación oficial | `source-driven-development` | Revisar Next.js, OpenNext, Supabase y Cloudflare contra su documentación vigente, porque cambian rápido |
 | Base de datos y seguridad | `security-and-hardening` | RLS, tokens de invitación, OWASP, privacidad |
 | | `api-and-interface-design` | Funciones de Postgres, rutas del servidor, interfaz `ReceiptParser` |
 | Lógica de dinero | `test-driven-development` | División, redondeo, saldos y simplificación: primero la prueba, luego el código |
@@ -516,7 +515,7 @@ ya-quedamos/
 │  │  └─ <dominio>/              # plan/, expenses/, settlements/, receipts/, recurring/...
 │  ├─ lib/                       # la lógica, en funciones puras con su prueba al lado (`*.test.ts`)
 │  │  ├─ money/                  # división, redondeo, saldos y simplificación
-│  │  ├─ ai/                     # ReceiptParser y su adaptador de Gemini
+│  │  ├─ ai/                     # ReceiptParser y sus adaptadores: Cloudflare y Gemini
 │  │  ├─ worker/                 # las rutas con llaves secretas, que atiende el Worker
 │  │  ├─ daily/                  # la tarea diaria
 │  │  ├─ supabase/               # cliente del navegador y tipos de la base de datos
@@ -664,6 +663,6 @@ En cada PR y al integrar a `main` el CI corre lint, typecheck, pruebas unitarias
 ## 22. Fuentes consultadas (diciembre de 2026)
 
 - Gemini y Google AI Pro: [Google AI plans y la API](https://ai.google.dev/gemini-api/docs/google-ai-plans) · [Créditos de Google Cloud en AI Studio](https://blog.google/innovation-and-ai/technology/developers-tools/google-cloud-credits-gdp-ai-studio/) · [Términos adicionales de la API de Gemini](https://ai.google.dev/gemini/terms) · [Política de registro de datos](https://ai.google.dev/gemini-api/docs/logs-policy)
-- Cloudflare: [Límites de Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Precios de Workers](https://developers.cloudflare.com/workers/platform/pricing/)
+- Cloudflare: [Límites de Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Precios de Workers](https://developers.cloudflare.com/workers/platform/pricing/) · [Precios de Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Uso de los datos en Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/)
 - Supabase: [Precios y límites](https://supabase.com/pricing) · [Facturación](https://supabase.com/docs/guides/platform/billing-on-supabase)
 - Resend: [Límites de cuenta](https://resend.com/docs/knowledge-base/account-quotas-and-limits) · [Precios](https://resend.com/pricing)

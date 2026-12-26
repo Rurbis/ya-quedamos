@@ -35,7 +35,7 @@ Va en este orden, porque cada paso usa el anterior. Las llaves, las contraseñas
 8. **GitHub, entorno `production`.** Las variables y el secreto de la otra tabla.
 9. **Token de Cloudflare.** El de GitHub (`CLOUDFLARE_API_TOKEN`) debe tener permiso sobre el dominio nuevo: **Zone → Workers Routes → Edit**.
 10. **Publicar** con **Run workflow**. La primera vez crea el Worker y le pone el dominio.
-11. **Secretos del Worker** `ya-quedamos`, en Cloudflare: `GEMINI_API_KEY`, `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` y `RESEND_API_KEY`. Van después de publicar, porque antes el Worker no existe.
+11. **Secretos del Worker** `ya-quedamos`, en Cloudflare: `SUPABASE_SECRET_KEY`, `VAPID_PRIVATE_KEY` y `RESEND_API_KEY`. Van después de publicar, porque antes el Worker no existe.
 12. **Tope de visitas** en Cloudflare: **Security → Security rules → Rate limiting**. El plan gratis da una regla.
 13. **Alta del autor** en el panel de la plataforma, y el **respaldo semanal** apuntando a la base nueva.
 14. **Repaso** de la guía de pruebas en el sitio nuevo, antes de compartirlo.

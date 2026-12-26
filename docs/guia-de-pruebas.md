@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 26 de diciembre de 2026: la lista de lo que falta por probar y los pasos nuevos de Google para leer tickets (11.1 a 11.4).
+- **Última actualización:** 26 de diciembre de 2026: la lista de lo que falta por probar y los tickets, que ahora lee la IA gratis de Cloudflare. Ya no hace falta nada de Google (11.1 a 11.4).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -17,7 +17,7 @@ Al 26 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas so
 | 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
 | 2 | Gastos | Sección 9 |
 | 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 4 | Tickets. Antes, las dos llaves: 11.1 a 11.4 | Sección 11 |
+| 4 | Tickets. Antes, una llave: 11.1 a 11.3 | Sección 11 |
 | 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 
 ## Antes de empezar
@@ -38,7 +38,7 @@ Al 26 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas so
 | Orden | Qué enciende | Pasos |
 |---|---|---|
 | 1 | Tu panel de autor | 15.1 |
-| 2 | Leer tickets con IA | 11.1 a 11.4 |
+| 2 | Leer tickets con IA | 11.1 a 11.3 |
 | 3 | Notificaciones en el celular | 14.17 a 14.20 |
 | 4 | Correos cuando algo falla | 15.18 y 15.19 |
 | 5 | Respaldo semanal | 17.1 a 17.4 |
@@ -257,30 +257,22 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 
 Usa el Plan de la sección 9. Ten a la mano un ticket de verdad, de preferencia de un restaurante y con varias cosas.
 
-**Mientras no estén puestas las llaves de la IA** (ver "Antes de probar los tickets con IA", abajo), al elegir la foto dice "Por ahora no podemos leer tickets" y te deja anotar el gasto a mano con ella. Puedes probar todo lo demás: "Dividir por artículo, a mano" y "La foto del ticket".
+**Mientras no esté puesta la llave** (ver "Antes de probar los tickets con IA", abajo), al elegir la foto dice "Por ahora no podemos leer tickets" y te deja anotar el gasto a mano con ella. Puedes probar todo lo demás: "Dividir por artículo, a mano" y "La foto del ticket".
 
 **Antes de probar los tickets con IA (una sola vez)**
 
-Son dos llaves secretas. Nunca las pegues en el chat.
+Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es gratis, sin tarjeta, y no necesita llave de Google. Solo falta una llave, la de la base de datos. Nunca la pegues en el chat.
 
-- [ ] **11.1** Son dos partes, con tu cuenta del plan Google AI Pro:
-  1. En https://aistudio.google.com/apikey toca **Crear clave de API**. Ponle `Ya Quedamos` y crea para ella un proyecto nuevo con el mismo nombre. Las claves de otros proyectos no se usan ni se borran.
-  2. Abre https://aistudio.google.com/prompts/new_chat?dialog=gdp-claim-credits y elige ese proyecto y esa clave. En **Set up billing** pones tu tarjeta y Google pide un primer pago, normalmente de 5 USD: sin él no deja usar los créditos. Si te da a escoger, elige **Prepay**. Luego toca **Redeem and Continue**, con **Auto-apply** marcado.
-
-  **Debe pasar:** la página de **Facturación** muestra tu saldo y los créditos de 10 USD al mes de tu plan. Google gasta primero los créditos.
-- [ ] **11.2** En **Facturación** deja apagada la recarga automática. En **Gasto** pon un tope al mes de 5 USD para el proyecto. **Debe pasar:** el tope aparece en la página. Cada ticket cuesta cerca de 0.0025 USD, y si el saldo se acaba la app deja de leer tickets, sin cobrarte más.
-- [ ] **11.3** En https://aistudio.google.com/apikey copia la llave del proyecto y ponla en la app con el primer comando de abajo. Luego, en el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys**, copia la **secret key** y ponla con el segundo. Los dos se corren en la carpeta `ya-quedamos`. Cada uno te pide el valor: pégalo y da Enter. Al pegarlo solo se ven asteriscos.
+- [ ] **11.1** En el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys** y copia la **secret key**. **Debe pasar:** empieza con `sb_secret_`. Guárdala en tu bloc de notas.
+- [ ] **11.2** En la carpeta `ya-quedamos` corre este comando. Te pide el valor: pégalo y da Enter. Al pegarlo solo se ven asteriscos.
 
   ```powershell
-  npx wrangler secret put GEMINI_API_KEY --name ya-quedamos-dev
+  npx.cmd wrangler secret put SUPABASE_SECRET_KEY --name ya-quedamos-dev
   ```
 
-  ```powershell
-  npx wrangler secret put SUPABASE_SECRET_KEY --name ya-quedamos-dev
-  ```
-
-  **Debe pasar:** los dos terminan con "Success!". También se puede en Cloudflare: **Workers → ya-quedamos-dev → Settings → Variables and Secrets**, dos de tipo **Secret** con esos nombres, y **Deploy**.
-- [ ] **11.4** Guarda las dos llaves en tu bloc de notas y avísame, sin pegarlas en el chat. **Debe pasar:** yo confirmo que las dos están puestas (se ve el nombre, nunca el valor) y mido la primera lectura.
+  **Debe pasar:** termina con "Success!". También se puede en Cloudflare: **Workers → ya-quedamos-dev → Settings → Variables and Secrets**, una de tipo **Secret** con ese nombre, y **Deploy**.
+- [ ] **11.3** Avísame, sin pegar la llave en el chat. **Debe pasar:** yo confirmo que está puesta (se ve el nombre, nunca el valor).
+- [ ] **11.4 (yo)** Con tu primera lectura mido cuánto gasta del servidor gratis y del cupo de la IA: 10,000 neuronas al día, y cada ticket usa de 10 a 35.
 
 **Escanear**
 
@@ -457,10 +449,10 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 - [ ] **15.3** Tócala. **Debe pasar:** arriba dice "Panel de la plataforma", con una flecha que regresa a Ajustes. Debajo: **Alertas**, **Lectura de tickets**, **Uso de la IA**, **Personas y Planes**, **Avisos push**, **Espacio** y **Tarea diaria**. Hasta abajo, "Actualizado hoy a las (hora)." y el botón **Actualizar**.
 - [ ] **15.4** En **Alertas**. **Debe pasar:** "Todo en orden. No hay alertas abiertas."
 - [ ] **15.5** En **Lectura de tickets**. **Debe pasar:** el interruptor "Lectura de tickets con IA" encendido, con "Encendida: cualquiera con cuenta puede escanear tickets.", y la fila **Límites** con "30 por persona al mes · 100 al día".
-- [ ] **15.6** En **Uso de la IA**. **Debe pasar:** cuatro tarjetas (**Hoy**, **Este mes**, **Costo estimado del mes** en dólares y **Tokens del mes**), la gráfica de los últimos 30 días (o "Nadie ha escaneado tickets en los últimos 30 días.") y **Errores este mes** con cuatro renglones.
-- [ ] **15.7** Con las llaves de la sección 11 puestas, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
+- [ ] **15.6** En **Uso de la IA**. **Debe pasar:** cuatro tarjetas (**Hoy**, **Este mes**, **Neuronas del mes**, que es como Cloudflare mide la IA, y **Tokens del mes**), la gráfica de los últimos 30 días (o "Nadie ha escaneado tickets en los últimos 30 días.") y **Errores este mes** con cuatro renglones.
+- [ ] **15.7** Con la llave de la sección 11 puesta, escanea un ticket, vuelve al panel y toca **Actualizar**. **Debe pasar:** **Hoy** sube en 1 y aparece la columna de hoy. **Ver como tabla** muestra los días con tickets.
 - [ ] **15.8** En **Personas y Planes** y **Avisos push**. **Debe pasar:** solo números (cuentas, personas activas, Planes abiertos y archivados, dispositivos y push enviados). Ningún nombre ni correo.
-- [ ] **15.9** En **Tarea diaria**, al día siguiente de poner la llave de Supabase (11.3 y 11.4). **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Sin esa llave, o antes de su primera vuelta, dice "Todavía no ha corrido."
+- [ ] **15.9** En **Tarea diaria**, al día siguiente de poner la llave de Supabase (11.2). **Debe pasar:** "La última vez fue hoy a las 6:00 a.m." y lo que hizo: gastos recurrentes, fotos y avisos que borró, y push que mandó. Sin esa llave, o antes de su primera vuelta, dice "Todavía no ha corrido."
 - [ ] **15.9b** En **Espacio**. **Debe pasar:** dos tarjetas, **Base de datos** (de 500 MB) y **Fotos** (de 1 GB), con cuánto ocupan, el porcentaje y una barra. Hoy casi vacías: la base pesa unos 13 MB. Si un día llegan al 80 %, te llega un correo y sale la alerta en el panel.
 
 **Para cualquier otra persona.** Necesitas a la otra persona.
@@ -477,18 +469,18 @@ Solo para ti, como autor de la app: ves cuánto se usa la IA, cuánto cuesta y s
 - [ ] **15.16** Escribe `101` en el primero y toca **Guardar**. **Debe pasar:** "Escribe un número entero de 0 a 100." y no se guarda.
 - [ ] **15.17** Escribe `31` y toca **Guardar**. **Debe pasar:** "Límites guardados" y la fila dice "31 por persona al mes · 100 al día". En **Escanear**, "Te quedan (número) de 31 tickets este mes." Regrésalo a `30`.
 
-**El correo de alertas (una sola vez).** Cuando se acaba el crédito de la IA o su llave deja de servir, la app pausa la lectura una hora, abre una alerta en el panel y te manda un correo, como mucho uno al día. Mientras no tengamos dominio propio, Resend solo puede mandarlo al correo de **tu cuenta de Resend**: debe ser el mismo con el que entras a la app. Nunca pegues la llave en el chat.
+**El correo de alertas (una sola vez).** Cuando se acaba el cupo gratis de la IA o su modelo deja de servir, la app pausa la lectura una hora, abre una alerta en el panel y te manda un correo, como mucho uno al día. Mientras no tengamos dominio propio, Resend solo puede mandarlo al correo de **tu cuenta de Resend**: debe ser el mismo con el que entras a la app. Nunca pegues la llave en el chat.
 
 - [ ] **15.18** Entra a https://resend.com/api-keys y toca **Create API Key**. Nombre: `ya-quedamos-dev`; permiso: **Sending access**. **Debe pasar:** te muestra la llave una sola vez. Guárdala en tu bloc de notas.
 - [ ] **15.19** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega una de tipo **Secret**: `RESEND_API_KEY`, con la llave. Toca **Deploy**. **Debe pasar:** sale en la lista con su valor oculto.
 
-**Probar una alerta de verdad** (opcional; necesita las llaves de la sección 11 y la de Resend)
+**Probar una alerta de verdad** (opcional; necesita la llave de la sección 11 y la de Resend)
 
-- [ ] **15.20** En Cloudflare cambia el secreto `GEMINI_API_KEY` por `llave-de-prueba` y toca **Deploy**. Escanea un ticket. **Debe pasar:** "Por ahora no podemos leer tickets…".
-- [ ] **15.21** Abre el panel. **Debe pasar:** en **Alertas**, "La llave de la IA no funciona", qué revisar, cuándo pasó y "Te mandamos un correo." En **Lectura de tickets**, "En pausa hasta hoy a las (una hora después)…" con el botón **Reanudar ahora**.
-- [ ] **15.22** Revisa tu correo (y la carpeta de spam). **Debe pasar:** llegó "Ya Quedamos: la llave de la IA no funciona", con qué pasó, qué hizo la app, qué revisar y el link al panel, que lo abre.
+- [ ] **15.20** En Cloudflare, en **Workers → ya-quedamos-dev → Settings → Variables and Secrets**, agrega una de tipo **Text**: `RECEIPT_MODEL`, con el valor `@cf/modelo-de-prueba`. Toca **Deploy**. Escanea un ticket. **Debe pasar:** "Por ahora no podemos leer tickets…".
+- [ ] **15.21** Abre el panel. **Debe pasar:** en **Alertas**, "El modelo de la IA no funciona", qué revisar, cuándo pasó y "Te mandamos un correo." En **Lectura de tickets**, "En pausa hasta hoy a las (una hora después)…" con el botón **Reanudar ahora**.
+- [ ] **15.22** Revisa tu correo (y la carpeta de spam). **Debe pasar:** llegó "Ya Quedamos: el modelo de la IA no funciona", con qué pasó, qué hizo la app, qué revisar y el link al panel, que lo abre.
 - [ ] **15.23** Escanea otra vez. **Debe pasar:** no se lee (está en pausa) y no llega un segundo correo.
-- [ ] **15.24** Regresa en Cloudflare la llave verdadera de Gemini (está en tu bloc de notas) y toca **Deploy**. En el panel toca **Reanudar ahora**. **Debe pasar:** "Listo. El siguiente ticket vuelve a probar." y el siguiente ticket se lee.
+- [ ] **15.24** En Cloudflare borra la variable `RECEIPT_MODEL` y toca **Deploy**. En el panel toca **Reanudar ahora**. **Debe pasar:** "Listo. El siguiente ticket vuelve a probar." y el siguiente ticket se lee.
 - [ ] **15.25** Toca **Ya lo resolví** en la alerta. **Debe pasar:** "Alerta cerrada" y **Alertas** vuelve a "Todo en orden".
 
 ## 16. Página principal, privacidad e instalar la app
@@ -588,7 +580,7 @@ Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, av
 - [ ] **17.17 (yo)** Pongo ahí mismo, en **Environment variables**, las direcciones y llaves públicas. **(tú)** me dices qué correo y qué domicilio van en el aviso de privacidad (16.15): sin ellos la app se niega a publicarse.
 - [ ] **17.18 (tú)** En https://dash.cloudflare.com/profile/api-tokens abre el token que usa GitHub, toca **Edit** y agrégale **Zone → Workers Routes → Edit**, solo para el dominio nuevo. **Debe pasar:** se guarda sin cambiar el token.
 - [ ] **17.19 (yo)** Publico con **Actions → Deploy → Run workflow**, eligiendo **production**. **Debe pasar:** termina en verde y tu dominio abre la página principal.
-- [ ] **17.20 (tú)** En Cloudflare abre **Workers → ya-quedamos → Settings → Variables and Secrets** y agrega cuatro de tipo **Secret**: `GEMINI_API_KEY`, `SUPABASE_SECRET_KEY` (la del proyecto nuevo), `VAPID_PRIVATE_KEY` (la de 17.15) y `RESEND_API_KEY`. Toca **Deploy**. **Debe pasar:** salen las cuatro, con su valor oculto.
+- [ ] **17.20 (tú)** En Cloudflare abre **Workers → ya-quedamos → Settings → Variables and Secrets** y agrega tres de tipo **Secret**: `SUPABASE_SECRET_KEY` (la del proyecto nuevo), `VAPID_PRIVATE_KEY` (la de 17.15) y `RESEND_API_KEY`. Toca **Deploy**. **Debe pasar:** salen las tres, con su valor oculto.
 - [ ] **17.21 (yo)** Pongo el tope de visitas: en Cloudflare, dentro del dominio, **Security → Security rules → Create rule → Rate limiting rules**, con la expresión `not starts_with(http.request.uri.path, "/_next/static/")`, 100 peticiones cada 10 segundos por IP y **Block** durante 10 segundos. Así nadie puede gastarse solo las visitas gratis del día.
 - [ ] **17.22 (tú)** Entra a la app nueva y date de alta como autor con el paso 15.1, ahora en el proyecto `ya-quedamos`. **Debe pasar:** **Ajustes** muestra **Panel de la plataforma**.
 - [ ] **17.23 (yo)** Cambio el respaldo semanal al proyecto nuevo. **(tú)** pones en el repositorio privado el token de 17.16 en lugar del anterior, y repites 17.4.

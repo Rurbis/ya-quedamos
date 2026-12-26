@@ -5,13 +5,13 @@
 
 ## 1. Objetivo
 
-Que el autor sepa cómo va Ya Quedamos sin abrir Supabase ni Cloudflare: cuántos tickets lee la IA y cuánto cuesta, qué está fallando y cuánta gente la usa. Que pueda apagar la lectura de tickets o cambiar sus límites desde el celular. Y que, si se acaba el crédito de la IA, se entere por correo y no por las quejas.
+Que el autor sepa cómo va Ya Quedamos sin abrir Supabase ni Cloudflare: cuántos tickets lee la IA y cuánto gasta, qué está fallando y cuánta gente la usa. Que pueda apagar la lectura de tickets o cambiar sus límites desde el celular. Y que, si se acaba el cupo de la IA, se entere por correo y no por las quejas.
 
 ## 2. Alcance
 
 **Incluye:**
 - La pantalla `/admin`, que solo ve el autor, con números de toda la plataforma.
-- El interruptor de la lectura de tickets, sus dos límites y "Reanudar ahora" cuando se pausó por falta de crédito.
+- El interruptor de la lectura de tickets, sus dos límites y "Reanudar ahora" cuando se pausó por falta de cupo.
 - Las alertas abiertas, y cerrarlas a mano.
 - Un correo al autor cuando se abre una alerta.
 - Un registro de cada corrida de la tarea diaria, para saber si dejó de correr.
@@ -33,7 +33,7 @@ Que el autor sepa cómo va Ya Quedamos sin abrir Supabase ni Cloudflare: cuánto
 | Dónde se entra | Ajustes muestra "Panel de la plataforma" solo al autor. A cualquier otra persona, `/admin` le responde igual que una página que no existe ◆ |
 | Interruptor | Apagar la lectura de tickets la apaga para todos al momento. Quien quiera escanear ve el mensaje que ya existe ("La lectura de tickets está en pausa") y anota el gasto a mano |
 | Límites | Tickets por persona al mes, de 0 a 100 ◆, y lecturas de todos al día, de 0 a 500 ◆. Con 500 al día, el peor mes cuesta unos 37.50 USD. Para más, se cambia la migración |
-| Pausa por crédito | El panel dice hasta qué hora está en pausa; "Reanudar ahora" la quita y el siguiente ticket vuelve a probar |
+| Pausa por cupo | El panel dice hasta qué hora está en pausa; "Reanudar ahora" la quita y el siguiente ticket vuelve a probar |
 | Alertas | Una por tipo mientras siga abierta, con cuántas veces pasó y cuándo fue la última. Se cierran solas cuando un ticket se lee bien, o a mano con "Ya lo resolví". Cada una dice qué revisar |
 | La tarea diaria | Cada corrida completa deja una fila con lo que hizo y qué pasos fallaron ◆. Se guardan las de 60 días. Si la última tiene más de 26 horas, el panel lo muestra como alerta ◆ |
 | Espacio | La tarea diaria mide la base de datos (de 500 MB) y las fotos (de 1 GB), que son los topes del plan gratis de Supabase. Al llegar al 80 % abre una alerta para cada una ◆. Se cierra sola cuando vuelve a haber lugar; si se cierra a mano y sigue igual, regresa al día siguiente |
@@ -41,7 +41,7 @@ Que el autor sepa cómo va Ya Quedamos sin abrir Supabase ni Cloudflare: cuánto
 | De quién sale | De `onboarding@resend.dev` ◆: sin dominio propio, Resend solo le escribe al correo dueño de la cuenta, que es el del autor. Con el dominio (`launch`) cambia la variable `ALERT_EMAIL_FROM` |
 | A quién | Al correo de la cuenta de cada autor. Lo lee el Worker con la llave secreta en el momento de mandarlo, y no se guarda en ningún otro lado |
 | Quién lo manda | La ruta de escaneo, en cuanto se abre la alerta; si no pudo, la tarea diaria. Si Resend falla, la alerta queda pendiente de correo y se vuelve a intentar. Sin `RESEND_API_KEY` no sale, y el panel muestra la alerta igual |
-| Costo de la IA | Estimado con 0.0025 USD por ticket leído (SPEC §6) ◆, junto a los tokens que Gemini dijo que usó. La cuenta exacta está en la facturación de Google Cloud |
+| Gasto de la IA | En neuronas, la medida de Cloudflare: 9,091 por millón de tokens de entrada y 27,273 por millón de salida, contra las 10,000 gratis de cada día ◆ (SPEC §6). No hay costo en dinero. La cuenta exacta está en Cloudflare, en Workers AI |
 | Personas activas | Quien hizo algo que quedó en Actividad en los últimos 30 días ◆. Entrar a la app no cuenta |
 | Días y meses | En la hora del centro de México, como los límites de escaneo |
 | Actualizar | Al abrir la pantalla y con "Actualizar"; no en tiempo real ◆ |
@@ -53,7 +53,7 @@ Que el autor sepa cómo va Ya Quedamos sin abrir Supabase ni Cloudflare: cuánto
 | `/ajustes` | Solo para el autor, una fila "Panel de la plataforma" que lleva a `/admin` |
 | `/admin`, Alertas | Las abiertas: qué pasó, qué revisar, cuántas veces y desde cuándo, y "Ya lo resolví". La tarea diaria atrasada también sale aquí. Sin alertas, "Todo en orden" |
 | `/admin`, Lectura de tickets | Si está encendida, apagada o en pausa (y hasta cuándo), el interruptor, "Reanudar ahora" y los dos límites, que se cambian en una hoja |
-| `/admin`, Uso de la IA | Hoy y este mes, contra sus límites; una gráfica de tickets por día de los últimos 30 días, también como tabla; los errores del mes por tipo; tokens y costo estimado |
+| `/admin`, Uso de la IA | Hoy y este mes, contra sus límites; una gráfica de tickets por día de los últimos 30 días, también como tabla; los errores del mes por tipo; tokens y neuronas gastadas |
 | `/admin`, Personas y Planes | Cuentas (y nuevas en 30 días), personas activas en 30 días, Planes abiertos y con movimiento en 30 días, y archivados |
 | `/admin`, Avisos push | Dispositivos con push encendido, y push enviados y fallidos en 30 días |
 | `/admin`, Espacio | Cuánto ocupan la base de datos y las fotos, con su porcentaje del plan gratis |

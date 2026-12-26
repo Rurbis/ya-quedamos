@@ -38,7 +38,7 @@ Ya Quedamos ("we're settled" in Mexican Spanish) is a free, mobile-first web app
 - Five ways to split: equally, exact amounts, percentages, shares, and per receipt item
 - Expenses with one or more payers, categories, history and recurring expenses
 - Simplified balances and payments confirmed by the person who receives them
-- AI receipt scanning (Gemini) with a mandatory human review step
+- AI receipt scanning (Gemma 4 on Workers AI) with a mandatory human review step
 - In-app and push notifications, and payment reminders (email notices wait for the custom domain)
 - Charts of a Plan, and its accounts in Excel and PDF
 - A panel for the author: AI use and cost, a switch and limits for scanning, free space left, and alerts by email
@@ -47,7 +47,7 @@ Ya Quedamos ("we're settled" in Mexican Spanish) is a free, mobile-first web app
 
 ### Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS, Auth, Storage, Realtime) · Cloudflare Workers via OpenNext · Gemini API · Resend · Vitest + fast-check · Playwright · GitHub Actions
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS, Auth, Storage, Realtime) · Cloudflare Workers via OpenNext · Workers AI · Resend · Vitest + fast-check · Playwright · GitHub Actions
 
 ### Architecture
 
@@ -81,7 +81,7 @@ npm run test:e2e            # Playwright with axe: desktop, Android and iPhone
 npx supabase test db        # access rules, in Postgres (pgTAP)
 npm run test:worker         # the routes with secret keys, in the Cloudflare Workers runtime
 npm run lighthouse          # Lighthouse on the public pages, as a phone (after npm run build)
-npm run preview             # build and run in the Cloudflare Workers runtime
+npm run preview             # build and run in the Cloudflare Workers runtime (after npx wrangler login)
 ```
 
 ### Design
@@ -149,7 +149,7 @@ Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para div
 - Cinco formas de dividir: iguales, montos exactos, porcentajes, porciones y por artículo del ticket
 - Gastos con uno o varios pagadores, categorías, historial y gastos recurrentes
 - Saldos simplificados y pagos que confirma quien los recibe
-- Escaneo de tickets con IA (Gemini), siempre con revisión del usuario
+- Escaneo de tickets con IA (Gemma 4 en Workers AI), siempre con revisión del usuario
 - Avisos en la app y push, y recordatorios de pago (los avisos por correo esperan al dominio propio)
 - Gráficas de cada Plan, y sus cuentas en Excel y PDF
 - Un panel para el autor: uso y costo de la IA, interruptor y límites para leer tickets, espacio que queda, y alertas por correo
@@ -158,7 +158,7 @@ Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para div
 
 ### Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS, Auth, Storage, Realtime) · Cloudflare Workers con OpenNext · API de Gemini · Resend · Vitest + fast-check · Playwright · GitHub Actions
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + RLS, Auth, Storage, Realtime) · Cloudflare Workers con OpenNext · Workers AI · Resend · Vitest + fast-check · Playwright · GitHub Actions
 
 ### Arquitectura
 
