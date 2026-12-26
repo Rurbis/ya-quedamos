@@ -1,4 +1,6 @@
 import { createGeminiParser } from "@/lib/ai/gemini";
+import type { ReceiptParser } from "@/lib/ai/receipt-parser";
+import { createWorkersAiParser, workersAiAt, type WorkersAi } from "@/lib/ai/workers-ai";
 import { readAlertEmailSettings } from "@/lib/platform/alert-email";
 import { handlePushRequest, type PushRequestSettings } from "@/lib/push/push-handler";
 import { readPushSettings } from "@/lib/push/send-pushes";
@@ -16,27 +18,38 @@ export type Environment = Readonly<Record<string, unknown>>;
 /** Both are public: the browser has them too. */
 export type Database = Readonly<{ SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string }>;
 
-/** Stable, and the one Google recommends to read documents at this price (SPEC-receipts §3). */
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Runs in Cloudflare, within its free neurons, and read best in our trial (ADR-0005). */
+export const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 const filled = (value: unknown): value is string => typeof value === "string" && value !== "";
 
-/** Null while there are no keys: everything works but reading (SPEC-receipts §3). */
+const isWorkersAi = (value: unknown): value is WorkersAi =>
+  typeof value === "object" && value !== null && "run" in value;
+
+/** Who reads the tickets, by the name of the model: "@cf/…" is Cloudflare, anything else is Gemini. */
+function readParser(env: Environment): ReceiptParser | null {
+  const { AI, GEMINI_API_KEY, RECEIPT_MODEL, WORKERS_AI_URL } = env;
+  const model = filled(RECEIPT_MODEL) ? RECEIPT_MODEL : DEFAULT_MODEL;
+  if (!model.startsWith("@cf/")) {
+    return filled(GEMINI_API_KEY) ? createGeminiParser({ apiKey: GEMINI_API_KEY, model }) : null;
+  }
+  // Only the tests have this address.
+  const ai = filled(WORKERS_AI_URL) ? workersAiAt(WORKERS_AI_URL) : AI;
+  return isWorkersAi(ai) ? createWorkersAiParser({ ai, model }) : null;
+}
+
+/** Null while something is missing: everything works but reading (SPEC-receipts §3). */
 export function readScanRoute(database: Database, env: Environment): ScanSettings | null {
-  const { GEMINI_API_KEY, SUPABASE_SECRET_KEY, RECEIPT_MODEL, GEMINI_API_URL } = env;
-  if (!filled(GEMINI_API_KEY) || !filled(SUPABASE_SECRET_KEY)) return null;
+  const { SUPABASE_SECRET_KEY } = env;
+  const parser = readParser(env);
+  if (!parser || !filled(SUPABASE_SECRET_KEY)) return null;
   return {
-    // The email to the author when the AI runs out of credit or its key stops working.
+    // The email to the author when the free neurons run out or the model stops working.
     alertEmail: readAlertEmailSettings({ ...env, ...database }),
     supabaseUrl: database.SUPABASE_URL,
     publishableKey: database.SUPABASE_PUBLISHABLE_KEY,
     secretKey: SUPABASE_SECRET_KEY,
-    parser: createGeminiParser({
-      apiKey: GEMINI_API_KEY,
-      model: filled(RECEIPT_MODEL) ? RECEIPT_MODEL : DEFAULT_MODEL,
-      // Only the tests change it.
-      url: filled(GEMINI_API_URL) ? GEMINI_API_URL : undefined,
-    }),
+    parser,
   };
 }
 

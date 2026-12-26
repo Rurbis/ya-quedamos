@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-// Gives `next dev` access to the Cloudflare bindings defined in wrangler.jsonc.
+// Gives `next dev` access to the Cloudflare bindings defined in wrangler.jsonc, but for the AI: it needs
+// somebody signed in to Cloudflare.
 // Source: https://opennext.js.org/cloudflare/get-started (step 5)
-initOpenNextCloudflareForDev();
+void initOpenNextCloudflareForDev({ remoteBindings: false });

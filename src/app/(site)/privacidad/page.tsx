@@ -21,7 +21,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Aviso de privacidad"
-      updated="23 de diciembre de 2026"
+      updated="26 de diciembre de 2026"
       summary={[
         "Guardamos lo necesario para llevar tus cuentas: tu correo, tu nombre y lo que anotas en tus Planes.",
         "Lo que anotas lo ven las personas de ese Plan, y nadie más.",
@@ -112,13 +112,13 @@ export default function PrivacyPage() {
             las cuentas.
           </li>
           <li>
-            <strong className="font-semibold">Cloudflare</strong> publica la app y comprueba que
-            quien entra no sea un robot.
+            <strong className="font-semibold">Cloudflare</strong> publica la app, comprueba que
+            quien entra no sea un robot y lee con inteligencia artificial la foto de cada ticket que
+            escaneas. Se compromete a no guardar esas fotos ni usarlas para entrenar modelos.
           </li>
           <li>
             <strong className="font-semibold">Google</strong> te deja entrar con tu cuenta, si lo
-            eliges, y lee con su modelo Gemini la foto de cada ticket que escaneas. Usamos su
-            servicio de pago, con el que Google no usa las fotos para mejorar sus productos.
+            eliges.
           </li>
           <li>
             <strong className="font-semibold">Resend</strong> manda los correos.

@@ -48,7 +48,7 @@ const reads = (read: ReceiptParser["read"]): ScanSettings => ({
   supabaseUrl: "https://db.example",
   publishableKey: "public",
   secretKey: "secret",
-  parser: { model: "gemini-test", read },
+  parser: { model: "test-model", read },
   alertEmail: null,
 });
 const good = reads(async () => ({ receipt: RECEIPT, usage }));
@@ -102,7 +102,7 @@ describe("a ticket that can be read", () => {
     expect(finish?.args).toEqual({
       scan_id: SCAN,
       outcome: "read",
-      model: "gemini-test",
+      model: "test-model",
       input_tokens: 1500,
       output_tokens: 320,
     });

@@ -109,7 +109,7 @@ test("a pause for the credit ends with a tap, and an alert is closed by hand", a
   await openPanel(page);
 
   const alerts = page.getByRole("region", { name: "Alertas" });
-  await expect(alerts.getByText("Se acabó el crédito de la IA")).toBeVisible();
+  await expect(alerts.getByText("Se acabó el cupo de la IA")).toBeVisible();
   await expect(alerts.getByText(/Pasó 3 veces/)).toBeVisible();
   await expect(page.getByText(/En pausa hasta (hoy|mañana) a las/)).toBeVisible();
 

@@ -8,7 +8,7 @@ const PUBLIC = {
 };
 const KEYS = {
   SUPABASE_SECRET_KEY: "sb_secret_test",
-  GEMINI_API_KEY: "gemini-test",
+  AI: { run: async () => ({}) },
   VAPID_PUBLIC_KEY: "public",
   VAPID_PRIVATE_KEY: "private",
 };
@@ -74,14 +74,30 @@ describe("answerSecretRoute", () => {
 });
 
 describe("readScanRoute", () => {
-  it("needs both keys", () => {
-    expect(readScanRoute(PUBLIC, { ...KEYS, GEMINI_API_KEY: "" })).toBeNull();
-    expect(readScanRoute(PUBLIC, { ...KEYS, SUPABASE_SECRET_KEY: undefined })).toBeNull();
+  const modelWith = (env: object) => readScanRoute(PUBLIC, { ...KEYS, ...env })?.parser.model;
+
+  it("needs the AI of Cloudflare and the key of the database", () => {
+    for (const AI of [undefined, null, "", {}]) expect(modelWith({ AI })).toBeUndefined();
+    expect(modelWith({ SUPABASE_SECRET_KEY: undefined })).toBeUndefined();
   });
 
-  it("reads with the recommended model unless the Worker says another", () => {
-    expect(readScanRoute(PUBLIC, KEYS)?.parser.model).toBe("gemini-3.5-flash-lite");
-    expect(readScanRoute(PUBLIC, { ...KEYS, RECEIPT_MODEL: "other" })?.parser.model).toBe("other");
+  it("reads with the model we measured unless the Worker says another", () => {
+    expect(modelWith({})).toBe("@cf/google/gemma-4-26b-a4b-it");
+    expect(modelWith({ RECEIPT_MODEL: "@cf/other/model" })).toBe("@cf/other/model");
+  });
+
+  it("goes back to Gemini with its model and its key", () => {
+    const RECEIPT_MODEL = "gemini-3.5-flash-lite";
+    expect(modelWith({ RECEIPT_MODEL, GEMINI_API_KEY: "key" })).toBe(RECEIPT_MODEL);
+    expect(modelWith({ RECEIPT_MODEL })).toBeUndefined();
+    // Its key alone changes nothing: the privacy notice says that Cloudflare reads.
+    expect(modelWith({ GEMINI_API_KEY: "key" })).toBe("@cf/google/gemma-4-26b-a4b-it");
+  });
+
+  it("lets the tests answer instead of the real one", () => {
+    expect(modelWith({ AI: undefined, WORKERS_AI_URL: "http://fake" })).toBe(
+      "@cf/google/gemma-4-26b-a4b-it",
+    );
   });
 
   it("emails the author only with the key of Resend", () => {

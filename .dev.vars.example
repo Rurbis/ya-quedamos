@@ -3,7 +3,6 @@
 NEXTJS_ENV=development
 
 # Reading tickets with AI: see .env.example.
-GEMINI_API_KEY=
 SUPABASE_SECRET_KEY=
 
 # The database for the daily task and for the routes with secret keys (worker.js). The deploy sets both

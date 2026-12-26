@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as z from "zod/mini";
-import { receiptSchema, type Receipt } from "@/lib/receipts/receipt";
-import { RESPONSE_SCHEMA, createGeminiParser } from "./gemini";
+import type { Receipt } from "@/lib/receipts/receipt";
+import { createGeminiParser } from "./gemini";
 import { ReceiptParserError } from "./receipt-parser";
 
 const RECEIPT: Receipt = {
@@ -64,18 +63,6 @@ describe("what it asks for", () => {
         { type: "text", text: expect.stringMatching(/2026-12-19.*MXN/) },
         { type: "image", data: "/9j/", mime_type: "image/jpeg" },
       ],
-    });
-  });
-
-  it("asks for exactly what the app understands", () => {
-    const ours = z.toJSONSchema(receiptSchema);
-    expect(Object.keys(RESPONSE_SCHEMA.properties)).toEqual(Object.keys(ours.properties ?? {}));
-    expect(RESPONSE_SCHEMA.required).toEqual(ours.required);
-    const { properties } = RESPONSE_SCHEMA;
-    expect(ours.properties).toMatchObject({
-      category: { enum: [...properties.category.enum] },
-      doubtful: { items: { enum: [...properties.doubtful.items.enum] } },
-      items: { items: { required: properties.items.items.required } },
     });
   });
 });

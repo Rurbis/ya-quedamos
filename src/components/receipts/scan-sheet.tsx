@@ -194,8 +194,8 @@ export function ScanSheet({
           )}
           {refusal ? null : (
             <p className="border-t border-line pt-3 text-body-sm text-ink-muted">
-              La foto la lee Gemini, la inteligencia artificial de Google. Si se ven datos de tu
-              tarjeta, tápalos antes.
+              La foto la lee una inteligencia artificial en los servidores de Cloudflare. Si se ven
+              datos de tu tarjeta, tápalos antes.
             </p>
           )}
         </div>

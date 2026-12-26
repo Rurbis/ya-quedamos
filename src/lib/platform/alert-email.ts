@@ -69,7 +69,7 @@ const MOMENT = new Intl.DateTimeFormat("es-MX", {
   minute: "2-digit",
 });
 
-/** "Se acabó el crédito de la IA" inside a sentence: "se acabó el crédito de la IA". */
+/** "Se acabó el cupo de la IA" inside a sentence: "se acabó el cupo de la IA". */
 const inSentence = (title: string) => `${title.charAt(0).toLowerCase()}${title.slice(1)}`;
 
 /** Plain text in Spanish: what happened, what the app did, what to check and where. */

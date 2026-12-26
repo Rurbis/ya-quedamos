@@ -138,15 +138,20 @@ export function scanState({
 export const SCAN_FAILURES = [
   ["busy", "La IA estaba ocupada"],
   ["bad_answer", "Respuesta que no se pudo leer"],
-  ["out_of_credit", "Sin crédito"],
-  ["misconfigured", "Llave o modelo mal puestos"],
+  ["out_of_credit", "Sin cupo"],
+  ["misconfigured", "El modelo no funciona"],
 ] as const satisfies readonly (readonly [keyof ScanUsage["month"], string])[];
 
-/** About 0.0025 USD each time Gemini answered (SPEC.md §6). The bill of Google Cloud has the exact one. */
-export const USD_PER_ANSWER = 0.0025;
+/** What Cloudflare gives each day, to the whole account (ADR-0005). After that it stops, and never charges. */
+export const FREE_NEURONS_A_DAY = 10_000;
 
-export function estimatedCost({ read, not_a_receipt, bad_answer }: ScanUsage["month"]): number {
-  return (read + not_a_receipt + bad_answer) * USD_PER_ANSWER;
+/** What our model spends for each million tokens: https://developers.cloudflare.com/workers-ai/platform/pricing/ */
+const NEURONS = { input: 9_091, output: 27_273 };
+
+type Tokens = Pick<ScanUsage["month"], "input_tokens" | "output_tokens">;
+
+export function estimatedNeurons({ input_tokens, output_tokens }: Tokens): number {
+  return Math.ceil((input_tokens * NEURONS.input + output_tokens * NEURONS.output) / 1_000_000);
 }
 
 const MEGABYTE = 1024 * 1024;

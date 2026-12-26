@@ -1,0 +1,7 @@
+// Only to reach the AI of Cloudflare from this computer, with the account of `npx wrangler login`.
+// Nothing is published with it.
+{
+  "name": "ya-quedamos-evals",
+  "compatibility_date": "2026-12-10",
+  "ai": { "binding": "AI", "remote": true },
+}

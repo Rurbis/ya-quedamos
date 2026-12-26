@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-/** What the AI of the tests (fake-gemini.ts) does with a photo, by how wide it is. */
+/** What the AI of the tests (fake-ai.ts) does with a photo, by how wide it is. */
 export const TICKET_WIDTHS = {
   good: 600,
   doesNotAddUp: 610,
