@@ -13,7 +13,7 @@ export function describeAlert(kind: string): { title: string; check: string } {
       return {
         title: "Se acabó el crédito de la IA",
         check:
-          "Gemini dijo que no hay saldo o que se llegó a la cuota. La lectura de tickets se pausa una hora y vuelve a probar sola. Revisa la facturación y las cuotas del proyecto en Google Cloud.",
+          "Gemini dijo que no hay saldo o que se llegó a la cuota. La lectura de tickets se pausa una hora y vuelve a probar sola. Revisa el saldo y el tope de gasto en Google AI Studio, en Billing y en Spend.",
       };
     case "scan_misconfigured":
       return {
