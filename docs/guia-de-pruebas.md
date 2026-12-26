@@ -263,8 +263,12 @@ Usa el Plan de la sección 9. Ten a la mano un ticket de verdad, de preferencia 
 
 Son dos llaves secretas. Nunca las pegues en el chat.
 
-- [ ] **11.1** Entra a https://aistudio.google.com con tu cuenta del plan Google AI Pro y toca **Claim monthly credits** (reclamar los créditos del mes) en el menú de la izquierda. Deja el proyecto y la llave que propone, o elige los tuyos. En **Set up billing** pones tu tarjeta y Google pide un primer pago, normalmente de 5 USD: sin él no deja usar los créditos. Si te da a escoger, elige **Prepay**. **Debe pasar:** la página de **Billing** muestra tu saldo y los créditos de 10 USD al mes de tu plan. Google gasta primero los créditos.
-- [ ] **11.2** En **Billing** deja apagada la recarga automática (**Auto-reload**). En **Spend** pon un tope al mes de 5 USD para el proyecto (**Monthly spend cap**). **Debe pasar:** el tope aparece en la página. Cada ticket cuesta cerca de 0.0025 USD, y si el saldo se acaba la app deja de leer tickets, sin cobrarte más.
+- [ ] **11.1** Son dos partes, con tu cuenta del plan Google AI Pro:
+  1. En https://aistudio.google.com/apikey toca **Crear clave de API**. Ponle `Ya Quedamos` y crea para ella un proyecto nuevo con el mismo nombre. Las claves de otros proyectos no se usan ni se borran.
+  2. Abre https://aistudio.google.com/prompts/new_chat?dialog=gdp-claim-credits y elige ese proyecto y esa clave. En **Set up billing** pones tu tarjeta y Google pide un primer pago, normalmente de 5 USD: sin él no deja usar los créditos. Si te da a escoger, elige **Prepay**. Luego toca **Redeem and Continue**, con **Auto-apply** marcado.
+
+  **Debe pasar:** la página de **Facturación** muestra tu saldo y los créditos de 10 USD al mes de tu plan. Google gasta primero los créditos.
+- [ ] **11.2** En **Facturación** deja apagada la recarga automática. En **Gasto** pon un tope al mes de 5 USD para el proyecto. **Debe pasar:** el tope aparece en la página. Cada ticket cuesta cerca de 0.0025 USD, y si el saldo se acaba la app deja de leer tickets, sin cobrarte más.
 - [ ] **11.3** En https://aistudio.google.com/apikey copia la llave del proyecto y ponla en la app con el primer comando de abajo. Luego, en el panel de Supabase abre `ya-quedamos-dev` → **Project Settings → API Keys**, copia la **secret key** y ponla con el segundo. Los dos se corren en la carpeta `ya-quedamos`. Cada uno te pide el valor: pégalo y da Enter. Al pegarlo solo se ven asteriscos.
 
   ```powershell
