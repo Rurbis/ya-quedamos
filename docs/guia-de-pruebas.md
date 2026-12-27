@@ -4,21 +4,20 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: los tickets que no guardas quedan como borrador y la app avisa si uno ya se subió (11.25 a 11.33). Una página que tarda en llegar ya no se queda en blanco (8.18 y 8.19).
+- **Última actualización:** 27 de diciembre de 2026: al dividir por artículo ya se pueden escribir y cambiar el descuento, la propina y los impuestos (11.34 a 11.40), y al abrir un Plan desde su tarjeta los avisos ya no quedan tapados (8.8).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 8 (de ellas solo falta revisar los últimos cambios), la lectura de tickets, los borradores y los tickets repetidos (11.25 a 11.33).
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 9, la lectura de tickets, los borradores y los tickets repetidos (11.25 a 11.33).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
-| 2 | Gastos | Sección 9 |
-| 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 4 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | Los dos cambios nuevos: el aviso al abrir un Plan desde su tarjeta, y el descuento, la propina y los impuestos | 8.8 y 11.34 a 11.40 |
+| 2 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
+| 3 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 4 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
 
 ## Antes de empezar
@@ -156,7 +155,7 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan", con **Crear cuenta** marcada si nadie ha entrado en ese dispositivo. Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
 - [ ] **8.6** Ahí ve quién la invita y el nombre del Plan. **Debe pasar:** no ve montos ni quién más está.
 - [ ] **8.7** Toca **Solicitar unirme** y luego **Ir a tus Planes**. **Debe pasar:** el Plan sale en espera ("Falta que te acepten"), y todavía no puede abrirlo. Que deje esa pantalla abierta.
-- [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". La tarjeta del Plan lleva un **1** y dice "1 quiere unirse". Al tocar el aviso llegas al Plan, y hasta arriba, sin deslizar, dice "(su nombre) quiere unirse".
+- [ ] **8.8** Tú abres **Planes**. **Debe pasar:** arriba sale su nombre y "Quiere unirse a…". La tarjeta del Plan lleva un **1** y dice "1 quiere unirse". Al tocar el aviso llegas al Plan, y hasta arriba, sin deslizar, dice "(su nombre) quiere unirse". Regresa y entra ahora tocando **la tarjeta del Plan**: ese aviso se ve completo desde el principio, sin que el ticket lo tape.
 - [ ] **8.9** Toca **Contestar**. **Debe pasar:** ves su nombre y su foto, y la pregunta "¿Es alguien que ya agregaste?".
 - [ ] **8.10** Elige **Sí, es Tío Juan** y toca **Aceptar**. **Debe pasar:** ya no hay "Tío Juan": en su lugar está la otra persona, con su nombre. El número de miembros no cambió.
 - [ ] **8.11** Mira la pantalla de la otra persona. **Debe pasar:** sin recargar, el Plan ya no está en espera, sino entre sus Planes, y en **Avisos** salió un 1: "(tu nombre) te aceptó en el Plan". Lo puede abrir, y no ve el botón **Invitar**, porque no es admin.
@@ -294,7 +293,7 @@ Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es grat
 
 **Dividir por artículo, con un ticket leído**
 
-- [ ] **11.14** Con un ticket leído toca "Toca para dividir por artículo" y elige **Artículos**. **Debe pasar:** están los artículos con su precio y, abajo, "Propina, impuestos y otros" si el ticket trae algo más.
+- [ ] **11.14** Con un ticket leído toca "Toca para dividir por artículo" y elige **Artículos**. **Debe pasar:** están los artículos con su precio y, abajo, el descuento, la propina o los impuestos si el ticket los trae, cada uno en su renglón, con el total.
 - [ ] **11.15** Toca tu nombre y marca lo que pediste; toca a otra persona y marca lo suyo. **Debe pasar:** debajo de cada nombre sube lo que le toca. Un artículo marcado por dos personas se parte a la mitad.
 - [ ] **11.16** Toca **Listo** con algo sin marcar y luego **Guardar gasto**. **Debe pasar:** no guarda; te regresa a lo que falta.
 - [ ] **11.17** Toca **Lo que falta, entre todos**, **Listo** y **Guardar gasto**. **Debe pasar:** se guarda. Al abrir el gasto ves cuánto le toca a cada quien, qué pidió y la foto del ticket. Todo suma el total.
@@ -329,6 +328,18 @@ Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es grat
 - [ ] **11.31** Elige **la misma foto** (desde la galería). **Debe pasar:** dice "Parece que este ticket ya está en el Plan", enseña el gasto y quién lo anotó, y aclara que todavía no se usó ningún escaneo. **Es el mismo, no escanear** cierra la hoja y el número de tickets no cambia. También funciona si te mandan la foto por mensaje.
 - [ ] **11.32** Repite 11.31 y toca **Es otro, escanearlo**. **Debe pasar:** lo lee, y arriba del monto avisa que ya hay un gasto por el mismo monto y de esos días.
 - [ ] **11.33** Tómale **otra foto** al mismo ticket de papel. **Debe pasar:** esta vez sí lo lee, porque es otra foto, pero al terminar avisa que ya hay un gasto por el mismo monto.
+
+**Descuento, propina e impuestos**
+
+- [ ] **11.34** Escanea otra vez el ticket del súper que salió mal, el del descuento (si la app dice que ya está en el Plan, toca **Es otro, escanearlo**). En cómo se divide, elige **Artículos**. **Debe pasar:** salen los artículos con su precio, **Descuento** en negativo y, en **Total**, lo que de verdad pagaste. Si la IA se equivoca en algo, anótalo y corrígelo con los dos pasos siguientes.
+- [ ] **11.35** Toca **Editar descuento o propina** (dice **Agregar** si no hay nada). **Debe pasar:** sube la hoja "Además de los artículos" con cuatro campos, **Descuento**, **Propina**, **Impuestos** y **Otros cargos**, con lo que ya había. El **Total del gasto**, abajo, cambia mientras escribes.
+- [ ] **11.36** Borra el descuento, pon 50 de propina y toca **Guardar**. **Debe pasar:** el renglón del descuento desaparece, sale el de la propina, y el total y lo que le toca a cada persona cambian solos.
+- [ ] **11.37** Escribe un descuento más grande que toda la cuenta. **Debe pasar:** dice que el descuento debe ser menor que la cuenta, y no lo guarda.
+- [ ] **11.38** Sin ticket: en un gasto nuevo dividido por **Artículos** agrega uno de 400 y toca **Agregar descuento o propina**. Pon 100 de descuento. **Debe pasar:** el total queda en $300.00. Si dos personas comparten el artículo, les tocan $150.00 a cada una.
+- [ ] **11.39** Guarda el gasto y ábrelo. **Debe pasar:** debajo de los artículos dice "Además de los artículos", con el descuento. Al editarlo, sigue ahí.
+- [ ] **11.40** Cambia ese descuento, guarda y toca **Actividad**. **Debe pasar:** dice qué era y qué es ahora, por ejemplo "Descuento: $100.00 → $80.00".
+
+El descuento se reparte según lo que pidió cada quien: a quien pidió más le baja más. Si fue de una sola cosa, mejor baja el precio de ese artículo.
 
 ## 12. Gráficas y descargar las cuentas
 
