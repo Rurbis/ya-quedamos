@@ -40,8 +40,11 @@ const metaFor = (html: string) => {
   return `<meta http-equiv="Content-Security-Policy" content="${policy}"/>`;
 };
 
-/** The page with its list of scripts. It runs before any script of the page. */
-export function withStrictScripts(html: string): string {
+/**
+ * The page with its list of scripts, which goes before any script of the page. `first` is one more, that
+ * has to run before the page asks for any file.
+ */
+export function withStrictScripts(html: string, first = ""): string {
   if (html.includes('http-equiv="Content-Security-Policy"')) {
     throw new Error("the page already has its list of scripts");
   }
@@ -51,7 +54,8 @@ export function withStrictScripts(html: string): string {
   if (inlineScriptHashes(html.slice(0, end)).length > 0) {
     throw new Error("a script runs before the list");
   }
-  return `${html.slice(0, end)}${metaFor(html)}${html.slice(end)}`;
+  const rest = `${first && `<script>${first}</script>`}${html.slice(end)}`;
+  return `${html.slice(0, end)}${metaFor(rest)}${rest}`;
 }
 
 /** Whether a page has the list of exactly the scripts it carries. */

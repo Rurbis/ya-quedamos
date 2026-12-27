@@ -13,7 +13,7 @@ Next.js escribe scripts dentro del HTML de cada página: entre 9 y 41, distintos
 
 ## Decisión
 
-1. **Al construir, cada página recibe la lista de sus propios scripts.** Después de `next build`, [`scripts/strict-scripts.ts`](../../scripts/strict-scripts.ts) calcula la huella SHA-256 de cada script escrito en la página y la agrega en una etiqueta `<meta http-equiv="Content-Security-Policy">`, antes de cualquier script.
+1. **Al construir, cada página recibe la lista de sus propios scripts.** Después de `next build`, [`scripts/strict-scripts.ts`](../../scripts/strict-scripts.ts) calcula la huella SHA-256 de cada script escrito en la página y la agrega en una etiqueta `<meta http-equiv="Content-Security-Policy">`, antes de cualquier script. Enseguida escribe el primero de todos, que avisa si los archivos de la página no llegan ([`late-page.ts`](../../src/lib/errors/late-page.ts)).
 2. **El encabezado HTTP pone lo demás:** de dónde se cargan archivos, a dónde se conecta la app, quién la puede mostrar en un marco. Ahí los scripts escritos en la página se permiten, porque un encabezado común a todas no puede conocer la lista de cada una. El navegador aplica las dos políticas, así que manda la más estricta.
 3. **Los archivos `.js` se permiten si vienen de la app o de Turnstile** (`https://challenges.cloudflare.com`).
 4. **Si una página no puede llevar su lista, la construcción falla.** Y antes de publicar, `npm run check:pages` revisa las páginas que OpenNext preparó para Cloudflare: si a una le falta su lista, no se publica nada.
