@@ -6,6 +6,7 @@ import {
   type TokenUsage,
 } from "@/lib/ai/receipt-parser";
 import { sendAlertEmail, type AlertEmailSettings } from "@/lib/platform/alert-email";
+import { MAX_PARTS } from "./ticket-photo";
 
 /*
  * What the route /api/receipts/scan does: take one of this person's scans, have the AI read the photo and
@@ -16,7 +17,7 @@ import { sendAlertEmail, type AlertEmailSettings } from "@/lib/platform/alert-em
  * for finish_receipt_scan(): otherwise anybody could give themselves their scans back.
  */
 
-/** The same limit as the bucket `receipts`. */
+/** The same limit as the bucket `receipts`, for all the parts of a photo together. */
 const MAX_PHOTO_BYTES = 500 * 1024;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -116,12 +117,22 @@ async function finish(
   }
 }
 
-/** A JPEG that is not too large, or null. The device already made it that way. */
-async function readPhoto(request: Request): Promise<Uint8Array | null> {
+const isJpeg = (photo: Uint8Array) => photo[0] === 0xff && photo[1] === 0xd8 && photo[2] === 0xff;
+
+/**
+ * The JPEGs that come one after another, or null when they are not what the device makes. `sizes` says
+ * where each one ends, as "81234,79120"; without it there is only one.
+ */
+async function readPhotos(request: Request, sizes: string | null): Promise<Uint8Array[] | null> {
   if (Number(request.headers.get("Content-Length")) > MAX_PHOTO_BYTES) return null;
-  const photo = new Uint8Array(await request.arrayBuffer());
-  const isJpeg = photo[0] === 0xff && photo[1] === 0xd8 && photo[2] === 0xff;
-  return isJpeg && photo.length <= MAX_PHOTO_BYTES ? photo : null;
+  const body = new Uint8Array(await request.arrayBuffer());
+  const lengths = sizes === null ? [body.length] : sizes.split(",").map(Number);
+  const isWhole = lengths.reduce((sum, length) => sum + length, 0) === body.length;
+  if (body.length > MAX_PHOTO_BYTES || lengths.length > MAX_PARTS || !isWhole) return null;
+
+  let end = 0;
+  const photos = lengths.map((length) => body.subarray(end, (end += length)));
+  return photos.every(isJpeg) ? photos : null;
 }
 
 /** Without settings there is no key yet: everything works but reading (SPEC-receipts §3). */
@@ -137,8 +148,8 @@ export async function handleScan(
   const planId = searchParams.get("plan") ?? "";
   const currency = searchParams.get("currency") ?? "";
   if (!UUID.test(planId) || !/^[A-Z]{3}$/.test(currency)) return refuse(400, "scan_failed");
-  const photo = await readPhoto(request);
-  if (!photo) return refuse(400, "scan_failed");
+  const photos = await readPhotos(request, searchParams.get("sizes"));
+  if (!photos) return refuse(400, "scan_failed");
 
   let scanId: string | Response;
   try {
@@ -151,7 +162,7 @@ export async function handleScan(
 
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const { receipt, usage } = await settings.parser.read(photo, { currency, today });
+    const { receipt, usage } = await settings.parser.read(photos, { currency, today });
     if (!receipt.is_receipt) {
       await finish(settings, scanId, "not_a_receipt", usage);
       return refuse(422, "not_a_receipt");

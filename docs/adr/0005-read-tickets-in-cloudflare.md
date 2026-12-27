@@ -40,7 +40,7 @@ Los dos reconocieron la foto que no era un ticket.
 
 ## Consecuencias
 
-- Leer tickets no cuesta nada. Las 100 lecturas al día usan, como mucho, la tercera parte del cupo gratis, o dos terceras partes si todas necesitaran un segundo intento.
+- Leer tickets no cuesta nada. Cada uno usa de 20 a 50 neuronas: las 100 lecturas al día gastan alrededor de la tercera parte del cupo gratis, o la mitad si todas necesitaran una segunda revisión.
 - El cupo es de toda la cuenta de Cloudflare: lo comparten desarrollo, producción y `npm run eval:receipts`.
 - Lo que mide la precisión son tickets reales (SPEC §20), y falta hacerlo. Los inventados son más fáciles.
 - Un modelo de Cloudflare se puede retirar. Si pasa, la lectura se pausa y al autor le llega una alerta.
@@ -61,6 +61,25 @@ Pasaba sobre todo cuando el modelo tenía una duda, así que con tickets reales 
 
 Aparte, 3 de unas 200 peticiones tardaron más de 30 segundos sin razón aparente; las mismas fotos, en otro intento, de 2 a 5. De ahí el segundo intento a los 12 segundos (SPEC-receipts §3).
 
+## Por qué la foto va en partes
+
+Ya sin trabarse, el mismo ticket escaneado dos veces dio dos resultados, y los dos mal: en uno, el total era el impuesto. El modelo casi no veía las letras. Encoge cada foto a 280 cuadritos, unos 650 mil puntos, sin importar qué tan grande sea; acepta hasta 1,120, pero Cloudflare ignora ese ajuste (se probaron cuatro formas de pedirlo). Lo que sí acepta es recibir varias fotos.
+
+Se comparó con fotos de ese ticket hechas a partir de una captura, de cerca, de lejos, chuecas, oscuras y borrosas:
+
+| | Foto completa | En partes |
+|---|---|---|
+| Total correcto | 15 de 19 | 17 de 17 |
+| Todos los renglones correctos | 4 de 19 | 14 de 17 |
+
+- Entre más grandes las letras, menos errores: con 4 partes salieron perfectos 12 de 14, y con 3, 7. Mandar además la foto completa no ayudó.
+- Cambiar solo las instrucciones (que el impuesto no es el total, que los donativos también son renglones) arregló totales, pero no renglones.
+- La segunda revisión, cuando no suma, corrigió 2 de 5 y no empeoró ninguna.
+- Con la foto acostada las partes salen peor que la foto completa: 2 totales de 4 contra 4 de 4. Por eso esa no se parte.
+- Una parte de la foto muy movida o tapada sigue sin leerse, y ahí queda el aviso.
+
+Cuesta más o menos el doble de neuronas y tarda casi lo mismo. Falta medirlo con fotos reales (SPEC §20).
+
 ## Fuentes
 
 Consultadas el 26 de diciembre de 2026.
@@ -69,4 +88,5 @@ Consultadas el 26 de diciembre de 2026.
 - Uso de los datos: https://developers.cloudflare.com/workers-ai/platform/data-usage/
 - Errores: https://developers.cloudflare.com/workers-ai/platform/errors/
 - El modelo: https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/
+- Cuadritos por foto de Gemma 4: https://docs.vllm.ai/projects/recipes/en/stable/Google/Gemma4.html
 - Prepago de Gemini: https://ai.google.dev/gemini-api/docs/billing

@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Receipt } from "@/lib/receipts/receipt";
 import { ReceiptParserError } from "./receipt-parser";
 import { RESPONSE_SCHEMA } from "./receipt-prompt";
-import { SECOND_TRY_MS, createWorkersAiParser, workersAiAt, type WorkersAi } from "./workers-ai";
+import {
+  SECOND_LOOK_MS,
+  SECOND_TRY_MS,
+  createWorkersAiParser,
+  workersAiAt,
+  type WorkersAi,
+} from "./workers-ai";
 
 const RECEIPT: Receipt = {
   is_receipt: true,
@@ -29,7 +35,10 @@ function setUp(reply: () => Promise<unknown>) {
   const run = vi.fn<WorkersAi["run"]>(reply);
   const parser = createWorkersAiParser({ ai: { run }, model: "@cf/test/model" });
   const read = () =>
-    parser.read(new Uint8Array([0xff, 0xd8, 0xff]), { currency: "MXN", today: "2026-12-19" });
+    parser.read([new Uint8Array([0xff, 0xd8, 0xff]), new Uint8Array([0xff, 0xd8, 0xfe])], {
+      currency: "MXN",
+      today: "2026-12-19",
+    });
   return { run, read };
 }
 
@@ -55,7 +64,7 @@ afterEach(() => {
 });
 
 describe("what it asks for", () => {
-  it("sends the photo, the currency and the day, and the shape of the answer", async () => {
+  it("sends the parts of the photo in order, the currency and the day, and the shape of the answer", async () => {
     const { run, read } = setUp(async () => answer(JSON.stringify(RECEIPT)));
     await read();
 
@@ -69,6 +78,7 @@ describe("what it asks for", () => {
           content: [
             { type: "text", text: expect.stringMatching(/2026-12-19.*MXN/) },
             { type: "image_url", image_url: { url: "data:image/jpeg;base64,/9j/" } },
+            { type: "image_url", image_url: { url: "data:image/jpeg;base64,/9j+" } },
           ],
         },
       ],
@@ -217,6 +227,61 @@ describe("the second try", () => {
       await failureOf(readTicket);
       expect(run).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe("the second look", () => {
+  // The AI took the taxes for the total, and left a line out.
+  const wrong = { ...RECEIPT, items: [{ name: "Tacos", quantity: 2, amount: 50 }], total: 10.34 };
+  const says = (receipt: Receipt) => async () => answer(JSON.stringify(receipt));
+  const BOTH = { inputTokens: 1622, outputTokens: 440 };
+
+  function setUpLooks(first: Receipt, second: () => Promise<unknown>) {
+    const reply = vi.fn(second).mockImplementationOnce(says(first));
+    return setUp(reply);
+  }
+
+  it("is not needed when the ticket adds up, nor without anything to compare", async () => {
+    const empty = { ...RECEIPT, is_receipt: false, items: [], total: null };
+    for (const receipt of [RECEIPT, { ...RECEIPT, total: null }, empty]) {
+      const { run, read } = setUp(says(receipt));
+      expect(await read()).toEqual({ receipt, usage: USAGE });
+      expect(run).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("says what does not add up, with the same photos and what it had read", async () => {
+    const { run, read } = setUpLooks(wrong, says(RECEIPT));
+    expect(await read()).toEqual({ receipt: RECEIPT, usage: BOTH });
+
+    const [first, second] = run.mock.calls.map(
+      ([, input]) => (input as { messages: { role: string; content: string }[] }).messages,
+    );
+    expect(second?.slice(0, 2)).toEqual(first);
+    expect(second?.slice(2)).toEqual([
+      { role: "assistant", content: JSON.stringify(wrong) },
+      { role: "user", content: expect.stringMatching(/up to 50\.00.*total is 10\.34.* 39\.66/) },
+    ]);
+  });
+
+  it("keeps the first reading, with its warning, when the second one does not add up either", async () => {
+    const other = { ...wrong, total: 99 };
+    for (const second of [other, { ...RECEIPT, is_receipt: false, items: [], total: null }]) {
+      const { read } = setUpLooks(wrong, says(second));
+      expect(await read()).toEqual({ receipt: wrong, usage: BOTH });
+    }
+  });
+
+  it("never loses what was already read", async () => {
+    const full = () => Promise.reject(new Error("3036: you have used up your free neurons"));
+    expect(await setUpLooks(wrong, full).read()).toEqual({ receipt: wrong, usage: USAGE });
+
+    const { run, read } = setUpLooks(wrong, () => new Promise<never>(() => {}));
+    const result = read();
+    await vi.advanceTimersByTimeAsync(SECOND_LOOK_MS);
+    expect(await result).toEqual({ receipt: wrong, usage: USAGE });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run.mock.calls[1]?.[2].signal.aborted).toBe(true);
   });
 });
 

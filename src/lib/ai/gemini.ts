@@ -93,7 +93,7 @@ type GeminiOptions = { apiKey: string; model: string };
 export function createGeminiParser({ apiKey, model }: GeminiOptions): ReceiptParser {
   return {
     model,
-    async read(photo, context) {
+    async read(photos, context) {
       let response: Response;
       let body: unknown;
       try {
@@ -111,12 +111,12 @@ export function createGeminiParser({ apiKey, model }: GeminiOptions): ReceiptPar
             system_instruction: INSTRUCTIONS,
             input: [
               { type: "text", text: askFor(context) },
-              {
+              ...photos.map((photo) => ({
                 type: "image",
                 data: Buffer.from(photo).toString("base64"),
                 mime_type: "image/jpeg",
                 resolution: "high",
-              },
+              })),
             ],
             response_format: {
               type: "text",

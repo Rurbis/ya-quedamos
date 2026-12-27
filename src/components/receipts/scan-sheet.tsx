@@ -196,8 +196,8 @@ export function ScanSheet({
           ) : (
             <div className="flex flex-col gap-2">
               <p className="text-body text-ink">
-                Acomoda el ticket completo, de cerca y con buena luz. Nosotros llenamos el gasto y
-                tú lo revisas.
+                Acomoda el ticket completo y derecho, de cerca y con buena luz. Nosotros llenamos el
+                gasto y tú lo revisas.
               </p>
               <p className="min-h-5.5 text-body-sm text-ink-muted">
                 {scans ? describeRemaining(scans) : null}

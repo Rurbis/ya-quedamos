@@ -33,9 +33,9 @@ export class ReceiptParserError extends Error {
 
 export interface ReceiptParser {
   readonly model: string;
-  /** Reads a JPEG. Throws ReceiptParserError. */
+  /** Reads a ticket in one or more JPEGs, from top to bottom. Throws ReceiptParserError. */
   read(
-    photo: Uint8Array,
+    photos: readonly Uint8Array[],
     context: { currency: string; today: string },
   ): Promise<{ receipt: Receipt; usage: TokenUsage }>;
 }

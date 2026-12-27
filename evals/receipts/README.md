@@ -2,7 +2,7 @@
 
 Compara lo que lee la IA con lo que dice cada ticket de verdad. La meta es la de SPEC §20: total, tienda y fecha en al menos 90 % de los tickets, y artículos en al menos 80 %.
 
-Se corre a mano porque usa la IA de verdad, que gasta el cupo gratis del día en Cloudflare (de 10 a 35 neuronas por ticket, de 10,000), y porque los tickets reales nunca se suben al repositorio.
+Se corre a mano porque usa la IA de verdad, que gasta el cupo gratis del día en Cloudflare (de 20 a 50 neuronas por ticket, de 10,000), y porque los tickets reales nunca se suben al repositorio.
 
 1. Crea la carpeta `tickets-reales` **junto** al repositorio, no dentro.
 2. Pon las fotos (JPG, PNG o WebP) de 20 a 30 tickets distintos: restaurantes, súper, gasolina, tickets largos, arrugados o escritos a mano.

@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import { compareWithTotal, type Receipt } from "@/lib/receipts/receipt";
 import {
   ReceiptParserError,
   type ReceiptFailure,
@@ -10,6 +11,7 @@ import {
   MAX_OUTPUT_TOKENS,
   RESPONSE_SCHEMA,
   TIMEOUT_MS,
+  askAgain,
   askFor,
   parseReceipt,
 } from "./receipt-prompt";
@@ -76,6 +78,8 @@ function explain(cause: unknown): ReceiptParserError {
  * again takes three seconds.
  */
 export const SECOND_TRY_MS = 12_000;
+/** The second look only improves what was already read: nobody waits long for it. */
+export const SECOND_LOOK_MS = 15_000;
 /** A full service may have room in a moment. */
 const FULL_MS = 1_000;
 
@@ -100,7 +104,9 @@ async function tryTwice<Answer extends object>(ask: () => Promise<Answer>): Prom
   return Promise.any([first, second]).catch(() => second);
 }
 
-function readAnswer(body: unknown) {
+type Reading = { receipt: Receipt; usage: TokenUsage };
+
+function readAnswer(body: unknown): Reading {
   const answer = answerSchema.safeParse(body);
   const [choice] = answer.data?.choices ?? [];
   if (!answer.success || !choice) throw new ReceiptParserError("bad_answer", "unknown response");
@@ -124,19 +130,21 @@ export function createWorkersAiParser({
 }): ReceiptParser {
   return {
     model,
-    async read(photo, context) {
-      const image = `data:image/jpeg;base64,${Buffer.from(photo).toString("base64")}`;
-      const input = {
-        messages: [
-          { role: "system", content: INSTRUCTIONS },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: askFor(context) },
-              { type: "image_url", image_url: { url: image } },
-            ],
-          },
-        ],
+    async read(photos, context) {
+      const question = [
+        { role: "system", content: INSTRUCTIONS },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: askFor(context) },
+            ...photos.map((photo) => {
+              const url = `data:image/jpeg;base64,${Buffer.from(photo).toString("base64")}`;
+              return { type: "image_url", image_url: { url } };
+            }),
+          ],
+        },
+      ];
+      const settings = {
         // https://developers.cloudflare.com/workers-ai/features/json-mode/
         response_format: { type: "json_schema", json_schema: RESPONSE_SCHEMA },
         // Copying what a ticket says takes no thinking, and thinking takes most of the neurons.
@@ -146,17 +154,39 @@ export function createWorkersAiParser({
       };
       const done = new AbortController();
       const signal = AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), done.signal]);
-      const ask = async () => {
+      const ask = async (messages: object[]) => {
         let body: unknown;
         try {
-          body = await ai.run(model, input, { signal });
+          body = await ai.run(model, { messages, ...settings }, { signal });
         } catch (cause) {
           throw explain(cause);
         }
         return readAnswer(body);
       };
+
+      /** What it wrote does not add up: it may find why by itself. Otherwise, the first reading stays. */
+      async function lookAgain(first: Reading, sums: { sum: number; total: number }) {
+        const messages = [
+          ...question,
+          { role: "assistant", content: JSON.stringify(first.receipt) },
+          { role: "user", content: askAgain(sums) },
+        ];
+        const second = await Promise.race([ask(messages).catch(() => null), wait(SECOND_LOOK_MS)]);
+        if (!second) return first;
+        return {
+          receipt:
+            compareWithTotal(second.receipt)?.isOff === false ? second.receipt : first.receipt,
+          usage: {
+            inputTokens: first.usage.inputTokens + second.usage.inputTokens,
+            outputTokens: first.usage.outputTokens + second.usage.outputTokens,
+          },
+        };
+      }
+
       try {
-        return await tryTwice(ask);
+        const first = await tryTwice(() => ask(question));
+        const sums = compareWithTotal(first.receipt);
+        return sums?.isOff ? await lookAgain(first, sums) : first;
       } finally {
         // Whichever is still trying.
         done.abort();

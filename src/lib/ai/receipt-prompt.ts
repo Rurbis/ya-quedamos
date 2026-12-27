@@ -22,18 +22,20 @@ Rules:
 - shop: the commercial name people would recognize, not the legal name nor the branch, written as "Tacos Don Beto", not in capitals.
 - date: the date of the purchase as YYYY-MM-DD. In Mexico the day goes first: 05/12/26 is December 5, 2026.
 - currency: its ISO 4217 code when the receipt makes it clear. A "$" alone is null.
-- items: one for each line with a price, in the same order. Leave out subtotals, taxes, tips, totals, payments and change. Extras without a price are not items.
+- items: one for each line with a price, in the same order: also donations, bags, deposits and phone credit. Leave out subtotals, taxes, tips, totals, payments and change. Extras without a price are not items.
   - name: short and readable, in the language of the receipt, without codes, quantities or prices. Complete an abbreviation only when there is no doubt.
   - quantity: how many units. 1 when it is not printed or when it is sold by weight.
-  - amount: what the whole line costs, not each unit. A discount printed as a line is an item with a negative amount.
+  - amount: what the whole line costs, not each unit. A line with a minus is a discount: copy it too, as an item with a negative amount.
 - tax_added: only the taxes that are added to the prices of the items. 0 when the prices already include them, as is usual in Mexico even if the IVA is printed.
 - tip: the tip or service that is part of the total. 0 when it is only suggested.
 - discount: a discount on the whole receipt, as a positive number. 0 when it already appears as an item.
-- total: what was finally charged, with the tip if it is part of it. Not the cash given nor the change.
+- total: what was finally charged, with the tip if it is part of it: the line that says TOTAL. Not the taxes (IVA, IEPS, IMPUESTO), the subtotal, the cash given, the change nor the savings. With cash, it is what was given minus the change.
 - category: food for restaurants, bars and cafes; groceries for supermarkets and corner shops; the closest one for the rest.
 - doubtful: what was blurry, cut, folded or crossed out.
 
-Write the JSON on a single line, without line breaks or spaces between its parts.`;
+Write the JSON on a single line, without line breaks or spaces between its parts.
+
+The photos are the same receipt in parts, from top to bottom. Where one ends the next one repeats some lines: copy each line only once.`;
 
 const number = { type: "number" };
 
@@ -90,9 +92,13 @@ export const RESPONSE_SCHEMA = {
   ],
 };
 
-/** What goes next to the photo: never who sent it nor from which Plan. */
+/** What goes next to the photos: never who sent it nor from which Plan. */
 export const askFor = ({ currency, today }: { currency: string; today: string }) =>
   `Read this receipt. Today is ${today}. Amounts are probably in ${currency}.`;
+
+/** For a reading that does not add up. */
+export const askAgain = ({ sum, total }: { sum: number; total: number }) =>
+  `Your items, with taxes, tip and discount, add up to ${sum.toFixed(2)}, but your total is ${total.toFixed(2)}: a difference of ${Math.abs(sum - total).toFixed(2)}. Read the receipt again, line by line, and write the whole JSON again. Look for a line that is missing, repeated or misread, and check that the total is the line that says TOTAL. Do not make up a line nor change an amount only to make it add up.`;
 
 function parseJson(source: string): unknown {
   try {
