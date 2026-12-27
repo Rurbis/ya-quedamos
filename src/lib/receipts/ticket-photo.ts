@@ -1,4 +1,6 @@
+import type { NewTicket } from "@/lib/expenses/draft";
 import { PhotoError, drawJpeg, openPhoto } from "@/lib/photos/jpeg";
+import { drawMark } from "./photo-mark";
 
 /*
  * The photo of a ticket, light enough for a phone with little signal and sharp enough to read it. What
@@ -61,14 +63,16 @@ async function drawLight(
 }
 
 /** Shrinks the photo on the device. Throws PhotoError when it cannot be used. */
-export async function prepareTicket(file: Blob): Promise<Blob> {
+export async function prepareTicket(file: Blob): Promise<NewTicket> {
   const image = await openPhoto(file);
   try {
-    return await drawLight(image, {
+    const photo = await drawLight(image, {
       from: { x: 0, y: 0, width: image.width, height: image.height },
       ...fitTicket(image.width, image.height),
       maxBytes: MAX_TICKET_BYTES,
     });
+    const mark = drawMark(image);
+    return { id: crypto.randomUUID(), photo, ...(mark && { mark }) };
   } finally {
     image.close();
   }

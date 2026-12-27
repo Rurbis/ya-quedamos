@@ -17,14 +17,15 @@ type Options = {
 
 /** A small stand-in for Supabase that keeps the photos of the tickets. */
 function fakeSupabase({ photos = [], refusal, scans, session = true }: Options = {}) {
-  const state = { photos: [...photos] };
+  const state = { photos: [...photos], marks: [] as unknown[] };
   const missing = { data: null, error: { message: "Object not found" } };
   const client = {
     storage: {
       from: () => ({
-        upload: async (path: string) => {
+        upload: async (path: string, _photo: Blob, options: { metadata?: unknown }) => {
           if (refusal) return { data: null, error: refusal };
           state.photos.push(path);
+          state.marks.push(options.metadata);
           return { data: { path }, error: null };
         },
         remove: async ([path = ""]: string[]) => {
@@ -51,6 +52,13 @@ describe("the photo of a ticket", () => {
     const { client, state } = fakeSupabase();
     expect(await uploadTicket(client, PLAN, { id: "one", photo })).toBe(`${PLAN}/one.jpg`);
     expect(state.photos).toEqual([`${PLAN}/one.jpg`]);
+  });
+
+  it("carries its mark, if this browser could take it", async () => {
+    const { client, state } = fakeSupabase();
+    await uploadTicket(client, PLAN, { id: "one", photo, mark: "0f" });
+    await uploadTicket(client, PLAN, { id: "two", photo });
+    expect(state.marks).toEqual([{ mark: "0f" }, undefined]);
   });
 
   it("is already there when the first answer got lost", async () => {
