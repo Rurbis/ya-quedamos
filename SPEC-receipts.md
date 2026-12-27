@@ -29,6 +29,8 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono: si la persona se arrepiente, no queda nada guardado |
 | Quién lee | `@cf/google/gemma-4-26b-a4b-it`, un modelo abierto que corre en Cloudflare ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)). Es gratis dentro del cupo de cada día. El modelo se cambia con una variable |
 | Cómo se le pide | Con la conexión propia del Worker (`AI`), sin llave ni librería ◆. Sin razonamiento previo y con la respuesta en un renglón: es lo que más baja la espera. Cloudflare no guarda la foto |
+| Que no se trabe | Cada lista y cada texto de la respuesta tiene un tope ◆. Sin él, cuando el modelo dudaba repetía la misma palabra hasta que se acababa el tiempo |
+| Si tarda | A los 12 segundos, o si Cloudflare dice que está lleno, se pide otra vez y gana la primera respuesta ◆. A los 10 segundos la pantalla dice que sigue leyendo. A los 45 se rinde |
 | Qué se le manda | La foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
 | Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (menos de un peso de diferencia no importa), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
 | Fecha imposible o ilegible | Se pone la de hoy y se avisa |
@@ -41,7 +43,7 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Quién ve la foto | Los miembros del Plan, con una dirección que vence en 10 minutos ◆ |
 | Quitar la foto | Quien puede editar el gasto. Se borra de verdad y el historial lo dice |
 | Límite por persona | 30 tickets al mes (hora del centro de México) y 15 intentos por hora ◆. Si la IA falla, no cuenta para los 30 |
-| Tope de todos | 100 lecturas al día ◆: como mucho, la tercera parte del cupo gratis |
+| Tope de todos | 100 lecturas al día ◆: caben en el cupo gratis aunque todas necesiten el segundo intento |
 | Se acaba el cupo | El escaneo se pausa una hora ◆, queda una alerta y la app invita a anotar a mano. Pasada la hora se vuelve a probar solo |
 | Sin la llave secreta de Supabase | Todo funciona menos la lectura: la foto se guarda y el gasto se llena a mano |
 
