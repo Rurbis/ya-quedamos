@@ -10,16 +10,16 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas solo falta revisar los últimos cambios.
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 8 (de ellas solo falta revisar los últimos cambios), la lectura de tickets, los borradores y los tickets repetidos (11.25 a 11.33).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
-| 2 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
-| 3 | Gastos | Sección 9 |
-| 4 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 5 | Tickets. La lectura ya la confirmaste: empieza por los borradores y los tickets repetidos | 11.25 a 11.33, y luego 11.9 a 11.24 |
-| 6 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
+| 2 | Gastos | Sección 9 |
+| 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
+| 4 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
 
 ## Antes de empezar
 
