@@ -40,11 +40,26 @@ Los dos reconocieron la foto que no era un ticket.
 
 ## Consecuencias
 
-- Leer tickets no cuesta nada. Con el tope de 100 lecturas al día se usa, como mucho, la tercera parte del cupo gratis.
+- Leer tickets no cuesta nada. Las 100 lecturas al día usan, como mucho, la tercera parte del cupo gratis, o dos terceras partes si todas necesitaran un segundo intento.
 - El cupo es de toda la cuenta de Cloudflare: lo comparten desarrollo, producción y `npm run eval:receipts`.
 - Lo que mide la precisión son tickets reales (SPEC §20), y falta hacerlo. Los inventados son más fáciles.
 - Un modelo de Cloudflare se puede retirar. Si pasa, la lectura se pausa y al autor le llega una alerta.
 - La conexión a la IA siempre es la verdadera, también desde la computadora, y pide una sesión de Cloudflare. Por eso las pruebas usan una IA de mentira, `wrangler dev` corre con `--local` y preparar la caché usa `wrangler.cache.jsonc`.
+
+## Lo que enseñó el primer ticket real
+
+El mismo 26 de diciembre, el segundo ticket que se escaneó en el sitio no se leyó: a los 45 segundos la app dijo que la IA estaba ocupada. No lo estaba. El modelo ya había leído el ticket completo y se quedó repitiendo `"shop","shop","shop"…` en `doubtful`, la lista de lo que no se veía bien, porque el esquema no decía cuántas cosas podía llevar.
+
+Se midió con ese ticket y los 10 inventados, también oscuros, chuecos, cortados, tapados y movidos:
+
+| | Sin tope | Con tope |
+|---|---|---|
+| Lecturas trabadas, con fotos buenas o algo malas | 1 de 22 | 0 de 22 |
+| Lecturas trabadas, con fotos muy malas | 10 de 33 | 0 de 33 |
+
+Pasaba sobre todo cuando el modelo tenía una duda, así que con tickets reales habría sido común. Los tickets inventados del primer ensayo eran tan claros que nunca dudó.
+
+Aparte, 3 de unas 200 peticiones tardaron más de 30 segundos sin razón aparente; las mismas fotos, en otro intento, de 2 a 5. De ahí el segundo intento a los 12 segundos (SPEC-receipts §3).
 
 ## Fuentes
 

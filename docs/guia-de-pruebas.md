@@ -17,7 +17,7 @@ Al 26 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas so
 | 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
 | 2 | Gastos | Sección 9 |
 | 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 4 | Tickets. Antes, una llave: 11.1 a 11.3 | Sección 11 |
+| 4 | Tickets. La llave ya está puesta. Empieza por el que se quedó trabado: ya se corrigió | 11.5 a 11.24 |
 | 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 
 ## Antes de empezar
@@ -277,7 +277,7 @@ Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es grat
 **Escanear**
 
 - [ ] **11.5** En el Plan toca **Escanear**. **Debe pasar:** sube la hoja con el ticket sonriendo, cuántos tickets te quedan este mes y los botones **Tomar foto** y **Elegir una foto** (en computadora, solo el segundo).
-- [ ] **11.6** Toca **Tomar foto** y fotografía el ticket. **Debe pasar:** se abre la cámara de atrás. Al aceptar la foto, una luz la recorre mientras dice "Leyendo el ticket…". Tarda unos segundos.
+- [ ] **11.6** Toca **Tomar foto** y fotografía el ticket. **Debe pasar:** se abre la cámara de atrás. Al aceptar la foto, una luz la recorre mientras dice "Leyendo el ticket…". Tarda unos segundos. Uno largo puede pasar de 10, y entonces dice "Sigue leyendo, un momento más…".
 - [ ] **11.7** Cuando termina. **Debe pasar:** se abre "Nuevo gasto" ya lleno, con el aviso de que lo leyó una inteligencia artificial. Lo que no cuadra se dice en ámbar, junto al campo donde se corrige.
 - [ ] **11.8** Compara el monto, el lugar y la fecha con tu ticket. Anota lo que haya salido mal: sirve para mejorarla.
 - [ ] **11.9** Cierra sin guardar. **Debe pasar:** no se guardó ningún gasto.
