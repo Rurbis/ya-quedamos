@@ -83,7 +83,8 @@ describe("startForm", () => {
   });
 
   it("fills in what an older version of the app did not keep", () => {
-    const { notes: _notes, ...older } = keptForm().draft;
+    const { draft } = keptForm();
+    const older = Object.fromEntries(Object.entries(draft).filter(([key]) => key !== "notes"));
     const form = { ...keptForm(), draft: older as KeptForm["draft"] };
     expect(startForm({ ticket, form }, context("ana", "luis")).draft.notes).toBe("");
   });

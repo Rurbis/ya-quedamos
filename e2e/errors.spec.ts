@@ -64,8 +64,9 @@ test("a mistake of ours does not leave the screen blank, nor in English", async 
     };
     Object.defineProperty(Intl.NumberFormat.prototype, "format", { get: fail });
     Intl.NumberFormat.prototype.formatToParts = fail;
+    // At once: the Plan can fail by itself before a click of the test arrives, and take the link away.
+    document.querySelector<HTMLAnchorElement>('a[href$="/graficas"]')?.click();
   });
-  await page.getByRole("link", { name: "Gráficas" }).click();
   await expect(heading(page, "Algo no salió bien")).toBeVisible();
   // The Plan may fail first, while the other screen is on its way. Reloading then stays in the Plan.
   await expect(page).toHaveURL(/\/graficas$/);
