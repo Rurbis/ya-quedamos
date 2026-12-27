@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 import { receiptSchema } from "@/lib/receipts/receipt";
-import { MAX_OUTPUT_TOKENS, RESPONSE_SCHEMA, TIMEOUT_MS } from "./receipt-prompt";
+import {
+  INSTRUCTIONS,
+  MAX_OUTPUT_TOKENS,
+  RESPONSE_SCHEMA,
+  TIMEOUT_MS,
+  askAgain,
+} from "./receipt-prompt";
 
 type Part = Readonly<{
   type?: unknown;
@@ -31,6 +37,17 @@ describe("MAX_OUTPUT_TOKENS", () => {
     // Measured in Workers AI: about 80 tokens a second, 24 for each item and 80 for the rest.
     expect(MAX_OUTPUT_TOKENS / 80).toBeLessThan(TIMEOUT_MS / 1000);
     expect(MAX_OUTPUT_TOKENS).toBeGreaterThan(100 * 24 + 80);
+  });
+});
+
+// The AI is not there to be asked: this only keeps what a real ticket taught from being lost.
+describe("what the AI is told", () => {
+  it("knows the discounts of a shop, and which of the totals was paid", () => {
+    expect(INSTRUCTIONS).toMatch(/negative amount, never as something that was bought/);
+    expect(INSTRUCTIONS).toMatch(/more than one, the last one, after the discounts/);
+    expect(askAgain({ sum: 90.5, total: 120.5 })).toMatch(
+      /difference of 30\.00\..*last line that says TOTAL, after the discounts/,
+    );
   });
 });
 
