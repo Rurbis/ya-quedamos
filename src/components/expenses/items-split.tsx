@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus, Users } from "lucide-react";
+import { BadgePercent, Pencil, Plus, Users } from "lucide-react";
 import { useId, useState } from "react";
 import { MemberAvatar } from "@/components/plan/plan-members";
 import { Button, IconButton } from "@/components/ui/button";
@@ -8,9 +8,11 @@ import { cx } from "@/lib/cx";
 import { nameGroup, nameOf, type Crowd } from "@/lib/expenses/describe-expense";
 import type { ExpenseDraft } from "@/lib/expenses/draft";
 import { MAX_AMOUNT_MINOR } from "@/lib/expenses/expenses";
+import { listExtras, sumExtras, type BillLine } from "@/lib/expenses/extras";
 import { MAX_ITEMS, newItem, separateUnits, sumItems, type DraftItem } from "@/lib/expenses/items";
 import { decimalText, formatMoney } from "@/lib/money/format-money";
 import type { Member } from "@/lib/plans/plans";
+import { ExtrasSheet } from "./extras-sheet";
 import { ItemSheet } from "./item-sheet";
 
 type ItemsSplitProps = {
@@ -120,14 +122,20 @@ function ItemRow({
   );
 }
 
-/** What the items add up to, and what happens with the rest of the total. */
+/** The whole bill: the items, what is added or taken off, and what is paid. */
 function ItemsTotal({
   itemsMinor,
+  extras,
   amountMinor,
   currency,
-}: Readonly<{ itemsMinor: number; amountMinor: number | null; currency: string }>) {
+}: Readonly<{
+  itemsMinor: number;
+  extras: readonly BillLine[];
+  amountMinor: number | null;
+  currency: string;
+}>) {
   const money = (value: number) => formatMoney(value, currency);
-  const rest = amountMinor === null ? 0 : amountMinor - itemsMinor;
+  const isLess = extras.reduce((sum, line) => sum + line.amountMinor, 0) < 0;
   const row = "flex flex-wrap items-baseline justify-between gap-x-4 text-body";
   return (
     <div className="flex flex-col gap-1">
@@ -136,27 +144,31 @@ function ItemsTotal({
           <dt className="text-ink-muted">Artículos</dt>
           <dd className="font-semibold text-ink">{money(itemsMinor)}</dd>
         </div>
-        {rest === 0 ? null : (
-          <div className={row}>
-            <dt className="text-ink-muted">
-              {rest > 0 ? "Propina, impuestos y otros" : "Descuento"}
-            </dt>
-            <dd className="font-semibold text-ink">{money(rest)}</dd>
+        {extras.map((line) => (
+          <div key={line.label} className={row}>
+            <dt className="text-ink-muted">{line.label}</dt>
+            <dd className="font-semibold text-ink">{money(line.amountMinor)}</dd>
           </div>
-        )}
+        ))}
+        {extras.length > 0 && amountMinor !== null ? (
+          <div className={row}>
+            <dt className="font-semibold text-ink">Total</dt>
+            <dd className="font-semibold text-ink">{money(amountMinor)}</dd>
+          </div>
+        ) : null}
       </dl>
-      {rest === 0 ? null : (
+      {extras.length > 0 ? (
         <p className="text-body-sm text-ink-muted">
-          {rest > 0 ? "Se reparte" : "Se descuenta"} solo, según lo que pidió cada quien.
+          {isLess ? "Se descuenta" : "Se reparte"} solo, según lo que pidió cada quien.
         </p>
-      )}
+      ) : null}
     </div>
   );
 }
 
 /** Who had what: first the person, then everything that was theirs. */
 export function ItemsSplit({
-  draft: { items },
+  draft: { items, extras },
   amountMinor,
   people,
   crowd,
@@ -172,6 +184,7 @@ export function ItemsSplit({
     number: 0,
     item: null,
   });
+  const [bill, setBill] = useState({ open: false, number: 0 });
   const openItem = (item: DraftItem | null) =>
     setSheet(({ number }) => ({ open: true, number: number + 1, item }));
 
@@ -179,6 +192,8 @@ export function ItemsSplit({
   const chosen = ids.includes(chosenId) ? chosenId : (ids[0] ?? "");
   const loose = items.filter(({ memberIds }) => memberIds.length === 0).length;
   const itemsMinor = sumItems(items);
+  const billMinor = itemsMinor + sumExtras(extras);
+  const lines = listExtras(extras, itemsMinor, amountMinor);
 
   const change = (id: string, next: (item: DraftItem) => DraftItem[]) =>
     onChange({ items: items.flatMap((item) => (item.id === id ? next(item) : [item])) });
@@ -223,7 +238,7 @@ export function ItemsSplit({
         </p>
       )}
       {items.length > 0 ? (
-        <ItemsTotal itemsMinor={itemsMinor} amountMinor={amountMinor} currency={currency} />
+        <ItemsTotal extras={lines} {...{ itemsMinor, amountMinor, currency }} />
       ) : null}
       <div className="flex flex-wrap gap-2">
         {items.length < MAX_ITEMS ? (
@@ -234,6 +249,16 @@ export function ItemsSplit({
             onClick={() => openItem(null)}
           >
             Agregar artículo
+          </Button>
+        ) : null}
+        {items.length > 0 && itemsMinor <= MAX_AMOUNT_MINOR ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<BadgePercent aria-hidden />}
+            onClick={() => setBill(({ number }) => ({ open: true, number: number + 1 }))}
+          >
+            {lines.length > 0 ? "Editar" : "Agregar"} descuento o propina
           </Button>
         ) : null}
         {loose > 0 ? (
@@ -253,19 +278,20 @@ export function ItemsSplit({
           </Button>
         ) : null}
         {items.length === 0 ||
-        itemsMinor === amountMinor ||
-        itemsMinor > MAX_AMOUNT_MINOR ? null : (
+        billMinor === amountMinor ||
+        billMinor <= 0 ||
+        billMinor > MAX_AMOUNT_MINOR ? null : (
           <Button
             size="sm"
             variant="quiet"
-            onClick={() => onChange({ amount: decimalText(itemsMinor, currency) })}
+            onClick={() => onChange({ amount: decimalText(billMinor, currency) })}
           >
-            Usar {formatMoney(itemsMinor, currency)} como total
+            Usar {formatMoney(billMinor, currency)} como total
           </Button>
         )}
       </div>
       <ItemSheet
-        key={sheet.number}
+        key={`item-${sheet.number}`}
         open={sheet.open}
         onOpenChange={(open) => setSheet((current) => ({ ...current, open }))}
         item={sheet.item}
@@ -279,6 +305,15 @@ export function ItemsSplit({
         }}
         onSeparate={(item) => change(item.id, separateUnits)}
         onRemove={(item) => change(item.id, () => [])}
+      />
+      <ExtrasSheet
+        key={`bill-${bill.number}`}
+        open={bill.open}
+        onOpenChange={(open) => setBill((current) => ({ ...current, open }))}
+        {...{ extras, itemsMinor, amountMinor, currency }}
+        onSave={(saved, totalMinor) =>
+          onChange({ extras: saved, amount: decimalText(totalMinor, currency) })
+        }
       />
     </div>
   );

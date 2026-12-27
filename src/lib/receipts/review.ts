@@ -1,6 +1,7 @@
 import { nameDayInside } from "@/lib/dates/format-date";
 import type { ExpenseDraft } from "@/lib/expenses/draft";
 import { FIRST_DAY, MAX_AMOUNT_MINOR, MAX_DESCRIPTION_LENGTH } from "@/lib/expenses/expenses";
+import { makeExtras, sumExtras, type Extras } from "@/lib/expenses/extras";
 import {
   MAX_ITEMS,
   nameWithUnits,
@@ -11,14 +12,17 @@ import {
 import { currencyFractionDigits, decimalText, formatMoney } from "@/lib/money/format-money";
 import { parseMoney } from "@/lib/money/parse-money";
 import { cleanDisplayName } from "@/lib/profile/display-name";
-import type { Receipt } from "./receipt";
+import { isDiscountRepeated, type Receipt } from "./receipt";
 
 /*
  * From what the AI read to a form that somebody has to check. It is never trusted: what does not add up,
  * cannot be or was hard to read comes with a hint, next to where it is fixed.
  */
 
-type Filled = Pick<ExpenseDraft, "amount" | "description" | "category" | "spentOn" | "items">;
+type Filled = Pick<
+  ExpenseDraft,
+  "amount" | "description" | "category" | "spentOn" | "items" | "extras"
+>;
 
 /** What to check in each part of the form, in plain words. */
 export type Hints = Readonly<Partial<Record<keyof Filled, string>>>;
@@ -57,16 +61,24 @@ function readItems(receipt: Receipt, currency: string) {
   };
 }
 
+function readExtras(receipt: Receipt, discountMinor: number, currency: string): Extras {
+  const read = (value: number) => toMinor(value, currency) ?? 0;
+  return makeExtras({
+    discount: discountMinor + (isDiscountRepeated(receipt) ? 0 : read(receipt.discount)),
+    tip: read(receipt.tip),
+    tax: read(receipt.tax_added),
+  });
+}
+
 type AmountReview = { amountMinor: number | null; hint?: string; isOff?: boolean };
 
 function reviewAmount(
   receipt: Receipt,
   items: readonly ExpenseItem[],
-  discountMinor: number,
+  extras: Extras,
   currency: string,
 ): AmountReview {
   const money = (value: number) => formatMoney(value, currency);
-  const extra = (value: number) => toMinor(value, currency) ?? 0;
   const total = receipt.total === null ? null : toMinor(receipt.total, currency);
 
   const printed = receipt.currency?.toUpperCase() ?? currency;
@@ -77,12 +89,7 @@ function reviewAmount(
     };
   }
 
-  const expected =
-    sumItems(items) +
-    extra(receipt.tax_added) +
-    extra(receipt.tip) -
-    extra(receipt.discount) -
-    discountMinor;
+  const expected = sumItems(items) + sumExtras(extras);
   if (!total) {
     return expected > 0 && expected <= MAX_AMOUNT_MINOR
       ? {
@@ -132,7 +139,8 @@ function reviewDay({ date, doubtful }: Receipt, today: string): { day: string; h
 /** The expense that a ticket describes, in the currency of the Plan, and what to check in it. */
 export function reviewReceipt(receipt: Receipt, currency: string, today: string): ReadExpense {
   const { items, discountMinor } = readItems(receipt, currency);
-  const amount = reviewAmount(receipt, items, discountMinor, currency);
+  const extras = readExtras(receipt, discountMinor, currency);
+  const amount = reviewAmount(receipt, items, extras, currency);
   const { day, hint: dayHint } = reviewDay(receipt, today);
   const shop = [...cleanDisplayName(receipt.shop ?? "")].slice(0, MAX_DESCRIPTION_LENGTH).join("");
 
@@ -153,6 +161,7 @@ export function reviewReceipt(receipt: Receipt, currency: string, today: string)
       category: receipt.category,
       spentOn: day,
       items: items.map(newItem),
+      extras,
     },
     hints,
   };

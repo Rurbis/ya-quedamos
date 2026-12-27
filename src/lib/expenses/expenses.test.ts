@@ -86,6 +86,7 @@ describe("loadExpenses", () => {
           payers: [{ memberId: "ana", amountMinor: 10_000 }],
           split: [{ memberId: "luis", amountMinor: 10_000, weight: 1 }],
           items: [],
+          extras: {},
         },
       ],
     });
@@ -96,6 +97,7 @@ describe("loadExpenses", () => {
   it("brings what was bought in the order of the ticket", async () => {
     const item = (position: number, name: string, ...members: string[]) => ({
       position,
+      kind: "item",
       name,
       amount_minor: position * 100,
       expense_item_members: members.map((member_id) => ({ member_id })),
@@ -105,7 +107,11 @@ describe("loadExpenses", () => {
         row("e1", {
           split_method: "items",
           receipt_path: "playa/1.jpg",
-          expense_items: [item(2, "Agua", "ana", "luis"), item(1, "Tacos", "ana")],
+          expense_items: [
+            { ...item(3, "Descuento"), kind: "discount" },
+            item(2, "Agua", "ana", "luis"),
+            item(1, "Tacos", "ana"),
+          ],
         }),
       ],
       error: null,
@@ -118,6 +124,7 @@ describe("loadExpenses", () => {
         { name: "Tacos", amountMinor: 100, memberIds: ["ana"] },
         { name: "Agua", amountMinor: 200, memberIds: ["ana", "luis"] },
       ],
+      extras: { discount: 300 },
     });
   });
 
@@ -230,6 +237,7 @@ describe("the changes", () => {
     payers: [{ memberId: "ana", amountMinor: 10_000 }],
     split: [{ memberId: "luis", value: 2 }],
     items: [],
+    extras: {},
     receiptPath: null,
   };
   const sent = {
@@ -263,6 +271,7 @@ describe("the changes", () => {
       method: "items",
       split: [],
       items: [{ name: "Tacos", amountMinor: 9_000, memberIds: ["ana", "luis"] }],
+      extras: { discount: 500, tip: 1_500 },
       receiptPath: "playa/1.jpg",
     });
     expect(calls[0]?.[2]).toEqual({
@@ -271,7 +280,11 @@ describe("the changes", () => {
       ...sent,
       split_method: "items",
       split: [],
-      items: [{ name: "Tacos", amount_minor: 9_000, member_ids: ["ana", "luis"] }],
+      items: [
+        { name: "Tacos", amount_minor: 9_000, member_ids: ["ana", "luis"] },
+        { kind: "discount", name: "Descuento", amount_minor: 500, member_ids: [] },
+        { kind: "tip", name: "Propina", amount_minor: 1_500, member_ids: [] },
+      ],
       receipt_path: "playa/1.jpg",
     });
   });

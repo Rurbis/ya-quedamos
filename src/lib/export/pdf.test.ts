@@ -83,6 +83,7 @@ function expense(index: number, changes: Partial<Expense> = {}): Expense {
       { memberId: "luis", amountMinor: 15_000, weight: 1 },
     ],
     items: [],
+    extras: {},
     ...changes,
   };
 }

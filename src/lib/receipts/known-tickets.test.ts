@@ -20,6 +20,7 @@ const expense = (id: string, changes: Partial<Expense> = {}): Expense => ({
   payers: [],
   split: [],
   items: [],
+  extras: {},
   ...changes,
 });
 const idsOf = (expenses: readonly Expense[]) => expenses.map(({ id }) => id);

@@ -3,7 +3,14 @@ import { readOnce, stopReading } from "./read-once";
 import type { ReadExpense } from "./review";
 
 const expense = (description: string): ReadExpense => ({
-  draft: { amount: "10", description, category: "food", spentOn: "2026-12-18", items: [] },
+  draft: {
+    amount: "10",
+    description,
+    category: "food",
+    spentOn: "2026-12-18",
+    items: [],
+    extras: {},
+  },
   hints: {},
 });
 

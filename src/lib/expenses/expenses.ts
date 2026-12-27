@@ -6,6 +6,7 @@ import type { Frequency } from "@/lib/recurring/schedule";
 import { everyPage } from "@/lib/supabase/every-page";
 import type { Database } from "@/lib/supabase/database.types";
 import { CATEGORY_IDS, type CategoryId } from "./categories";
+import { extraLines, readLines, type Extras } from "./extras";
 import type { ExpenseItem } from "./items";
 
 /*
@@ -53,6 +54,7 @@ const expenseSchema = z.pipe(
     expense_items: z.array(
       z.object({
         position: z.int(),
+        kind: z.string(),
         name: z.string(),
         amount_minor: z.int(),
         expense_item_members: z.array(z.object({ member_id: z.string() })),
@@ -89,14 +91,15 @@ const expenseSchema = z.pipe(
       amountMinor: amount_minor,
       weight,
     })),
-    /** Only when it is split by item, as they are on the ticket. */
-    items: row.expense_items
-      .toSorted((a, b) => a.position - b.position)
-      .map(({ name, amount_minor, expense_item_members }) => ({
-        name,
-        amountMinor: amount_minor,
-        memberIds: expense_item_members.map(({ member_id }) => member_id),
-      })),
+    /** `items` and `extras`, only when it is split by item, as they are on the ticket. */
+    ...readLines(
+      row.expense_items
+        .toSorted((a, b) => a.position - b.position)
+        .map(({ expense_item_members, ...line }) => ({
+          ...line,
+          member_ids: expense_item_members.map(({ member_id }) => member_id),
+        })),
+    ),
   })),
 );
 
@@ -107,7 +110,7 @@ const COLUMNS =
   "id, description, amount_minor, spent_on, category, notes, split_method, receipt_path, " +
   "created_by_member_id, version, created_at, deleted_at, deleted_by_member_id, recurring_id, " +
   "expense_payers (member_id, amount_minor), expense_splits (member_id, amount_minor, weight), " +
-  "expense_items (position, name, amount_minor, expense_item_members (member_id))";
+  "expense_items (position, kind, name, amount_minor, expense_item_members (member_id))";
 
 export type ExpenseList = { expenses: Expense[]; hasMore: boolean };
 
@@ -205,6 +208,8 @@ export type ExpenseDetails = {
   split: readonly { memberId: string; value: number }[];
   /** Who had what. Only when it is by item. */
   items: readonly ExpenseItem[];
+  /** The discount, the tip and the rest of the bill. Only when it is by item. */
+  extras: Extras;
   receiptPath: string | null;
 };
 
@@ -222,11 +227,14 @@ export const partArguments = (details: Omit<ExpenseDetails, "spentOn" | "receipt
   })),
   split: details.split.map(({ memberId, value }) => ({ member_id: memberId, value })),
   ...(details.method === "items" && {
-    items: details.items.map(({ name, amountMinor, memberIds }) => ({
-      name,
-      amount_minor: amountMinor,
-      member_ids: [...memberIds],
-    })),
+    items: [
+      ...details.items.map(({ name, amountMinor, memberIds }) => ({
+        name,
+        amount_minor: amountMinor,
+        member_ids: [...memberIds],
+      })),
+      ...extraLines(details.extras),
+    ],
   }),
 });
 

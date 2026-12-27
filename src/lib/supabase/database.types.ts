@@ -147,6 +147,7 @@ export type Database = {
         Row: {
           amount_minor: number;
           expense_id: string;
+          kind: string;
           name: string;
           plan_id: string;
           position: number;
@@ -155,6 +156,7 @@ export type Database = {
         Insert: {
           amount_minor: number;
           expense_id: string;
+          kind?: string;
           name: string;
           plan_id: string;
           position: number;
@@ -162,6 +164,7 @@ export type Database = {
         Update: {
           amount_minor?: number;
           expense_id?: string;
+          kind?: string;
           name?: string;
           plan_id?: string;
           position?: number;

@@ -163,6 +163,18 @@ select lives_ok(
 );
 select is((pg_temp.recurring()).items, pg_temp.items(), 'the items are kept without the rest');
 select is((pg_temp.recurring()).split, '[]'::jsonb, 'by item there is no other split to keep');
+select lives_ok(
+  $$ select public.update_recurring_expense(pg_temp.the_plan(), (pg_temp.recurring()).id, 2, 'Renta', 300,
+       'rent', 'items', pg_temp.payers(), '[]', 'monthly', current_date + 3,
+       items => pg_temp.items() || jsonb_build_object(
+         'kind', 'discount', 'name', 'Descuento', 'amount_minor', 50, 'member_ids', '[]'::jsonb, 'junk', 1)) $$,
+  'with a discount'
+);
+select is(
+  (pg_temp.recurring()).items -> 1,
+  '{"kind": "discount", "name": "Descuento", "amount_minor": 50, "member_ids": []}'::jsonb,
+  'which is still a discount'
+);
 reset role;
 
 -- ── Taking the tickets of everybody ─────────────────────────────────────────────────────────────

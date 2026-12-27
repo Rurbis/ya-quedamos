@@ -240,6 +240,7 @@ describe("reportWorkbook", () => {
           { memberId: "luis", amountMinor: 15_000, weight: 1 },
         ],
         items: [],
+        extras: {},
       },
     ],
     settlements: [],

@@ -115,7 +115,13 @@ describe("describeActivity", () => {
     expect(changed({ items: [items(2, "a"), items(2, "b")] })).toEqual([
       "Cambió los artículos o quién los pidió",
     ]);
-    expect(changed({ split_method: ["equal", "items"], items: [null, items(2, "a")] })).toEqual([
+    expect(changed({ extras: [{ discount: 3_000, tip: 1_000 }, { tip: 1_500 }] })).toEqual([
+      "Descuento: $30.00 → $0.00",
+      "Propina: $10.00 → $15.00",
+    ]);
+    expect(changed({ extras: [null, { tax: 1_600 }] })).toEqual(["Impuestos: $0.00 → $16.00"]);
+    const byItem = { split_method: ["equal", "items"], items: [null, items(2, "a")] };
+    expect(changed({ ...byItem, extras: [null, { tip: 1 }] })).toEqual([
       "División: Partes iguales → Por artículo",
     ]);
   });

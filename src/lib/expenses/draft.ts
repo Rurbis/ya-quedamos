@@ -12,6 +12,7 @@ import {
   type Payer,
   type SplitMethod,
 } from "./expenses";
+import type { Extras } from "./extras";
 import { newItem, type DraftItem } from "./items";
 
 /*
@@ -48,6 +49,8 @@ export type ExpenseDraft = Readonly<{
   percent: Entries;
   shares: Readonly<Record<string, number>>;
   items: readonly DraftItem[];
+  /** What the bill has besides the items: a discount, the tip… */
+  extras: Extras;
   /** The photo of the ticket: one just taken, or the path of the one it already had. */
   ticket: NewTicket | string | null;
 }>;
@@ -69,6 +72,7 @@ export function newDraft(me: string, people: readonly string[], today: string): 
     percent: {},
     shares: Object.fromEntries(people.map((id) => [id, 1])),
     items: [],
+    extras: {},
     ticket: null,
   };
 }
@@ -126,6 +130,7 @@ export function draftOf(expense: Expense, currency: string): ExpenseDraft {
       split.map(({ memberId, weight }) => [memberId, method === "shares" ? (weight ?? 1) : 1]),
     ),
     items: expense.items.map(newItem),
+    extras: expense.extras,
     ticket: expense.receiptPath,
   };
 }
@@ -341,6 +346,7 @@ export function readDraft(
                     memberIds,
                   }))
                 : [],
+            extras: draft.method === "items" ? draft.extras : {},
           }
         : null,
   };
