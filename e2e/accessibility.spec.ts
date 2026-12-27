@@ -837,6 +837,8 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
     await scan.getByRole("button", { name: "Continuar con este ticket" }).click();
     await form.getByRole("button", { name: "Guardar gasto" }).click();
     await expect(form).toBeHidden();
+    // Without the notice that it was saved, which covers half of so little screen.
+    await page.reload();
     await openScan();
     await choose("good");
     await expect(scan.getByText(/Todavía no usamos ningún escaneo/)).toBeVisible();
