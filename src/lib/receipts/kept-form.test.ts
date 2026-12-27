@@ -13,6 +13,7 @@ const read: ReadExpense = {
     category: "food",
     spentOn: "2026-12-18",
     items: [newItem({ name: "Tacos", amountMinor: 20_000, memberIds: [] })],
+    extras: { tip: 2_000 },
   },
   hints: { description: "El nombre del lugar no se leía bien." },
 };

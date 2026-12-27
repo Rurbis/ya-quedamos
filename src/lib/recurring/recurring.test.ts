@@ -86,6 +86,7 @@ describe("loadRecurring", () => {
           { memberId: "luis", value: 1 },
         ],
         items: [],
+        extras: {},
         frequency: "monthly",
         anchorOn: "2026-12-21",
         nextOn: "2027-01-21",
@@ -164,6 +165,7 @@ describe("asExpense", () => {
     const items = [
       { name: "Luz", amount_minor: 500_000, member_ids: ["ana", "luis"] },
       { name: "Agua", amount_minor: 400_000, member_ids: ["sofia"] },
+      { kind: "tax", name: "Impuestos", amount_minor: 50_000, member_ids: [] },
     ];
     const recurring = await loaded({ split_method: "items", split: [], items });
     expect(asExpense(recurring).split.map(({ memberId }) => memberId)).toEqual([
@@ -178,6 +180,7 @@ describe("asExpense", () => {
         { name: "Luz", amountMinor: 500_000, memberIds: ["ana", "luis"] },
         { name: "Agua", amountMinor: 400_000, memberIds: ["sofia"] },
       ],
+      extras: { tax: 50_000 },
     });
   });
 });
@@ -226,6 +229,7 @@ describe("the changes", () => {
     payers: [{ memberId: "ana", amountMinor: 950_000 }],
     split: [{ memberId: "luis", value: 1 }],
     items: [],
+    extras: {},
     receiptPath: null,
   };
 

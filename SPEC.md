@@ -240,7 +240,7 @@ Se describe en la sección 6.
 6. **Dividir:** se puede usar cualquiera de las formas (iguales, montos, porcentajes, porciones) o **por artículo**:
    - cada miembro marca lo que consumió;
    - un artículo compartido se divide entre quienes lo marcaron;
-   - impuestos, propina y descuentos se reparten según el subtotal de cada quien;
+   - descuento, propina, impuestos y otros cargos se pueden escribir y cambiar, y se reparten según el subtotal de cada quien;
    - no se puede guardar con artículos sin asignar; se asignan a alguien o a "todos".
 
 **Para no gastar lecturas de más** ([SPEC-receipts](SPEC-receipts.md) §3):
@@ -333,7 +333,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket), `recurring_id` (el gasto recurrente que lo anotó, si fue así) |
 | `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
 | `expense_splits` | `plan_id`, `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
-| `expense_items` | `plan_id`, `expense_id`, `position`, `name`, `amount_minor`: los artículos de un gasto que se divide así |
+| `expense_items` | `plan_id`, `expense_id`, `position`, `kind`, `name`, `amount_minor`: los artículos de un gasto que se divide así, y su descuento, propina, impuestos y otros cargos |
 | `expense_item_members` | `plan_id`, `expense_id`, `position`, `member_id`: quién tomó cada artículo |
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
 | `recurring_expenses` | `id`, `plan_id`, lo mismo que un gasto (`description`, `amount_minor`, `category`, `notes`, `split_method`, `payers`, `split`, `items`), `frequency` (weekly/fortnightly/monthly), `anchor_on`, `next_on`, `paused_at`, `pause_reason`, `created_by_member_id`, `version` ([SPEC-recurring](SPEC-recurring.md)) |

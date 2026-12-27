@@ -4,6 +4,7 @@ import { nameDay } from "@/lib/dates/format-date";
 import { CATEGORY_IDS, CATEGORY_NAMES } from "@/lib/expenses/categories";
 import { listNames, nameOf, SPLIT_NAMES, type Crowd } from "@/lib/expenses/describe-expense";
 import { SPLIT_METHODS } from "@/lib/expenses/expenses";
+import { EXTRA_KINDS, EXTRA_NAMES } from "@/lib/expenses/extras";
 import { formatMoney } from "@/lib/money/format-money";
 import { currencyName } from "@/lib/plans/currencies";
 import { FREQUENCIES, FREQUENCY_NAMES } from "@/lib/recurring/schedule";
@@ -82,6 +83,7 @@ const expenseChanges = z.object({
   split: z.optional(pair(people)),
   receipt_path: z.optional(pair(z.nullable(text))),
   items: z.optional(pair(z.nullable(z.object({ count: z.int() })))),
+  extras: z.optional(pair(z.nullable(z.record(text, z.int())))),
 });
 
 const expenseFacts = z.object({ description: text, amount_minor: z.int() });
@@ -135,6 +137,12 @@ function describeExpenseChanges(changes: unknown, crowd: Crowd, currency: string
   else if (read.split && !read.split_method) details.push("Cambió cuánto le toca a cada quien");
   // Going to or from this way to split already says it.
   if (read.items && !read.split_method) details.push("Cambió los artículos o quién los pidió");
+  for (const kind of read.extras && !read.split_method ? EXTRA_KINDS : []) {
+    const [before = 0, after = 0] = read.extras?.map((extras) => extras?.[kind]) ?? [];
+    if (before !== after) {
+      add(EXTRA_NAMES[kind], [before, after], (value) => formatMoney(value, currency));
+    }
+  }
 
   const addThing = (
     what: string,

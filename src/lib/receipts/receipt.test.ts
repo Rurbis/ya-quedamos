@@ -31,6 +31,12 @@ describe("compareWithTotal", () => {
     expect(compareWithTotal({ ...RECEIPT, ...extras })?.isOff).toBe(false);
   });
 
+  it("takes off once a discount that is printed on its line and at the end", () => {
+    expect(compareWithTotal({ ...RECEIPT, discount: 9.2 })).toMatchObject({ sum: 330 });
+    // Another amount is another discount.
+    expect(compareWithTotal({ ...RECEIPT, discount: 9.3 })).toMatchObject({ sum: 320.7 });
+  });
+
   it("knows when something was read wrong", () => {
     // The taxes instead of the total.
     expect(compareWithTotal({ ...RECEIPT, total: 41.32 })).toEqual({

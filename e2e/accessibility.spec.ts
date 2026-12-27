@@ -420,6 +420,17 @@ for (const colorScheme of THEMES) {
       await item.getByRole("button", { name: "Guardar artículo" }).click();
       await expect(item.getByText(/Escribe qué fue/)).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(item).toBeHidden();
+
+      await split.getByRole("button", { name: "Editar descuento o propina" }).click();
+      const bill = layer("Además de los artículos");
+      await expect(bill.getByText(/Lo pusimos nosotros/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await bill.getByLabel("Descuento").fill("diez");
+      await bill.getByRole("button", { name: "Guardar" }).click();
+      await expect(bill.getByText(/Ese monto no se entiende/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
     });
 
     test("what is said about a ticket left halfway or repeated has no accessibility violations", async ({
@@ -818,6 +829,11 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
     expect(await textProblems(page)).toEqual([]);
     await split.getByRole("button", { name: /Editar 3 × Tacos/ }).click();
     await expect(page.getByRole("button", { name: "Separar en 3" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await split.getByRole("button", { name: "Editar descuento o propina" }).click();
+    const bill = page.getByRole("dialog", { name: "Además de los artículos" });
+    await expect(bill.getByText(/Lo pusimos nosotros/)).toBeVisible();
     expect(await textProblems(page)).toEqual([]);
   });
 

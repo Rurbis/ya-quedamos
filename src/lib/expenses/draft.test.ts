@@ -31,6 +31,7 @@ describe("a new expense", () => {
       payers: [{ memberId: "ana", amountMinor: 10_000 }],
       split: PEOPLE.map((memberId) => ({ memberId, value: 1 })),
       items: [],
+      extras: {},
     });
   });
 
@@ -278,6 +279,17 @@ describe("splitting by item", () => {
     expect(reading.details?.items[0]).not.toHaveProperty("id");
   });
 
+  it("keeps the discount and the tip, which follow what each one had", () => {
+    const items = [item(10_000, "ana"), item(20_000, "luis")];
+    const extras = { discount: 3_000 };
+    const reading = read({ amount: "270", method: "items", items, extras });
+    expect([...reading.parts]).toEqual([
+      ["ana", 9_000],
+      ["luis", 18_000],
+    ]);
+    expect(reading.details?.extras).toEqual(extras);
+  });
+
   it("says how many are left, and draws what is already somebody's", () => {
     const reading = byItem("200", item(12_000, "ana"), item(5_000), item(3_000));
     expect(reading.problems.split).toEqual({ kind: "unassigned", count: 2 });
@@ -292,9 +304,11 @@ describe("splitting by item", () => {
   });
 
   it("does not save the items of a draft that is split another way", () => {
-    expect(read({ amount: "200", items: [item(20_000, "ana")] }).details).toMatchObject({
+    const items = [item(20_000, "ana")];
+    expect(read({ amount: "200", items, extras: { tip: 100 } }).details).toMatchObject({
       method: "equal",
       items: [],
+      extras: {},
     });
   });
 });
@@ -347,6 +361,7 @@ describe("editing", () => {
     ],
     receiptPath: null,
     items: [],
+    extras: {},
   };
   const details = {
     description: "Cena",
@@ -416,11 +431,13 @@ describe("editing", () => {
         method: "items",
         split: [{ memberId: "luis", amountMinor: 12_050, weight: null }],
         items: [{ name: "Tacos", amountMinor: 10_000, memberIds: ["luis"] }],
+        extras: { tip: 2_050 },
       },
       {
         method: "items",
         split: [],
         items: [{ name: "Tacos", amountMinor: 10_000, memberIds: ["luis"] }],
+        extras: { tip: 2_050 },
       },
     ],
   ])("leaves an expense with %s as it was when nothing changes", (_, expense, expected) => {

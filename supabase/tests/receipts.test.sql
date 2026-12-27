@@ -81,6 +81,29 @@ create function pg_temp.edit(
     method, jsonb_build_array(jsonb_build_object('member_id', pg_temp.member('Ana'), 'amount_minor', amount)),
     split, items => pg_temp.items(items), receipt_path => photo)
 $$;
+-- pg_temp.add_bill(30, 27000, '[["Tacos", 9000, "Ana"]]', '{"tip": 900}'): with the rest of the bill.
+create function pg_temp.bill(list jsonb, extras jsonb) returns jsonb language sql as $$
+  select coalesce(pg_temp.items(list), '[]') || coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'kind', extra.key, 'name', extra.key, 'amount_minor', extra.value, 'member_ids', '[]'::jsonb
+    ) order by extra.key)
+    from jsonb_each(extras) as extra
+  ), '[]')
+$$;
+create function pg_temp.add_bill(number integer, amount bigint, list jsonb, extras jsonb) returns void
+language sql as $$
+  select public.create_expense(
+    pg_temp.plan_of('Playa'), pg_temp.expense(number), 'La cena', amount, current_date, 'food', 'items',
+    jsonb_build_array(jsonb_build_object('member_id', pg_temp.member('Ana'), 'amount_minor', amount)), '[]',
+    items => pg_temp.bill(list, extras))
+$$;
+create function pg_temp.edit_bill(number integer, version integer, amount bigint, list jsonb, extras jsonb)
+returns void language sql as $$
+  select public.update_expense(
+    pg_temp.plan_of('Playa'), pg_temp.expense(number), version, 'La cena', amount, current_date, 'food', 'items',
+    jsonb_build_array(jsonb_build_object('member_id', pg_temp.member('Ana'), 'amount_minor', amount)), '[]',
+    items => pg_temp.bill(list, extras))
+$$;
 -- What an expense leaves each person to pay, e.g. {"Ana": 500}.
 create function pg_temp.parts(number integer) returns jsonb language sql security definer as $$
   select jsonb_object_agg(member.display_name, part.amount_minor)
@@ -224,6 +247,69 @@ select is_empty(
   $$ select 1 from public.expense_items where expense_id = pg_temp.expense(1) $$, 'without leaving its items behind'
 );
 select is(pg_temp.last_changes() -> 'items' -> 1, 'null'::jsonb, 'and the history says so');
+
+-- The discount, the tip and the rest of the bill.
+select lives_ok(
+  $$ select pg_temp.add_bill(30, 27000, '[["Ensalada", 10000, "Ana"], ["Pizza", 20000, "Luis"]]', '{"discount": 3000}') $$,
+  'a discount is written down'
+);
+select is(pg_temp.parts(30), '{"Ana": 9000, "Luis": 18000}', 'and is taken off each one, following what they had');
+select results_eq(
+  $$ select kind, name, amount_minor, position from public.expense_items
+     where expense_id = pg_temp.expense(30) order by position $$,
+  $$ values ('item', 'Ensalada', 10000::bigint, 1::smallint), ('item', 'Pizza', 20000, 2::smallint),
+       ('discount', 'discount', 3000, 3::smallint) $$,
+  'it is kept after the items'
+);
+select lives_ok(
+  $$ select pg_temp.edit_bill(30, 1, 32000, '[["Ensalada", 10000, "Ana"], ["Pizza", 20000, "Luis"]]',
+       '{"discount": 3000, "tip": 4000, "tax": 500, "other": 500}') $$, 'with one of each'
+);
+select is(
+  (select array_agg(key order by key) from jsonb_object_keys(pg_temp.last_changes()) as key),
+  array['amount_minor', 'extras', 'payers', 'title'], 'the history does not say that the items changed'
+);
+select is(
+  pg_temp.last_changes() -> 'extras',
+  '[{"discount": 3000}, {"discount": 3000, "tip": 4000, "tax": 500, "other": 500}]'::jsonb,
+  'it says what the discount and the tip were, and are'
+);
+select lives_ok(
+  $$ select pg_temp.edit_bill(30, 2, 32000, '[["Ensalada", 10000, "Ana"], ["Pizza", 20000, "Luis"]]', '{}') $$,
+  'they can be taken away'
+);
+select is(pg_temp.last_changes() #> '{extras,1}', 'null'::jsonb, 'and the history says so');
+select throws_ok(
+  $$ select pg_temp.add_bill(20, 1000, '[]', '{"tip": 1000}') $$, 'items_do_not_add_up',
+  'a tip alone is not something that somebody had'
+);
+select throws_ok(
+  $$ select pg_temp.add_bill(20, 1000, '[["Tacos", 1000, "Ana"]]', '{"tip": 0}') $$, '23514', null, 'a tip is something'
+);
+select throws_ok(
+  $$ select pg_temp.add_bill(20, 1000, '[["Tacos", 1000, "Ana"]]', '{"discount": -100}') $$, '23514', null,
+  'a discount is written without its minus'
+);
+select throws_ok(
+  $$ select pg_temp.add_bill(20, 1000, '[["Tacos", 1000, "Ana"]]', '{"gift": 100}') $$, '23514', null, 'nothing else is known'
+);
+select throws_ok(
+  $$ select public.create_expense(
+       pg_temp.plan_of('Playa'), pg_temp.expense(20), 'La cena', 1000, current_date, 'food', 'items',
+       jsonb_build_array(jsonb_build_object('member_id', pg_temp.member('Ana'), 'amount_minor', 1000)), '[]',
+       items => pg_temp.items('[["Tacos", 1000, "Ana"]]')
+         || jsonb_build_object('kind', 'tip', 'name', 'Propina', 'amount_minor', 100, 'member_ids', '[]'::jsonb)
+         || jsonb_build_object('kind', 'tip', 'name', 'Propina', 'amount_minor', 100, 'member_ids', '[]'::jsonb)) $$,
+  '23505', null, 'one tip is enough'
+);
+select throws_ok(
+  $$ select public.create_expense(
+       pg_temp.plan_of('Playa'), pg_temp.expense(20), 'La cena', 1000, current_date, 'food', 'items',
+       jsonb_build_array(jsonb_build_object('member_id', pg_temp.member('Ana'), 'amount_minor', 1000)), '[]',
+       items => pg_temp.items('[["Tacos", 1000, "Ana"]]') || jsonb_build_object('kind', 'tip', 'name', 'Propina',
+         'amount_minor', 100, 'member_ids', jsonb_build_array(pg_temp.member('Luis')))) $$,
+  'items_do_not_add_up', 'the tip belongs to nobody'
+);
 
 select throws_ok('insert into public.expense_items default values', '42501', null, 'nobody writes in the table of items');
 select throws_ok('delete from public.expense_item_members', '42501', null, 'nor changes who had what');

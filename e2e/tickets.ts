@@ -7,6 +7,7 @@ export const TICKET_WIDTHS = {
   notATicket: 620,
   busy: 630,
   misread: 640,
+  withDiscount: 650,
 } as const;
 
 /** A photo of a ticket, as the gallery of a phone would give it. */

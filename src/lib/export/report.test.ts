@@ -49,6 +49,7 @@ function expense(
       weight: null,
     })),
     items: [],
+    extras: {},
     ...changes,
   };
 }

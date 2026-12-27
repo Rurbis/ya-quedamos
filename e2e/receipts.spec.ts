@@ -61,6 +61,13 @@ function countReadings(page: Page) {
   return readings;
 }
 
+/** What the bill says next to a word, e.g. "$20.00" for "Propina". */
+const billLine = (split: Locator, name: string) =>
+  split
+    .getByText(name, { exact: true })
+    .and(split.locator("dt"))
+    .locator("xpath=following-sibling::dd");
+
 /** Who the items that are touched next belong to. */
 const choosePerson = (split: Locator, name: string) =>
   split
@@ -113,7 +120,7 @@ test("a ticket becomes an expense where each person pays for what they had", asy
   const split = sheet(page, "¿Cómo se divide?");
   await split.getByText("Artículos", { exact: true }).first().click();
   await expect(split.getByText("Falta decir quién pidió 3 artículos")).toBeVisible();
-  await expect(split.getByText("Propina, impuestos y otros")).toBeVisible();
+  await expect(billLine(split, "Propina")).toHaveText("$20.00");
   await split.getByRole("checkbox", { name: /Guacamole/ }).check();
   await choosePerson(split, "Luis");
   await split.getByRole("checkbox", { name: /Guacamole/ }).check();
@@ -648,6 +655,123 @@ test("items are also written by hand, and separated when several people had one 
   expect(await readExpenses(ana, id)).toMatchObject([
     { amount_minor: 9_000, parts: [4_500, 4_500] },
   ]);
+});
+
+test("a discount that the AI took for something bought can be corrected", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await openPlan(page, ana, "Luis");
+  await button(page, "Escanear").click();
+  await choosePhoto(sheet(page, "Escanear ticket"), "withDiscount");
+  const form = sheet(page, "Nuevo gasto");
+  await expect(form.getByText(/suma \$90\.50, pero el total dice \$110\.50/)).toBeVisible();
+  await form.getByRole("button", { name: /en partes iguales/ }).click();
+  const split = sheet(page, "¿Cómo se divide?");
+  await split.getByText("Artículos", { exact: true }).first().click();
+  await expect(billLine(split, "Propina, impuestos y otros")).toHaveText("$20.00");
+
+  // The two bottles cost 55 each. Then nothing is left to explain, and the discount is written down.
+  await split.getByRole("button", { name: "Editar Refresco 2X$90" }).click();
+  const item = sheet(page, "Editar artículo");
+  await item.getByLabel("¿Cuánto costó?").fill("110");
+  await item.getByRole("button", { name: "Guardar artículo" }).click();
+  await expect(billLine(split, "Total")).toBeHidden();
+  await button(page, "Agregar descuento o propina").click();
+  const bill = sheet(page, "Además de los artículos");
+  await expect(billLine(bill, "Total del gasto")).toHaveText("$110.50");
+  await bill.getByLabel("Descuento").fill("20");
+  await expect(billLine(bill, "Total del gasto")).toHaveText("$90.50");
+  await bill.getByRole("button", { name: "Guardar" }).click();
+  await expect(bill).toBeHidden();
+  await expect(billLine(split, "Descuento")).toHaveText("-$20.00");
+  await expect(billLine(split, "Total")).toHaveText("$90.50");
+
+  await split.getByRole("checkbox", { name: /Refresco/ }).check();
+  await choosePerson(split, "Luis");
+  await split.getByRole("checkbox", { name: /Refresco/ }).check();
+  await split.getByRole("checkbox", { name: /Agua mineral/ }).check();
+  await split.getByRole("button", { name: "Listo" }).click();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("90.50");
+  await expect(form.getByText(/Lo que leímos suma/)).toBeHidden();
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+  expect(await readExpenses(ana, id)).toMatchObject([
+    { amount_minor: 9_050, split_method: "items", parts: [4_505, 4_545] },
+  ]);
+
+  // It is still there later, to read and to change.
+  await page.getByRole("button", { name: /Súper La Esquina/ }).click();
+  const details = sheet(page, "Súper La Esquina");
+  const extras = details.locator("section", { hasText: "Además de los artículos" });
+  await expect(extras.getByRole("listitem")).toHaveText(/Descuento.*-\$20\.00/);
+  await button(page, "Editar").click();
+  const edit = sheet(page, "Editar gasto");
+  await edit.getByRole("button", { name: /por artículo/ }).click();
+  await button(page, "Editar descuento o propina").click();
+  await expect(bill.getByLabel("Descuento")).toHaveValue("20");
+  await bill.getByLabel("Descuento").fill("");
+  await bill.getByLabel("Propina").fill("45");
+  await bill.getByLabel("Propina").press("Enter");
+  await expect(billLine(split, "Propina")).toHaveText("$45.00");
+  await expect(billLine(split, "Total")).toHaveText("$155.50");
+  await split.getByRole("button", { name: "Listo" }).click();
+  await button(page, "Guardar cambios").click();
+  await expect(edit).toBeHidden();
+  await expect(extras.getByRole("listitem")).toHaveText(/Propina.*\$45\.00/);
+  await page.goto(`/planes/${id}/actividad`);
+  await expect(page.getByText("Descuento: $20.00 → $0.00")).toBeVisible();
+  await expect(page.getByText("Propina: $0.00 → $45.00")).toBeVisible();
+});
+
+test("the tip and the discount of a bill are also written by hand", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  await button(page, "Agregar gasto").click();
+  const form = sheet(page, "Nuevo gasto");
+  await form.getByRole("button", { name: /Cambiar cómo se divide/ }).click();
+  const split = sheet(page, "¿Cómo se divide?");
+  await split.getByText("Artículos", { exact: true }).first().click();
+  // There is nothing to add a tip to yet.
+  await expect(split.getByRole("button", { name: /descuento o propina/ })).toHaveCount(0);
+  await split.getByRole("button", { name: "Agregar artículo" }).click();
+  const item = sheet(page, "Agregar artículo");
+  await item.getByLabel("¿Qué fue?").fill("Cena");
+  await item.getByLabel("¿Cuánto costó?").fill("400");
+  await item.getByLabel("¿Cuánto costó?").press("Enter");
+
+  await button(page, "Agregar descuento o propina").click();
+  const bill = sheet(page, "Además de los artículos");
+  await expect(bill.getByLabel("Descuento")).toBeFocused();
+  await bill.getByLabel("Propina").fill("diez");
+  await bill.getByRole("button", { name: "Guardar" }).click();
+  await expect(bill.getByText(/Ese monto no se entiende/)).toBeVisible();
+  await expect(bill.getByLabel("Propina")).toBeFocused();
+  await bill.getByLabel("Propina").fill("40");
+  await bill.getByLabel("Descuento").fill("440");
+  await expect(bill.getByText("El descuento debe ser menor que la cuenta")).toBeVisible();
+  await bill.getByLabel("Descuento").fill("100");
+  await bill.getByLabel("Impuestos").fill("64");
+  await bill.getByLabel("Otros cargos").fill("6");
+  await bill.getByRole("button", { name: "Guardar" }).click();
+
+  // The sheet of the discount lives inside this one, with a total of its own.
+  await expect(split.locator("dl").first().locator("dt")).toHaveText([
+    "Artículos",
+    "Descuento",
+    "Propina",
+    "Impuestos",
+    "Otros cargos",
+    "Total",
+  ]);
+  await expect(billLine(split, "Total")).toHaveText("$410.00");
+
+  // Another item does not change the total by itself: it says what is left, and offers the sum.
+  await split.getByRole("button", { name: "Agregar artículo" }).click();
+  await item.getByLabel("¿Qué fue?").fill("Postre");
+  await item.getByLabel("¿Cuánto costó?").fill("90");
+  await item.getByLabel("¿Cuánto costó?").press("Enter");
+  await expect(billLine(split, "Diferencia con el total")).toHaveText("-$90.00");
+  await split.getByRole("button", { name: "Usar $500.00 como total" }).click();
+  await expect(billLine(split, "Diferencia con el total")).toBeHidden();
+  await expect(billLine(split, "Total")).toHaveText("$500.00");
 });
 
 test("a ticket is scanned from the list of Plans too", async ({ page }) => {

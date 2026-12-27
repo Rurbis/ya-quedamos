@@ -33,6 +33,8 @@ import {
   type Expense,
   type SplitMethod,
 } from "@/lib/expenses/expenses";
+import { listExtras } from "@/lib/expenses/extras";
+import { sumItems } from "@/lib/expenses/items";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
 import type { Plan } from "@/lib/plans/plans";
@@ -91,6 +93,8 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
   const { currency, members } = plan;
   const { category, spentOn, payers, split, items, method, notes, deletedAt, deletedById } =
     expense;
+  const extras =
+    items.length > 0 ? listExtras(expense.extras, sumItems(items), expense.amountMinor) : [];
   const photos = usePhotoUrls(members.map(({ photoPath }) => photoPath));
   const crowd = crowdOf(plan);
 
@@ -148,6 +152,18 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
                 ),
               )}
               trailing={<Amount amountMinor={item.amountMinor} currency={currency} />}
+              wrap
+            />
+          ))}
+        </People>
+      ) : null}
+      {extras.length > 0 ? (
+        <People title="Además de los artículos">
+          {extras.map(({ label, amountMinor }) => (
+            <ListRow
+              key={label}
+              title={label}
+              trailing={<Amount amountMinor={amountMinor} currency={currency} signed />}
               wrap
             />
           ))}

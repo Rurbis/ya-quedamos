@@ -33,11 +33,22 @@ export type Receipt = z.infer<typeof receiptSchema>;
 const cents = (value: number) => Math.round(value * 100);
 
 /**
+ * Shops print what was saved twice: next to what it was, and again at the end ("USTED AHORRÓ"). When both
+ * are the same amount it is the same discount, already in the lines.
+ */
+export function isDiscountRepeated({ items, discount }: Pick<Receipt, "items" | "discount">) {
+  const inLines = items.reduce((sum, { amount }) => sum + Math.max(0, -cents(amount)), 0);
+  return inLines > 0 && inLines === cents(discount);
+}
+
+/**
  * What the lines of a ticket add up to, next to its total. They are off when a line is missing, repeated
  * or misread, or the total is: shops round it, but by less than one. Null without both to compare.
  */
-export function compareWithTotal({ items, tax_added, tip, discount, total }: Receipt) {
+export function compareWithTotal(receipt: Receipt) {
+  const { items, tax_added, tip, total } = receipt;
   if (total === null || items.length === 0) return null;
+  const discount = isDiscountRepeated(receipt) ? 0 : receipt.discount;
   const lines = items.reduce((sum, { amount }) => sum + cents(amount), 0);
   const sum = (lines + cents(tax_added) + cents(tip) - cents(discount)) / 100;
   return { sum, total, isOff: Math.abs(cents(sum) - cents(total)) >= 100 };

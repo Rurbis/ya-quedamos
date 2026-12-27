@@ -58,6 +58,22 @@ describe("a ticket that adds up", () => {
     });
     expect(hints).toEqual({});
     expect(draft.items).toHaveLength(1);
+    expect(draft.extras).toEqual({ discount: 2_600, tip: 1_000, tax: 1_600 });
+  });
+
+  it("takes off once a discount that is printed twice", () => {
+    const { draft, hints } = review({
+      items: [
+        { name: "Agua", quantity: 1, amount: 0.5 },
+        { name: "Refresco", quantity: 1, amount: 55 },
+        { name: "Refresco", quantity: 1, amount: 55 },
+        { name: "Refresco 2X$90", quantity: 1, amount: -20 },
+      ],
+      discount: 20,
+      total: 90.5,
+    });
+    expect(hints).toEqual({});
+    expect(draft).toMatchObject({ amount: "90.50", extras: { discount: 2_000 } });
   });
 
   it("lets the shop round the total", () => {

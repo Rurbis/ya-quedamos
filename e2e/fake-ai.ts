@@ -31,6 +31,19 @@ const ANSWERS: Readonly<Record<number, object>> = {
   620: { ...RECEIPT, is_receipt: false, shop: null, items: [], total: null },
   // It took the taxes for the total.
   640: { ...RECEIPT, total: 30.34 },
+  // 110.50, less a discount of 20: it took the price in the name of the discount for something bought, and
+  // the total before it.
+  650: {
+    ...RECEIPT,
+    shop: "Súper La Esquina",
+    category: "groceries",
+    items: [
+      { name: "Agua mineral", quantity: 1, amount: 0.5 },
+      { name: "Refresco 2X$90", quantity: 1, amount: 90 },
+    ],
+    tip: 0,
+    total: 110.5,
+  },
 };
 
 /** What it says when it is told that its answer does not add up. The rest answer the same. */

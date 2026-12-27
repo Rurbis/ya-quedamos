@@ -43,7 +43,10 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Qué se le manda | Las partes de la foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
 | Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (menos de un peso de diferencia no importa), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
 | Fecha imposible o ilegible | Se pone la de hoy y se avisa |
-| Propina, impuestos y descuentos | Son la diferencia entre el total y los artículos ◆. Se reparten solos, en proporción a lo que pidió cada quien |
+| Propina, impuestos y descuentos | Cada uno se escribe, se cambia o se quita, venga del ticket o no: un monto para Descuento, Propina, Impuestos y Otros cargos ◆. Al guardarlos, el total del gasto pasa a ser artículos + cargos − descuento. Se reparten solos, en proporción a lo que pidió cada quien |
+| Lo que falta por explicar | Si el total no es esa suma, la diferencia se ve en su propio renglón y se reparte igual ◆. No impide guardar: a mucha gente le basta con anotar los artículos y el total. Al abrir la hoja para escribirlos, esa diferencia ya viene puesta como descuento o como otros cargos |
+| Descuento de un solo artículo | Se baja el precio de ese artículo: el descuento de la cuenta es de todos ◆ |
+| Descuentos en el ticket | Los renglones de DESCUENTO, AHORRO o PROMOCIÓN restan una sola vez, aunque el ticket los repita al final. Si dice TOTAL más de una vez, vale el último, ya con descuentos: lo que se pagó |
 | Cantidad | Va en el nombre: "3 × Cerveza" ◆. "Separar" la convierte en tres artículos, para que cada uno tome los suyos |
 | Artículo compartido | En partes iguales entre quienes lo marcaron |
 | Marcar | Primero se elige a la persona y luego se tocan sus artículos ◆: son menos toques que abrir artículo por artículo |
@@ -64,8 +67,9 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | `/planes`, botón "+" | "Escanear ticket". Si hay varios Planes abiertos, primero pregunta en cuál |
 | Hoja "Escanear ticket" | Tomar foto o elegir una, cuántos tickets quedan este mes, el aviso de la IA y los tickets recientes del Plan. Mientras lee, se ve la foto. Con un borrador, primero pregunta si seguir con él. Si la foto ya está en el Plan, enseña el gasto que la tiene |
 | Hoja "Nuevo gasto" | Lo que leyó la IA, con el aviso y lo que conviene revisar, también si ya hay un gasto que se parece. Un renglón para agregar, ver o quitar la foto. Si se cierra sin guardar, un aviso dice dónde quedó el borrador |
-| Hoja "¿Cómo se divide?" | La quinta forma: "Artículos" |
-| Hoja de un gasto | La foto del ticket y los artículos con quién pidió cada uno |
+| Hoja "¿Cómo se divide?" | La quinta forma: "Artículos". Abajo, la cuenta completa: artículos, descuento, propina, impuestos, otros cargos y total |
+| Hoja "Además de los artículos" | Un monto para cada uno y el total que resulta, mientras se escribe |
+| Hoja de un gasto | La foto del ticket, los artículos con quién pidió cada uno, y el descuento, la propina y lo demás |
 
 El aviso, siempre visible después de leer: *"Esta información fue leída por inteligencia artificial y puede contener errores, sobre todo en precios y cantidades. Revísala antes de guardar."*
 
@@ -75,7 +79,7 @@ El aviso, siempre visible después de leer: *"Esta información fue leída por i
 |---|---|
 | `expenses.receipt_path` | La foto del ticket, si tiene. Una foto pertenece a un solo gasto |
 | `expenses.split_method` | Acepta también `items` |
-| `expense_items` | `plan_id`, `expense_id`, `position`, `name`, `amount_minor` |
+| `expense_items` | `plan_id`, `expense_id`, `position`, `kind`, `name`, `amount_minor`. `kind` dice si es un artículo (`item`) o parte de la cuenta: `discount`, `tip`, `tax` u `other`, uno de cada uno como mucho y sin dueño ◆. El monto siempre es positivo: el descuento resta |
 | `expense_item_members` | Quién tomó cada artículo |
 | `private.receipt_scans` | Cada lectura: quién, cuándo, cómo terminó, modelo y tokens. Sin la foto ni lo que decía ◆ |
 | `private.scan_settings` | Si el escaneo está encendido, los dos límites y la pausa |
@@ -123,7 +127,7 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 1. De la foto al gasto guardado bastan tres toques si la lectura salió bien.
 2. Nada se guarda sin que la persona lo confirme, y el aviso de la IA siempre está a la vista.
 3. Lo que no cuadra se dice con palabras y en el lugar donde se corrige.
-4. Por artículo, las partes suman el total exacto y son las mismas en la pantalla y en la base de datos, con propina, impuestos o descuentos.
+4. Por artículo, las partes suman el total exacto y son las mismas en la pantalla y en la base de datos, con propina, impuestos o descuentos. Cada uno de esos se puede escribir, cambiar y quitar, y se conserva al editar el gasto.
 5. Nadie ve ni borra fotos de un Plan ajeno, y nadie pasa del límite aunque llame a la API a mano.
 6. Si la IA no está, está ocupada o no tiene cupo, la persona lo entiende y sigue a mano sin perder la foto.
 7. Un ticket leído no se lee dos veces por cerrar la app, y nadie lee sin saberlo una foto que ya está en el Plan.

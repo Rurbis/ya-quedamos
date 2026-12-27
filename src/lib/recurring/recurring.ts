@@ -8,6 +8,7 @@ import {
   type Expense,
   type ExpenseDetails,
 } from "@/lib/expenses/expenses";
+import { readLines } from "@/lib/expenses/extras";
 import { answer } from "@/lib/supabase/answer";
 import type { Database } from "@/lib/supabase/database.types";
 import { FREQUENCIES, FREQUENCY_NAMES, type Frequency } from "./schedule";
@@ -40,7 +41,14 @@ const recurringSchema = z.pipe(
     payers: z.array(z.object({ member_id: text, amount_minor: z.int() })),
     split: z.array(z.object({ member_id: text, value: z.int() })),
     items: z.nullable(
-      z.array(z.object({ name: text, amount_minor: z.int(), member_ids: z.array(text) })),
+      z.array(
+        z.object({
+          kind: z.optional(text),
+          name: text,
+          amount_minor: z.int(),
+          member_ids: z.array(text),
+        }),
+      ),
     ),
     frequency: z.enum(FREQUENCIES),
     anchor_on: text,
@@ -64,11 +72,8 @@ const recurringSchema = z.pipe(
     })),
     /** 1 in equal parts, minor units, hundredths of a percent or shares, as it was typed. */
     split: row.split.map(({ member_id, value }) => ({ memberId: member_id, value })),
-    items: (row.items ?? []).map(({ name, amount_minor, member_ids }) => ({
-      name,
-      amountMinor: amount_minor,
-      memberIds: member_ids,
-    })),
+    /** `items` and `extras`. */
+    ...readLines(row.items ?? []),
     frequency: row.frequency,
     /** The day that sets the others: the day of the week, or of the month. */
     anchorOn: row.anchor_on,
@@ -106,7 +111,7 @@ export async function loadRecurring(client: Client, planId: string): Promise<Rec
  * person are worked out only when it is written down: here there are the values that were typed.
  */
 export function asExpense(recurring: Recurring): Expense {
-  const { method, split, items } = recurring;
+  const { method, split, items, extras } = recurring;
   const people =
     method === "items"
       ? [...new Set(items.flatMap(({ memberIds }) => memberIds))].map((memberId) => ({
@@ -136,6 +141,7 @@ export function asExpense(recurring: Recurring): Expense {
       weight: method === "exact" || method === "items" ? null : value,
     })),
     items,
+    extras,
   };
 }
 
