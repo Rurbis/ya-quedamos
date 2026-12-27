@@ -35,7 +35,7 @@ export function BalanceCard({
   return (
     <section
       aria-labelledby={labelId}
-      className="flex flex-col items-center rounded-lg bg-surface px-4 py-4.5 text-center"
+      className="yq-over-ticket-balance flex flex-col items-center rounded-lg bg-surface px-4 py-4.5 text-center"
     >
       <div aria-live="polite" className="@container flex w-full flex-col items-center">
         <h2 id={labelId} className="text-body-sm text-ink-muted">

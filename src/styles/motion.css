@@ -497,6 +497,39 @@
   animation-timing-function: var(--ease-spring);
 }
 
+/*
+ * What travels is painted over the rest of the page, so the cards that sit on the edge of the ticket
+ * panel get a layer of their own above it, the balance goes above its card, and the bar at the bottom
+ * above them all.
+ * https://drafts.csswg.org/css-view-transitions-2/#the-active-view-transition-type-pseudo
+ */
+:root:active-view-transition-type(plan-travel) {
+  .yq-over-ticket-notice {
+    view-transition-name: plan-notice;
+  }
+
+  .yq-over-ticket-balance {
+    view-transition-name: plan-balance;
+  }
+
+  .yq-dock {
+    view-transition-name: dock;
+  }
+}
+
+::view-transition-group(plan-notice),
+::view-transition-group(plan-balance) {
+  z-index: 1;
+}
+
+::view-transition-group(.yq-travel-balance) {
+  z-index: 2;
+}
+
+::view-transition-group(dock) {
+  z-index: 3;
+}
+
 /* Reduced motion: every rule above that moves something falls back to a fade, or goes away. */
 @media (prefers-reduced-motion: reduce) {
   @layer components {

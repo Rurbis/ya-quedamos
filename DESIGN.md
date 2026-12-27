@@ -317,7 +317,7 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Carácter:** rebote corto, como una calcomanía que se pega. Dos resortes hechos con `linear()` de CSS: `--ease-spring` (pasa 4 % y regresa) para lo que se desliza, y `--ease-bounce` (pasa 18 %) para lo que aparece chico y festivo.
 - **Duraciones:** 120 ms para presionar, 350 a 600 ms para lo que lleva resorte, 240 ms para salir. Lo que se va, se va sin rebote.
 - **Cifras que ruedan:** cuando cambia un saldo, cada dígito gira hasta su valor.
-- **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar. Solo al tocar la tarjeta: desde un aviso, el Plan simplemente aparece.
+- **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar. Solo al tocar la tarjeta: desde un aviso, el Plan simplemente aparece. Mientras viaja, el ticket va por debajo de las tarjetas que se enciman en su panel, igual que cuando ya llegó.
 - **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
 - **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. En letra chica dice dónde encontrar el Plan si falta algo. Se cierra con "Listo".
 - Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.

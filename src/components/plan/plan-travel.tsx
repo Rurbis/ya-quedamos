@@ -47,7 +47,7 @@ export function PlanTravel({ id, part, leaving, children }: Readonly<PlanTravelP
   return (
     <ViewTransition
       name={`plan-${part}-${id}`}
-      share={{ [TRAVEL]: "yq-travel", default: "none" }}
+      share={{ [TRAVEL]: `yq-travel yq-travel-${part}`, default: "none" }}
       default="none"
     >
       {children}
