@@ -306,21 +306,27 @@ test("a ticket closed halfway waits as a draft, even if the app closes", async (
 });
 
 test("closing the sheet while it reads does not waste the reading", async ({ page }) => {
+  // It does not go faster than the hand that closes it. It waits inside the page because, with a route,
+  // the WebKit of Playwright sometimes sends the photo empty.
+  await page.addInitScript(() => {
+    const send = window.fetch;
+    const closed = new Promise((resolve) => window.addEventListener("test:closed", resolve));
+    window.fetch = async (...request) => {
+      const [to] = request;
+      const url = to instanceof Request ? to.url : String(to);
+      if (url.includes("/rpc/find_same_ticket")) await closed;
+      return send(...request);
+    };
+  });
   await openPlan(page, await createPerson("Ana"), "Luis");
   const readings = countReadings(page);
   await button(page, "Escanear").click();
   const scan = sheet(page, "Escanear ticket");
-  // It does not go faster than the hand that closes it. (WebKit cannot hold a request with a photo.)
-  const gone = Promise.withResolvers<void>();
-  await page.route("**/rpc/find_same_ticket?*", async (route) => {
-    await gone.promise;
-    await route.continue();
-  });
   await choosePhoto(scan, "good");
   await expect(scan.getByText("Leyendo el ticket…")).toBeVisible();
   await scan.getByRole("button", { name: "Cerrar" }).click();
   await expect(page.getByText("Seguimos leyendo tu ticket")).toBeVisible();
-  gone.resolve();
+  await page.evaluate(() => window.dispatchEvent(new Event("test:closed")));
   await expect(page.getByText("Tu ticket ya está leído")).toBeVisible();
   await expect(sheet(page, "Nuevo gasto")).toBeHidden();
 
