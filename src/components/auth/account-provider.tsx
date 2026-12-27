@@ -15,6 +15,7 @@ import { queryCache } from "@/lib/data/query-cache";
 import { cleanDisplayName } from "@/lib/profile/display-name";
 import { loadProfile, type Profile } from "@/lib/profile/profile";
 import { forgetDevices } from "@/lib/push/device";
+import { unsavedTickets } from "@/lib/receipts/unsaved-tickets";
 import { createClient } from "@/lib/supabase/client";
 
 export type Account = {
@@ -181,6 +182,8 @@ export function AccountProvider({ screen = "app", fallback, children }: AccountP
       destination.current = null;
       throw error;
     }
+    // Somebody else may use this device next.
+    await unsavedTickets.clear();
   }
 
   return <AccountContext value={{ account, updateProfile, signOut }}>{children}</AccountContext>;

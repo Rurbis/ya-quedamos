@@ -1,6 +1,7 @@
 "use client";
 
 import { useAccount } from "@/components/auth/account-provider";
+import { useUnsavedTickets } from "@/components/receipts/use-unsaved-tickets";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
@@ -12,6 +13,7 @@ export function SignOutSheet({
   onOpenChange,
 }: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void }>) {
   const { signOut } = useAccount();
+  const hasUnsavedTickets = useUnsavedTickets().size > 0;
   const here = useTask();
   const everywhere = useTask();
 
@@ -28,7 +30,11 @@ export function SignOutSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Cerrar sesión"
-      description="Tus datos se quedan guardados en tu cuenta."
+      description={
+        hasUnsavedTickets
+          ? "Tus datos se quedan guardados en tu cuenta, menos el ticket que dejaste a medias: ese se borra de este dispositivo."
+          : "Tus datos se quedan guardados en tu cuenta."
+      }
     >
       <div className="flex flex-col gap-2.5">
         <FormError>{here.error ?? everywhere.error}</FormError>

@@ -1,10 +1,20 @@
 "use client";
 
 import { ChartPie, HandCoins, Repeat, Sparkles, TriangleAlert } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import type { ExpenseStart } from "@/components/receipts/scan-sheet";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
+import { DiscardTicket } from "@/components/receipts/discard-ticket";
+import { SimilarExpense } from "@/components/receipts/known-expense";
 import { TicketRow } from "@/components/receipts/ticket-row";
 import { useTicketScan } from "@/components/receipts/use-ticket-scan";
+import { useUnsavedTickets } from "@/components/receipts/use-unsaved-tickets";
 import { RepeatSheet, nextOfNew } from "@/components/recurring/repeat-sheet";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
@@ -29,12 +39,12 @@ import {
 import {
   categoryOf,
   draftOf,
-  newDraft,
   readDraft,
   withNewcomers,
   withToday,
   type DraftReading,
   type ExpenseDraft,
+  type NewTicket,
 } from "@/lib/expenses/draft";
 import {
   FIRST_DAY,
@@ -47,8 +57,10 @@ import {
 } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
 import type { Plan } from "@/lib/plans/plans";
+import { startForm, withReading, type ExpenseStart } from "@/lib/receipts/kept-form";
 import type { Hints } from "@/lib/receipts/review";
 import { removeTicket, uploadTicket } from "@/lib/receipts/tickets";
+import { unsavedTickets } from "@/lib/receipts/unsaved-tickets";
 import { asExpense, updateRecurring, type Recurring } from "@/lib/recurring/recurring";
 import {
   FREQUENCIES,
@@ -150,6 +162,9 @@ function RepeatRow({
   );
 }
 
+/** After the last change, how long until it is kept: nobody types one letter at a time. */
+const KEEP_MS = 400;
+
 const FREQUENCY_OPTIONS = FREQUENCIES.map((value) => ({
   value,
   // "Semana", "Quincena", "Mes": the legend says "Se repite cada".
@@ -175,11 +190,13 @@ type ExpenseSheetProps = LayerState & {
   /** The ticket that a new one starts from. */
   start?: ExpenseStart;
   onSaved?: (expenseId: string) => void;
+  /** It was closed halfway and it waits as a draft in "Escanear": here, the next one starts over. */
+  onKept?: () => void;
 };
 
 /**
  * Adds an expense or changes one. What was typed lives as long as this component: give it another `key`
- * to start over.
+ * to start over. One that came from a ticket is also kept on the device until it is saved.
  */
 export function ExpenseSheet({
   open,
@@ -189,6 +206,7 @@ export function ExpenseSheet({
   recurring: latestRecurring,
   start,
   onSaved,
+  onKept,
 }: ExpenseSheetProps) {
   // As it was when they started to change it. If somebody else saves another version meanwhile, the
   // database compares it with this one and refuses, instead of erasing what the other person did.
@@ -202,10 +220,7 @@ export function ExpenseSheet({
   const amountRef = useRef<HTMLInputElement>(null);
   const dayRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"payers" | "split" | "repeats" | null>(null);
-  // Only a new one can repeat: an expense that already exists does not become recurring.
-  const [repeats, setRepeats] = useState<Frequency | null>(null);
   const [tried, setTried] = useState(false);
-  const [newId] = useState(() => crypto.randomUUID());
   const task = useTask();
 
   // Who can take part: those who are in the Plan, and those who already were in this expense.
@@ -216,26 +231,24 @@ export function ExpenseSheet({
   const ids = people.map(({ id }) => id);
   const crowd = crowdOf(plan);
 
+  const [first] = useState(() => startForm(start, { me: plan.me.id, people: ids, today: toDay() }));
+  const newId = first.expenseId;
   const [draft, setDraft] = useState<ExpenseDraft>(() =>
-    saved
-      ? draftOf(saved, currency)
-      : {
-          ...newDraft(plan.me.id, ids, toDay()),
-          ...start?.read?.draft,
-          ticket: start?.ticket ?? null,
-        },
+    saved ? draftOf(saved, currency) : first.draft,
   );
+  // Only a new one can repeat: an expense that already exists does not become recurring.
+  const [repeats, setRepeats] = useState(first.repeats);
   // This form is ready before it opens, and the Plan can change meanwhile: somebody new is accepted, or
   // added without an account. An expense that already exists keeps who it had.
-  const [known, setKnown] = useState<readonly string[]>(ids);
+  const [known, setKnown] = useState(saved ? ids : first.people);
   const newcomers = saved ? [] : ids.filter((id) => !known.includes(id));
   if (newcomers.length > 0) {
     setKnown([...known, ...newcomers]);
     setDraft((current) => withNewcomers(current, known, newcomers));
   }
   // Null: nothing here was read by the AI.
-  const [hints, setHints] = useState<Hints | null>(start?.read?.hints ?? null);
-  const [readTicket, setReadTicket] = useState(start?.read ? start.ticket : null);
+  const [hints, setHints] = useState<Hints | null>(first.hints);
+  const [readTicketId, setReadTicketId] = useState(first.readTicketId);
   function change(changes: Partial<ExpenseDraft>) {
     setDraft((current) => ({ ...current, ...changes }));
     setHints(
@@ -244,17 +257,57 @@ export function ExpenseSheet({
         Object.fromEntries(Object.entries(current).filter(([field]) => !(field in changes))),
     );
   }
-  const scan = useTicketScan(plan, (read, ticket) => {
-    setDraft((current) => ({
-      ...current,
-      ...read.draft,
-      // What could not be read does not erase what they had typed.
-      amount: read.draft.amount || current.amount,
-      description: read.draft.description || current.description,
-    }));
-    setHints(read.hints);
-    setReadTicket(ticket);
+  const scan = useTicketScan(plan, {
+    onRead(read, ticket) {
+      setDraft((current) => withReading(current, read));
+      setHints(read.hints);
+      setReadTicketId(ticket.id);
+    },
   });
+
+  // What came from a ticket is kept on the device while it is not saved, so that closing the app or
+  // this sheet does not waste the reading.
+  const unsaved = useUnsavedTickets().get(plan.me.id);
+  const [isKept, setIsKept] = useState(start !== undefined);
+  const isSaved = useRef(false);
+  function keep() {
+    if (isSaved.current) return;
+    const { ticket, ...rest } = draft;
+    unsavedTickets.change(plan.me.id, () => ({
+      ticket: typeof ticket === "string" ? null : ticket,
+      form: { draft: rest, hints, readTicketId, repeats, people: known, expenseId: newId },
+    }));
+  }
+  const keepLatest = useEffectEvent(keep);
+  useEffect(() => {
+    if (!open || !isKept) return;
+    const timer = setTimeout(() => keepLatest(), KEEP_MS);
+    return () => clearTimeout(timer);
+  }, [open, isKept, draft, hints, readTicketId, repeats, known]);
+
+  function changeOpen(isOpen: boolean) {
+    // Not after saving it: then `open` is no longer true.
+    if (!isOpen && open && isKept && !isSaved.current) {
+      keep();
+      toast("Tu ticket quedó como borrador", {
+        description: `Para continuar, toca Escanear en «${plan.name}».`,
+      });
+      onKept?.();
+    }
+    onOpenChange(isOpen);
+  }
+
+  /** The photo to read, while it waits for them to give up the other draft of this Plan. */
+  const [waiting, setWaiting] = useState<NewTicket | null>(null);
+  function readWithAi(ticket: NewTicket) {
+    setIsKept(true);
+    keep();
+    void scan.read(ticket, { evenIfSame: scan.same !== null });
+  }
+  function askToRead(ticket: NewTicket) {
+    if (unsaved && !isKept) setWaiting(ticket);
+    else readWithAi(ticket);
+  }
 
   // Where they wrote it down it may already be tomorrow.
   const today = toDay();
@@ -272,6 +325,7 @@ export function ExpenseSheet({
   const { problems, details } = reading;
   const category = categoryOf(draft);
   const chips = useChosenInView(category);
+  const isRead = typeof draft.ticket === "object" && draft.ticket?.id === readTicketId;
 
   const money = (value: number) => formatMoney(value, currency);
   const showsAmountProblem =
@@ -306,6 +360,8 @@ export function ExpenseSheet({
       }
     } else {
       await createExpense(client, plan.id, newId, ready, repeats);
+      isSaved.current = true;
+      if (isKept) unsavedTickets.remove(plan.me.id);
     }
     await queryCache.refresh();
     onOpenChange(false);
@@ -354,7 +410,7 @@ export function ExpenseSheet({
     <>
       <Sheet
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={changeOpen}
         title={recurring ? "Editar gasto recurrente" : expense ? "Editar gasto" : "Nuevo gasto"}
         footer={
           <div className="flex flex-col gap-2.5">
@@ -367,7 +423,14 @@ export function ExpenseSheet({
       >
         <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-5">
           {hints ? (
-            <AiNotice key={readTicket?.id} takesFocus={readTicket !== start?.ticket} />
+            <>
+              <AiNotice key={readTicketId} takesFocus={readTicketId !== first.readTicketId} />
+              <SimilarExpense
+                plan={plan}
+                amountMinor={reading.amountMinor}
+                spentOn={draft.spentOn}
+              />
+            </>
           ) : null}
           <div className="flex flex-col gap-2">
             <AmountEntry
@@ -455,18 +518,16 @@ export function ExpenseSheet({
             />
             {recurring ? null : (
               <TicketRow
+                plan={plan}
                 ticket={draft.ticket}
                 onChange={(ticket) => {
                   scan.cancel();
                   change({ ticket });
                 }}
-                onRead={
-                  expense || draft.ticket === readTicket
-                    ? undefined
-                    : (ticket) => void scan.read(ticket)
-                }
+                onRead={expense || isRead ? undefined : askToRead}
                 reading={scan.reading}
                 error={scan.error}
+                same={scan.same}
               />
             )}
             {saved ? null : (
@@ -521,6 +582,18 @@ export function ExpenseSheet({
       </Sheet>
       <PayersSheet {...stepState("payers")} />
       <SplitSheet {...stepState("split")} />
+      {unsaved ? (
+        <DiscardTicket
+          open={waiting !== null}
+          onOpenChange={() => setWaiting(null)}
+          ticket={unsaved}
+          confirmLabel="Descartar y leer este"
+          onConfirm={() => {
+            if (waiting) readWithAi(waiting);
+            setWaiting(null);
+          }}
+        />
+      ) : null}
       {saved ? null : (
         <RepeatSheet
           {...layer("repeats")}

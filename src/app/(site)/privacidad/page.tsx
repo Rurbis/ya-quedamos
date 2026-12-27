@@ -21,7 +21,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Aviso de privacidad"
-      updated="26 de diciembre de 2026"
+      updated="27 de diciembre de 2026"
       summary={[
         "Guardamos lo necesario para llevar tus cuentas: tu correo, tu nombre y lo que anotas en tus Planes.",
         "Lo que anotas lo ven las personas de ese Plan, y nadie más.",
@@ -51,8 +51,9 @@ export default function PrivacyPage() {
             cada Plan y el historial de lo que cambió.
           </li>
           <li>
-            <strong className="font-semibold">Fotos de tickets,</strong> si las subes, y los
-            artículos que se leen de ellas.
+            <strong className="font-semibold">Fotos de tickets,</strong> si las subes, los artículos
+            que se leen de ellas y una huella de la imagen, que sirve para avisar cuando la misma
+            foto ya está en el Plan.
           </li>
           <li>
             <strong className="font-semibold">Avisos:</strong> cuáles quieres recibir y, si los
@@ -202,6 +203,11 @@ export default function PrivacyPage() {
           forma en que entraste la última vez y la pantalla a la que ibas. Cloudflare puede guardar
           una cookie para comprobar que no eres un robot. No hay cookies de publicidad ni de
           medición.
+        </p>
+        <p>
+          Un ticket que escaneas y no guardas queda como borrador solo en tu dispositivo: la foto y
+          lo que llevabas escrito. Se borra al guardar el gasto, al descartarlo, al cerrar sesión o
+          a los 30 días.
         </p>
       </Clause>
 

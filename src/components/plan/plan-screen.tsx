@@ -8,7 +8,7 @@ import { ExpenseList } from "@/components/expenses/expense-list";
 import { ExpenseSheet } from "@/components/expenses/expense-sheet";
 import { InviteSheet } from "@/components/invitations/invite-sheet";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
-import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
+import { ScanSheet } from "@/components/receipts/scan-sheet";
 import { BalancesTab } from "@/components/settlements/balances-tab";
 import { SettledParty } from "@/components/settlements/settled-party";
 import { SettlementSheet } from "@/components/settlements/settlement-sheet";
@@ -23,6 +23,7 @@ import { canInvite, closeHint, isHintClosed, nextHint, type PlanHint } from "@/l
 import { planPath } from "@/lib/plans/plan-path";
 import { sectionOf, sectionPath } from "@/lib/plans/plan-section";
 import { countedMembers, type Plan } from "@/lib/plans/plans";
+import type { ExpenseStart } from "@/lib/receipts/kept-form";
 import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
 import { BalanceCard } from "./balance-card";
 import { PlanAttention } from "./plan-attention";
@@ -78,21 +79,22 @@ export function PlanScreen() {
     return () => window.clearTimeout(timer);
   }, [freshId]);
 
-  // One that was closed halfway keeps what it had. After saving, the next one starts over.
+  // One that was closed halfway keeps what it had. After saving it, or once it is a draft in "Escanear",
+  // the next one starts over.
   const [form, setForm] = useState<{
     open: boolean;
     number: number;
-    saved: boolean;
+    done: boolean;
     start?: ExpenseStart;
-  }>({ open: false, number: 0, saved: false });
+  }>({ open: false, number: 0, done: false });
   const [hint, dismissHint] = useHint(plan);
   function add() {
     dismissHint("expense");
-    setForm(({ number, saved, start }) => ({
+    setForm(({ number, done, start }) => ({
       open: true,
-      number: saved ? number + 1 : number,
-      saved: false,
-      start: saved ? undefined : start,
+      number: done ? number + 1 : number,
+      done: false,
+      start: done ? undefined : start,
     }));
   }
   const [scanning, setScanning] = useState(false);
@@ -243,7 +245,7 @@ export function PlanScreen() {
             plan={plan}
             onDone={(start) => {
               setScanning(false);
-              setForm(({ number }) => ({ open: true, number: number + 1, saved: false, start }));
+              setForm(({ number }) => ({ open: true, number: number + 1, done: false, start }));
             }}
           />
           <ExpenseSheet
@@ -255,8 +257,9 @@ export function PlanScreen() {
             onSaved={(id) => {
               setFreshId(id);
               showTab("expenses");
-              setForm((current) => ({ ...current, saved: true }));
+              setForm((current) => ({ ...current, done: true }));
             }}
+            onKept={() => setForm((current) => ({ ...current, done: true }))}
           />
           {payment.draft ? (
             <SettlementSheet

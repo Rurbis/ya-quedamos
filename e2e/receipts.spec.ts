@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { createPerson, type Device } from "./accounts";
 import { expect, skipEntrance, test } from "./helpers";
-import { callDatabase, daysAgo, newExpense, newPlan, readExpenses } from "./plans";
+import { callDatabase, daysAgo, joinPlan, newExpense, newPlan, readExpenses } from "./plans";
 import { ticketPhoto } from "./tickets";
 
 // SPEC-receipts.md §7. The AI is e2e/fake-ai.ts. Who may do what, the limits and the math are tested
@@ -29,6 +29,36 @@ async function openPlan(page: Page, ana: Device, ...friends: string[]) {
 
 async function choosePhoto(layer: Locator, kind: Parameters<typeof ticketPhoto>[1]) {
   await layer.locator('input[type="file"]').setInputFiles(await ticketPhoto(layer.page(), kind));
+}
+
+/** How many tickets that are not an expense yet are kept on this device. */
+const countKept = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const opening = indexedDB.open("ya-quedamos");
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const database = opening.result;
+          const all = database
+            .transaction("unsaved-tickets")
+            .objectStore("unsaved-tickets")
+            .count();
+          all.onsuccess = () => {
+            database.close();
+            resolve(all.result);
+          };
+        };
+      }),
+  );
+
+/** How many photos were sent to the AI. */
+function countReadings(page: Page) {
+  const readings = { count: 0 };
+  page.on("request", (request) => {
+    if (request.url().includes("/api/receipts/scan?")) readings.count += 1;
+  });
+  return readings;
 }
 
 /** Who the items that are touched next belong to. */
@@ -207,7 +237,7 @@ test("when the AI cannot read it, the photo is not lost", async ({ page }) => {
   await expect(scan.getByText("Te quedan 29 de 30 tickets este mes.")).toBeVisible();
 });
 
-test("reading can be cancelled, and closing the sheet starts over", async ({ page }) => {
+test("reading can be cancelled, and then nothing is kept", async ({ page }) => {
   await openPlan(page, await createPerson("Ana"), "Luis");
   await button(page, "Escanear").click();
   const scan = sheet(page, "Escanear ticket");
@@ -216,14 +246,189 @@ test("reading can be cancelled, and closing the sheet starts over", async ({ pag
   await choosePhoto(scan, "good");
   await button(page, "Cancelar").click();
   await expect(scan.getByText(/Acomoda el ticket completo/)).toBeVisible();
+  await scan.getByRole("button", { name: "Cerrar" }).click();
+  await button(page, "Escanear").click();
+  await expect(scan.getByText(/Acomoda el ticket completo/)).toBeVisible();
+});
 
+test("a ticket closed halfway waits as a draft, even if the app closes", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const id = await openPlan(page, ana, "Luis");
+  const readings = countReadings(page);
+  await button(page, "Escanear").click();
+  const scan = sheet(page, "Escanear ticket");
+  await choosePhoto(scan, "good");
+  const form = sheet(page, "Nuevo gasto");
+  await expect(form.getByText(NOTICE)).toBeVisible();
+  await form.getByLabel("¿En qué se fue?").fill("Cena del viernes");
+  await form.getByRole("button", { name: "Cerrar" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByText("Tu ticket quedó como borrador")).toBeVisible();
+
+  // What is added by hand has nothing to do with it.
+  await button(page, "Agregar gasto").click();
+  await expect(form.getByLabel("¿En qué se fue?")).toHaveValue("");
+  await form.getByRole("button", { name: "Cerrar" }).click();
+
+  await page.reload();
+  await button(page, "Escanear").click();
+  await expect(scan.getByRole("heading", { name: "Cena del viernes" })).toBeVisible();
+  await expect(scan.getByText("$220.00")).toBeVisible();
+  await expect(scan.getByRole("img", { name: /que dejaste a medias/ })).toBeVisible();
+  await expect(scan.getByText(/si continúas, no gastas otro escaneo/)).toBeVisible();
+  await button(page, "Continuar con este ticket").click();
+  await expect(form.getByText(NOTICE)).toBeVisible();
+  await expect(form.getByLabel("¿En qué se fue?")).toHaveValue("Cena del viernes");
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("220");
+  await expect(form.getByLabel("Fecha")).toHaveValue("2026-12-18");
+  await expect(form.getByRole("button", { name: /Toca para dividir por artículo/ })).toBeVisible();
+  await expect(button(page, "Llenar el gasto con IA")).toBeHidden();
+
+  // Closing the app gives no warning: what was typed is already kept.
+  await form.getByLabel("Nota").fill("Cumpleaños de Luis");
+  await page.waitForTimeout(600);
+  await page.reload();
+  await button(page, "Escanear").click();
+  await button(page, "Continuar con este ticket").click();
+  await expect(form.getByLabel("Nota")).toHaveValue("Cumpleaños de Luis");
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+
+  expect(await readExpenses(ana, id)).toMatchObject([
+    { description: "Cena del viernes", amount_minor: 22_000 },
+  ]);
+  const { expenses, photos } = await readTickets(ana, id);
+  expect(photos).toHaveLength(1);
+  expect(expenses).toEqual(photos);
+  expect(readings.count).toBe(1);
+  await button(page, "Escanear").click();
+  await expect(scan.getByText("Te quedan 29 de 30 tickets este mes.")).toBeVisible();
+});
+
+test("closing the sheet while it reads does not waste the reading", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  const readings = countReadings(page);
+  await button(page, "Escanear").click();
+  const scan = sheet(page, "Escanear ticket");
+  // It does not go faster than the hand that closes it. (WebKit cannot hold a request with a photo.)
+  const gone = Promise.withResolvers<void>();
+  await page.route("**/rpc/find_same_ticket?*", async (route) => {
+    await gone.promise;
+    await route.continue();
+  });
   await choosePhoto(scan, "good");
   await expect(scan.getByText("Leyendo el ticket…")).toBeVisible();
   await scan.getByRole("button", { name: "Cerrar" }).click();
-  await expect(scan).toBeHidden();
-  await button(page, "Escanear").click();
-  await expect(scan.getByText(/Acomoda el ticket completo/)).toBeVisible();
+  await expect(page.getByText("Seguimos leyendo tu ticket")).toBeVisible();
+  gone.resolve();
+  await expect(page.getByText("Tu ticket ya está leído")).toBeVisible();
   await expect(sheet(page, "Nuevo gasto")).toBeHidden();
+
+  await button(page, "Escanear").click();
+  await expect(scan.getByRole("heading", { name: "Tacos Don Beto" })).toBeVisible();
+  await button(page, "Continuar con este ticket").click();
+  await expect(sheet(page, "Nuevo gasto").getByLabel("Monto del gasto")).toHaveValue("220");
+  expect(readings.count).toBe(1);
+});
+
+test("a photo that was not read yet is read when they come back", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  await button(page, "Escanear").click();
+  const scan = sheet(page, "Escanear ticket");
+  // The app closes before the answer comes.
+  await page.route("**/api/receipts/scan?*", () => undefined);
+  await choosePhoto(scan, "good");
+  await expect(scan.getByText("Leyendo el ticket…")).toBeVisible();
+  await expect.poll(() => countKept(page)).toBe(1);
+  await page.reload();
+  await page.unroute("**/api/receipts/scan?*");
+  await button(page, "Escanear").click();
+  await expect(scan.getByText(/Todavía no se lee/)).toBeVisible();
+  await button(page, "Continuar con este ticket").click();
+  await expect(sheet(page, "Nuevo gasto").getByLabel("Monto del gasto")).toHaveValue("220");
+});
+
+test("a draft is discarded only after a warning, and signing out erases it", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  const scan = sheet(page, "Escanear ticket");
+  const form = sheet(page, "Nuevo gasto");
+  async function leaveOne() {
+    await choosePhoto(scan, "good");
+    await expect(form.getByText(NOTICE)).toBeVisible();
+    await form.getByRole("button", { name: "Cerrar" }).click();
+    await expect(form).toBeHidden();
+    await button(page, "Escanear").click();
+    await expect(button(page, "Continuar con este ticket")).toBeVisible();
+  }
+  await button(page, "Escanear").click();
+  await leaveOne();
+  await scan.getByRole("button", { name: "Descartar y escanear otro" }).click();
+  const warning = page.getByRole("alertdialog", { name: "¿Descartar el borrador?" });
+  await expect(warning).toContainText("El escaneo de ese ticket ya se usó y no se recupera.");
+  await warning.getByRole("button", { name: "Conservarlo" }).click();
+  await expect(scan.getByRole("heading", { name: "Tacos Don Beto" })).toBeVisible();
+  await scan.getByRole("button", { name: "Descartar y escanear otro" }).click();
+  await warning.getByRole("button", { name: "Descartar y escanear otro" }).click();
+  await expect(scan.getByText("Te quedan 29 de 30 tickets este mes.")).toBeVisible();
+
+  await leaveOne();
+  await page.goto("/ajustes");
+  await page.getByRole("button", { name: /Cerrar sesión/ }).click();
+  const leave = sheet(page, "Cerrar sesión");
+  await expect(leave.getByText(/menos el ticket que dejaste a medias/)).toBeVisible();
+  await leave.getByRole("button", { name: "En este dispositivo" }).click();
+  await expect(page).toHaveURL(/\/entrar/);
+  expect(await countKept(page)).toBe(0);
+});
+
+test("the same photo is not read twice without saying so", async ({ page }) => {
+  const ana = await createPerson("Ana");
+  const luis = await createPerson("Luis");
+  const id = await openPlan(page, ana);
+  await joinPlan(ana, luis, id);
+  await button(page, "Escanear").click();
+  const scan = sheet(page, "Escanear ticket");
+  const form = sheet(page, "Nuevo gasto");
+  await choosePhoto(scan, "good");
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+
+  // The other person has the same photo: it was sent to the group.
+  await page.context().clearCookies();
+  await luis.enter(page.context());
+  await page.goto(`/planes/${id}`);
+  const readings = countReadings(page);
+  await button(page, "Escanear").click();
+  // Another photo of that ticket could not be recognized: that is why the latest ones are listed.
+  await expect(scan.getByRole("heading", { name: "¿Ya está aquí?" })).toBeVisible();
+  await expect(
+    scan.getByRole("button", { name: /Tacos Don Beto.*Lo anotó Ana hoy/ }),
+  ).toBeVisible();
+  await choosePhoto(scan, "good");
+  await expect(
+    scan.getByRole("heading", { name: "Parece que este ticket ya está en el Plan" }),
+  ).toBeVisible();
+  await scan.getByRole("button", { name: /Tacos Don Beto/ }).click();
+  const photo = sheet(page, "Foto del ticket");
+  await expect(photo.getByRole("img", { name: "El ticket de este gasto" })).toBeVisible();
+  await photo.getByRole("button", { name: "Cerrar" }).click();
+  await scan.getByRole("button", { name: "Es el mismo, no escanear" }).click();
+  await expect(scan).toBeHidden();
+  expect(readings.count).toBe(0);
+
+  // It was nothing to come back to, and whoever is sure can still scan it.
+  await button(page, "Escanear").click();
+  await choosePhoto(scan, "good");
+  await scan.getByRole("button", { name: "Es otro, escanearlo" }).click();
+  await expect(form.getByText(NOTICE)).toBeVisible();
+  await expect(form.getByText(/Ya hay un gasto por el mismo monto/)).toBeVisible();
+  await expect(
+    form.getByRole("button", { name: /Tacos Don Beto.*Lo anotó Ana hoy/ }),
+  ).toBeVisible();
+  expect(readings.count).toBe(1);
+  // Only while it looks like it.
+  await form.getByLabel("Monto del gasto").fill("90");
+  await expect(form.getByText(/Ya hay un gasto por el mismo monto/)).toBeHidden();
 });
 
 test("a ticket that takes long does not look stuck", async ({ page }) => {
@@ -258,8 +463,14 @@ test("without scans left, the photo goes straight to the expense", async ({ page
   await expect(form.getByRole("button", { name: /Foto del ticket/ })).toBeVisible();
   await expect(form.getByLabel("Monto del gasto")).toHaveValue("");
 
-  // It asks again each time it opens: another month may have begun.
+  // It asks again each time it opens: another month may have begun, and then the photo is read.
   await form.getByRole("button", { name: "Cerrar" }).click();
+  await button(page, "Escanear").click();
+  await scan.getByRole("button", { name: "Descartar y escanear otro" }).click();
+  const warning = page.getByRole("alertdialog", { name: "¿Descartar el borrador?" });
+  await expect(warning).toContainText("Se pierden la foto y lo que ya habías escrito.");
+  await warning.getByRole("button", { name: "Descartar y escanear otro" }).click();
+  await scan.getByRole("button", { name: "Cerrar" }).click();
   await page.unroute("**/rpc/my_scans");
   await button(page, "Escanear").click();
   await expect(scan.getByText("Te quedan 30 de 30 tickets este mes.")).toBeVisible();
@@ -282,6 +493,41 @@ test("the form of an expense also takes a photo and has it read", async ({ page 
   await choosePhoto(form, "doesNotAddUp");
   await expect(sheet(page, "Foto del ticket")).toBeHidden();
   await button(page, "Llenar el gasto con IA").click();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("320");
+});
+
+test("filling in by hand with the AI also says what it would lose or repeat", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  const scan = sheet(page, "Escanear ticket");
+  const form = sheet(page, "Nuevo gasto");
+  await button(page, "Escanear").click();
+  await choosePhoto(scan, "good");
+  await expect(form.getByText(NOTICE)).toBeVisible();
+  await form.getByRole("button", { name: "Cerrar" }).click();
+
+  // There is room for one draft in each Plan.
+  await button(page, "Agregar gasto").click();
+  await choosePhoto(form, "doesNotAddUp");
+  await button(page, "Llenar el gasto con IA").click();
+  const warning = page.getByRole("alertdialog", { name: "¿Descartar el borrador?" });
+  await warning.getByRole("button", { name: "Conservarlo" }).click();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("");
+  await button(page, "Llenar el gasto con IA").click();
+  await warning.getByRole("button", { name: "Descartar y leer este" }).click();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("320");
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+  await button(page, "Escanear").click();
+  await expect(scan.getByText(/Acomoda el ticket completo/)).toBeVisible();
+  await scan.getByRole("button", { name: "Cerrar" }).click();
+
+  // The same photo again.
+  await button(page, "Agregar gasto").click();
+  await choosePhoto(form, "doesNotAddUp");
+  await button(page, "Llenar el gasto con IA").click();
+  await expect(form.getByText(/Parece que este ticket ya está en el Plan/)).toBeVisible();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("");
+  await button(page, "Es otro, llenarlo con IA").click();
   await expect(form.getByLabel("Monto del gasto")).toHaveValue("320");
 });
 
@@ -409,6 +655,16 @@ test("a ticket is scanned from the list of Plans too", async ({ page }) => {
   await sheet(page, "¿En qué Plan?").getByRole("button", { name: /Depa/ }).click();
   await choosePhoto(sheet(page, "Escanear ticket"), "good");
   const form = sheet(page, "Nuevo gasto");
+  await expect(form.getByText(NOTICE)).toBeVisible();
+
+  // Left halfway, it says in which Plan it is.
+  await form.getByRole("button", { name: "Cerrar" }).click();
+  await button(page, "Agregar").click();
+  await button(page, "Escanear ticket").click();
+  await sheet(page, "¿En qué Plan?")
+    .getByRole("button", { name: /Depa.*Tienes un ticket sin guardar/ })
+    .click();
+  await button(page, "Continuar con este ticket").click();
   await expect(form.getByText(NOTICE)).toBeVisible();
   await form.getByRole("button", { name: "Guardar gasto" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Depa" })).toBeVisible();

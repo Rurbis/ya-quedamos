@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { createPerson, newEmail, readCode } from "./accounts";
 import { asOwner } from "./database";
 import { SCREENS, expect, publishAfterOpening, skipEntrance, test } from "./helpers";
-import { newPlan } from "./plans";
+import { callDatabase, newPlan } from "./plans";
 import { ticketPhoto } from "./tickets";
 
 // CONSTRAINTS.md: no critical or serious axe violations (WCAG 2.2 AA), in both themes. The config runs
@@ -12,6 +12,24 @@ import { ticketPhoto } from "./tickets";
 const THEMES = ["light", "dark"] as const;
 
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** The Plan of somebody new, to scan tickets in it without changing the one that the tests share. */
+async function openNewPlan(page: Page) {
+  await skipEntrance(page);
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  await callDatabase(ana.client.rpc("add_pending_member", { plan_id: id, name: "Luis" }));
+  await ana.enter(page.context());
+  await page.goto(`/planes/${id}`);
+  const scan = page.getByRole("dialog", { name: "Escanear ticket" });
+  return {
+    scan,
+    form: page.getByRole("dialog", { name: "Nuevo gasto" }),
+    openScan: () => page.getByRole("button", { name: "Escanear", exact: true }).click(),
+    choose: async (kind: Parameters<typeof ticketPhoto>[1]) =>
+      scan.locator('input[type="file"]').setInputFiles(await ticketPhoto(page, kind)),
+  };
+}
 
 /**
  * Entrances fade in: measure colors once everything that ends has ended. It looks at the state of each
@@ -404,6 +422,37 @@ for (const colorScheme of THEMES) {
       await expectNoViolations(page, "dialog[open]");
     });
 
+    test("what is said about a ticket left halfway or repeated has no accessibility violations", async ({
+      page,
+    }) => {
+      const { scan, form, choose, openScan } = await openNewPlan(page);
+      await openScan();
+      await choose("good");
+      await expect(form.getByLabel("Monto del gasto")).toHaveValue("220");
+      await form.getByRole("button", { name: "Cerrar" }).click();
+      await expect(form).toBeHidden();
+      await openScan();
+      await expect(scan.getByText(/si continúas, no gastas otro escaneo/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await scan.getByRole("button", { name: "Descartar y escanear otro" }).click();
+      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.getByRole("button", { name: "Conservarlo" }).click();
+      await scan.getByRole("button", { name: "Continuar con este ticket" }).click();
+      await form.getByRole("button", { name: "Guardar gasto" }).click();
+      await expect(form).toBeHidden();
+
+      await openScan();
+      await expect(scan.getByRole("heading", { name: "¿Ya está aquí?" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await choose("good");
+      await expect(scan.getByText(/Todavía no usamos ningún escaneo/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await scan.getByRole("button", { name: "Es otro, escanearlo" }).click();
+      await expect(form.getByText(/Ya hay un gasto por el mismo monto/)).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
     test("the layers of the payments have no accessibility violations", async ({
       page,
       openScreen,
@@ -769,6 +818,31 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
     expect(await textProblems(page)).toEqual([]);
     await split.getByRole("button", { name: /Editar 3 × Tacos/ }).click();
     await expect(page.getByRole("button", { name: "Separar en 3" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+  });
+
+  test("what is said about a ticket left halfway or repeated fits too", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { scan, form, choose, openScan } = await openNewPlan(page);
+    // On so little screen, the hint of a new Plan covers what is under it until it is closed.
+    await page.getByRole("button", { name: "Cerrar la pista" }).click();
+    await openScan();
+    await choose("good");
+    await expect(form.getByLabel("Monto del gasto")).toHaveValue("220");
+    await form.getByRole("button", { name: "Cerrar" }).click();
+    await expect(form).toBeHidden();
+    await openScan();
+    await expect(scan.getByRole("heading", { name: "Tacos Don Beto" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await scan.getByRole("button", { name: "Continuar con este ticket" }).click();
+    await form.getByRole("button", { name: "Guardar gasto" }).click();
+    await expect(form).toBeHidden();
+    await openScan();
+    await choose("good");
+    await expect(scan.getByText(/Todavía no usamos ningún escaneo/)).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await scan.getByRole("button", { name: "Es otro, escanearlo" }).click();
+    await expect(form.getByText(/Ya hay un gasto por el mismo monto/)).toBeVisible();
     expect(await textProblems(page)).toEqual([]);
   });
 });

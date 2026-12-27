@@ -4,13 +4,15 @@ import { Layers, Receipt, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlanEmoji } from "@/components/plan/plan-emoji";
-import { ScanSheet, type ExpenseStart } from "@/components/receipts/scan-sheet";
+import { ScanSheet } from "@/components/receipts/scan-sheet";
+import { useUnsavedTickets } from "@/components/receipts/use-unsaved-tickets";
 import { AddMenu } from "@/components/shell/add-menu";
 import { MenuItem } from "@/components/ui/menu";
 import { Sheet } from "@/components/ui/dialog";
 import { ListRow } from "@/components/ui/list";
 import { planPath } from "@/lib/plans/plan-path";
 import { currentMembers, type Plan } from "@/lib/plans/plans";
+import type { ExpenseStart } from "@/lib/receipts/kept-form";
 import { ExpenseSheet } from "./expense-sheet";
 
 type Way = "by-hand" | "scan";
@@ -22,10 +24,14 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
   const [way, setWay] = useState<Way>("by-hand");
   const [planId, setPlanId] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [form, setForm] = useState<{ open: boolean; number: number; start?: ExpenseStart }>({
-    open: false,
-    number: 0,
-  });
+  const [form, setForm] = useState<{
+    open: boolean;
+    number: number;
+    /** It waits as a draft in "Escanear": the next one starts over. */
+    kept: boolean;
+    start?: ExpenseStart;
+  }>({ open: false, number: 0, kept: false });
+  const unsaved = useUnsavedTickets();
   const plan = plans.find(({ id }) => id === planId);
   const [onlyPlan] = plans;
 
@@ -33,9 +39,14 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
     setChoosing(false);
     setPlanId(id);
     if (how === "scan") setScanning(true);
-    // One that was closed halfway keeps what it had, unless it came from a ticket.
+    // One that was closed halfway keeps what it had.
     else {
-      setForm(({ number, start }) => ({ open: true, number: start ? number + 1 : number }));
+      setForm(({ number, kept, start }) => ({
+        open: true,
+        number: kept ? number + 1 : number,
+        kept: false,
+        start: kept ? undefined : start,
+      }));
     }
   }
 
@@ -67,7 +78,13 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
                 key={option.id}
                 leading={<PlanEmoji>{option.emoji}</PlanEmoji>}
                 title={option.name}
-                description={count === 1 ? "1 persona" : `${count} personas`}
+                description={
+                  way === "scan" && unsaved.has(option.me.id)
+                    ? "Tienes un ticket sin guardar"
+                    : count === 1
+                      ? "1 persona"
+                      : `${count} personas`
+                }
                 onSelect={() => addTo(option, way)}
               />
             );
@@ -83,7 +100,7 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
             plan={plan}
             onDone={(start) => {
               setScanning(false);
-              setForm(({ number }) => ({ open: true, number: number + 1, start }));
+              setForm(({ number }) => ({ open: true, number: number + 1, kept: false, start }));
             }}
           />
           <ExpenseSheet
@@ -93,6 +110,7 @@ export function AddExpenseMenu({ plans }: Readonly<{ plans: readonly Plan[] }>) 
             plan={plan}
             start={form.start}
             onSaved={() => router.push(planPath(plan.id))}
+            onKept={() => setForm((current) => ({ ...current, kept: true }))}
           />
         </>
       ) : null}

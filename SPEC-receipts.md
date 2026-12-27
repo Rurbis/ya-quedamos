@@ -14,6 +14,7 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 - Dividir **por artículo**, venga del ticket o escrito a mano.
 - La foto del ticket como comprobante de cualquier gasto, con o sin IA.
 - Los límites de uso, el tope diario y el registro de alertas si se acaba el crédito.
+- No gastar lecturas de más: un ticket sin guardar queda en borrador, y la app dice si ya está en el Plan.
 - La herramienta para medir qué tan bien lee la IA los tickets reales.
 
 **No incluye:**
@@ -26,7 +27,13 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 |---|---|
 | Dónde se escanea | En una hoja sobre el Plan, no en otra pantalla ◆. Se llega con "Escanear" en el Plan, con el "+" de "Tus Planes" y desde el propio gasto |
 | La foto | Se reduce en el teléfono a unos 2.4 millones de puntos y menos de 400 KB ◆. Se limita el total y no el lado mayor, para que un ticket largo y angosto se siga leyendo |
-| Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono: si la persona se arrepiente, no queda nada guardado |
+| Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono, como borrador |
+| Borrador | Lo que se escanea y no se guarda queda en el teléfono: la foto, lo que leyó la IA y lo que la persona ya había cambiado. Al tocar "Escanear" otra vez, la hoja ofrece seguir con él o descartarlo, y antes de descartarlo avisa que su lectura ya se usó |
+| Cuántos y cuánto dura | Uno por persona y Plan, hasta 30 días ◆. No va a la base de datos: es de quien lo tomó y no ocupa espacio. Se borra al guardar el gasto y al cerrar sesión, y desde otro dispositivo no se ve |
+| Cerrar mientras lee | La lectura sigue y su resultado queda en el borrador ◆: ya se está gastando. Solo "Cancelar" la detiene. Si el sistema cierra la app antes de que termine, queda la foto y hay que leerla otra vez |
+| La misma foto | Antes de leer se compara con las de los gastos del Plan. Si ya está, se dice cuál es y quién la subió; escanear de todos modos queda a un toque ◆ |
+| Cómo se compara | El teléfono saca de cada foto una huella de 256 bits con sus manchas grandes de luz y sombra (el signo de sus 16 × 16 frecuencias más bajas). La misma foto se reconoce aunque llegue reducida por otra app: con 38 fotos de prueba, cada una en 5 tamaños y 2 navegadores, cambian 19 bits como mucho, y entre tickets distintos nunca menos de 69. El límite es 40 ◆ |
+| Otra foto del mismo ticket | Su huella no se parece, así que se cubre de dos formas ◆. Antes de leer, la hoja muestra los tickets que alguien subió al Plan en los últimos 2 días. Después de leer, avisa si ya hay un gasto por el mismo monto con a lo más 2 días de diferencia |
 | Quién lee | `@cf/google/gemma-4-26b-a4b-it`, un modelo abierto que corre en Cloudflare ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)). Es gratis dentro del cupo de cada día. El modelo se cambia con una variable |
 | Cómo se le pide | Con la conexión propia del Worker (`AI`), sin llave ni librería ◆. Sin razonamiento previo y con la respuesta en un renglón: es lo que más baja la espera. Cloudflare no guarda la foto |
 | En partes | El modelo encoge cada foto a unos 650 mil puntos y las letras quedan muy chicas. Por eso el teléfono parte la foto en 2 a 4 franjas de arriba a abajo, que se enciman un poco, y las manda juntas ◆. Se guarda la foto entera. Una foto acostada va completa: partirla cortaría los renglones |
@@ -55,8 +62,8 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 |---|---|
 | `/planes/<id>` | El acceso "Escanear" junto a Invitar y Actividad |
 | `/planes`, botón "+" | "Escanear ticket". Si hay varios Planes abiertos, primero pregunta en cuál |
-| Hoja "Escanear ticket" | Tomar foto o elegir una, cuántos tickets quedan este mes y el aviso de la IA. Mientras lee, se ve la foto |
-| Hoja "Nuevo gasto" | Lo que leyó la IA, con el aviso y lo que conviene revisar. También un renglón para agregar, ver o quitar la foto |
+| Hoja "Escanear ticket" | Tomar foto o elegir una, cuántos tickets quedan este mes, el aviso de la IA y los tickets recientes del Plan. Mientras lee, se ve la foto. Con un borrador, primero pregunta si seguir con él. Si la foto ya está en el Plan, enseña el gasto que la tiene |
+| Hoja "Nuevo gasto" | Lo que leyó la IA, con el aviso y lo que conviene revisar, también si ya hay un gasto que se parece. Un renglón para agregar, ver o quitar la foto. Si se cierra sin guardar, un aviso dice dónde quedó el borrador |
 | Hoja "¿Cómo se divide?" | La quinta forma: "Artículos" |
 | Hoja de un gasto | La foto del ticket y los artículos con quién pidió cada uno |
 
@@ -73,7 +80,8 @@ El aviso, siempre visible después de leer: *"Esta información fue leída por i
 | `private.receipt_scans` | Cada lectura: quién, cuándo, cómo terminó, modelo y tokens. Sin la foto ni lo que decía ◆ |
 | `private.scan_settings` | Si el escaneo está encendido, los dos límites y la pausa |
 | `private.platform_alerts` | Lo que el autor tiene que saber |
-| Bucket `receipts` | Las fotos, en `<id del Plan>/<id>.jpg` |
+| Bucket `receipts` | Las fotos, en `<id del Plan>/<id>.jpg`. Cada una lleva su huella en los metadatos del archivo (`mark`) ◆: es un dato de la foto y se va con ella |
+| El teléfono (IndexedDB) | Los borradores, uno por membresía |
 
 Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticket, porque también se escriben a mano y la persona los corrige.
 
@@ -83,6 +91,7 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 |---|---|
 | `create_expense`, `update_expense` | Igual que antes, ahora con artículos y foto |
 | `my_scans` | Cualquiera con sesión: cuántos le quedan y si se puede escanear |
+| `find_same_ticket` | Un miembro del Plan: el gasto cuya foto es la misma, si lo hay. Corre con los permisos de quien pregunta, así que nunca habla de otro Plan |
 | `start_receipt_scan` | Un miembro del Plan. Aparta una lectura si hay cupo |
 | `finish_receipt_scan` | Solo el servidor, con la llave secreta. Dice cómo terminó |
 
@@ -95,14 +104,16 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 - El servidor revisa el tipo real de cada parte (que empiece como un JPEG), cuántas son y cuánto pesan juntas.
 - Lo que diga el ticket es un dato, nunca una instrucción: la IA no tiene herramientas, su respuesta se valida contra un esquema y en pantalla solo es texto.
 - La foto sale del teléfono ya sin metadatos: se vuelve a dibujar.
+- Avisar que un ticket ya está es una ayuda, no un candado: quien quiera puede leerlo igual, dentro de su límite. Una huella inventada solo provoca un aviso de más.
+- El borrador solo lo abre la misma membresía, y cerrar sesión borra todos los del dispositivo.
 
 ## 7. Cómo se prueba
 
 | Qué | Cómo |
 |---|---|
-| Reparto por artículo, permisos, límites y fotos | pgTAP, con los mismos casos de reparto que en el navegador |
+| Reparto por artículo, permisos, límites, fotos y la misma foto dos veces | pgTAP, con los mismos casos de reparto que en el navegador |
 | Leer la respuesta de la IA, revisarla y repartir | Vitest, con propiedades (fast-check) para el dinero |
-| De punta a punta | Playwright, con una IA de mentira que contesta por HTTP: ticket bueno, que no suma, que suma al segundo intento, que no es ticket y sin cupo |
+| De punta a punta | Playwright, con una IA de mentira que contesta por HTTP: ticket bueno, que no suma, que suma al segundo intento, que no es ticket y sin cupo. También cerrar a la mitad, recargar y seguir; descartar; y subir dos veces la misma foto |
 | Accesibilidad | axe en cada hoja, en claro y oscuro |
 | Qué tan bien lee | `npm run eval:receipts` con tickets reales ([cómo se usa](evals/receipts/README.md)). A mano, porque usa la IA de verdad y gasta cupo |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 11 |
@@ -115,9 +126,10 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 4. Por artículo, las partes suman el total exacto y son las mismas en la pantalla y en la base de datos, con propina, impuestos o descuentos.
 5. Nadie ve ni borra fotos de un Plan ajeno, y nadie pasa del límite aunque llame a la API a mano.
 6. Si la IA no está, está ocupada o no tiene cupo, la persona lo entiende y sigue a mano sin perder la foto.
-7. 0 violaciones de axe en claro y oscuro, y todo se usa con una mano.
-8. CI en verde.
-9. Cuando el autor ponga la llave: con 20 tickets reales, total, tienda y fecha salen bien en al menos 90 %, y los artículos en al menos 80 % (SPEC §20).
+7. Un ticket leído no se lee dos veces por cerrar la app, y nadie lee sin saberlo una foto que ya está en el Plan.
+8. 0 violaciones de axe en claro y oscuro, y todo se usa con una mano.
+9. CI en verde.
+10. Cuando el autor ponga la llave: con 20 tickets reales, total, tienda y fecha salen bien en al menos 90 %, y los artículos en al menos 80 % (SPEC §20).
 
 ## 9. Fuentes
 

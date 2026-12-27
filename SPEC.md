@@ -243,6 +243,11 @@ Se describe en la sección 6.
    - impuestos, propina y descuentos se reparten según el subtotal de cada quien;
    - no se puede guardar con artículos sin asignar; se asignan a alguien o a "todos".
 
+**Para no gastar lecturas de más** ([SPEC-receipts](SPEC-receipts.md) §3):
+- Un ticket que se escanea y no se guarda queda como borrador en el teléfono. Al volver a Escanear se puede continuar o descartar, con un aviso de que esa lectura ya se usó.
+- Antes de leer, la app revisa si esa misma foto ya está en el Plan y enseña el gasto que la tiene. Quien esté seguro de que es otro ticket lo escanea igual.
+- Otra foto del mismo ticket no se puede reconocer: por eso la hoja muestra los tickets recientes del Plan y, después de leer, avisa si ya hay un gasto por el mismo monto y de esos días.
+
 **Datos que se extraen:** tienda, fecha, moneda, artículos (nombre, cantidad e importe), impuestos que se suman, propina, descuentos, total, categoría sugerida y qué no se leía bien.
 
 **Proveedor y costos:**

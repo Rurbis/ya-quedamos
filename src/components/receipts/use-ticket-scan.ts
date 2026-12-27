@@ -1,53 +1,78 @@
-import { useEffect, useRef, useState } from "react";
-import { toDay } from "@/lib/dates/format-date";
+import { useRef, useState } from "react";
 import { describeError } from "@/lib/errors/describe-error";
 import type { NewTicket } from "@/lib/expenses/draft";
+import { findSameTicket, type Expense } from "@/lib/expenses/expenses";
 import type { Plan } from "@/lib/plans/plans";
-import { reviewReceipt, type ReadExpense } from "@/lib/receipts/review";
-import { cutTicket } from "@/lib/receipts/ticket-photo";
-import { scanTicket } from "@/lib/receipts/tickets";
+import { stopReading } from "@/lib/receipts/read-once";
+import { readTicket } from "@/lib/receipts/read-ticket";
+import type { ReadExpense } from "@/lib/receipts/review";
 import { createClient } from "@/lib/supabase/client";
 
-const IDLE = { reading: false, error: null };
+type ScanState = {
+  reading: boolean;
+  error: string | null;
+  /** The expense that already has this photo: it was not read, and it says so instead. */
+  same: Expense | null;
+};
 
-/** Has the AI read a ticket. Only one at a time, and nobody waits for one that was cancelled. */
+const IDLE: ScanState = { reading: false, error: null, same: null };
+
+/** Null also when it cannot be known: that is no reason to keep somebody from scanning. */
+async function findSame(planId: string, { mark }: NewTicket): Promise<Expense | null> {
+  if (!mark) return null;
+  return findSameTicket(createClient(), planId, mark).catch(() => null);
+}
+
+/**
+ * Has the AI read a ticket, unless its photo is already in the Plan. Only one at a time. What was asked
+ * for goes on even if the screen closes, because it is already being spent: only `cancel` stops it.
+ */
 export function useTicketScan(
-  { id, currency }: Pick<Plan, "id" | "currency">,
-  onRead: (read: ReadExpense, ticket: NewTicket) => void,
+  plan: Pick<Plan, "id" | "currency" | "me">,
+  {
+    onRead,
+    onFailed,
+  }: {
+    onRead: (read: ReadExpense, ticket: NewTicket) => void;
+    onFailed?: () => void;
+  },
 ) {
-  const [state, setState] = useState<{ reading: boolean; error: string | null }>(IDLE);
-  const current = useRef<AbortController | null>(null);
+  const [state, setState] = useState(IDLE);
+  /** The photo that is being read for somebody. */
+  const current = useRef<NewTicket | null>(null);
 
-  function cancel() {
-    current.current?.abort();
+  function finish(result: Partial<ScanState> = {}) {
     current.current = null;
-    setState(IDLE);
+    setState({ ...IDLE, ...result });
   }
 
-  useEffect(() => {
-    const holder = current;
-    return () => holder.current?.abort();
-  }, []);
-
-  async function read(ticket: NewTicket) {
-    cancel();
-    const mine = new AbortController();
-    current.current = mine;
-    setState({ reading: true, error: null });
+  async function read(ticket: NewTicket, { evenIfSame = false } = {}) {
+    current.current = ticket;
+    setState({ ...IDLE, reading: true });
+    const isWanted = () => current.current === ticket;
     try {
-      const receipt = await scanTicket(createClient(), {
-        planId: id,
-        currency,
-        photos: await cutTicket(ticket.photo),
-        signal: mine.signal,
-      });
-      if (mine.signal.aborted) return;
-      setState(IDLE);
-      onRead(reviewReceipt(receipt, currency, toDay()), ticket);
+      const same = evenIfSame ? null : await findSame(plan.id, ticket);
+      if (!isWanted()) return;
+      if (same) return finish({ same });
+      const answer = await readTicket(plan, ticket);
+      if (!isWanted()) return;
+      finish();
+      onRead(answer, ticket);
     } catch (cause) {
-      if (!mine.signal.aborted) setState({ reading: false, error: describeError(cause) });
+      if (!isWanted()) return;
+      finish({ error: describeError(cause) });
+      onFailed?.();
     }
   }
 
-  return { ...state, read, cancel };
+  return {
+    ...state,
+    read,
+    /** Forgets what it said about the last photo. */
+    clear: () => setState(IDLE),
+    cancel() {
+      if (current.current) stopReading(current.current.id);
+      finish();
+    },
+  };
 }
