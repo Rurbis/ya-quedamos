@@ -23,12 +23,15 @@ const statusOf = (error: object) => ("statusCode" in error ? String(error.status
 export async function uploadTicket(
   client: Client,
   planId: string,
-  { id, photo }: NewTicket,
+  { id, photo, mark }: NewTicket,
 ): Promise<string> {
   const path = `${planId}/${id}.jpg`;
-  const { error } = await client.storage
-    .from(TICKETS)
-    .upload(path, photo, { contentType: "image/jpeg", cacheControl: "31536000" });
+  const { error } = await client.storage.from(TICKETS).upload(path, photo, {
+    contentType: "image/jpeg",
+    cacheControl: "31536000",
+    // What find_same_ticket() compares.
+    ...(mark && { metadata: { mark } }),
+  });
   // 409: the answer got lost on the way, and this is the second try. It is already there.
   if (error && statusOf(error) !== "409") {
     throw statusOf(error) === "403" ? new Error("ticket_refused") : error;

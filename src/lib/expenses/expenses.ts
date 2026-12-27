@@ -111,6 +111,18 @@ const COLUMNS =
 
 export type ExpenseList = { expenses: Expense[]; hasMore: boolean };
 
+/** The expense whose ticket is the same photo, by its mark (receipts/photo-mark.ts). */
+export async function findSameTicket(
+  client: Client,
+  planId: string,
+  mark: string,
+): Promise<Expense | null> {
+  const rows = await answer(
+    client.rpc("find_same_ticket", { plan_id: planId, mark }).select(COLUMNS),
+  );
+  return z.array(expenseSchema).parse(rows)[0] ?? null;
+}
+
 /** The latest expenses of a Plan, by the day they were made. */
 export async function loadExpenses(
   client: Client,
@@ -224,8 +236,10 @@ const toArguments = (details: ExpenseDetails) => ({
   ...(details.receiptPath !== null && { receipt_path: details.receiptPath }),
 });
 
-/** The caller chooses the id: sending the same one again does not repeat the expense. */
-/** With `repeats`, this one is the first and the next ones are written down on their own. */
+/**
+ * The caller chooses the id: sending the same one again does not repeat the expense. With `repeats`, this
+ * one is the first and the next ones are written down on their own.
+ */
 export async function createExpense(
   client: Client,
   planId: string,

@@ -23,7 +23,12 @@ import { newItem, type DraftItem } from "./items";
 export type Entries = Readonly<Record<string, string>>;
 
 /** A photo that is only on this device: it is uploaded when the expense is saved. */
-export type NewTicket = Readonly<{ id: string; photo: Blob }>;
+export type NewTicket = Readonly<{
+  id: string;
+  photo: Blob;
+  /** Tells this photo from others (receipts/photo-mark.ts). Some browsers cannot take it. */
+  mark?: string;
+}>;
 
 export type ExpenseDraft = Readonly<{
   amount: string;

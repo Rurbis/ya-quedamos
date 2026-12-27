@@ -971,6 +971,33 @@ export type Database = {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
       };
+      find_same_ticket: {
+        Args: { mark: string; plan_id: string };
+        Returns: {
+          amount_minor: number;
+          category: string;
+          created_at: string;
+          created_by_member_id: string;
+          deleted_at: string | null;
+          deleted_by_member_id: string | null;
+          description: string;
+          id: string;
+          notes: string | null;
+          plan_id: string;
+          receipt_path: string | null;
+          recurring_id: string | null;
+          spent_on: string;
+          split_method: string;
+          updated_at: string;
+          version: number;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "expenses";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       finish_pushes: {
         Args: {
           delivered: string[];

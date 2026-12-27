@@ -12,6 +12,7 @@ import {
   SPLIT_METHODS,
   createExpense,
   deleteExpense,
+  findSameTicket,
   loadAllExpenses,
   loadExpenses,
   loadTrash,
@@ -159,6 +160,21 @@ describe("loadAllExpenses", () => {
   it("does not trust an answer with another shape", async () => {
     const { client } = fakeSupabase({ data: [row("e1", { amount_minor: "10" })], error: null });
     await expect(loadAllExpenses(client, "playa")).rejects.toThrow();
+  });
+});
+
+describe("findSameTicket", () => {
+  it("brings the expense that already has that photo, if there is one", async () => {
+    const photo = { receipt_path: "playa/one.jpg" };
+    const { client, calls } = fakeSupabase({ data: [row("a", photo)], error: null });
+    expect(await findSameTicket(client, "playa", "0f")).toMatchObject({
+      id: "a",
+      receiptPath: "playa/one.jpg",
+    });
+    expect(calls[0]).toEqual(["rpc", "find_same_ticket", { plan_id: "playa", mark: "0f" }]);
+
+    const none = fakeSupabase({ data: [], error: null });
+    expect(await findSameTicket(none.client, "playa", "0f")).toBeNull();
   });
 });
 

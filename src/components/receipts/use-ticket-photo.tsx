@@ -27,7 +27,7 @@ export function useTicketPhoto(onPhoto: (ticket: NewTicket) => void): {
     setProblem(null);
     setPreparing(true);
     try {
-      onPhoto({ id: crypto.randomUUID(), photo: await prepareTicket(file) });
+      onPhoto(await prepareTicket(file));
     } catch (error) {
       setProblem(describePhotoProblem(error));
     } finally {
