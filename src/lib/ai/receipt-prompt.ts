@@ -1,5 +1,5 @@
 import { CATEGORY_IDS } from "@/lib/expenses/categories";
-import { MAX_ITEMS } from "@/lib/expenses/items";
+import { MAX_ITEMS, MAX_ITEM_NAME_LENGTH } from "@/lib/expenses/items";
 import { DOUBTS, receiptSchema, type Receipt } from "@/lib/receipts/receipt";
 import { ReceiptParserError, type TokenUsage } from "./receipt-parser";
 
@@ -10,8 +10,8 @@ import { ReceiptParserError, type TokenUsage } from "./receipt-parser";
 
 /** After this long, nobody is still looking at the screen. */
 export const TIMEOUT_MS = 45_000;
-/** Enough for a ticket of a hundred items, and a limit to what one reading can cost. */
-export const MAX_OUTPUT_TOKENS = 8192;
+/** Enough for a ticket of a hundred items. More would not be over in time, however well it was going. */
+export const MAX_OUTPUT_TOKENS = 2600;
 
 export const INSTRUCTIONS = `You read photos of receipts from shops and restaurants, mostly in Mexico, and copy what they say as JSON.
 
@@ -35,24 +35,32 @@ Rules:
 
 Write the JSON on a single line, without line breaks or spaces between its parts.`;
 
-const text = { type: "string" };
 const number = { type: "number" };
 
-/** The same shape as receiptSchema, as JSON Schema. Written by hand: what makes it weighs more. */
+/**
+ * The same shape as receiptSchema, as JSON Schema. Written by hand: what makes it weighs more.
+ *
+ * Every list and every text says where it ends. Without that, a model in doubt can repeat the same word
+ * until its time is over, and a ticket that was well read is lost.
+ */
 export const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
     is_receipt: { type: "boolean" },
-    shop: { type: ["string", "null"] },
+    shop: { type: ["string", "null"], maxLength: 80 },
     date: { type: ["string", "null"], format: "date" },
-    currency: { type: ["string", "null"] },
+    currency: { type: ["string", "null"], maxLength: 3 },
     items: {
       type: "array",
       // More than what an expense takes: reviewReceipt() puts the rest together.
       maxItems: 2 * MAX_ITEMS,
       items: {
         type: "object",
-        properties: { name: text, quantity: number, amount: number },
+        properties: {
+          name: { type: "string", maxLength: MAX_ITEM_NAME_LENGTH },
+          quantity: number,
+          amount: number,
+        },
         required: ["name", "quantity", "amount"],
       },
     },
@@ -61,7 +69,11 @@ export const RESPONSE_SCHEMA = {
     discount: number,
     total: { type: ["number", "null"] },
     category: { type: "string", enum: CATEGORY_IDS },
-    doubtful: { type: "array", items: { type: "string", enum: DOUBTS } },
+    doubtful: {
+      type: "array",
+      maxItems: DOUBTS.length,
+      items: { type: "string", enum: DOUBTS },
+    },
   },
   required: [
     "is_receipt",
