@@ -2,6 +2,34 @@
 
 Pedidas por el autor durante las pruebas. Ninguna está empezada: antes de programarlas se escribe su spec. El orden recomendado es el de este documento.
 
+## 0. Que un gasto ya pagado no diga "debes"
+
+**Pedido el 27 de diciembre de 2026.** Después de pagarle a alguien y que lo confirme, los saldos quedan bien, pero en la lista de gastos el renglón sigue diciendo que se debe esa cantidad. Es solo el texto, y confunde.
+
+**Lo que hay que saber.** Un pago se hace entre dos personas por lo que se deben en total, no por un gasto en particular: puede cubrir varios o solo una parte.
+
+**Propuesta**
+
+| Tema | Regla |
+|---|---|
+| Qué gastos ya están pagados | Los pagos confirmados cubren primero los gastos más viejos. Es solo para el texto: los saldos se siguen calculando igual |
+| Si ya está cubierto | "Pagaste $150" en gris, con una palomita, en vez de "Debes $150" |
+| Si está cubierto en parte | "Debes $50 de $150" |
+| Del otro lado | Quien prestó ve "Te pagaron $150" en vez de "Prestaste $150" |
+| Pago sin confirmar | Sigue diciendo "Debes": hasta que la otra persona lo confirma, no cuenta |
+
+Se calcula en el navegador con lo que ya se carga; no cambia la base de datos.
+
+## 0.1. Encender las notificaciones del celular
+
+**Pedido el 27 de diciembre de 2026.** Que llegue una notificación con la app cerrada o el teléfono bloqueado, por cualquier aviso.
+
+**Ya está programado** (módulo `notifications`, [SPEC-notifications.md](../SPEC-notifications.md)): gastos nuevos, pagos, recordatorios y solicitudes para unirse, cada uno con su interruptor en Ajustes. Solo faltan sus llaves, que pone el autor: pasos 14.17 a 14.20 de la [guía de pruebas](../docs/guia-de-pruebas.md).
+
+**Lo que conviene hacer antes:** que esos cuatro pasos sean un solo comando que genere el par, guarde cada llave en su lugar sin enseñarla y vuelva a publicar. En iPhone solo llegan si la app se agregó a la pantalla de inicio (iOS 16.4 o más nuevo).
+
+Las invitaciones de amigos (idea 2) usarían el mismo camino.
+
 ## 1. Reconocer los links de invitación y limitar sus usos
 
 **Pedido el 27 de diciembre de 2026.** Con dos links que vencen el mismo día, la lista de "Links activos" dice lo mismo en los dos y no se sabe cuál cancelar. También quiere poder decir cuántas personas pueden usar un link, de forma opcional.
