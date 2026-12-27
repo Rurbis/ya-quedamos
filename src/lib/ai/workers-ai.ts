@@ -71,6 +71,35 @@ function explain(cause: unknown): ReceiptParserError {
   return new ReceiptParserError(FAILURES.get(code) ?? "busy", code);
 }
 
+/**
+ * Most tickets are read in less than this. Now and then one gets stuck for half a minute, and asking
+ * again takes three seconds.
+ */
+export const SECOND_TRY_MS = 12_000;
+/** A full service may have room in a moment. */
+const FULL_MS = 1_000;
+
+const wait = (ms: number) =>
+  new Promise<null>((resolve) => {
+    setTimeout(resolve, ms, null);
+  });
+
+/** Without credit, without model or with a bad photo, asking again would end the same. */
+async function waitIfBusy(cause: unknown): Promise<null> {
+  if (!(cause instanceof ReceiptParserError) || cause.failure !== "busy") throw cause;
+  return wait(FULL_MS);
+}
+
+/** The first of two tries that answers. When neither does, why the second one failed. */
+async function tryTwice<Answer extends object>(ask: () => Promise<Answer>): Promise<Answer> {
+  const first = ask();
+  const early = await Promise.race([first.catch(waitIfBusy), wait(SECOND_TRY_MS)]);
+  if (early) return early;
+  const second = ask();
+  // The first one is still in the race: a long ticket may be about to end.
+  return Promise.any([first, second]).catch(() => second);
+}
+
 function readAnswer(body: unknown) {
   const answer = answerSchema.safeParse(body);
   const [choice] = answer.data?.choices ?? [];
@@ -115,13 +144,23 @@ export function createWorkersAiParser({
         temperature: 0,
         max_tokens: MAX_OUTPUT_TOKENS,
       };
-      let body: unknown;
+      const done = new AbortController();
+      const signal = AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), done.signal]);
+      const ask = async () => {
+        let body: unknown;
+        try {
+          body = await ai.run(model, input, { signal });
+        } catch (cause) {
+          throw explain(cause);
+        }
+        return readAnswer(body);
+      };
       try {
-        body = await ai.run(model, input, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-      } catch (cause) {
-        throw explain(cause);
+        return await tryTwice(ask);
+      } finally {
+        // Whichever is still trying.
+        done.abort();
       }
-      return readAnswer(body);
     },
   };
 }

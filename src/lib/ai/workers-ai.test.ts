@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Receipt } from "@/lib/receipts/receipt";
 import { ReceiptParserError } from "./receipt-parser";
 import { RESPONSE_SCHEMA } from "./receipt-prompt";
-import { createWorkersAiParser, workersAiAt, type WorkersAi } from "./workers-ai";
+import { SECOND_TRY_MS, createWorkersAiParser, workersAiAt, type WorkersAi } from "./workers-ai";
 
 const RECEIPT: Receipt = {
   is_receipt: true,
@@ -33,19 +33,26 @@ function setUp(reply: () => Promise<unknown>) {
   return { run, read };
 }
 
-async function failureWhen(reply: () => Promise<unknown>) {
-  const error: unknown = await setUp(reply)
-    .read()
-    .catch((cause: unknown) => cause);
+async function failureOf(read: () => Promise<unknown>) {
+  const failed = read().catch((cause: unknown) => cause);
+  // A busy moment is worth another try, which waits a little.
+  await vi.advanceTimersByTimeAsync(SECOND_TRY_MS);
+  const error: unknown = await failed;
   if (!(error instanceof ReceiptParserError)) throw new Error("It did not fail as expected");
   return error;
 }
+
+const failureWhen = (reply: () => Promise<unknown>) => failureOf(setUp(reply).read);
 
 /** The way the binding refuses: only the message says why. */
 const refusal = (message: string) =>
   failureWhen(() => Promise.reject(Object.assign(new Error(message), { name: "AiError" })));
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("what it asks for", () => {
   it("sends the photo, the currency and the day, and the shape of the answer", async () => {
@@ -147,6 +154,69 @@ describe("why it fails", () => {
       failure: "busy",
       detail: "unknown",
     });
+  });
+});
+
+describe("the second try", () => {
+  const read = answer(JSON.stringify(RECEIPT));
+  const never = () => new Promise<never>(() => {});
+  const full = () => Promise.reject(new Error("3040: Capacity temporarily exceeded"));
+
+  /** Answers the first time with the first of these, and so on. */
+  function setUpTurns(...turns: (() => Promise<unknown>)[]) {
+    const reply = vi.fn<() => Promise<unknown>>();
+    for (const turn of turns) reply.mockImplementationOnce(turn);
+    return setUp(reply);
+  }
+
+  it("is not needed when the first one answers soon", async () => {
+    const { run, read: readTicket } = setUpTurns(async () => read);
+    await readTicket();
+    await vi.advanceTimersByTimeAsync(SECOND_TRY_MS);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again when the first one is stuck, and drops it", async () => {
+    const { run, read: readTicket } = setUpTurns(never, async () => read);
+    const result = readTicket();
+    await vi.advanceTimersByTimeAsync(SECOND_TRY_MS - 1);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await result).toEqual({ receipt: RECEIPT, usage: USAGE });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run.mock.calls[0]?.[2].signal.aborted).toBe(true);
+  });
+
+  it("keeps waiting for a long ticket, which may still answer first", async () => {
+    const slowly = () => new Promise((resolve) => setTimeout(resolve, SECOND_TRY_MS + 2_000, read));
+    const { run, read: readTicket } = setUpTurns(slowly, never);
+    const result = readTicket();
+    await vi.advanceTimersByTimeAsync(SECOND_TRY_MS + 2_000);
+    expect(await result).toEqual({ receipt: RECEIPT, usage: USAGE });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks again in a moment when the service is full", async () => {
+    const { run, read: readTicket } = setUpTurns(full, async () => read);
+    const result = readTicket();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await result).toEqual({ receipt: RECEIPT, usage: USAGE });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after two, with the last reason", async () => {
+    const used = () => Promise.reject(new Error("3036: you have used up your free neurons"));
+    const { run, read: readTicket } = setUpTurns(full, used);
+    expect(await failureOf(readTicket)).toMatchObject({ failure: "out_of_credit" });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not insist when it would answer the same", async () => {
+    for (const reason of ["3036: used up", "5007: No such model", "8006: corrupt image data"]) {
+      const { run, read: readTicket } = setUp(() => Promise.reject(new Error(reason)));
+      await failureOf(readTicket);
+      expect(run).toHaveBeenCalledTimes(1);
+    }
   });
 });
 
