@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: los tickets que no guardas quedan como borrador y la app avisa si uno ya se subió (11.25 a 11.33).
+- **Última actualización:** 27 de diciembre de 2026: los tickets que no guardas quedan como borrador y la app avisa si uno ya se subió (11.25 a 11.33). Una página que tarda en llegar ya no se queda en blanco (8.18 y 8.19).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -14,11 +14,12 @@ Al 27 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas so
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
-| 2 | Gastos | Sección 9 |
-| 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 4 | Tickets. La lectura ya la confirmaste: empieza por los borradores y los tickets repetidos | 11.25 a 11.33, y luego 11.9 a 11.24 |
-| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
+| 2 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
+| 3 | Gastos | Sección 9 |
+| 4 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
+| 5 | Tickets. La lectura ya la confirmaste: empieza por los borradores y los tickets repetidos | 11.25 a 11.33, y luego 11.9 a 11.24 |
+| 6 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 
 ## Antes de empezar
 
@@ -165,6 +166,11 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
 - [ ] **8.16** Con el mismo Plan abierto en los dos celulares, la otra persona agrega un gasto, lo edita y lo elimina. **Debe pasar:** en el tuyo cambia todo sin recargar, aunque tengas apagados los avisos de gastos en **Ajustes**.
 - [ ] **8.17** Cambia a otra app o bloquea tu celular un minuto. Mientras, la otra persona agrega un gasto. Regresa a Ya Quedamos. **Debe pasar:** el gasto aparece solo en un par de segundos, y lo siguiente que haga la otra persona también.
+
+**La invitación en un iPhone**
+
+- [ ] **8.18** Mándale un link nuevo a alguien con iPhone y que lo toque desde WhatsApp. **Debe pasar:** ve "Te invitaron a un Plan". Si su internet se atora, en unos 3 segundos dice "Cargando…" y a los 8 sale el botón **Reintentar**. Si aun así se queda **totalmente en blanco**, que copie el link (deja el dedo sobre él y toca **Copiar**) y lo abra en Safari. Anota si en Safari sí abre: así sabremos si es su Chrome o su internet.
+- [ ] **8.19** Que entre con su cuenta ahí mismo, en el navegador, y toque **Solicitar unirme**. Acéptala. Luego, que abra Ya Quedamos desde el ícono de su pantalla de inicio y entre con **la misma cuenta**. **Debe pasar:** el Plan ya está ahí. Es normal que el ícono le pida entrar la primera vez: el iPhone guarda aparte la sesión de cada app, y los links siempre se abren en el navegador.
 
 ## 9. Gastos
 

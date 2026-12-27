@@ -93,3 +93,79 @@ test("not even the frame of the app failing shows the screen of Next.js", async 
   await expect(page.getByRole("button")).toHaveText(["Recargar"]);
   await expect(page.getByRole("link")).toHaveCount(0);
 });
+
+test.describe("when the files of a page do not arrive", () => {
+  const notice = (page: Page) => page.locator("#yq-late");
+  const retry = (page: Page) => notice(page).getByRole("button", { name: "Reintentar" });
+
+  /** Holds the files of the app that match until they are let go. */
+  async function hold(page: Page, files: RegExp) {
+    let letGo: () => void = () => undefined;
+    const released = new Promise<void>((resolve) => (letGo = resolve));
+    await page.route(files, async (route) => {
+      await released;
+      await route.continue();
+    });
+    return { letGo };
+  }
+
+  test("a link with its styles stuck says so instead of staying white, and goes on", async ({
+    page,
+  }) => {
+    const styles = await hold(page, /\/_next\/static\/.*\.css/);
+    await page.reload({ waitUntil: "commit" });
+    await expect(notice(page)).toHaveText("Cargando…");
+    // Nothing of the page shows without its styles.
+    await expect(page.locator("body > :not(#yq-late):visible")).toHaveCount(0);
+
+    await expect(notice(page)).toContainText("Esto está tardando más de lo normal", {
+      timeout: 10_000,
+    });
+    await expect(retry(page)).toBeVisible();
+
+    styles.letGo();
+    await expect(notice(page)).toBeHidden();
+    await expect(page.getByRole("button", { name: /Tacos/ })).toBeVisible();
+    // Styled again, and awake.
+    await expect(page.locator("body")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await page.getByRole("link", { name: "Gráficas" }).click();
+    await expect(heading(page, "Gráficas")).toBeVisible();
+  });
+
+  test("with its scripts stuck, it says so over the page and the button tries again", async ({
+    page,
+  }) => {
+    await hold(page, /\/_next\/static\/.*\.js/);
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.getByText("Cargando…")).toBeVisible();
+    await expect(notice(page)).toContainText("Esto está tardando más de lo normal", {
+      timeout: 15_000,
+    });
+
+    await page.unroute(/\/_next\/static\/.*\.js/);
+    await retry(page).click();
+    await expect(page.getByRole("button", { name: /Tacos/ })).toBeVisible();
+    await expect(notice(page)).toBeHidden();
+  });
+
+  for (const kind of ["css", "js"]) {
+    test(`an old copy of the page without its ${kind} reloads once, and then says so`, async ({
+      page,
+    }) => {
+      const files = new RegExp(`/_next/static/.*\\.${kind}`);
+      const opened: string[] = [];
+      page.on("request", (request) => {
+        if (request.isNavigationRequest()) opened.push(request.url());
+      });
+      await page.route(files, (route) => route.fulfill({ status: 404, body: "" }));
+      await page.reload({ waitUntil: "commit" });
+      await expect(notice(page)).toContainText("No pudimos cargar la página completa");
+      expect(opened).toHaveLength(2);
+
+      await page.unroute(files);
+      await retry(page).click();
+      await expect(page.getByRole("button", { name: /Tacos/ })).toBeVisible();
+      await expect(notice(page)).toBeHidden();
+    });
+  }
+});

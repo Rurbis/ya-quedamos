@@ -48,6 +48,16 @@ describe("withStrictScripts", () => {
     );
   });
 
+  it("puts one more script before anything that the page asks for", () => {
+    const html = page('<link rel="stylesheet" href="/a.css"/><script>a()</script>');
+    const strict = withStrictScripts(html, "first()");
+    expect(strict).toMatch(
+      /<meta charSet="utf-8"\/><meta http-equiv[^>]*><script>first\(\)<\/script><link /,
+    );
+    expect(strict).toContain(`${hash("first()")} ${hash("a()")}`);
+    expect(hasStrictScripts(strict)).toBe(true);
+  });
+
   it("goes first in the head when the page says no charset", () => {
     expect(withStrictScripts("<html><head><title>x</title></head></html>")).toMatch(
       /^<html><head><meta http-equiv=/,

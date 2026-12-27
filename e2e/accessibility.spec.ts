@@ -847,4 +847,17 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
     await expect(form.getByText(/Ya hay un gasto por el mismo monto/)).toBeVisible();
     expect(await textProblems(page)).toEqual([]);
   });
+
+  test("what is said when the files of a page do not arrive fits too", async ({ page }) => {
+    for (const files of [/\/_next\/static\/.*\.css/, /\/_next\/static\/.*\.js/]) {
+      await page.route(files, (route) => route.fulfill({ status: 404, body: "" }));
+      await page.goto("/entrar", { waitUntil: "commit" });
+      const retry = page.locator("#yq-late").getByRole("button", { name: "Reintentar" });
+      await expect(retry).toBeVisible();
+      await expect(retry).toBeInViewport({ ratio: 1 });
+      expect(await textProblems(page)).toEqual([]);
+      await expectNoViolations(page, "#yq-late");
+      await page.unroute(files);
+    }
+  });
 });

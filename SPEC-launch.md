@@ -60,6 +60,7 @@ Medir y recorrer la app completa encontró otras seis cosas:
 | Quien entraba a un Plan mientras otra persona ya tenía la app abierta quedaba fuera del siguiente gasto, sin aviso | Participa como todos, salvo que ya se haya elegido entre quiénes |
 | Con la app abierta desde ayer, un gasto nuevo salía con la fecha de ayer | Si no habías escrito nada, sale con la de hoy |
 | Al publicar una versión nueva, la app que alguien tenía abierta fallaba al cambiar de pantalla, con un mensaje de Next.js en inglés | Se recarga sola y sigue donde iba. Cualquier otro error tiene su pantalla en español |
+| Si los estilos de una página se atoraban en el camino, el navegador la dejaba en blanco mientras los esperaba. Si faltaba su código, se quedaba en "Cargando…" | A los 2.5 segundos dice que está cargando y a los 8 que está tardando, con **Reintentar** ◆. Si el archivo ya no existe porque hay una versión nueva, se recarga sola una vez (`src/lib/errors/late-page.ts`) |
 | Quien pedía unirse no se enteraba de que lo aceptaron | Le llega un aviso y su pantalla cambia sola |
 
 ## 5. Cómo se prueba
@@ -72,7 +73,7 @@ Medir y recorrer la app completa encontró otras seis cosas:
 | La publicación | Un ensayo (`wrangler deploy --dry-run`) para cada entorno, y las comprobaciones previas con ajustes incompletos |
 | CPU | `npm run cpu`: `wrangler tail` mientras se abren las pantallas publicadas, como en ADR-0001 |
 | El Worker de verdad | `npm run test:worker`: tickets, avisos, encabezados y el recorrido completo contra lo que se publica, en workerd |
-| Una pantalla que no se puede dibujar | `e2e/errors.spec.ts`: faltan los archivos de la versión anterior, falla el código de una pantalla y falla el marco de la app. En los tres navegadores y en workerd |
+| Una pantalla que no se puede dibujar | `e2e/errors.spec.ts`: faltan los archivos de la versión anterior, los estilos o el código se atoran o ya no existen, falla el código de una pantalla y falla el marco de la app. En los tres navegadores y en workerd |
 | El recorrido de SPEC §18 | `e2e/journey.spec.ts`: dos personas nuevas en dos dispositivos, sin recargar |
 
 ## 6. Criterios de aceptación
