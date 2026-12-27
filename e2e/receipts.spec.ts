@@ -212,6 +212,25 @@ test("reading can be cancelled, and closing the sheet starts over", async ({ pag
   await expect(sheet(page, "Nuevo gasto")).toBeHidden();
 });
 
+test("a ticket that takes long does not look stuck", async ({ page }) => {
+  await page.clock.install();
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  await button(page, "Escanear").click();
+  const scan = sheet(page, "Escanear ticket");
+  // It would take forever.
+  await page.route("**/api/receipts/scan?*", () => undefined);
+  await choosePhoto(scan, "good");
+  const status = scan.getByRole("status");
+  await expect(status).toHaveText("Leyendo el ticket…");
+  await page.clock.fastForward(10_000);
+  await expect(status).toHaveText("Sigue leyendo, un momento más…");
+
+  // The next one starts over.
+  await button(page, "Cancelar").click();
+  await choosePhoto(scan, "good");
+  await expect(status).toHaveText("Leyendo el ticket…");
+});
+
 test("without scans left, the photo goes straight to the expense", async ({ page }) => {
   await page.route("**/rpc/my_scans", (route) =>
     route.fulfill({ json: [{ remaining: 0, monthly: 30, refusal: null }] }),
