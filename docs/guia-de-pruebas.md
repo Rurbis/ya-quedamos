@@ -4,20 +4,20 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 26 de diciembre de 2026: la lista de lo que falta por probar y los tickets, que lee la IA gratis de Cloudflare y ahora con menos errores (11.6 a 11.8).
+- **Última actualización:** 27 de diciembre de 2026: los tickets que no guardas quedan como borrador y la app avisa si uno ya se subió (11.25 a 11.33).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
 ## Lo que falta por probar
 
-Al 26 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas solo falta revisar los últimos cambios.
+Al 27 de diciembre de 2026. Las secciones 1 a 8 ya están aprobadas; de ellas solo falta revisar los últimos cambios.
 
 | Orden | Qué | Puntos |
 |---|---|---|
 | 1 | Últimos cambios: la fecha en las tarjetas, las pistas de un Plan nuevo, los avisos hasta arriba del Plan y la actualización sola en el Samsung | 7.28 a 7.30, 8.8, 8.9, 8.16 y 8.17 |
 | 2 | Gastos | Sección 9 |
 | 3 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 4 | Tickets. La llave ya está puesta. Empieza por el mismo de Soriana, dos veces: ahora el total debe salir bien las dos | 11.5 a 11.24 |
+| 4 | Tickets. La lectura ya la confirmaste: empieza por los borradores y los tickets repetidos | 11.25 a 11.33, y luego 11.9 a 11.24 |
 | 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 
 ## Antes de empezar
@@ -280,10 +280,10 @@ Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es grat
 - [ ] **11.6** Toca **Tomar foto** y fotografía el ticket con el celular de pie: derecho, completo y de cerca. **Debe pasar:** se abre la cámara de atrás. Al aceptar la foto, una luz la recorre mientras dice "Leyendo el ticket…". Tarda unos segundos. Uno largo puede pasar de 10, y entonces dice "Sigue leyendo, un momento más…".
 - [ ] **11.7** Cuando termina. **Debe pasar:** se abre "Nuevo gasto" ya lleno, con el aviso de que lo leyó una inteligencia artificial. Lo que no cuadra se dice en ámbar, junto al campo donde se corrige.
 - [ ] **11.8** Compara el monto, el lugar, la fecha y los artículos con tu ticket. **Debe pasar:** coinciden, o lo que no cuadra trae un aviso en ámbar. Anota lo que haya salido mal: sirve para mejorarla.
-- [ ] **11.9** Cierra sin guardar. **Debe pasar:** no se guardó ningún gasto.
+- [ ] **11.9** Cierra sin guardar. **Debe pasar:** no se guardó ningún gasto, y un aviso dice que tu ticket quedó como borrador (se prueba en 11.25).
 - [ ] **11.10** Escanea otra vez, pero fotografía algo que no sea un ticket. **Debe pasar:** dice que no encontró un ticket, y puedes intentar otra vez, elegir otra foto o **Anotarlo a mano**.
 - [ ] **11.11** Toca **Anotarlo a mano**. **Debe pasar:** se abre un gasto vacío que conserva la foto.
-- [ ] **11.12** Elige un ticket y toca **Cancelar** mientras lee. **Debe pasar:** vuelve al principio.
+- [ ] **11.12** Elige un ticket y toca **Cancelar** mientras lee. **Debe pasar:** vuelve al principio y no queda ningún borrador.
 - [ ] **11.13** En **Planes** toca **+** y **Escanear ticket**. **Debe pasar:** si tienes varios Planes, primero pregunta en cuál.
 
 **Dividir por artículo, con un ticket leído**
@@ -308,6 +308,21 @@ Los lee una inteligencia artificial de Cloudflare, donde ya vive la app. Es grat
 **Medir qué tan bien lee (cuando tengas tiempo)**
 
 - [ ] **11.24** Junta de 20 a 30 fotos de tickets distintos en una carpeta llamada `tickets-reales`, junto a la carpeta `ya-quedamos` (no dentro). Avísame: yo preparo lo demás y te digo qué porcentaje lee bien.
+
+**Borradores: no perder un escaneo**
+
+- [ ] **11.25** Escanea un ticket, cambia algo (por ejemplo, en qué se fue) y cierra con la cruz. Ahora cierra la app por completo, ábrela y toca **Escanear** en ese Plan. **Debe pasar:** aparece tu ticket con su foto, el monto y cuándo lo dejaste, y dice que si continúas no gastas otro escaneo.
+- [ ] **11.26** Toca **Continuar con este ticket**. **Debe pasar:** se abre el gasto como lo dejaste, con tu cambio, sin volver a leer la foto. Guárdalo y vuelve a **Escanear**: ya no hay borrador, y el número de tickets que te quedan bajó solo uno.
+- [ ] **11.27** Deja otro ticket a medias, toca **Escanear** y **Descartar y escanear otro**. **Debe pasar:** avisa que se pierden la foto y lo que habías revisado, y que ese escaneo ya se usó. **Conservarlo** no borra nada; **Descartar y escanear otro** te lleva al principio.
+- [ ] **11.28** Elige una foto y cierra con la cruz mientras dice "Leyendo el ticket…". **Debe pasar:** dice que lo sigue leyendo. Unos segundos después avisa que ya está leído, y al tocar **Escanear** puedes continuar.
+- [ ] **11.29** Con un ticket a medias, ve a Ajustes y toca **Cerrar sesión**. **Debe pasar:** antes de cerrarla dice que ese ticket se borra de tu dispositivo.
+
+**Tickets repetidos**
+
+- [ ] **11.30** Escanea y guarda un ticket. Toca **Escanear** otra vez. **Debe pasar:** debajo de cuántos te quedan está "¿Ya está aquí?", con los tickets que subieron al Plan en los últimos dos días. Al tocar uno se ve su foto.
+- [ ] **11.31** Elige **la misma foto** (desde la galería). **Debe pasar:** dice "Parece que este ticket ya está en el Plan", enseña el gasto y quién lo anotó, y aclara que todavía no se usó ningún escaneo. **Es el mismo, no escanear** cierra la hoja y el número de tickets no cambia. También funciona si te mandan la foto por mensaje.
+- [ ] **11.32** Repite 11.31 y toca **Es otro, escanearlo**. **Debe pasar:** lo lee, y arriba del monto avisa que ya hay un gasto por el mismo monto y de esos días.
+- [ ] **11.33** Tómale **otra foto** al mismo ticket de papel. **Debe pasar:** esta vez sí lo lee, porque es otra foto, pero al terminar avisa que ya hay un gasto por el mismo monto.
 
 ## 12. Gráficas y descargar las cuentas
 
