@@ -105,7 +105,7 @@ export function PlanAttention({ onAnswered }: Readonly<{ onAnswered: () => void 
       {items.length > 0 ? (
         <section
           aria-label="Esperan tu respuesta"
-          className="yq-enter rounded-lg bg-brand px-4 text-on-brand"
+          className="yq-over-ticket-notice yq-enter rounded-lg bg-brand px-4 text-on-brand"
         >
           <ul className="divide-y divide-on-brand/25">{items.slice(0, items.length - hidden)}</ul>
           {hidden > 0 ? (

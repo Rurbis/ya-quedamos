@@ -53,6 +53,86 @@ test("closing a sheet in a Plan that was not opened from its card keeps the app 
   await expect(page.getByRole("button", { name: "Contestar a Luis" })).toBeVisible();
 });
 
+/** Stops the travel from a card to its Plan near its end, when everything on the screen has appeared. */
+async function stopTravels(page: Page) {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      void transition.ready.then(() => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 450;
+        }
+        document.documentElement.dataset.stopped = "true";
+      });
+      return transition;
+    };
+  });
+}
+
+/** The color that is painted in the middle of the top edge of something, just inside of it. */
+async function colorAtTheTop(page: Page, locator: Locator) {
+  const { x, y, width } = (await locator.boundingBox()) ?? { x: 0, y: 0, width: 0 };
+  const clip = { x: Math.round(x + width / 2), y: Math.round(y) + 6, width: 1, height: 1 };
+  const png = (await page.screenshot({ clip, scale: "css" })).toString("base64");
+  return page.evaluate(async (source) => {
+    const bytes = Uint8Array.from(atob(source), (letter) => letter.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const canvas = document.createElement("canvas").getContext("2d");
+    canvas?.drawImage(image, 0, 0);
+    return [...(canvas?.getImageData(0, 0, 1, 1).data ?? [])];
+  }, png);
+}
+
+for (const covered of ["Esperan tu respuesta", "Saldo del Plan"]) {
+  test(`the ticket goes under "${covered}" while its Plan opens`, async ({ page, context }) => {
+    await skipEntrance(page);
+    const ana = await createPerson("Ana");
+    const id = await newPlan(ana);
+    if (covered === "Esperan tu respuesta") {
+      const luis = await createPerson("Luis");
+      const token = await newInvite(ana, id);
+      await callDatabase(luis.client.rpc("request_to_join", { token }));
+    }
+    await ana.enter(context);
+    const card = page.getByRole("region", { name: covered });
+
+    await page.goto(`/planes/${id}`);
+    await expect(card).toBeVisible();
+    await card.evaluate((node) => Promise.all(node.getAnimations().map((each) => each.finished)));
+    const color = await colorAtTheTop(page, card);
+
+    await stopTravels(page);
+    await page.goto("/planes");
+    await page.locator("a:has(.yq-plan-face)").click();
+    await expect(page.locator("html[data-stopped]")).toBeAttached();
+    expect(await colorAtTheTop(page, card)).toEqual(color);
+  });
+}
+
+test("the card of the balance does not cover the button to add while its Plan opens", async ({
+  page,
+  context,
+}) => {
+  await skipEntrance(page);
+  // A small phone on its side: the card reaches the button.
+  await page.setViewportSize({ width: 667, height: 375 });
+  const ana = await createPerson("Ana");
+  const id = await newPlan(ana);
+  await ana.enter(context);
+  const add = page.getByRole("button", { name: "Agregar gasto" });
+  await page.goto(`/planes/${id}`);
+  await expect(add).toBeVisible();
+  const color = await colorAtTheTop(page, add);
+
+  await stopTravels(page);
+  await page.goto("/planes");
+  await page.locator("a:has(.yq-plan-face)").click();
+  await expect(page.locator("html[data-stopped]")).toBeAttached();
+  expect(await colorAtTheTop(page, add)).toEqual(color);
+});
+
 test.describe("the entrance", () => {
   test("plays once per visit, then leaves the app in the open", async ({ page }) => {
     await page.goto("/diseno/planes");
