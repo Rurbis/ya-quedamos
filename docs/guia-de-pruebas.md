@@ -10,14 +10,13 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 9, la lectura de tickets, los borradores y los tickets repetidos (11.25 a 11.33).
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 9, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Los dos cambios nuevos: el aviso al abrir un Plan desde su tarjeta, y el descuento, la propina y los impuestos | 8.8 y 11.34 a 11.40 |
-| 2 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 3 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 4 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
+| 2 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 3 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
 
 ## Antes de empezar
