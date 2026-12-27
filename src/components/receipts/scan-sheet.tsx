@@ -36,6 +36,18 @@ const describeRemaining = ({ remaining, monthly }: MyScans) =>
     ? "Te queda 1 ticket este mes."
     : `Te quedan ${remaining} de ${monthly} tickets este mes.`;
 
+/** After this long, somebody could think that it is stuck. */
+const SLOW_MS = 10_000;
+
+function Progress() {
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return isSlow ? "Sigue leyendo, un momento más…" : "Leyendo el ticket…";
+}
+
 /** Where the photo goes while the AI reads it, and where it stays if it cannot. */
 function Reading({ ticket, isReading }: Readonly<{ ticket: NewTicket; isReading: boolean }>) {
   return (
@@ -49,7 +61,7 @@ function Reading({ ticket, isReading }: Readonly<{ ticket: NewTicket; isReading:
         {isReading ? <span aria-hidden className="yq-scan" /> : null}
       </div>
       <p role="status" className="min-h-6 text-center text-heading text-ink">
-        {isReading ? "Leyendo el ticket…" : null}
+        {isReading ? <Progress /> : null}
       </p>
     </div>
   );
