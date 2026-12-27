@@ -29,7 +29,12 @@ const ANSWERS: Readonly<Record<number, object>> = {
   // The total does not add up, and the day has not come yet.
   610: { ...RECEIPT, total: 320, date: "2099-01-01", doubtful: ["shop"] },
   620: { ...RECEIPT, is_receipt: false, shop: null, items: [], total: null },
+  // It took the taxes for the total.
+  640: { ...RECEIPT, total: 30.34 },
 };
+
+/** What it says when it is told that its answer does not add up. The rest answer the same. */
+const SECOND_ANSWERS: Readonly<Record<number, object>> = { 640: RECEIPT };
 
 /** How wide a JPEG is: it says so in its "start of frame". */
 function widthOf(photo: Buffer): number {
@@ -43,7 +48,7 @@ function widthOf(photo: Buffer): number {
 }
 
 type Part = { type: string; image_url?: { url: string } };
-type Question = { messages: { content: string | Part[] }[] };
+type Question = { messages: { role: string; content: string | Part[] }[] };
 
 async function readBody(request: IncomingMessage): Promise<Question> {
   const chunks: Buffer[] = [];
@@ -58,7 +63,9 @@ createServer((request, response) => {
   void readBody(request).then(({ messages }) => {
     const parts = messages.flatMap(({ content }) => (typeof content === "string" ? [] : content));
     const url = parts.find(({ type }) => type === "image_url")?.image_url?.url ?? "";
-    const answer = ANSWERS[widthOf(Buffer.from(url.slice(url.indexOf(",") + 1), "base64"))];
+    const width = widthOf(Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
+    const isSecond = messages.some(({ role }) => role === "assistant");
+    const answer = (isSecond && SECOND_ANSWERS[width]) || ANSWERS[width];
     // Long enough to see that it is reading, like the real one.
     setTimeout(() => {
       if (!answer) {

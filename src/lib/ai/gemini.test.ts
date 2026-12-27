@@ -35,7 +35,10 @@ function setUp(answer: () => Response | Promise<Response>) {
   vi.stubGlobal("fetch", ask);
   const parser = createGeminiParser({ apiKey: "a-key", model: "gemini-test" });
   const read = () =>
-    parser.read(new Uint8Array([0xff, 0xd8, 0xff]), { currency: "MXN", today: "2026-12-19" });
+    parser.read([new Uint8Array([0xff, 0xd8, 0xff]), new Uint8Array([0xff, 0xd8, 0xfe])], {
+      currency: "MXN",
+      today: "2026-12-19",
+    });
   return { ask, read };
 }
 
@@ -48,7 +51,7 @@ async function failureWhen(answer: () => Response | Promise<Response>) {
 }
 
 describe("what it asks for", () => {
-  it("sends the photo, the currency and the day, and asks Google to keep nothing", async () => {
+  it("sends the parts of the photo, the currency and the day, and asks Google to keep nothing", async () => {
     const { ask, read } = setUp(() => reply(completed(JSON.stringify(RECEIPT))));
     await read();
 
@@ -62,6 +65,7 @@ describe("what it asks for", () => {
       input: [
         { type: "text", text: expect.stringMatching(/2026-12-19.*MXN/) },
         { type: "image", data: "/9j/", mime_type: "image/jpeg" },
+        { type: "image", data: "/9j+", mime_type: "image/jpeg" },
       ],
     });
   });

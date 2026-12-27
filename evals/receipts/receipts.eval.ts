@@ -6,7 +6,7 @@ import { getPlatformProxy } from "wrangler";
 import { createGeminiParser } from "@/lib/ai/gemini";
 import { ReceiptParserError, type ReceiptParser, type TokenUsage } from "@/lib/ai/receipt-parser";
 import { createWorkersAiParser, type WorkersAi } from "@/lib/ai/workers-ai";
-import { MAX_TICKET_BYTES, fitTicket } from "@/lib/receipts/ticket-photo";
+import { MAX_TICKET_BYTES, fitTicket, ticketParts } from "@/lib/receipts/ticket-photo";
 import { DEFAULT_MODEL } from "@/lib/worker/secret-routes";
 import { average, expectedSchema, scoreReceipt, type ExpectedTicket, type Score } from "./score";
 
@@ -21,7 +21,7 @@ const MODELS = (process.env.RECEIPT_MODELS ?? DEFAULT_MODEL).split(",");
 const GOALS = { shop: 0.9, date: 0.9, total: 0.9, items: 0.8 };
 const AT_ONCE = 4;
 
-type Ticket = Readonly<{ name: string; photo: Uint8Array; expected: ExpectedTicket }>;
+type Ticket = Readonly<{ name: string; photos: Uint8Array[]; expected: ExpectedTicket }>;
 
 /** The photo as the phone would send it. */
 async function shrink(file: string): Promise<Uint8Array> {
@@ -34,6 +34,21 @@ async function shrink(file: string): Promise<Uint8Array> {
   throw new Error(`${file} is too heavy`);
 }
 
+/** The parts of it that the phone would send. */
+async function cut(photo: Uint8Array): Promise<Uint8Array[]> {
+  const { width, height } = await sharp(photo).metadata();
+  const parts = ticketParts(width, height);
+  if (parts.length === 1) return [photo];
+  return Promise.all(
+    parts.map((part) =>
+      sharp(photo)
+        .extract({ left: 0, top: part.y, width, height: part.height })
+        .jpeg({ quality: 85 })
+        .toBuffer(),
+    ),
+  );
+}
+
 async function readTickets(): Promise<Ticket[]> {
   const files = await readdir(FOLDER);
   const photos = files.filter((file) => /\.(jpe?g|png|webp)$/i.test(file));
@@ -43,7 +58,7 @@ async function readTickets(): Promise<Ticket[]> {
       const answer = await readFile(path.join(FOLDER, `${name}.json`), "utf8");
       return {
         name,
-        photo: await shrink(path.join(FOLDER, file)),
+        photos: await cut(await shrink(path.join(FOLDER, file))),
         expected: expectedSchema.parse(JSON.parse(answer)),
       };
     }),
@@ -86,9 +101,12 @@ it.each(MODELS)("%s reads real tickets well enough", async (model) => {
   const waiting = [...tickets];
   async function work() {
     for (let ticket = waiting.shift(); ticket; ticket = waiting.shift()) {
-      const { name, photo, expected } = ticket;
+      const { name, photos, expected } = ticket;
       try {
-        const { receipt, usage } = await parser.read(photo, { currency: expected.currency, today });
+        const { receipt, usage } = await parser.read(photos, {
+          currency: expected.currency,
+          today,
+        });
         const score = scoreReceipt(receipt, expected);
         scores.push(score);
         spent.push(usage);

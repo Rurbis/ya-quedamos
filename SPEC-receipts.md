@@ -29,9 +29,11 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Cuándo se sube | Al guardar el gasto ◆. Mientras tanto vive en el teléfono: si la persona se arrepiente, no queda nada guardado |
 | Quién lee | `@cf/google/gemma-4-26b-a4b-it`, un modelo abierto que corre en Cloudflare ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)). Es gratis dentro del cupo de cada día. El modelo se cambia con una variable |
 | Cómo se le pide | Con la conexión propia del Worker (`AI`), sin llave ni librería ◆. Sin razonamiento previo y con la respuesta en un renglón: es lo que más baja la espera. Cloudflare no guarda la foto |
+| En partes | El modelo encoge cada foto a unos 650 mil puntos y las letras quedan muy chicas. Por eso el teléfono parte la foto en 2 a 4 franjas de arriba a abajo, que se enciman un poco, y las manda juntas ◆. Se guarda la foto entera. Una foto acostada va completa: partirla cortaría los renglones |
+| Si no suma | Cuando lo que leyó no da el total, se le dice por cuánto y vuelve a leer una vez, hasta 15 segundos ◆. Solo se usa la segunda lectura si suma; si no, queda la primera con su aviso |
 | Que no se trabe | Cada lista y cada texto de la respuesta tiene un tope ◆. Sin él, cuando el modelo dudaba repetía la misma palabra hasta que se acababa el tiempo |
 | Si tarda | A los 12 segundos, o si Cloudflare dice que está lleno, se pide otra vez y gana la primera respuesta ◆. A los 10 segundos la pantalla dice que sigue leyendo. A los 45 se rinde |
-| Qué se le manda | La foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
+| Qué se le manda | Las partes de la foto, la moneda del Plan y la fecha de hoy, para que entienda fechas como 05/12/26. Nunca nombres, correos ni nada más |
 | Qué se revisa | Que los artículos, impuestos, propina y descuentos sumen el total (menos de un peso de diferencia no importa), que la fecha sea posible y que la moneda sea la del Plan. Lo que no cuadra se avisa junto al formulario |
 | Fecha imposible o ilegible | Se pone la de hoy y se avisa |
 | Propina, impuestos y descuentos | Son la diferencia entre el total y los artículos ◆. Se reparten solos, en proporción a lo que pidió cada quien |
@@ -43,7 +45,7 @@ Tomarle foto al ticket y que el gasto se llene solo. Después, que cada quien pa
 | Quién ve la foto | Los miembros del Plan, con una dirección que vence en 10 minutos ◆ |
 | Quitar la foto | Quien puede editar el gasto. Se borra de verdad y el historial lo dice |
 | Límite por persona | 30 tickets al mes (hora del centro de México) y 15 intentos por hora ◆. Si la IA falla, no cuenta para los 30 |
-| Tope de todos | 100 lecturas al día ◆: caben en el cupo gratis aunque todas necesiten el segundo intento |
+| Tope de todos | 100 lecturas al día ◆: caben en el cupo gratis aunque todas necesiten la segunda revisión |
 | Se acaba el cupo | El escaneo se pausa una hora ◆, queda una alerta y la app invita a anotar a mano. Pasada la hora se vuelve a probar solo |
 | Sin la llave secreta de Supabase | Todo funciona menos la lectura: la foto se guarda y el gasto se llena a mano |
 
@@ -84,13 +86,13 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 | `start_receipt_scan` | Un miembro del Plan. Aparta una lectura si hay cupo |
 | `finish_receipt_scan` | Solo el servidor, con la llave secreta. Dice cómo terminó |
 
-**Ruta del Worker:** `POST /api/receipts/scan`. Recibe la foto y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita la conexión `AI` de `wrangler.jsonc` y `SUPABASE_SECRET_KEY`. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)); `src/app/api` usa el mismo código con `next start`.
+**Ruta del Worker:** `POST /api/receipts/scan`. Recibe las partes de la foto una tras otra (`sizes` dice cuánto mide cada una) y la sesión, aparta la lectura, pregunta a la IA, anota cómo terminó y responde lo leído. Necesita la conexión `AI` de `wrangler.jsonc` y `SUPABASE_SECRET_KEY`. La atiende el Worker sin despertar a Next.js ([ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)); `src/app/api` usa el mismo código con `next start`.
 
 ## 6. Seguridad
 
 - La llave secreta de Supabase solo existe en el Worker y se usa para una sola cosa: anotar cómo terminó una lectura. Así nadie puede devolverse lecturas ni apagar el escaneo de los demás.
 - La base de datos decide si alguien puede escanear, con la sesión de esa persona. La ruta no confía en nada de lo que mande el navegador.
-- El servidor revisa el tipo real del archivo (que empiece como un JPEG) y su tamaño.
+- El servidor revisa el tipo real de cada parte (que empiece como un JPEG), cuántas son y cuánto pesan juntas.
 - Lo que diga el ticket es un dato, nunca una instrucción: la IA no tiene herramientas, su respuesta se valida contra un esquema y en pantalla solo es texto.
 - La foto sale del teléfono ya sin metadatos: se vuelve a dibujar.
 
@@ -100,7 +102,7 @@ Cambia el borrador de SPEC §9: los artículos pertenecen al gasto y no al ticke
 |---|---|
 | Reparto por artículo, permisos, límites y fotos | pgTAP, con los mismos casos de reparto que en el navegador |
 | Leer la respuesta de la IA, revisarla y repartir | Vitest, con propiedades (fast-check) para el dinero |
-| De punta a punta | Playwright, con una IA de mentira que contesta por HTTP: ticket bueno, que no suma, que no es ticket y sin cupo |
+| De punta a punta | Playwright, con una IA de mentira que contesta por HTTP: ticket bueno, que no suma, que suma al segundo intento, que no es ticket y sin cupo |
 | Accesibilidad | axe en cada hoja, en claro y oscuro |
 | Qué tan bien lee | `npm run eval:receipts` con tickets reales ([cómo se usa](evals/receipts/README.md)). A mano, porque usa la IA de verdad y gasta cupo |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 11 |

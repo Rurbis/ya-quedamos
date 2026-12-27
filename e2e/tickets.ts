@@ -6,6 +6,7 @@ export const TICKET_WIDTHS = {
   doesNotAddUp: 610,
   notATicket: 620,
   busy: 630,
+  misread: 640,
 } as const;
 
 /** A photo of a ticket, as the gallery of a phone would give it. */

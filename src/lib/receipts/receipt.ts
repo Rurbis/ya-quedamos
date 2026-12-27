@@ -29,3 +29,16 @@ export const receiptSchema = z.object({
 });
 
 export type Receipt = z.infer<typeof receiptSchema>;
+
+const cents = (value: number) => Math.round(value * 100);
+
+/**
+ * What the lines of a ticket add up to, next to its total. They are off when a line is missing, repeated
+ * or misread, or the total is: shops round it, but by less than one. Null without both to compare.
+ */
+export function compareWithTotal({ items, tax_added, tip, discount, total }: Receipt) {
+  if (total === null || items.length === 0) return null;
+  const lines = items.reduce((sum, { amount }) => sum + cents(amount), 0);
+  const sum = (lines + cents(tax_added) + cents(tip) - cents(discount)) / 100;
+  return { sum, total, isOff: Math.abs(cents(sum) - cents(total)) >= 100 };
+}

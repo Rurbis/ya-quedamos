@@ -4,6 +4,7 @@ import { describeError } from "@/lib/errors/describe-error";
 import type { NewTicket } from "@/lib/expenses/draft";
 import type { Plan } from "@/lib/plans/plans";
 import { reviewReceipt, type ReadExpense } from "@/lib/receipts/review";
+import { cutTicket } from "@/lib/receipts/ticket-photo";
 import { scanTicket } from "@/lib/receipts/tickets";
 import { createClient } from "@/lib/supabase/client";
 
@@ -37,7 +38,7 @@ export function useTicketScan(
       const receipt = await scanTicket(createClient(), {
         planId: id,
         currency,
-        photo: ticket.photo,
+        photos: await cutTicket(ticket.photo),
         signal: mine.signal,
       });
       if (mine.signal.aborted) return;

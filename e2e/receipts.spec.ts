@@ -64,8 +64,11 @@ test("a ticket becomes an expense where each person pays for what they had", asy
   // Only what is held in the hand has a camera to point at a ticket.
   await expect(scan.getByRole("button", { name: "Tomar foto" })).toHaveCount(hasTouch ? 1 : 0);
   await expect(scan.getByRole("button", { name: "Elegir una foto" })).toHaveCount(1);
+  const asked = page.waitForRequest("**/api/receipts/scan?*");
   await choosePhoto(scan, "good");
   await expect(scan.getByText("Leyendo el ticket…")).toBeVisible();
+  // In parts, so that the AI sees the letters larger.
+  expect(new URL((await asked).url()).searchParams.get("sizes")).toMatch(/^\d+,\d+$/);
 
   const form = sheet(page, "Nuevo gasto");
   await expect(form.getByText(NOTICE)).toBeVisible();
@@ -162,6 +165,17 @@ test("what does not add up is said next to where it is fixed", async ({ page }) 
   expect(await readExpenses(ana, id)).toMatchObject([
     { description: "Cena", amount_minor: 22_000, split_method: "equal" },
   ]);
+});
+
+test("the AI looks again by itself when it does not add up", async ({ page }) => {
+  await openPlan(page, await createPerson("Ana"), "Luis");
+  await button(page, "Escanear").click();
+  await choosePhoto(sheet(page, "Escanear ticket"), "misread");
+
+  const form = sheet(page, "Nuevo gasto");
+  await expect(form.getByText(NOTICE)).toBeVisible();
+  await expect(form.getByLabel("Monto del gasto")).toHaveValue("220");
+  await expect(form.getByText(/Lo que leímos suma/)).toBeHidden();
 });
 
 test("when the AI cannot read it, the photo is not lost", async ({ page }) => {

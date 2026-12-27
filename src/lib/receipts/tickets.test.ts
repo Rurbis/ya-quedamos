@@ -112,20 +112,20 @@ describe("scanTicket", () => {
     scanTicket(fakeSupabase(options).client, {
       planId: PLAN,
       currency: "MXN",
-      photo,
+      photos: [new Blob(["top"]), new Blob(["bottom"])],
       signal: new AbortController().signal,
     });
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("sends the photo with the session, and returns what it read", async () => {
+  it("sends the parts of the photo with the session, and returns what it read", async () => {
     const ask = vi.fn<typeof fetch>(async () => Response.json(RECEIPT));
     vi.stubGlobal("fetch", ask);
     expect(await scan()).toEqual(RECEIPT);
     const [url, init] = ask.mock.calls[0] ?? [];
-    expect(url).toBe(`/api/receipts/scan?plan=${PLAN}&currency=MXN`);
+    expect(url).toBe(`/api/receipts/scan?plan=${PLAN}&currency=MXN&sizes=3%2C6`);
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer ana");
-    expect(init?.body).toBe(photo);
+    expect(await new Response(init?.body).text()).toBe("topbottom");
   });
 
   it("does not trust an answer with another shape", async () => {

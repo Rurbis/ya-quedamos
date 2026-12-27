@@ -113,7 +113,17 @@ describe("a ticket that can be read", () => {
     const read = vi.fn<ReceiptParser["read"]>(async () => ({ receipt: RECEIPT, usage }));
     await scan(reads(read));
     const today = new Date().toISOString().slice(0, 10);
-    expect(read).toHaveBeenCalledExactlyOnceWith(JPEG, { currency: "MXN", today });
+    expect(read).toHaveBeenCalledExactlyOnceWith([JPEG], { currency: "MXN", today });
+  });
+
+  it("gives the AI each part of a photo that comes in several", async () => {
+    fakeDatabase();
+    const read = vi.fn<ReceiptParser["read"]>(async () => ({ receipt: RECEIPT, usage }));
+    const other = new Uint8Array([0xff, 0xd8, 0xff, 0xe1]);
+    const body = new Blob([JPEG, other, JPEG, other]);
+    const query = `plan=${PLAN}&currency=MXN&sizes=7,4,7,4`;
+    expect((await scan(reads(read), { body, query })).status).toBe(200);
+    expect(read.mock.calls[0]?.[0]).toEqual([JPEG, other, JPEG, other]);
   });
 
   it("still answers when the result could not be written down", async () => {
@@ -152,6 +162,20 @@ describe("what never reaches the AI", () => {
     expect(await refusal(await scan(settings, { query: injection }))).toEqual(bad);
     expect(await refusal(await scan(settings, { body: "<svg></svg>" }))).toEqual(bad);
     expect(await refusal(await scan(settings, { body: "" }))).toEqual(bad);
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses parts that are not what the device sends", async () => {
+    const calls = fakeDatabase();
+    const body = new Blob([JPEG, JPEG]);
+    for (const sizes of ["7", "7,8", "6,8", "14,0", "21,-7", "7,x", "", "7,7,0,0,0"]) {
+      const query = `plan=${PLAN}&currency=MXN&sizes=${sizes}`;
+      const response = await scan(settings, { body, query });
+      expect([sizes, ...(await refusal(response))]).toEqual([sizes, 400, "scan_failed"]);
+    }
+    const five = { body: new Blob(Array(5).fill(JPEG)), query: "" };
+    five.query = `plan=${PLAN}&currency=MXN&sizes=7,7,7,7,7`;
+    expect(await refusal(await scan(settings, five))).toEqual([400, "scan_failed"]);
     expect(calls).toEqual([]);
   });
 

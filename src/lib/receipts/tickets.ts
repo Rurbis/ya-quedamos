@@ -63,26 +63,30 @@ export type MyScans = Awaited<ReturnType<typeof loadMyScans>>;
 
 const refusalSchema = z.object({ error: z.string() });
 
-/** Sends the photo to the AI and returns what it read. Nothing is saved. */
+/** Sends the photo to the AI, in the parts that cutTicket() makes, and returns what it read. Nothing is saved. */
 export async function scanTicket(
   client: Client,
   {
     planId,
     currency,
-    photo,
+    photos,
     signal,
-  }: { planId: string; currency: string; photo: Blob; signal: AbortSignal },
+  }: { planId: string; currency: string; photos: readonly Blob[]; signal: AbortSignal },
 ): Promise<Receipt> {
   const { data } = await client.auth.getSession();
   if (!data.session) throw new Error("session_expired");
-  const query = new URLSearchParams({ plan: planId, currency });
+  const query = new URLSearchParams({
+    plan: planId,
+    currency,
+    sizes: photos.map(({ size }) => size).join(),
+  });
   const response = await fetch(`/api/receipts/scan?${query.toString()}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${data.session.access_token}`,
-      "Content-Type": "image/jpeg",
+      "Content-Type": "application/octet-stream",
     },
-    body: photo,
+    body: new Blob([...photos]),
     signal,
   });
   const text = await response.text();

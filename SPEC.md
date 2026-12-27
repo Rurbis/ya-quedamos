@@ -247,7 +247,7 @@ Se describe en la sección 6.
 
 **Proveedor y costos:**
 - Los lee un modelo abierto en Workers AI, de Cloudflare, que no guarda las fotos ni las usa para entrenar. Es gratis hasta 10,000 neuronas al día; al acabarse deja de responder hasta las 00:00 UTC y no cobra ([ADR-0005](docs/adr/0005-read-tickets-in-cloudflare.md)).
-- El modelo es `@cf/google/gemma-4-26b-a4b-it`: gasta de 10 a 35 neuronas por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
+- El modelo es `@cf/google/gemma-4-26b-a4b-it`: gasta de 20 a 50 neuronas por ticket. Se cambia con una variable de entorno, después de medir con `npm run eval:receipts`.
 - **Protecciones para que el cupo alcance:**
   1. un límite de 30 escaneos por usuario al mes;
   2. un tope diario global de 100 lecturas dentro de la app;
@@ -309,7 +309,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | Cloudflare Workers | 100,000 peticiones al día y **10 ms de CPU por petición** (el tiempo esperando a la base de datos o a la IA no cuenta). Tamaño: 64 MiB sin comprimir; desde el 4 de septiembre de 2026 ya no hay límite comprimido | Que el render de Next.js pase de 10 ms. **Medido:** renderizar el panel en el servidor usa 13–22 ms de mediana; las pantallas prerenderizadas, de 1 a 5 ms. El Worker pesa el 9.9 % del límite | Pantallas armadas en el navegador y rutas del Worker solo para secretos (sección 7 y [ADR-0001](docs/adr/0001-hosting-cloudflare-supabase.md)). Medido otra vez en `launch`, sin errores 1102; si aparecen, Workers Paid ($5 USD al mes, requiere aprobación) |
 | Supabase | 500 MB de base de datos por proyecto, 1 GB de archivos, 50,000 usuarios activos al mes y 2 proyectos activos. **Se pausa tras 7 días sin actividad** y **no hace respaldos automáticos** | Que se pause, que se llene el espacio de fotos o perder datos | El cron diario lo mantiene activo y mide el espacio: al 80 % de la base o de las fotos (~4,000–6,000 tickets) le avisa al autor en `/admin` y por correo. Entonces las fotos se mueven a Cloudflare R2 o se borran las más viejas. Hay un respaldo semanal propio ([ops/backup](ops/backup/README.md)) |
 | Resend | 100 correos al día y 3,000 al mes | Que un día con muchos logins acabe el cupo | Google como forma principal de entrar y los avisos sobre todo por campanita y push. Si la app crece, un plan de pago de correo. **Para mandar correos a otras personas hace falta un dominio propio verificado**, así que el dominio se compra antes de abrir a otros usuarios, no al lanzar |
-| Workers AI | 10,000 neuronas al día para toda la cuenta de Cloudflare: unos 300 tickets largos | Que se acabe el cupo del día | Los topes y alertas de la sección 6 |
+| Workers AI | 10,000 neuronas al día para toda la cuenta de Cloudflare: de 200 a 400 tickets | Que se acabe el cupo del día | Los topes y alertas de la sección 6 |
 | Dominio | — | — | Comprarlo antes de la beta con otras personas (por los correos) |
 
 Las cifras vienen de la documentación pública a diciembre de 2026 y se vuelven a revisar al configurar cada servicio.
