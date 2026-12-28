@@ -8,12 +8,13 @@ import { FormError } from "@/components/ui/form-error";
 import { ListRow } from "@/components/ui/list";
 import { toast } from "@/components/ui/toaster";
 import { useTask } from "@/components/ui/use-task";
+import { cx } from "@/lib/cx";
 import { queryCache } from "@/lib/data/query-cache";
 import { describeWhere, personColor } from "@/lib/friends/describe-friends";
 import { askToBeFriends, cancelFriendRequest, type FriendSuggestion } from "@/lib/friends/friends";
 import { createClient } from "@/lib/supabase/client";
 
-/** How many show at first, so that one's own link stays near. */
+/** How many show at first. With all of them the list scrolls inside, so one's own link stays near. */
 const FIRST = 4;
 
 function Suggestion({
@@ -73,7 +74,13 @@ export function FriendSuggestions({ people }: Readonly<{ people: readonly Friend
   return (
     <section aria-label="Personas de tus Planes" className="border-b border-line pb-3">
       <h3 className="text-label text-ink">Personas de tus Planes</h3>
-      <ul className="divide-y divide-line">
+      <ul
+        className={cx(
+          "divide-y divide-line",
+          // Four and a half: the one that shows cut says that there are more. The sides are for the focus.
+          showsAll && "-mx-1 max-h-[min(18.75rem,50svh)] overflow-y-auto px-1",
+        )}
+      >
         {shown.map((person) => (
           <Suggestion
             key={person.id}

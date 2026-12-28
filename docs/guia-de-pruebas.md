@@ -4,23 +4,21 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: Amigos está en la barra de abajo y Avisos es una campanita siempre arriba, se desliza el dedo de una sección a otra (6.5 a 6.9), y se agrega a alguien desde su círculo en un Plan o desde las sugerencias (18.25 a 18.28). También cambiaron 6.1, 14.1, 14.2, 18.1 y 18.8.
+- **Última actualización:** 27 de diciembre de 2026: quedaron aprobadas la barra con Amigos, la campanita, las sugerencias y las notificaciones. La lista completa de sugerencias se desliza por dentro (18.27) y en iPhone la app explica mejor cómo activar los avisos (14.31).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40).
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40), las notificaciones (14.16 a 14.27) y las sugerencias (18.25 a 18.28).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | La campanita, deslizar entre secciones, los círculos y las sugerencias | 6.1, 6.5 a 6.9 y 18.25 a 18.28 |
-| 2 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
-| 3 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
-| 4 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
-| 5 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 6 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
-| Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
+| 1 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
+| 2 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
+| 3 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 4 | Todo lo demás, en orden. De la 14 faltan 14.1 a 14.15 y 14.28 a 14.30 | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| Cuando se pueda | En iPhone: entrar desde el ícono y activar ahí los avisos. La pantalla en blanco (8.18) ya no volvió a salir | 8.19 y 14.31 |
 
 ## Antes de empezar
 
@@ -477,7 +475,7 @@ Si algo falla, el comando dice en qué paso y lo puedes repetir.
 - [ ] **14.28** Enciéndelo, y en Chrome bloquea las notificaciones del sitio (candado junto a la dirección → **Permisos** → **Notificaciones** → **Bloquear**). Vuelve a Ajustes. **Debe pasar:** ya no hay interruptor: explica que las bloqueaste y cómo permitirlas.
 - [ ] **14.29** Con las notificaciones permitidas otra vez y encendidas, cierra sesión **En este dispositivo** y vuelve a entrar. **Debe pasar:** "Avisos en este dispositivo" está apagado: al salir se apagan.
 - [ ] **14.30** Enciéndelas en el celular y en la computadora. Cierra sesión **En todos mis dispositivos**. La otra persona agrega un gasto. **Debe pasar:** no llega notificación a ninguno de los dos.
-- [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad llegan solo con Ya Quedamos en la pantalla de inicio, y **Cómo agregarla** abre los pasos. Con la app ya instalada (16.22), ábrela desde su ícono y activa los avisos ahí.
+- [ ] **14.31** En un iPhone, abre Ajustes en Safari. **Debe pasar:** "Avisos en este dispositivo" explica que en iPhone y iPad solo se activan si abres Ya Quedamos desde su ícono, y **Cómo agregar el ícono** abre los pasos. Luego abre Ya Quedamos **desde su ícono**, entra a Ajustes y activa los avisos. **Debe pasar:** ahí sí sale el interruptor, y el iPhone pide permiso al tocarlo. Si el ícono abre la página dentro del navegador, bórralo y agrégalo otra vez con esos pasos. Hace falta iOS 16.4 o más nuevo.
 
 ## 15. Panel de la plataforma
 
@@ -656,7 +654,7 @@ Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, av
 
 - [ ] **18.25** Abre un Plan con alguien que todavía no sea tu amigo y toca su círculo, debajo del saldo. **Debe pasar:** se abre su perfil con **Agregar a mis amigos**. También funciona en un Plan de **Ya quedaron** y en uno **Archivado**. Tu propio círculo no se toca.
 - [ ] **18.26** Toca el círculo punteado de alguien sin cuenta. **Debe pasar:** dice que está en el Plan sin cuenta y cómo puede entrar. Si eres admin, ahí mismo le cambias el nombre o le sacas del Plan.
-- [ ] **18.27** En **Amigos** toca **Agregar**. **Debe pasar:** arriba, en "Personas de tus Planes", sale la gente de tus Planes que todavía no es tu amiga, con el Plan de donde la conoces. Si son más de cuatro, **Ver a las (cuántas) personas** enseña a todas.
+- [ ] **18.27** En **Amigos** toca **Agregar**. **Debe pasar:** arriba, en "Personas de tus Planes", sale la gente de tus Planes que todavía no es tu amiga, con el Plan de donde la conoces. Si son más de cuatro, **Ver a las (cuántas) personas** enseña a todas (hasta 50) en una lista que se desliza por dentro: tu código QR y tu link siguen justo debajo.
 - [ ] **18.28** Toca **Agregar** junto a alguien. **Debe pasar:** dice "Solicitud enviada" con **Cancelar**, y a esa persona, en **Amigos** de la barra de abajo, le sale un 1.
 
 **Tu link y tu código QR**

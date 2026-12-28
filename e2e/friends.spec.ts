@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Browser, Page } from "@playwright/test";
 import { createPerson, newEmail, readCode, type Device } from "./accounts";
 import { askFriend, becomeFriends, friendCode, invitePerson } from "./friends";
@@ -302,6 +303,45 @@ test("the circles of a Plan open the profile of each person", async ({ page, con
   await circles.getByRole("button", { name: "+2, ver a todos" }).click();
   await expect(circles.getByRole("listitem")).toHaveCount(7);
   await expect(circles.getByRole("button", { name: /^Dani/ })).toBeFocused();
+});
+
+test("many suggestions scroll in their own list, with one's link still near", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [ana, ...others] = await Promise.all(
+    ["Ana", "Luis", "Sofía", "Beto", "Dani", "Eva", "Gael", "Hugo", "Inés", "Juan"].map((name) =>
+      createPerson(name),
+    ),
+  );
+  if (!ana) return;
+  const id = await newPlan(ana, { name: "Boda" });
+  for (const person of others) await joinPlan(ana, person, id);
+
+  await ana.enter(context);
+  await page.goto("/amigos");
+  await button(page, "Agregar amigos").click();
+  const people = sheetOf(page).getByRole("region", { name: "Personas de tus Planes" });
+  const qr = sheetOf(page).getByRole("img", { name: "Código QR de tu link" });
+  await expect(people.getByRole("listitem")).toHaveCount(4);
+  await expect(qr).toBeVisible();
+  const before = (await qr.boundingBox())?.y ?? 0;
+
+  await people.getByRole("button", { name: "Ver a las 9 personas" }).click();
+  await expect(people.getByRole("listitem")).toHaveCount(9);
+  // The list grows half a row, not five.
+  expect(((await qr.boundingBox())?.y ?? Infinity) - before).toBeLessThan(60);
+  await page.screenshot({ path: test.info().outputPath("many.png") });
+  const last = people.getByRole("listitem").last();
+  await expect(last).not.toBeInViewport();
+  await last.getByRole("button").focus();
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  const { violations } = await new AxeBuilder({ page }).include("dialog[open]").analyze();
+  expect(violations).toEqual([]);
+
+  await people.getByRole("button", { name: "Ver menos" }).click();
+  await expect(people.getByRole("listitem")).toHaveCount(4);
 });
 
 test("adding friends suggests who shares a Plan, also after leaving it", async ({

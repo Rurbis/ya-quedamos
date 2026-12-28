@@ -68,6 +68,10 @@ export function InstallApp({ children }: Readonly<{ children: (start: () => void
             </li>
           ))}
         </ol>
+        <p className="mt-5 text-body-sm text-pretty text-ink-muted">
+          ¿Ya tienes el ícono y se abre dentro del navegador? Bórralo y agrégalo otra vez con estos
+          pasos.
+        </p>
         <Button block className="mt-7" onClick={() => setExplaining(false)}>
           Entendido
         </Button>

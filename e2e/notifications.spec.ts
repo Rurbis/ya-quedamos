@@ -332,7 +332,7 @@ test("where push cannot be turned on, Ajustes says why", async ({ page, context 
   await expect(
     push.getByText(
       info.project.name === "iphone"
-        ? /En iPhone y iPad llegan solo con Ya Quedamos en tu pantalla de inicio/
+        ? /En iPhone y iPad solo se activan si abres Ya Quedamos desde su ícono/
         : /Este navegador no puede recibirlos/,
     ),
   ).toBeVisible();
