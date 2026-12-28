@@ -8,6 +8,7 @@ import {
   Pencil,
   ScrollText,
   ShieldCheck,
+  Users,
   UserX,
 } from "lucide-react";
 import { useState } from "react";
@@ -24,6 +25,7 @@ import { OneLine } from "@/components/ui/one-line";
 import { Section } from "@/components/ui/section";
 import { toast } from "@/components/ui/toaster";
 import { withReturnPath } from "@/lib/auth/return-path";
+import { FRIENDS_PATH } from "@/lib/friends/friend-link";
 import { PRIVACY_PATH, TERMS_PATH } from "@/lib/landing/legal-contact";
 import { saveProfile } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/client";
@@ -113,7 +115,23 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-8 px-4 pt-5">
-      <ProfileCard />
+      <div className="flex flex-col gap-3.5">
+        <ProfileCard />
+        <ListCard>
+          <ul>
+            <ListRow
+              leading={
+                <RowIcon>
+                  <Users />
+                </RowIcon>
+              }
+              title="Amigos"
+              description="Agrégalos e invítalos a tus Planes"
+              href={FRIENDS_PATH}
+            />
+          </ul>
+        </ListCard>
+      </div>
       <Section
         title="Apariencia"
         description="Automático sigue el tema de tu celular o computadora."

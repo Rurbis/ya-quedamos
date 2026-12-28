@@ -1,3 +1,4 @@
+import { isFriendPath } from "@/lib/friends/friend-link";
 import { isInvitePath } from "@/lib/invitations/invite-link";
 import { withReturnPath } from "./return-path";
 
@@ -11,12 +12,13 @@ const FIRST_PLAN_PATH = "/planes/nuevo";
 
 /**
  * Where to send somebody without a session who asked for a screen of the app. Whoever comes from
- * "Crear mi primer Plan" or from an invitation, on a device where nobody has signed in, is most
+ * "Crear mi primer Plan" or from the link of somebody, on a device where nobody has signed in, is most
  * likely new.
  */
 export function entryPath(returnPath: string, someoneSignedInHere: boolean): string {
   const looksNew =
-    !someoneSignedInHere && (returnPath === FIRST_PLAN_PATH || isInvitePath(returnPath));
+    !someoneSignedInHere &&
+    (returnPath === FIRST_PLAN_PATH || isInvitePath(returnPath) || isFriendPath(returnPath));
   return withReturnPath(looksNew ? SIGN_UP_PATH : SIGN_IN_PATH, returnPath);
 }
 

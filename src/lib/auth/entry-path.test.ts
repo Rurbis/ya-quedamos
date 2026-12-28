@@ -6,13 +6,17 @@ afterEach(() => {
 });
 
 const INVITE = `/unirse/${"a".repeat(43)}`;
+const FRIEND = `/amigo/${"a".repeat(22)}`;
 
 describe("entryPath", () => {
-  it.each(["/planes/nuevo", INVITE])("offers an account to somebody new who wants %j", (path) => {
-    expect(entryPath(path, false)).toBe(`/crear-cuenta?regreso=${encodeURIComponent(path)}`);
-  });
+  it.each(["/planes/nuevo", INVITE, FRIEND])(
+    "offers an account to somebody new who wants %j",
+    (path) => {
+      expect(entryPath(path, false)).toBe(`/crear-cuenta?regreso=${encodeURIComponent(path)}`);
+    },
+  );
 
-  it.each(["/planes/nuevo", INVITE])(
+  it.each(["/planes/nuevo", INVITE, FRIEND])(
     "asks to sign in for %j where somebody already has",
     (path) => {
       expect(entryPath(path, true)).toBe(`/entrar?regreso=${encodeURIComponent(path)}`);

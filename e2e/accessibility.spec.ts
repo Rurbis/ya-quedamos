@@ -251,6 +251,23 @@ for (const colorScheme of THEMES) {
       await expect(sheet).toBeHidden();
 
       await page.getByRole("button", { name: "Invitar", exact: true }).click();
+      await expect(sheet.getByRole("listitem")).toHaveCount(3);
+      await expectNoViolations(page, "dialog[open]");
+      const otherWays = sheet.getByRole("button", { name: "Otras formas de invitar" });
+
+      await sheet.getByRole("button", { name: /Invitar a tus amigos/ }).click();
+      await expect(sheet.getByText("Invitación enviada")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await sheet
+        .getByRole("button", { name: /^Invitar a / })
+        .first()
+        .click();
+      await expect(sheet.getByRole("button", { name: "Mandar invitación" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await sheet.getByRole("button", { name: "Regresar a la lista" }).click();
+      await otherWays.click();
+
+      await sheet.getByRole("button", { name: /Crear un link/ }).click();
       await expect(sheet.getByText("Links activos")).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
       // The database is left alone: its answer is made up here.
@@ -258,6 +275,7 @@ for (const colorScheme of THEMES) {
       await sheet.getByRole("button", { name: "Crear link" }).click();
       await expect(sheet.getByLabel("Tu link está listo")).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
+      await otherWays.click();
       await sheet.getByRole("button", { name: /Agregar a alguien sin cuenta/ }).click();
       await sheet.getByRole("button", { name: "Agregar al Plan" }).click();
       await expect(sheet.getByText("Escribe cómo se llama")).toBeVisible();
@@ -281,6 +299,39 @@ for (const colorScheme of THEMES) {
 
       await page.getByRole("button", { name: /Archivar Plan/ }).click();
       await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+    });
+
+    test("the layers of friends have no accessibility violations", async ({ page, openScreen }) => {
+      await openScreen("/amigos");
+      const sheet = page.locator("dialog.yq-sheet[open]");
+
+      await page.getByRole("button", { name: "Agregar", exact: true }).click();
+      await expect(sheet.getByRole("img", { name: "Código QR de tu link" })).toBeVisible();
+      await expectNoViolations(page, "dialog[open]");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+
+      // Who asked, and who is already a friend.
+      for (const [name, action] of [
+        [/Regina/, "Aceptar"],
+        [/Emiliano/, "Quitar de mis amigos"],
+      ] as const) {
+        await page.getByRole("button", { name }).first().click();
+        await expect(sheet.getByRole("button", { name: action })).toBeVisible();
+        await expectNoViolations(page, "dialog[open]");
+        await sheet.getByRole("button", { name: /^Bloquear/ }).click();
+        await expect(page.getByRole("alertdialog")).toBeVisible();
+        await expectNoViolations(page, "[role=alertdialog]");
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("alertdialog")).toBeHidden();
+        await page.keyboard.press("Escape");
+        await expect(sheet).toBeHidden();
+      }
+
+      await openScreen("/planes");
+      await page.getByRole("button", { name: /te invitó a/ }).click();
+      await expect(sheet.getByRole("button", { name: "Unirme" })).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
     });
 
@@ -834,6 +885,36 @@ test.describe("with the text at 200 % on a 360 px phone", () => {
     await split.getByRole("button", { name: "Editar descuento o propina" }).click();
     const bill = page.getByRole("dialog", { name: "Además de los artículos" });
     await expect(bill.getByText(/Lo pusimos nosotros/)).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+  });
+
+  test("the sheets of friends and to invite fit too", async ({ page, openScreen }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const sheet = page.locator("dialog.yq-sheet[open]");
+    await openScreen("/amigos");
+    await page.getByRole("button", { name: "Agregar", exact: true }).click();
+    await expect(sheet.getByRole("img", { name: "Código QR de tu link" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await page.getByRole("button", { name: /^Regina/ }).click();
+    await expect(sheet.getByRole("button", { name: "Aceptar" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+
+    await openScreen("/planes");
+    await page.getByRole("button", { name: /te invitó a/ }).click();
+    await expect(sheet.getByRole("button", { name: "Unirme" })).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+
+    await openScreen("/planes/[plan]/ajustes");
+    await page.getByRole("button", { name: "Invitar", exact: true }).click();
+    await expect(sheet.getByRole("listitem")).toHaveCount(3);
+    expect(await textProblems(page)).toEqual([]);
+    await sheet.getByRole("button", { name: /Invitar a tus amigos/ }).click();
+    await expect(sheet.getByText("Invitación enviada")).toBeVisible();
+    expect(await textProblems(page)).toEqual([]);
+    await sheet.getByRole("button", { name: "Invitar a Renata" }).click();
+    await expect(sheet.getByRole("button", { name: "Mandar invitación" })).toBeVisible();
     expect(await textProblems(page)).toEqual([]);
   });
 

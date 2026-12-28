@@ -7,6 +7,12 @@ import {
   type Invite,
   type OwnJoinRequest,
 } from "@/lib/invitations/invitations";
+import {
+  loadPeopleToInvite,
+  loadPlanInvites,
+  type PersonToInvite,
+  type PlanInvite,
+} from "@/lib/invitations/person-invites";
 import { createClient } from "@/lib/supabase/client";
 
 export const invitesQuery = (planId: string): Query<Invite[]> => ({
@@ -23,4 +29,16 @@ export const invitationQuery = (token: string): Query<Invitation | null> => ({
 export const ownJoinRequestsQuery: Query<OwnJoinRequest[]> = {
   key: "join-requests",
   load: () => loadOwnJoinRequests(createClient()),
+};
+
+/** Whom an admin can invite to the Plan without a link. */
+export const peopleToInviteQuery = (planId: string): Query<PersonToInvite[]> => ({
+  key: `people-to-invite:${planId}`,
+  load: () => loadPeopleToInvite(createClient(), planId),
+});
+
+/** The Plans this person is invited to. */
+export const planInvitesQuery: Query<PlanInvite[]> = {
+  key: "plan-invites",
+  load: () => loadPlanInvites(createClient()),
 };

@@ -39,6 +39,7 @@ test("two people who had never been here split a trip and end up even", async ({
 
   await button(page, "Invitar").click();
   const invite = page.locator("dialog[open]");
+  await invite.getByRole("button", { name: /Crear un link/ }).click();
   await invite.getByRole("button", { name: "Crear link" }).click();
   const link = await invite.getByLabel("Tu link está listo").inputValue();
   await page.keyboard.press("Escape");
