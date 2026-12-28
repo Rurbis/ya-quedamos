@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "@/lib/cx";
+import { swipeLean, swipeOffset } from "@/lib/gestures/swipe";
+import { useSwipe } from "./use-swipe";
 
 export type TabItem = { id: string; label: ReactNode; content: ReactNode };
 
@@ -47,18 +49,28 @@ function watchEnds(strip: HTMLDivElement, list: HTMLDivElement) {
  * WAI-ARIA tabs with automatic activation: arrow keys move and select, Home and End jump to the ends,
  * and only the selected tab is in the Tab order. They sit in a pill with a thumb that slides to the
  * selected one; when they do not fit, the pill scrolls sideways and keeps the selected one in the middle.
+ * A finger that slides sideways over the content also goes to the next one or the one before.
  * https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
  */
 export function Tabs({ label, tabs, defaultTab, value, onValueChange, className }: TabsProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultTab ?? tabs[0]?.id);
   const selected = value ?? uncontrolled;
+  const at = tabs.findIndex((tab) => tab.id === selected);
+  /** The side from which the content comes in. Null until somebody changes the tab. */
+  const [cameFrom, setCameFrom] = useState<"before" | "after" | null>(null);
 
   function setSelected(id: string) {
+    if (id !== selected) {
+      setCameFrom(tabs.findIndex((tab) => tab.id === id) > at ? "after" : "before");
+    }
     setUncontrolled(id);
     onValueChange?.(id);
   }
+  const root = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const panels = useRef<HTMLDivElement>(null);
+  const hasSwiped = useRef(false);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const hasOpened = useRef(false);
   const baseId = useId();
@@ -77,7 +89,32 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
       behavior: hasOpened.current ? "auto" : "instant",
     });
     hasOpened.current = true;
+    // From the middle of a long section, the next one starts at its beginning.
+    if (hasSwiped.current && (root.current?.getBoundingClientRect().top ?? 0) < 0) {
+      root.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    hasSwiped.current = false;
   }, [selected]);
+
+  /** The content goes with the finger and the thumb leans to the next tab. Null lets them go. */
+  function follow(dx: number | null, width = 1) {
+    const hasMore = dx !== null && tabs[dx < 0 ? at + 1 : at - 1] !== undefined;
+    panels.current?.toggleAttribute("data-held", dx !== null);
+    list.current?.toggleAttribute("data-held", dx !== null);
+    panels.current?.style.setProperty("--held", `${swipeOffset(dx ?? 0, hasMore)}px`);
+    list.current?.style.setProperty("--at", `${hasMore ? at + swipeLean(dx, width) : at}`);
+  }
+
+  useSwipe(panels, {
+    onMove: follow,
+    onEnd(step) {
+      follow(null);
+      const next = tabs[at + step];
+      if (step === 0 || !next) return;
+      hasSwiped.current = true;
+      setSelected(next.id);
+    },
+  });
 
   function select(index: number) {
     const tab = tabs[(index + tabs.length) % tabs.length];
@@ -87,10 +124,9 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const current = tabs.findIndex((tab) => tab.id === selected);
     const moves: Record<string, number> = {
-      ArrowRight: current + 1,
-      ArrowLeft: current - 1,
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
       Home: 0,
       End: tabs.length - 1,
     };
@@ -101,7 +137,7 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
   }
 
   return (
-    <div className={className}>
+    <div ref={root} className={cx("flex scroll-mt-20 flex-col", className)}>
       <div
         ref={strip}
         className="yq-strip [scrollbar-width:none] overflow-x-auto rounded-full motion-safe:scroll-smooth"
@@ -112,12 +148,7 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
           aria-label={label}
           onKeyDown={onKeyDown}
           className="yq-slide w-full min-w-max auto-cols-fr"
-          style={
-            {
-              "--count": tabs.length,
-              "--at": tabs.findIndex((tab) => tab.id === selected),
-            } as CSSProperties
-          }
+          style={{ "--count": tabs.length, "--at": at } as CSSProperties}
         >
           {tabs.map((tab) => {
             const isSelected = tab.id === selected;
@@ -148,19 +179,21 @@ export function Tabs({ label, tabs, defaultTab, value, onValueChange, className 
           })}
         </div>
       </div>
-      {tabs.map((tab) => (
-        <div
-          key={tab.id}
-          role="tabpanel"
-          id={`${baseId}-panel-${tab.id}`}
-          aria-labelledby={`${baseId}-tab-${tab.id}`}
-          hidden={tab.id !== selected}
-          tabIndex={0}
-          className="mt-3.5 rounded-lg"
-        >
-          {tab.content}
-        </div>
-      ))}
+      <div ref={panels} data-from={cameFrom} className="yq-panels grow">
+        {tabs.map((tab) => (
+          <div
+            key={tab.id}
+            role="tabpanel"
+            id={`${baseId}-panel-${tab.id}`}
+            aria-labelledby={`${baseId}-tab-${tab.id}`}
+            hidden={tab.id !== selected}
+            tabIndex={0}
+            className="mt-3.5 rounded-lg"
+          >
+            {tab.content}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

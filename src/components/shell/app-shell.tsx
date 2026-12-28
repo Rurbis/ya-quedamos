@@ -28,7 +28,7 @@ export function AppShell({ children, nav, ...navProps }: AppShellProps) {
       <main
         id="contenido"
         tabIndex={-1}
-        className="pb-[calc(8.5rem+env(safe-area-inset-bottom))] outline-none max-xs:pb-[calc(12rem+env(safe-area-inset-bottom))] md:pb-12 md:pl-22"
+        className="overflow-x-clip pb-[calc(8.5rem+env(safe-area-inset-bottom))] outline-none max-xs:pb-[calc(12rem+env(safe-area-inset-bottom))] md:pb-12 md:pl-22"
       >
         <div className="mx-auto w-full max-w-160">{children}</div>
       </main>

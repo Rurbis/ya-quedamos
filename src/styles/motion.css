@@ -530,6 +530,44 @@
   z-index: 3;
 }
 
+/*
+ * The content of the tabs goes with the finger, and comes back on its own if it is let go halfway. The
+ * next one comes in from its side, also when its tab was tapped.
+ */
+@layer components {
+  .yq-panels > [role="tabpanel"] {
+    transition:
+      translate 450ms var(--ease-spring),
+      opacity 200ms ease-out;
+  }
+
+  .yq-panels[data-held] > [role="tabpanel"] {
+    translate: var(--held) 0;
+    opacity: 0.75;
+    transition: opacity 200ms ease-out;
+  }
+
+  .yq-slide[data-held]::before {
+    transition: none;
+  }
+
+  .yq-panels[data-from] > [role="tabpanel"] {
+    --side: 3rem;
+    animation: yq-panel-in 450ms var(--ease-spring);
+  }
+
+  .yq-panels[data-from="before"] > [role="tabpanel"] {
+    --side: -3rem;
+  }
+}
+
+@keyframes yq-panel-in {
+  from {
+    translate: var(--side) 0;
+    opacity: 0;
+  }
+}
+
 /* Reduced motion: every rule above that moves something falls back to a fade, or goes away. */
 @media (prefers-reduced-motion: reduce) {
   @layer components {
@@ -566,6 +604,14 @@
     .yq-party-text,
     .yq-party-action {
       animation: yq-fade-in 200ms ease-out both;
+    }
+
+    .yq-panels[data-held] > [role="tabpanel"] {
+      translate: none;
+    }
+
+    .yq-panels[data-from] > [role="tabpanel"] {
+      animation: yq-fade-in 200ms ease-out;
     }
 
     .yq-enter .yq-enter-icon,
