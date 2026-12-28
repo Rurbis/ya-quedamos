@@ -23,8 +23,8 @@ const saved = (page: Page) =>
     (response) => response.url().endsWith("/rpc/save_notification_settings") && response.ok(),
   );
 
-const avisos = (page: Page) =>
-  page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: /^Avisos/ });
+/** The bell at the top of every screen. */
+const avisos = (page: Page) => page.getByRole("link", { name: /^Avisos/ });
 
 test("the bell lights up by itself and leads to what happened", async ({ page, context }) => {
   const errors: string[] = [];

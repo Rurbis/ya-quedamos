@@ -98,15 +98,16 @@ test.describe("when the files of a page do not arrive", () => {
   const notice = (page: Page) => page.locator("#yq-late");
   const retry = (page: Page) => notice(page).getByRole("button", { name: "Reintentar" });
 
-  /** Holds the files of the app that match until they are let go. */
+  /** Holds the files of the app that match until they are let go, or only those asked for so far. */
   async function hold(page: Page, files: RegExp) {
     let letGo: () => void = () => undefined;
+    let holding = true;
     const released = new Promise<void>((resolve) => (letGo = resolve));
     await page.route(files, async (route) => {
-      await released;
+      if (holding) await released;
       await route.continue();
     });
-    return { letGo };
+    return { letGo, letNextOnes: () => (holding = false) };
   }
 
   test("a link with its styles stuck says so instead of staying white, and goes on", async ({
@@ -135,14 +136,15 @@ test.describe("when the files of a page do not arrive", () => {
   test("with its scripts stuck, it says so over the page and the button tries again", async ({
     page,
   }) => {
-    await hold(page, /\/_next\/static\/.*\.js/);
+    const scripts = await hold(page, /\/_next\/static\/.*\.js/);
     await page.reload({ waitUntil: "commit" });
     await expect(page.getByText("Cargando…")).toBeVisible();
     await expect(notice(page)).toContainText("Esto está tardando más de lo normal", {
       timeout: 15_000,
     });
 
-    await page.unroute(/\/_next\/static\/.*\.js/);
+    // Those of this page stay stuck: if they arrived now, the notice could go before the click.
+    scripts.letNextOnes();
     await retry(page).click();
     await expect(page.getByRole("button", { name: /Tacos/ })).toBeVisible();
     await expect(notice(page)).toBeHidden();
