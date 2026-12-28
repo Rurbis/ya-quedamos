@@ -18,10 +18,7 @@ import { describeError } from "@/lib/errors/describe-error";
 import { crowdOf } from "@/lib/expenses/describe-expense";
 import type { Member } from "@/lib/plans/plans";
 import { describeAccountLine, describeTotal } from "@/lib/settlements/describe-settlement";
-import { accountQuery } from "./settlement-queries";
-
-/** The database gives a thousand lines at most, and one of them is to know whether there are more. */
-const MAX_LINES = 999;
+import { accountQuery, MAX_ACCOUNT_LINES } from "./settlement-queries";
 
 function AccountLines({ memberId }: Readonly<{ memberId: string }>) {
   const plan = usePlan();
@@ -59,7 +56,7 @@ function AccountLines({ memberId }: Readonly<{ memberId: string }>) {
   }
 
   function showMore() {
-    const next = Math.min(limit + PAGE_SIZE, MAX_LINES);
+    const next = Math.min(limit + PAGE_SIZE, MAX_ACCOUNT_LINES);
     if (data) queryCache.seed(accountQuery(plan.id, memberId, next), data);
     setLimit(next);
   }
@@ -102,7 +99,7 @@ function AccountLines({ memberId }: Readonly<{ memberId: string }>) {
           })}
         </ListSection>
       ))}
-      {data.hasMore && limit < MAX_LINES ? (
+      {data.hasMore && limit < MAX_ACCOUNT_LINES ? (
         <Button variant="secondary" block className="mt-3" onClick={showMore}>
           Ver más
         </Button>

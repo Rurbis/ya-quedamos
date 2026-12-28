@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/money/format-money";
 import { currentMembers, type Plan } from "@/lib/plans/plans";
 import type { DraftReading, ExpenseDraft, Problem } from "./draft";
-import type { Expense, Payer, SplitMethod } from "./expenses";
+import type { Expense, Payer, SplitMethod, Stake } from "./expenses";
 
 /** The people of the Plan, from the point of view of whoever is looking. */
 export type Crowd = Readonly<{
@@ -134,15 +134,52 @@ export function describeProblem(
 /** 3333 → "33.33 %", with a no-break space as Spanish writes it. */
 export const formatPercent = (hundredths: number) => `${hundredths / 100}\u00a0%`;
 
-/** The right side of an expense in the list: what it did to your balance. */
+type StakeText = {
+  label: string;
+  tone: "positive" | "negative" | "muted";
+  /** The amount to show with it. Nothing when it did not change your balance. */
+  amountMinor?: number;
+  /** All of it, when payments cover only a part: "debes $50, de $150". */
+  ofMinor?: number;
+  /** Payments cover all of it. */
+  isPaid?: boolean;
+};
+
+/** The right side of an expense in the list: what it did to your balance, and what is missing of it. */
 export function describeStake(
-  netMinor: number,
-  takesPart: boolean,
-): { label: string; tone: "positive" | "negative" | "muted" } {
+  { netMinor, takesPart }: Pick<Stake, "netMinor" | "takesPart">,
+  /** How much of it the payments already cover (settlements/covered-parts.ts). */
+  coveredMinor = 0,
+): StakeText {
   if (!takesPart) return { label: "no participas", tone: "muted" };
-  if (netMinor > 0) return { label: "prestaste", tone: "positive" };
-  if (netMinor < 0) return { label: "debes", tone: "negative" };
-  return { label: "a mano", tone: "muted" };
+  if (netMinor === 0) return { label: "a mano", tone: "muted" };
+
+  const lent = netMinor > 0;
+  const wholeMinor = Math.abs(netMinor);
+  const amountMinor = Math.max(wholeMinor - coveredMinor, 0);
+  if (amountMinor === 0) {
+    const label = lent ? "te pagaron" : "pagaste";
+    return { label, tone: "muted", amountMinor: wholeMinor, isPaid: true };
+  }
+  const tone = lent ? "positive" : "negative";
+  if (amountMinor === wholeMinor) {
+    return { label: lent ? "prestaste" : "debes", tone, amountMinor };
+  }
+  return { label: lent ? "te deben" : "debes", tone, amountMinor, ofMinor: wholeMinor };
+}
+
+/** The same in the detail of the expense, once there are payments. Null while there are none. */
+export function describeCovered(
+  stake: Pick<Stake, "netMinor" | "takesPart">,
+  coveredMinor: number,
+  currency: string,
+): string | null {
+  const { isPaid, amountMinor = 0, ofMinor } = describeStake(stake, coveredMinor);
+  const lent = stake.netMinor > 0;
+  if (isPaid) return lent ? "Ya te pagaron lo que prestaste." : "Ya pagaste tu parte.";
+  if (ofMinor === undefined) return null;
+  const left = `${formatMoney(amountMinor, currency)} de ${formatMoney(ofMinor, currency)}`;
+  return `${lent ? "Te deben" : "Debes"} ${left}. Los pagos cubren primero los gastos más viejos.`;
 }
 
 /** Whether somebody can change or delete an expense. The database checks it again. */

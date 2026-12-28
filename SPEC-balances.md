@@ -31,6 +31,7 @@ Que el grupo quede a mano con el menor número de pagos, y que nadie pueda decir
 | Cuándo queda confirmado solo | Cuando lo registra la misma persona que tendría que confirmarlo |
 | Quién registra un pago | Quien lo hizo, quien lo recibió o un admin ◆ |
 | Monto | El que escribas. Se propone el que deja esa deuda en cero, y si pones más o menos, la pantalla dice cuánto faltaría o sobraría ◆ |
+| Qué dice cada gasto en la lista | Lo que los pagos confirmados ya cubrieron dice "pagaste" o "te pagaron", en gris y con una palomita. Si cubren solo una parte: "debes $50, de $150". Como un pago es por lo que se deben en total, cubre primero los gastos más viejos; el que te deja a mano cubre todo lo anterior. Es solo el texto: los saldos no salen de aquí. Se calcula en el navegador (`covered-parts.ts`) ◆ |
 | Rechazar | El pago no cuenta, y se queda en la lista como "No confirmado" para que quien pagó lo vea ◆ |
 | Cancelar uno por confirmar | Quien lo registró o un admin ◆ |
 | Cancelar uno confirmado | Quien lo recibió o un admin. Los saldos regresan a como estaban ◆ |
@@ -95,7 +96,8 @@ Los textos dicen siempre quién y a quién: "Luis te paga", "Le pagas a Ana", "L
 6. Rechazar o cancelar un pago deja los saldos como estaban, y todo queda en el historial.
 7. El último pago confirmado lanza la celebración, y la pestaña "Saldos" sugiere archivar.
 8. Las pantallas nuevas pasan las pruebas de accesibilidad.
-9. El autor lo probó en su celular y lo aprobó.
+9. Un gasto que ya se pagó no dice que alguien lo debe, ni de un lado ni del otro.
+10. El autor lo probó en su celular y lo aprobó.
 
 ## 8. Riesgos
 

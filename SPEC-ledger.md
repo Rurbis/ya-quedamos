@@ -53,7 +53,7 @@ Anotar un gasto en la mesa, con una mano, en menos de 15 segundos: monto, en qu�
 | `/planes/<id>/actividad` | Pestañas "Todo" y "Papelera" |
 | `/planes`, botón "+" | "Agregar gasto". Si hay varios Planes abiertos, primero pregunta en cuál |
 
-En la lista, cada gasto dice qué significa para ti: "prestaste", "debes" o "no participas".
+En la lista, cada gasto dice qué significa para ti: "prestaste", "debes" o "no participas", y cuando ya se pagó, "te pagaron" o "pagaste" ([SPEC-balances.md](SPEC-balances.md) §3).
 
 ## 5. Datos
 

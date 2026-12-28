@@ -1,10 +1,11 @@
 "use client";
 
-import { Receipt, RotateCw } from "lucide-react";
+import { Check, Receipt, RotateCw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { usePlan } from "@/components/plan/plan-provider";
+import { accountQuery, MAX_ACCOUNT_LINES } from "@/components/settlements/settlement-queries";
 import { RowAmount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { ListCard, ListRow, ListSection } from "@/components/ui/list";
@@ -15,17 +16,39 @@ import { describeError } from "@/lib/errors/describe-error";
 import { crowdOf, describePayers, describeStake } from "@/lib/expenses/describe-expense";
 import { stakeOf, type Expense } from "@/lib/expenses/expenses";
 import { formatMoney } from "@/lib/money/format-money";
+import { coveredParts } from "@/lib/settlements/covered-parts";
 import { ExpenseDetailsSheet } from "./expense-details-sheet";
 import { ExpenseIcon } from "./expense-icon";
 import { PAGE_SIZE, expensesQuery } from "./expense-queries";
 
-/** What an expense did to the balance of whoever looks at it. */
-function Stake({ expense }: Readonly<{ expense: Expense }>) {
+/** What an expense did to the balance of whoever looks at it, and whether it is already paid. */
+function Stake({ expense, coveredMinor }: Readonly<{ expense: Expense; coveredMinor?: number }>) {
   const { me, currency } = usePlan();
-  const { netMinor, takesPart } = stakeOf(expense, me.id);
-  const { label, tone } = describeStake(netMinor, takesPart);
-  if (tone === "muted") return <span className="text-caption text-ink-muted">{label}</span>;
-  return <RowAmount label={label} amountMinor={netMinor} currency={currency} tone={tone} />;
+  const { label, tone, amountMinor, ofMinor, isPaid } = describeStake(
+    stakeOf(expense, me.id),
+    coveredMinor,
+  );
+  if (amountMinor === undefined) {
+    return <span className="text-caption text-ink-muted">{label}</span>;
+  }
+  return (
+    <RowAmount
+      label={
+        isPaid ? (
+          <span className="inline-flex items-center gap-1">
+            <Check aria-hidden className="size-3.5" />
+            {label}
+          </span>
+        ) : (
+          label
+        )
+      }
+      amountMinor={amountMinor}
+      ofMinor={ofMinor}
+      currency={currency}
+      tone={tone}
+    />
+  );
 }
 
 /** The expenses of the Plan by day, the latest first. */
@@ -42,12 +65,20 @@ export function ExpenseList({
   const [limit, setLimit] = useState(PAGE_SIZE);
   const query = expensesQuery(plan.id, limit);
   const { data, error } = useQuery(query);
+  // The payments of whoever looks at it say which expenses are already paid. Without them, the list
+  // still says what each expense was.
+  const { me } = plan;
+  const account = useQuery(accountQuery(plan.id, me.id, MAX_ACCOUNT_LINES));
+  const covered = useMemo(
+    () => (account.data ? coveredParts(account.data, me.balanceMinor) : null),
+    [account.data, me.balanceMinor],
+  );
   // A notice opens one: /planes/<id>?gasto=<expense id>. The address keeps it, so Back opens it again.
   const linked = useSearchParams().get("gasto");
   const [chosenId, setChosenId] = useState<string | null>(linked);
   const [showing, setShowing] = useState(linked !== null);
 
-  if (!data) {
+  if (!data || (!covered && account.error === undefined)) {
     if (error === undefined) return <ListSkeleton label="Cargando los gastos" />;
     return (
       <ErrorState
@@ -109,7 +140,7 @@ export function ExpenseList({
                 title={expense.description}
                 // The amount goes first: a long name must not push it out of the line.
                 description={`${formatMoney(expense.amountMinor, plan.currency)} · ${describePayers(crowd, expense.payers)}`}
-                trailing={<Stake expense={expense} />}
+                trailing={<Stake expense={expense} coveredMinor={covered?.get(expense.id)} />}
                 onSelect={() => {
                   setChosenId(expense.id);
                   setShowing(true);
@@ -130,6 +161,7 @@ export function ExpenseList({
         onOpenChange={setShowing}
         plan={plan}
         expense={chosen}
+        coveredMinor={chosen && covered?.get(chosen.id)}
       />
     </>
   );

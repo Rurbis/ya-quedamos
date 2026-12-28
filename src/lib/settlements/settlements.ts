@@ -98,6 +98,7 @@ const accountLineSchema = z.pipe(
       kind: z.literal("expense"),
       id: z.string(),
       happened_on: z.string(),
+      happened_at: z.string(),
       description: z.string(),
       category: z.enum(CATEGORY_IDS),
       paid_minor: z.int(),
@@ -118,6 +119,7 @@ const accountLineSchema = z.pipe(
           kind: row.kind,
           id: row.id,
           day: row.happened_on,
+          at: row.happened_at,
           description: row.description,
           category: row.category,
           paidMinor: row.paid_minor,
@@ -128,6 +130,7 @@ const accountLineSchema = z.pipe(
           kind: row.kind,
           id: row.id,
           day: toDay(new Date(row.happened_at)),
+          at: row.happened_at,
           /** The other side of the payment. */
           otherId: row.other_member_id,
           netMinor: row.net_minor,

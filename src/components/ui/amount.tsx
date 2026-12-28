@@ -42,14 +42,21 @@ export function Amount({
 type RowAmountProps = Omit<AmountProps, "signed"> & {
   /** Short word above the amount: "debes", "prestaste", "pagaste". */
   label: ReactNode;
+  /** All of it, when the amount is only what is missing: "de $150.00". */
+  ofMinor?: number;
 };
 
 /** The right side of an expense row: a word and the amount, in the same tone. */
-export function RowAmount({ label, tone = "default", ...amount }: RowAmountProps) {
+export function RowAmount({ label, ofMinor, tone = "default", ...amount }: RowAmountProps) {
   return (
     <span className="flex flex-col items-end max-xs:flex-row max-xs:flex-wrap max-xs:items-baseline max-xs:gap-x-1.5">
       <span className={cx("text-caption", TONES[tone])}>{label}</span>
       <Amount {...amount} tone={tone} />
+      {ofMinor === undefined ? null : (
+        <span className="text-caption whitespace-nowrap text-ink-muted tabular-nums">
+          de {formatMoney(ofMinor, amount.currency)}
+        </span>
+      )}
     </span>
   );
 }
