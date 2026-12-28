@@ -189,7 +189,7 @@ Se describe en la sección 6.
 | `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |
 | `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
 | `/unirse/[token]` | Aceptar una invitación |
-| `/amigos` | Amigos, solicitudes, tu link y tu código QR |
+| `/amigos` | Amigos, solicitudes, sugerencias de tus Planes, tu link y tu código QR |
 | `/amigo/[clave]` | Agregar a la persona de ese link |
 | `/notificaciones` | Centro de notificaciones |
 | `/ajustes` | Perfil, tema, notificaciones, eliminar cuenta |
