@@ -1246,6 +1246,17 @@ export type Database = {
       };
       forget_old_notifications: { Args: Record<PropertyKey, never>; Returns: number };
       forget_push_subscription: { Args: { endpoint?: string }; Returns: undefined };
+      friend_suggestions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          last_plan: string;
+          name: string;
+          photo_path: string;
+          plans_in_common: number;
+          request_id: string;
+        }[];
+      };
       invite_person: {
         Args: { claimed_member_id?: string; person_id: string; plan_id: string };
         Returns: string;
