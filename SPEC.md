@@ -90,6 +90,7 @@ Antes de programar cada módulo se escribe su propia especificación (`SPEC-<mó
 - Quien abre el link inicia sesión y solo ve el nombre del Plan y quién lo invita, nunca montos. Toca "Solicitar unirme" y queda en espera.
 - El admin aprueba o rechaza. Al aprobar puede vincular a la persona con un miembro pendiente ("es Tío Juan"), y esa persona se queda con sus gastos.
 - Si el link es inválido, ya venció o fue revocado, se muestra siempre el mismo mensaje genérico, sin revelar si el Plan existe.
+- **Sin link:** un admin también puede invitar a sus amigos y a la gente de sus otros Planes. Ahí decide la persona invitada, y al aceptar entra directo (módulo `friends`).
 
 ### 4.4 Gastos (`ledger`)
 - Cada gasto tiene descripción, monto, fecha, quién pagó, entre quiénes se divide, categoría y nota. Puede llevar la foto del ticket.
@@ -138,7 +139,8 @@ Se describe en la sección 6.
   - una solicitud para unirse (solo a los admins);
   - un pago por confirmar;
   - un pago confirmado o rechazado;
-  - un gasto recurrente creado.
+  - un gasto recurrente creado;
+  - una solicitud de amistad o una invitación a un Plan, y cuando las aceptan.
 - **Push (PWA):** las mismas notificaciones llegan al celular si el usuario da permiso. En iPhone hay que instalar la PWA en la pantalla de inicio. Van cifradas para cada dispositivo (Web Push con WebCrypto en el Worker) y solo a los servicios de push de los navegadores.
 - **Correo (Resend):** el plan gratis da **100 correos al día** y 3,000 al mes, y ese cupo también lo usan los códigos de login. Por eso el correo se usa para el login y los avisos importantes. El resumen diario es opcional y viene desactivado. Los avisos por correo esperan al dominio propio, que se compra en `launch` ◆: sin él solo se le puede escribir al dueño de la cuenta de Resend.
 - **Recordatorio de deuda:**
@@ -187,9 +189,17 @@ Se describe en la sección 6.
 | `/planes/[id]/actividad` | Historial del Plan y papelera de gastos |
 | `/planes/[id]/ajustes` | Miembros, invitaciones, solicitudes, recurrentes, archivar |
 | `/unirse/[token]` | Aceptar una invitación |
+| `/amigos` | Amigos, solicitudes, tu link y tu código QR |
+| `/amigo/[clave]` | Agregar a la persona de ese link |
 | `/notificaciones` | Centro de notificaciones |
 | `/ajustes` | Perfil, tema, notificaciones, eliminar cuenta |
 | `/admin` | Panel de la plataforma (solo el autor) |
+
+### 4.13 Amigos (`friends`)
+- Dos personas se agregan desde un Plan que comparten, o con el link o el código QR de cada quien. Siempre hay una solicitud, y la otra persona la acepta. No hay buscador: revelaría quién tiene cuenta.
+- El perfil de una persona dice su nombre, su foto, desde cuándo son amigos y los Planes que tienen en común. Nunca su correo, sus otros Planes ni cuánto debe.
+- Quitar a un amigo o bloquear a alguien no cambia ningún Plan, y no se le avisa.
+- El detalle está en [SPEC-friends](SPEC-friends.md).
 
 ## 5. Seguridad y privacidad
 
@@ -297,6 +307,7 @@ Navegador / PWA ─┬─► Cloudflare Workers (Next.js con OpenNext)
 | Push | Web Push (VAPID) + service worker | Cifrado y firma propios con WebCrypto: funciona en Workers y no agrega librerías ([SPEC-notifications](SPEC-notifications.md)) |
 | Gráficas | HTML y CSS con los colores del sistema, sin librería | Son barras: así pesan casi nada ([SPEC-insights](SPEC-insights.md)) |
 | Avisos en pantalla | Sonner | |
+| Código QR | `uqr` | Sin dependencias; solo se descarga al abrir tu link ([SPEC-friends](SPEC-friends.md)) |
 | Animación | CSS (resortes con `linear()`) y `<ViewTransition>` de React, sin librería | Respetando `prefers-reduced-motion` |
 | Excel/PDF | Se generan en el navegador: jsPDF + jsPDF-AutoTable y un escritor propio de .xlsx sobre fflate | Se descargan solo al pedir un archivo |
 | Pruebas | Vitest, Playwright, pgTAP | |
@@ -330,6 +341,8 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
 | `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at`, `name`, `ending`, `max_people` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
+| `plan_member_invites` | `id`, `plan_id`, `person_id`, `created_by_member_id`, `claimed_member_id`, `status` (pending/accepted/declined/cancelled), `created_at`, `expires_at`, `decided_at`: las invitaciones sin link ([SPEC-friends](SPEC-friends.md)) |
+| `friendships`, `friend_requests`, `friend_settings`, `user_blocks` | Quién es amigo de quién, las solicitudes, el link de cada quien y a quién bloqueó ([SPEC-friends](SPEC-friends.md)) |
 | `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket), `recurring_id` (el gasto recurrente que lo anotó, si fue así) |
 | `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
 | `expense_splits` | `plan_id`, `expense_id`, `member_id`, `amount_minor`, `weight` (el porcentaje o la porción original) |
@@ -338,7 +351,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `settlements` | `id`, `plan_id`, `from_member_id`, `to_member_id`, `amount_minor`, `status` (pending/confirmed/rejected/cancelled), `created_by_member_id`, `decided_by_member_id`, `created_at`, `decided_at` |
 | `recurring_expenses` | `id`, `plan_id`, lo mismo que un gasto (`description`, `amount_minor`, `category`, `notes`, `split_method`, `payers`, `split`, `items`), `frequency` (weekly/fortnightly/monthly), `anchor_on`, `next_on`, `paused_at`, `pause_reason`, `created_by_member_id`, `version` ([SPEC-recurring](SPEC-recurring.md)) |
 | `activity_log` | `id`, `plan_id`, `actor_member_id`, `action`, `entity_type`, `entity_id`, `changes` (jsonb), `created_at`; solo admite inserciones |
-| `notifications` | `id`, `user_id`, `plan_id`, `kind`, `entity_id`, `facts` (jsonb: lo que dice el aviso, como era en ese momento), `in_bell`, `push_state`, `created_at`, `read_at`; duran 60 días ([SPEC-notifications](SPEC-notifications.md)) |
+| `notifications` | `id`, `user_id`, `plan_id` (nulo en los avisos de amigos), `kind`, `entity_id`, `facts` (jsonb: lo que dice el aviso, como era en ese momento), `in_bell`, `push_state`, `created_at`, `read_at`; duran 60 días ([SPEC-notifications](SPEC-notifications.md)) |
 | `notification_settings` | `user_id` y los cuatro grupos por canal (campanita y push); sin fila, todo encendido |
 | `push_subscriptions` | `id`, `user_id`, `endpoint`, `p256dh`, `auth`, `created_at`, `last_sent_at`; hasta 10 por persona |
 | `debt_reminders` | `plan_id`, `from_member_id`, `to_member_id`, `created_at`: para recordar una vez cada 24 horas |
@@ -430,8 +443,9 @@ Los saldos no se guardan: se calculan con los gastos, las divisiones y los pagos
 | 12 | `platform-admin` | Panel del autor, interruptor y límites de la IA, alertas por correo, registro de la tarea diaria | receipts, notifications |
 | 13 | `landing` | Página principal, legales, SEO, instalar la PWA | design-system y capturas reales |
 | 14 | `launch` | Dominio, auditoría de seguridad, rendimiento, README final, publicación | todos |
+| 15 | `friends` | Amigos, perfil, link y código QR, invitar a un Plan sin link. Lo pidió el autor durante las pruebas | invitations, notifications |
 
-**Orden:** se construye en el orden de la tabla y todo se publica junto al terminar `launch`.
+**Orden:** se construye en el orden de la tabla y todo se publica junto al terminar `launch`. `friends` se agregó después, antes de publicar.
 
 **Antes de cada módulo:**
 1. Se escribe su `SPEC-<id>.md`.

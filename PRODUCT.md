@@ -30,8 +30,8 @@ web
 
 - PWA instalable, pensada primero para celular; también se usa en escritorio.
 - Navegación en la parte de abajo, un botón "+" con dos acciones (gasto manual o escanear ticket) y formularios en hojas que suben desde abajo.
-- Pantallas: Mis Planes, el Plan con pestañas (Gastos · Saldos) y accesos (Escanear · Invitar · Gráficas · Actividad), agregar gasto, escanear ticket, ajustes del Plan, unirse por invitación, notificaciones, ajustes y el panel del autor. Las rutas están en SPEC.md §4.12.
-- Las invitaciones se comparten por WhatsApp.
+- Pantallas: Mis Planes, el Plan con pestañas (Gastos · Saldos) y accesos (Escanear · Invitar · Gráficas · Actividad), agregar gasto, escanear ticket, ajustes del Plan, unirse por invitación, amigos, notificaciones, ajustes y el panel del autor. Las rutas están en SPEC.md §4.12.
+- Las invitaciones se comparten por WhatsApp. A los amigos se les invita desde la app, sin link.
 
 ## Capabilities and Constraints
 
