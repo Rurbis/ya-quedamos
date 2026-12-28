@@ -53,7 +53,7 @@ Que una persona cree un Plan en menos de 20 segundos, vea en un vistazo cómo va
 
 | Ruta | Qué tiene |
 |---|---|
-| `/planes` | Arriba, las secciones "Tus Planes", "Ya quedaron", "Archivados" y "Papelera", en una barra que se desliza de lado si no caben. En la primera: el resumen, "Nuevo Plan", el orden y las tarjetas. Vacía, invita a crear el primero |
+| `/planes` | Arriba, las secciones "Tus Planes", "Ya quedaron", "Archivados" y "Papelera", en una barra que se desliza de lado si no caben. También se pasa de una a otra deslizando el dedo de lado en cualquier parte de la pantalla. En la primera: el resumen, "Nuevo Plan", el orden y las tarjetas. Vacía, invita a crear el primero |
 | `/planes?ver=ya-quedaron` | Los que ya quedaron, con las mismas tarjetas y el mismo orden |
 | `/planes?ver=archivados` | Los archivados, que solo se pueden ver |
 | `/planes?ver=papelera` | Los eliminados, con los días que les quedan, "Recuperar" y "Borrar para siempre" |

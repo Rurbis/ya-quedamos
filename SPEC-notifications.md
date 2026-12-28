@@ -10,7 +10,7 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 ## 2. Alcance
 
 **Incluye:**
-- La campanita: la pestaña **Avisos** con cuántos hay sin leer, y la pantalla `/notificaciones`.
+- La campanita, arriba en todas las pantallas, con cuántos hay sin leer, y la pantalla `/notificaciones`.
 - Que toda la app se actualice sola mientras está abierta: lo que alguien cambia en un Plan se ve en los demás dispositivos sin recargar (Supabase Realtime).
 - Avisos push en el celular o la computadora, si la persona los activa y da permiso.
 - Qué avisos recibe cada quien, por cada canal, en Ajustes.
@@ -48,8 +48,8 @@ Que nadie tenga que abrir cada Plan para enterarse de lo que pasó: un gasto nue
 
 | Dónde | Qué tiene |
 |---|---|
-| Barra de navegación | En **Avisos**, un punto con cuántos hay sin leer (9+ si son más) |
-| `/notificaciones` | Los avisos, del más nuevo al más viejo: ícono, quién y qué, el Plan y hace cuánto. Los nuevos resaltan. Sin avisos, explica qué llegará ahí |
+| Arriba, en todas las pantallas | La campanita, junto a tu foto, con cuántos hay sin leer (9+ si son más). Se queda fija al bajar |
+| `/notificaciones` | Regresa a la pantalla desde donde se abrió ◆. Los avisos, del más nuevo al más viejo: ícono, quién y qué, el Plan y hace cuánto. Los nuevos resaltan. Sin avisos, explica qué llegará ahí |
 | `/ajustes` | La sección "Avisos": "Avisos en este dispositivo" (activar, desactivar o por qué no se puede) y los cuatro grupos con campanita y push |
 | Saldos | En cada deuda a tu favor, "Recordar" y "Por WhatsApp". Si ya recordaste hoy, dice cuándo se puede de nuevo |
 | El celular | El aviso push con el título, el texto y el ícono de la app. Al tocarlo abre la pantalla del aviso |

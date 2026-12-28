@@ -271,8 +271,8 @@ Seis colores para avatares, categorías y gráficas: naranja, verde, rosa, azul,
 ## Layout
 
 - Pensada primero para celular, desde 360 px de ancho. Márgenes laterales de 16 px y espaciado en múltiplos de 4 px (con medios pasos de 2 px dentro de las piezas).
-- **Celular, pantallas principales:** logo arriba a la izquierda, título grande, contenido, y abajo una barra flotante en forma de pastilla (Planes · Avisos · Ajustes) con el botón "+" a su lado.
-- **Celular, dentro de un Plan:** barra superior con regresar, nombre centrado y opciones; panel arena con el ticket; la tarjeta de saldo encimada; y abajo una barra de acciones con "Agregar gasto" y "Registrar pago" en lugar de la navegación.
+- **Celular, pantallas principales:** arriba, el logo a la izquierda y la campanita de Avisos con tu foto a la derecha, en una franja que se queda fija; título grande, contenido, y abajo una barra flotante en forma de pastilla (Planes · Amigos · Ajustes) con el botón "+" a su lado.
+- **Celular, dentro de un Plan:** barra superior con regresar, nombre centrado, campanita y opciones; panel arena con el ticket; la tarjeta de saldo encimada; y abajo una barra de acciones con "Agregar gasto" y "Registrar pago" en lugar de la navegación.
 - **Desde 768 px:** la navegación pasa a un riel lateral de 88 px con el "+" arriba, y el contenido se centra con un ancho máximo de 640 px.
 - **Con la letra al 200 %** (menos de `20rem` de ancho, la variante `max-xs`): una sola columna, acciones apiladas, el "+" encima de la barra y textos que bajan de renglón. Un monto nunca se parte.
 - Los formularios abren en hojas que suben desde abajo en celular y en diálogos centrados en escritorio.
@@ -306,8 +306,9 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **Lo que espera tu respuesta:** en un Plan, los pagos por confirmar y quien quiere unirse van en una tarjeta violeta lisa encima de la de saldo, a la vista sin deslizar. El botón que resuelve va en crema y el otro con contorno (`onBrand` y `onBrandOutline`). Enseña dos y "Ver N más". Es lo único violeta lleno en esa parte de la pantalla: por eso se nota sin parpadear ni moverse.
 - **Pistas:** una burbuja en `deep` con pocas palabras, cuya punta señala el botón que sigue. Sale una a la vez, un segundo después que lo demás, nunca tapa el botón que señala y se cierra con una X para no volver.
 - **Filas de gasto:** ícono de categoría en círculo, descripción, quién pagó y, a la derecha, cuánto te toca. Se agrupan por día dentro de una tarjeta.
-- **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno.
-- **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado. Si no caben, se deslizan de lado: la pastilla se difumina 3 rem en la orilla donde hay más, y la elegida queda en medio. En Planes son las secciones: Tus Planes · Ya quedaron · Archivados · Papelera.
+- **Avatares:** círculo con iniciales en el color del miembro. Un miembro pendiente de unirse se dibuja con borde punteado y sin relleno. Los de la tarjeta de saldo se tocan y abren el perfil, con 44 px para el dedo; "+3" enseña a los que no caben.
+- **Pestañas y opciones:** pastilla con un fondo violeta que se desliza hasta la elegida. Se mueven con las flechas del teclado. Si no caben, se deslizan de lado: la pastilla se difumina 3 rem en la orilla donde hay más, y la elegida queda en medio. En Planes son las secciones: Tus Planes · Ya quedaron · Archivados · Papelera. También se cambia deslizando el dedo de lado sobre el contenido: el contenido sigue al dedo, el fondo violeta se inclina un poco hacia la que sigue y, al soltar, la nueva entra desde su lado. Si no llegó lejos, todo regresa. Después de la última no hay más y el contenido apenas cede.
+- **Campanita:** arriba en todas las pantallas, junto a tu foto o a lo que ofrece la pantalla. Un círculo rojo dice cuántos avisos hay nuevos, hasta 9+.
 - **Menús:** el del "+" y el de tu foto. Una tarjeta que flota y crece desde la esquina del botón que la abrió, con filas de 56 px e ícono en círculo. Se cierran con Escape o tocando fuera.
 - **Etiqueta "Último usado":** `brand-tint` con letra `brand-ink`, montada en la esquina del botón que marca.
 - **Hojas:** suben desde abajo y se asientan con un rebote corto. Se cierran con Escape, con el fondo, con el botón o arrastrando hacia abajo.
@@ -320,7 +321,7 @@ La profundidad sale del color: lila, crema, arena. Solo lo que flota lleva sombr
 - **De la tarjeta al Plan:** la tarjeta de color se vuelve el panel del ticket, y el saldo viaja a su lugar. Solo al tocar la tarjeta: desde un aviso, el Plan simplemente aparece. Mientras viaja, el ticket va por debajo de las tarjetas que se enciman en su panel, igual que cuando ya llegó.
 - **Entrada:** al abrir la app, el logo cae, se escribe el nombre y la pantalla violeta se encoge hasta la tarjeta principal. Se ve una vez por sesión, dura unos dos segundos y se salta con un toque.
 - **Celebración:** al saldarse un Plan, el violeta inunda la pantalla, brinca el ticket contento y cae confeti con el logo. En letra chica dice dónde encontrar el Plan si falta algo. Se cierra con "Listo".
-- Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti.
+- Con `prefers-reduced-motion` solo hay desvanecidos: nada se desplaza, rueda ni rebota, y no hay entrada ni confeti. Al deslizar entre secciones, la nueva solo aparece.
 
 ## Página principal
 

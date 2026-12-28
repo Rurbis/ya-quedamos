@@ -29,7 +29,9 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 
 | Tema | Decisión |
 |---|---|
-| Cómo se agregan | Tocando a alguien con quien se comparte un Plan, o abriendo su link o su código QR. Siempre se manda una solicitud y la otra persona la acepta |
+| Cómo se agregan | Tocando su círculo en un Plan, desde las sugerencias, o abriendo su link o su código QR. Siempre se manda una solicitud y la otra persona la acepta |
+| A quién se sugiere | Al agregar amigos salen las personas de tus Planes que todavía no son tus amigas, primero con quienes compartes más Planes. También quien ya salió de un Plan que tú sigues viendo ◆, y de uno archivado; no de uno en la papelera |
+| A quién no | Amigos, quien ya te mandó una solicitud (está arriba, en Solicitudes), a quien bloqueaste y quien no recibe solicitudes. Quien te bloqueó sí sale: decirlo sería avisarte ◆ |
 | Si los dos se la mandan | Quedan como amigos en ese momento ◆ |
 | Ignorar | A quien la mandó no se le avisa, y sigue viendo "Solicitud enviada" ◆. Puede volver a mandarla después de 30 días |
 | El link propio | `/amigo/<clave>`, el mismo hasta que se cambia ◆. La clave son 16 bytes al azar. A diferencia de los links de un Plan se guarda completa, porque el QR se tiene que poder enseñar siempre, y porque no da acceso a nada: solo deja mandar una solicitud. Solo la lee su dueño |
@@ -47,7 +49,7 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 |---|---|
 | Qué dice | Nombre, foto, desde cuándo son amigos y los Planes que tienen en común, con un toque a cada uno |
 | Qué no dice | El correo, sus otros Planes ni cuánto debe |
-| Quién lo ve | Sus amigos, quien comparte un Plan con esa persona y a quien le mandó una solicitud. Para nadie más existe |
+| Quién lo ve | Sus amigos, quien la ve en uno de sus Planes (también si ya salió de él ◆) y a quien le mandó una solicitud. Quien sale de un Plan deja de ver a los demás. Para nadie más existe |
 
 **Invitar a un Plan**
 
@@ -78,10 +80,10 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 
 | Dónde | Qué tiene |
 |---|---|
-| `/amigos` | Solicitudes por contestar, amigos, solicitudes que mandaste y, abajo, recibir solicitudes y a quién bloqueaste. Se llega desde el menú de tu foto y desde Ajustes |
-| **Agregar** (hoja) ◆ | Tu código QR y tu link, para mandarlo por WhatsApp, copiarlo o compartirlo, y **Cambiar mi link**. Va en una hoja para que la lista de amigos quede arriba |
+| `/amigos` | Solicitudes por contestar, amigos, solicitudes que mandaste y, abajo, recibir solicitudes y a quién bloqueaste. Es una de las tres secciones de la barra de abajo, que dice cuántas solicitudes esperan ◆ |
+| **Agregar** (hoja) ◆ | Arriba, **Personas de tus Planes**: cuatro y "Ver a las N personas", cada una con de qué Plan la conoces y **Agregar**, que luego dice "Solicitud enviada" con **Cancelar**. Abajo, tu código QR y tu link, para mandarlo por WhatsApp, copiarlo o compartirlo, y **Cambiar mi link**. Va en una hoja para que la lista de amigos quede arriba |
 | `/amigo/<clave>` | De quién es el link y **Agregar a mis amigos**. Si no has entrado, primero pide crear tu cuenta o entrar, y te regresa aquí |
-| Una persona (hoja) | Su perfil y lo que se puede hacer: agregar, aceptar, quitar o bloquear. Se abre desde Amigos y desde los miembros de un Plan |
+| Una persona (hoja) | Su perfil y lo que se puede hacer: agregar, aceptar, quitar o bloquear. Se abre desde Amigos, desde los círculos de un Plan y desde sus miembros. Alguien sin cuenta no tiene perfil: dice cómo puede entrar |
 | Plan → **Invitar** | Tres caminos: **Invitar a tus amigos**, **Crear un link** y **Agregar a alguien sin cuenta**. En el primero, cada persona tiene su botón **Invitar**, y luego dice "Invitación enviada" con **Cancelar** |
 | `/planes`, arriba | "Luis te invitó a Viaje a la playa", con **Ver invitación**, que abre quién invita, a qué Plan, **Unirme** y **No, gracias** |
 
@@ -100,10 +102,11 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 | Función | Quién | Qué hace |
 |---|---|---|
 | `my_friends`, `my_friend_requests`, `my_blocks` | Cada quien, lo suyo | Sus amigos, las solicitudes que recibió y mandó, y a quién bloqueó |
-| `person_profile` | Amigos, gente del mismo Plan y quien recibió su solicitud | El perfil |
+| `friend_suggestions` | Cada quien, lo suyo | Personas de sus Planes que puede agregar, con cuántos comparten y la solicitud que espera |
+| `person_profile` | Amigos, quien la ve en un Plan y quien recibió su solicitud | El perfil |
 | `my_friend_settings`, `renew_friend_code`, `set_takes_requests` | Cada quien, lo suyo | Su link y si recibe solicitudes |
 | `open_friend_code` | Quien tenga el link y haya entrado | El nombre y en qué van |
-| `ask_to_be_friends`, `ask_by_friend_code` | Gente del mismo Plan; quien tenga el link | Mandar la solicitud |
+| `ask_to_be_friends`, `ask_by_friend_code` | Quien la ve en un Plan; quien tenga el link | Mandar la solicitud |
 | `answer_friend_request`, `cancel_friend_request` | Quien la recibió; quien la mandó | Aceptar, ignorar o cancelar |
 | `remove_friend`, `block_person`, `unblock_person` | Cada quien, lo suyo | Quitar y bloquear |
 | `people_to_invite`, `invite_person`, `cancel_person_invite` | Admin del Plan | A quién puede invitar, invitar y cancelar |
@@ -119,9 +122,9 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 
 | Qué | Cómo |
 |---|---|
-| Quién puede qué, límites, bloqueos y dos cosas a la vez | pgTAP: `supabase/tests/friends.test.sql` y `person_invites.test.sql` |
+| Quién puede qué, límites, bloqueos y dos cosas a la vez | pgTAP: `supabase/tests/friends.test.sql`, `friend_suggestions.test.sql` y `person_invites.test.sql` |
 | Textos, orden y direcciones | Vitest |
-| De punta a punta | Playwright: dos personas se hacen amigas con el link y desde un Plan; una invita a la otra y acepta sin link; bloquear |
+| De punta a punta | Playwright: dos personas se hacen amigas con el link, desde un círculo del Plan y desde las sugerencias; una invita a la otra y acepta sin link; bloquear |
 | Accesibilidad | axe en cada pantalla y cada hoja, en claro y oscuro, y con la letra al 200 % |
 | En el celular | [Guía de pruebas](docs/guia-de-pruebas.md), sección 18 |
 
@@ -136,7 +139,8 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 7. Al aceptar como "Mariel" hay un solo miembro, en el mismo lugar y con el mismo saldo.
 8. Quitar a un amigo no cambia ningún Plan.
 9. Las pantallas nuevas pasan las pruebas de accesibilidad.
-10. El autor lo probó con otra persona y lo aprobó.
+10. Desde un Plan, agregar a alguien toma dos toques: su círculo y **Agregar a mis amigos**.
+11. El autor lo probó con otra persona y lo aprobó.
 
 ## 8. Riesgos
 

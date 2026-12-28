@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: amigos e invitar a un Plan sin mandar link (toda la sección 18, nueva). También los gastos dicen si ya los pagaste (10.21 a 10.23), los links de invitación se distinguen y pueden tener un máximo de personas (8.20 a 8.23), y las notificaciones del celular se encienden con un solo comando (14.17).
+- **Última actualización:** 27 de diciembre de 2026: Amigos está en la barra de abajo y Avisos es una campanita siempre arriba, se desliza el dedo de una sección a otra (6.5 a 6.9), y se agrega a alguien desde su círculo en un Plan o desde las sugerencias (18.25 a 18.28). También cambiaron 6.1, 14.1, 14.2, 18.1 y 18.8.
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -14,10 +14,10 @@ Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Los gastos dicen si ya los pagaste | 10.21 a 10.23 |
-| 2 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
-| 3 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
-| 4 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
+| 1 | La campanita, deslizar entre secciones, los círculos y las sugerencias | 6.1, 6.5 a 6.9 y 18.25 a 18.28 |
+| 2 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
+| 3 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
+| 4 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
 | 5 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
 | 6 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
@@ -105,10 +105,15 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 
 ## 6. Navegación
 
-- [ ] **6.1** Toca **Planes**, **Avisos** y **Ajustes** en la barra de abajo. **Debe pasar:** la burbuja se desliza a la sección que tocas y cada una abre su pantalla.
+- [ ] **6.1** Toca **Planes**, **Amigos** y **Ajustes** en la barra de abajo. **Debe pasar:** la burbuja se desliza a la sección que tocas y cada una abre su pantalla.
 - [ ] **6.2** Pon el celular en modo avión y toca **Cerrar sesión** y **En todos mis dispositivos**. **Debe pasar:** dice que no hay conexión y no te saca. Quita el modo avión.
 - [ ] **6.3** En **Planes** toca tu foto, arriba a la derecha. **Debe pasar:** se abre un menú con tu nombre, tu correo, **Ajustes** y **Cerrar sesión**. Se cierra tocando fuera.
 - [ ] **6.4** En ese menú toca **Ajustes**; luego regresa, ábrelo otra vez y toca **Cerrar sesión**. **Debe pasar:** el primero abre Ajustes y el segundo pregunta si en este dispositivo o en todos.
+- [ ] **6.5** Mira arriba a la derecha en **Planes**, **Amigos** y **Ajustes**, y baja la pantalla en cada una. **Debe pasar:** la campanita está junto a tu foto y las dos se quedan arriba. Dentro de un Plan también está, junto al botón de sus ajustes.
+- [ ] **6.6** Abre un Plan, toca **Saldos** y luego la campanita. Regresa con la flecha. **Debe pasar:** se abre **Avisos** y la flecha te regresa al mismo Plan, en **Saldos**.
+- [ ] **6.7** En **Planes** desliza el dedo hacia la izquierda en medio de la pantalla, tres veces, y luego hacia la derecha. **Debe pasar:** el contenido sigue a tu dedo y pasas a **Ya quedaron**, **Archivados** y **Papelera**, y de regreso. Funciona también en una sección vacía. Tocar los nombres de arriba sigue igual.
+- [ ] **6.8** Dentro de un Plan, desliza hacia la izquierda sobre los gastos. **Debe pasar:** pasas a **Saldos**, y hacia la derecha regresas a **Gastos**. En **Actividad** pasa lo mismo entre **Todo** y **Papelera**.
+- [ ] **6.9** Sube y baja rápido por tus Planes, y luego desliza poquito de lado y suelta. **Debe pasar:** subir y bajar nunca cambia de sección, y con el movimiento chico todo regresa a su lugar.
 
 ## 7. Planes
 
@@ -425,8 +430,8 @@ Usa el Plan de la sección 9, con la otra persona dentro. Ella usa su celular o 
 
 **La campanita**
 
-- [ ] **14.1** Abre **Planes**. La otra persona agrega un gasto en el Plan. **Debe pasar:** sin recargar, en **Avisos** (la barra de abajo) aparece un círculo con un 1.
-- [ ] **14.2** Toca **Avisos**. **Debe pasar:** "(nombre) agregó «(concepto)»", con el monto, el Plan y hace cuánto, marcado como nuevo. El círculo se quita.
+- [ ] **14.1** Abre **Planes**. La otra persona agrega un gasto en el Plan. **Debe pasar:** sin recargar, en la campanita de arriba aparece un círculo con un 1.
+- [ ] **14.2** Toca la campanita. **Debe pasar:** "(nombre) agregó «(concepto)»", con el monto, el Plan y hace cuánto, marcado como nuevo. El círculo se quita.
 - [ ] **14.3** Con Avisos abierto, la otra persona agrega otro gasto. **Debe pasar:** aparece arriba sin recargar.
 - [ ] **14.4** Toca el primer aviso. **Debe pasar:** se abre el Plan con ese gasto abierto.
 - [ ] **14.5** Agrega tú un gasto. **Debe pasar:** a ti no te llega aviso; a la otra persona sí.
@@ -640,17 +645,24 @@ Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, av
 
 **Agregarse**
 
-- [ ] **18.1** En **Planes**, toca tu foto y luego **Amigos**. **Debe pasar:** se abre "Amigos" y dice "Aquí van tus amigos". También se llega desde **Ajustes**, en **Amigos**, debajo de tu foto.
+- [ ] **18.1** Toca **Amigos** en la barra de abajo. **Debe pasar:** se abre "Amigos" y, si todavía no tienes, dice "Aquí van tus amigos".
 - [ ] **18.2** Abre el Plan que comparten y sus ajustes, y en "Miembros" toca a Luis. **Debe pasar:** se abre su perfil con su foto, los Planes que comparten y **Agregar a mis amigos**. No ves su correo ni cuánto debe. Si eres admin, ahí siguen **Hacer admin** y **Sacar del Plan**.
 - [ ] **18.3** Toca **Agregar a mis amigos**. **Debe pasar:** dice "Solicitud enviada" y el botón cambia a **Cancelar solicitud**.
 - [ ] **18.4** Mira el celular de Luis. **Debe pasar:** en **Avisos** salió "(tu nombre) te mandó una solicitud de amistad". Al tocarlo llega a **Amigos**, y ahí estás tú con **Aceptar** e **Ignorar**.
 - [ ] **18.5** Que toque **Aceptar**. **Debe pasar:** en los dos celulares, sin recargar, aparecen en "Tus amigos" con "Son amigos desde hoy", y a ti te llega un aviso.
 - [ ] **18.6** Toca a Luis en tu lista de amigos. **Debe pasar:** sale su perfil. En "Planes que comparten", toca uno: te lleva a ese Plan.
 
+**Desde tus Planes**
+
+- [ ] **18.25** Abre un Plan con alguien que todavía no sea tu amigo y toca su círculo, debajo del saldo. **Debe pasar:** se abre su perfil con **Agregar a mis amigos**. También funciona en un Plan de **Ya quedaron** y en uno **Archivado**. Tu propio círculo no se toca.
+- [ ] **18.26** Toca el círculo punteado de alguien sin cuenta. **Debe pasar:** dice que está en el Plan sin cuenta y cómo puede entrar. Si eres admin, ahí mismo le cambias el nombre o le sacas del Plan.
+- [ ] **18.27** En **Amigos** toca **Agregar**. **Debe pasar:** arriba, en "Personas de tus Planes", sale la gente de tus Planes que todavía no es tu amiga, con el Plan de donde la conoces. Si son más de cuatro, **Ver a las (cuántas) personas** enseña a todas.
+- [ ] **18.28** Toca **Agregar** junto a alguien. **Debe pasar:** dice "Solicitud enviada" con **Cancelar**, y a esa persona, en **Amigos** de la barra de abajo, le sale un 1.
+
 **Tu link y tu código QR**
 
 - [ ] **18.7** Primero quita a Luis: en su perfil, **Quitar de mis amigos** y confirma. **Debe pasar:** desaparece de los dos celulares, y a él no le llega ningún aviso. Los Planes que comparten siguen igual.
-- [ ] **18.8** En **Amigos** toca **Agregar amigos**. **Debe pasar:** sale tu código QR, tu nombre y tu link, con **Mandar por WhatsApp**, **Copiar** y **Compartir**.
+- [ ] **18.8** En **Amigos** toca **Agregar amigos**. **Debe pasar:** arriba salen personas de tus Planes y, debajo, tu código QR, tu nombre y tu link, con **Mandar por WhatsApp**, **Copiar** y **Compartir**.
 - [ ] **18.9** Que Luis lea el código con la **cámara** de su celular. **Debe pasar:** se abre Ya Quedamos con "Agrega a (tu nombre)". Al tocar **Agregar a mis amigos** dice "Solicitud enviada".
 - [ ] **18.10** Acéptalo en tu celular. **Debe pasar:** su pantalla cambia sola a "Ya son amigos".
 - [ ] **18.11** Abre tú tu propio link. **Debe pasar:** dice "Este es tu link".
