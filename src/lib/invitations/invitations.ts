@@ -18,21 +18,75 @@ export const DEFAULT_INVITE_DAYS: InviteDays = 7;
 
 // ── The links of a Plan ─────────────────────────────────────────────────────────────────────────
 
-export type Invite = { id: string; createdBy: string; expiresAt: string };
+export type Invite = {
+  id: string;
+  name: string | null;
+  /** How its token ends, to recognize it in a chat. The links from before do not have it. */
+  ending: string | null;
+  /** The member who made it. */
+  creatorId: string;
+  createdBy: string;
+  createdAt: string;
+  expiresAt: string;
+  /** Who came in with it, and how many can. Null: any number. */
+  people: number;
+  maxPeople: number | null;
+};
 
-/** The links that still work. Their tokens are gone: the database only keeps a hash. */
+// The generated types do not know that the columns of a function can be null.
+const inviteSchema = z.pipe(
+  z.object({
+    id: z.string(),
+    name: z.nullable(z.string()),
+    ending: z.nullable(z.string()),
+    creator_id: z.string(),
+    created_by: z.string(),
+    created_at: z.string(),
+    expires_at: z.string(),
+    people: z.int(),
+    max_people: z.nullable(z.int()),
+  }),
+  z.transform((row): Invite => ({
+    id: row.id,
+    name: row.name,
+    ending: row.ending,
+    creatorId: row.creator_id,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    people: row.people,
+    maxPeople: row.max_people,
+  })),
+);
+
+/** The links that somebody new can use. Their tokens are gone: the database only keeps a hash. */
 export async function loadInvites(client: Client, planId: string): Promise<Invite[]> {
   const rows = await answer(client.rpc("list_invites", { plan_id: planId }));
-  return rows.map(({ id, created_by, expires_at }) => ({
-    id,
-    createdBy: created_by,
-    expiresAt: expires_at,
-  }));
+  return z.array(inviteSchema).parse(rows);
 }
 
+export type NewInvite = {
+  days: InviteDays;
+  /** Only for the admins, to tell it from the others. */
+  name: string | null;
+  /** How many people it can let in. */
+  maxPeople: number | null;
+};
+
 /** Returns the token of the new link. It cannot be read again. */
-export const createInvite = (client: Client, planId: string, days: InviteDays): Promise<string> =>
-  answer(client.rpc("create_invite", { plan_id: planId, days }));
+export const createInvite = (
+  client: Client,
+  planId: string,
+  { days, name, maxPeople }: NewInvite,
+): Promise<string> =>
+  answer(
+    client.rpc("create_invite", {
+      plan_id: planId,
+      days,
+      ...(name !== null && { name }),
+      ...(maxPeople !== null && { max_people: maxPeople }),
+    }),
+  );
 
 export async function revokeInvite(client: Client, planId: string, inviteId: string) {
   await answer(client.rpc("revoke_invite", { plan_id: planId, invite_id: inviteId }));

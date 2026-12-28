@@ -3,6 +3,7 @@ import * as z from "zod/mini";
 import { nameDay } from "@/lib/dates/format-date";
 import { CATEGORY_IDS, CATEGORY_NAMES } from "@/lib/expenses/categories";
 import { listNames, nameOf, SPLIT_NAMES, type Crowd } from "@/lib/expenses/describe-expense";
+import { countPeople } from "@/lib/invitations/describe-invite";
 import { SPLIT_METHODS } from "@/lib/expenses/expenses";
 import { EXTRA_KINDS, EXTRA_NAMES } from "@/lib/expenses/extras";
 import { formatMoney } from "@/lib/money/format-money";
@@ -63,6 +64,15 @@ export type ActivityText = { topic: ActivityTopic; title: string; details: strin
 
 const pair = <T extends z.core.$ZodType>(value: T) => z.tuple([value, value]);
 const text = z.string();
+
+const inviteFacts = z.object({
+  days: z.int(),
+  name: z.optional(text),
+  max_people: z.optional(z.int()),
+});
+
+const nameLink = (name: string | undefined) =>
+  name ? `el link «${name}»` : "un link de invitación";
 
 const planChanges = z.object({
   name: z.optional(pair(text)),
@@ -257,19 +267,20 @@ export function describeActivity(
     }
 
     case "invite.created": {
-      const { days } = z.object({ days: z.int() }).parse(changes);
+      const { days, name, max_people } = inviteFacts.parse(changes);
       return {
         topic: "invite",
-        title: say("Creaste", "creó", "un link de invitación"),
-        details: [days === 1 ? "Dura 1 día" : `Dura ${days} días`],
+        title: say("Creaste", "creó", nameLink(name)),
+        details: [
+          days === 1 ? "Dura 1 día" : `Dura ${days} días`,
+          ...(max_people ? [`Para ${countPeople(max_people)}`] : []),
+        ],
       };
     }
-    case "invite.revoked":
-      return {
-        topic: "invite",
-        title: say("Cancelaste", "canceló", "un link de invitación"),
-        details: [],
-      };
+    case "invite.revoked": {
+      const { name } = z.object({ name: z.optional(text) }).parse(changes);
+      return { topic: "invite", title: say("Cancelaste", "canceló", nameLink(name)), details: [] };
+    }
 
     case "expense.created":
     case "expense.deleted":

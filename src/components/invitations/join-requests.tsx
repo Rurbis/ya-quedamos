@@ -14,6 +14,7 @@ import { Section } from "@/components/ui/section";
 import { toast } from "@/components/ui/toaster";
 import { useTask } from "@/components/ui/use-task";
 import { queryCache } from "@/lib/data/query-cache";
+import { describeLinkUsed } from "@/lib/invitations/describe-invite";
 import { approveJoinRequest, rejectJoinRequest } from "@/lib/invitations/invitations";
 import { currentMembers, type JoinRequest } from "@/lib/plans/plans";
 import { createClient } from "@/lib/supabase/client";
@@ -38,6 +39,7 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
   const approval = useTask();
   const rejection = useTask();
   const { name, wasMember } = request;
+  const linkUsed = describeLinkUsed(request.link);
   const withoutAccount = currentMembers(plan).filter(({ userId }) => userId === null);
 
   return (
@@ -50,6 +52,7 @@ function Decision({ request, photoUrl, onDone }: Readonly<DecisionProps>) {
             : "Si entra, verá todos los gastos. ¿Tienes duda de quién es? Pregúntale antes."}
         </p>
       </div>
+      {linkUsed ? <p className="text-body-sm wrap-anywhere text-ink-muted">{linkUsed}</p> : null}
       {!wasMember && withoutAccount.length > 0 ? (
         <RadioList
           legend="¿Es alguien que ya agregaste?"

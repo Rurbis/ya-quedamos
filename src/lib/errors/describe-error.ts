@@ -55,6 +55,7 @@ const BY_REFUSAL: Record<string, string> = {
   member_has_account: "Esa persona ya tiene cuenta, y cada quien elige su nombre.",
   member_without_account: "Para ser admin hace falta tener cuenta.",
   too_many_invites: "Este Plan ya tiene 10 links activos. Cancela alguno para crear otro.",
+  invite_limit_out_of_range: "Un link puede ser para 1 a 50 personas.",
   too_many_attempts: "Abriste demasiados links que no sirven. Espera una hora y vuelve a probar.",
   too_many_requests: "Mucha gente está esperando entrar a este Plan. Inténtalo más tarde.",
   asked_too_often:

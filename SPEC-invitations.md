@@ -25,11 +25,14 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 | El link | `/unirse/<clave>`. La clave son 32 bytes al azar que crea la base de datos. Solo se guarda su SHA-256, así que el link se ve una sola vez: al crearlo |
 | Cuánto dura | 1, 7 o 30 días; 7 si no eliges |
 | Cuántos | Hasta 10 links activos por Plan ◆. Uno sirve para varias personas, porque a cada una la aprueba un admin |
-| Cuándo deja de servir | Al vencer, al cancelarlo, al archivar el Plan o si quien lo creó ya no está en el Plan ◆ |
+| Cómo se distinguen | Por su nombre, opcional y solo para los admins (hasta 40 caracteres), y por cómo termina: se guardan los últimos 6 caracteres de la clave. Quedan 222 bits al azar, así que no ayudan a adivinarla. La lista dice además quién lo creó y cuándo, cuándo vence y cuántas personas entraron. Los de antes no tienen terminación: se distinguen por la fecha y la hora |
+| Máximo de personas | Opcional, de 1 a 50. Cuenta a cada persona **aceptada** con ese link; una solicitud rechazada o cancelada no gasta lugar ◆ |
+| Link lleno | Sale de los activos y a quien llega nuevo le dice lo mismo que uno vencido. A quien ya entró con él lo lleva al Plan, y a quien ya había pedido se le puede aceptar todavía: el admin ve que se pasa del máximo ◆ |
+| Cuándo deja de servir | Al vencer, al llenarse, al cancelarlo, al archivar el Plan o si quien lo creó ya no está en el Plan ◆ |
 | Link que no sirve | Siempre el mismo mensaje, exista o no el Plan |
 | Intentos | 20 links equivocados por hora y por persona ◆. Adivinar 32 bytes ya es imposible; esto evita además que alguien cargue la base de datos |
 | Qué ve quien abre el link | El nombre y el emoji del Plan y quién lo invita. Nunca montos ni miembros |
-| Qué ve el admin | El nombre y la foto de quien pide entrar, y si ya había estado en el Plan |
+| Qué ve el admin | El nombre y la foto de quien pide entrar, con qué link pidió y si ya había estado en el Plan |
 | Pedir unirse | Una solicitud a la vez por Plan. La persona la puede cancelar. Hasta 50 en espera por Plan ◆ |
 | Rechazar | La persona no puede volver a pedir con el mismo link; con uno nuevo, sí ◆. Se le dice con amabilidad |
 | "Es Tío Juan" | Al aceptar, el admin puede darle el lugar de un miembro sin cuenta. Se queda con su color, sus gastos y su saldo, y el nombre pasa a ser el de su perfil |
@@ -41,7 +44,7 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 
 | Dónde | Qué tiene |
 |---|---|
-| `/planes/<id>`, "Invitar" | Cuánto dura, "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos y "Agregar a alguien sin cuenta" |
+| `/planes/<id>`, "Invitar" | Cuánto dura, nombre y máximo de personas (los dos opcionales), "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos y "Agregar a alguien sin cuenta" |
 | `/planes/<id>`, solicitudes | Solo para admins y solo si hay. Hasta arriba, a la vista sin deslizar: "Luis quiere unirse" y **Contestar**, que abre quién es, Aceptar o Rechazar. En los ajustes del Plan está la lista completa, "Quieren unirse" |
 | `/unirse/<clave>` | La invitación. Si no has entrado, primero te pide crear tu cuenta o entrar y te regresa aquí. Mientras esperas, cambia sola cuando te aceptan |
 | `/planes`, "En espera" | Los Planes donde pediste unirte, con la opción de cancelar |
@@ -52,7 +55,7 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 
 | Tabla | Campos |
 |---|---|
-| `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
+| `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at`, `name`, `ending`, `max_people` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (`pending`, `approved`, `rejected`, `cancelled`), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
 | `private.invite_misses` | `user_id`, `missed_at`: los links equivocados de la última hora |
 
@@ -81,13 +84,14 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 1. Un admin crea un link y lo manda por WhatsApp en menos de 15 segundos.
 2. Quien abre el link sin cuenta puede crearla y vuelve a la invitación sin buscarla otra vez.
 3. Pedir unirse no da acceso a nada: hasta que un admin acepta, no se lee ni el Plan ni sus miembros.
-4. Un link vencido, cancelado, mal escrito o inventado muestra exactamente lo mismo.
+4. Un link vencido, lleno, cancelado, mal escrito o inventado muestra exactamente lo mismo.
 5. Solo un admin crea, ve y cancela links, y solo un admin decide, aunque alguien llame a la base de datos por su cuenta.
 6. La clave no se puede recuperar de la base de datos.
 7. Al aceptar a alguien como "Tío Juan", hay un solo miembro, en el mismo lugar y con el mismo saldo.
 8. Dos admins que deciden a la vez no duplican a nadie, y no entra la persona 51.
 9. Las pantallas nuevas pasan las pruebas de accesibilidad y salen de la caché estática.
-10. El autor lo probó con otra persona y lo aprobó.
+10. Dos links que vencen el mismo día se distinguen en la lista.
+11. El autor lo probó con otra persona y lo aprobó.
 
 ## 8. Riesgos
 

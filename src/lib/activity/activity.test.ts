@@ -195,6 +195,14 @@ describe("describeActivity", () => {
     });
     expect(tell("invite.created", { days: 1 }).details).toEqual(["Dura 1 día"]);
     expect(tell("invite.revoked").title).toBe("Ana canceló un link de invitación");
+    expect(tell("invite.created", { days: 7, name: "La playa", max_people: 10 }, "me")).toEqual({
+      topic: "invite",
+      title: "Creaste el link «La playa»",
+      details: ["Dura 7 días", "Para 10 personas"],
+    });
+    expect(tell("invite.revoked", { name: "La playa" }).title).toBe(
+      "Ana canceló el link «La playa»",
+    );
   });
 
   it("tells what happens to a payment, and between whom", () => {

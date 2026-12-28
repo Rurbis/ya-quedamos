@@ -43,10 +43,23 @@ const joinRequestSchema = z.pipe(
     name: z.string(),
     photo: z.nullable(z.string()),
     was_member: z.boolean(),
+    link: z.object({
+      name: z.nullable(z.string()),
+      ending: z.nullable(z.string()),
+      max_people: z.nullable(z.int()),
+      is_full: z.boolean(),
+    }),
   }),
-  z.transform(({ photo, was_member, ...request }) => ({
+  z.transform(({ photo, was_member, link, ...request }) => ({
     ...request,
     photoPath: photo,
+    /** The link they used. */
+    link: {
+      name: link.name,
+      ending: link.ending,
+      maxPeople: link.max_people,
+      isFull: link.is_full,
+    },
     /** They were in the Plan before, so they get their own place back. */
     wasMember: was_member,
   })),
