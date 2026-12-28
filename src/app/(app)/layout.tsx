@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AccountProvider } from "@/components/auth/account-provider";
 import { LiveChanges } from "@/components/data/live-changes";
-import { LiveAppNav } from "@/components/notifications/live-app-nav";
 import { AppShell } from "@/components/shell/app-shell";
+import { LiveAppNav } from "@/components/shell/live-app-nav";
 import { ListSkeleton } from "@/components/ui/screen-states";
 
 // Screens for signed-in people: nothing here belongs in search results.

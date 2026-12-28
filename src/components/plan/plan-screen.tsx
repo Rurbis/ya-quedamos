@@ -13,7 +13,7 @@ import { BalancesTab } from "@/components/settlements/balances-tab";
 import { SettledParty } from "@/components/settlements/settled-party";
 import { SettlementSheet } from "@/components/settlements/settlement-sheet";
 import { ActionDock } from "@/components/shell/action-dock";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Button, IconLink } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
 import { Shortcut, ShortcutRow } from "@/components/ui/shortcut";
@@ -26,6 +26,7 @@ import { countedMembers, type Plan } from "@/lib/plans/plans";
 import type { ExpenseStart } from "@/lib/receipts/kept-form";
 import { newSettlementDraft, type SettlementDraft } from "@/lib/settlements/settle-plan";
 import { BalanceCard } from "./balance-card";
+import { MemberSheet } from "./member-sheets";
 import { PlanAttention } from "./plan-attention";
 import { planFacts } from "./plan-balance";
 import { PlanTravel } from "./plan-travel";
@@ -71,6 +72,7 @@ export function PlanScreen() {
   const members = countedMembers(plan);
   const photos = usePhotoUrls(members.map(({ photoPath }) => photoPath));
   const [inviting, setInviting] = useState(false);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [freshId, setFreshId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -114,7 +116,7 @@ export function PlanScreen() {
 
   return (
     <>
-      <TopBar
+      <AppTopBar
         // To the section where the Plan is now: the last payment may have moved it.
         back={{ href: sectionPath(sectionOf(plan)), label: "tus Planes" }}
         title={plan.name}
@@ -147,13 +149,17 @@ export function PlanScreen() {
           currency={plan.currency}
           missingPayments={missingPayments}
           hasMovements={hasMovements}
-          members={members.map(({ name, position, userId, status, photoPath, balanceMinor }) => ({
-            name,
-            colorIndex: position,
-            pending: userId === null && status === "active",
-            photoUrl: photoPath ? photos[photoPath] : undefined,
-            settled: hasMovements ? balanceMinor === 0 : undefined,
-          }))}
+          members={members.map(
+            ({ id, name, position, userId, status, photoPath, balanceMinor }) => ({
+              name,
+              colorIndex: position,
+              pending: userId === null && status === "active",
+              photoUrl: photoPath ? photos[photoPath] : undefined,
+              settled: hasMovements ? balanceMinor === 0 : undefined,
+              // One already knows who one is.
+              onSelect: id === plan.me.id ? undefined : () => setChosenId(id),
+            }),
+          )}
         />
         <ReadOnlyNotice />
         {hint === "invite" ? (
@@ -274,6 +280,10 @@ export function PlanScreen() {
         </>
       )}
       <InviteSheet open={inviting} onOpenChange={setInviting} />
+      <MemberSheet
+        member={members.find(({ id }) => id === chosenId)}
+        onClose={() => setChosenId(null)}
+      />
       <SettledParty />
     </>
   );

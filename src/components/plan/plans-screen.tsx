@@ -6,8 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { AddExpenseMenu } from "@/components/expenses/add-expense-menu";
 import { WaitingList } from "@/components/invitations/waiting-list";
-import { AccountMenu } from "@/components/profile/account-menu";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ListCard, ListRow } from "@/components/ui/list";
 import { Pill } from "@/components/ui/pill";
@@ -149,8 +148,8 @@ function OpenPlans({ plans, settled, others, ordering }: OpenPlansProps) {
   );
 }
 
-/** How much there is above these cards, in rem: less than in "Tus Planes", which has the summary. */
-const ABOVE_SETTLED = 17.75;
+/** How much there is over these cards, in rem: less than in "Tus Planes", which has the summary. */
+const ABOVE_SETTLED = 14.25;
 
 function SettledPlans({ plans, ordering }: Ordered) {
   return (
@@ -281,6 +280,8 @@ function PlansBody({ plans }: Readonly<{ plans: readonly Plan[] }>) {
   return (
     <>
       <Tabs
+        // To the bottom of the screen: an empty section can also be slid from anywhere.
+        className="min-h-[calc(100svh-13rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"
         label="Secciones de tus Planes"
         value={section}
         onValueChange={show}
@@ -332,8 +333,8 @@ function PlansContent() {
 export function PlansScreen() {
   return (
     <>
-      <TopBar actions={<AccountMenu />} />
-      <div className="px-4">
+      <AppTopBar />
+      <div className="px-4 pt-2">
         <PlansContent />
       </div>
     </>

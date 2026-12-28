@@ -17,7 +17,8 @@ import { describeError } from "@/lib/errors/describe-error";
 import { friendMessage, friendPath } from "@/lib/friends/friend-link";
 import { renewFriendCode, setTakesRequests } from "@/lib/friends/friends";
 import { createClient } from "@/lib/supabase/client";
-import { friendSettingsQuery, qrQuery } from "./friend-queries";
+import { friendSettingsQuery, friendSuggestionsQuery, qrQuery } from "./friend-queries";
+import { FriendSuggestions } from "./friend-suggestions";
 
 /** Dark on light in both themes: many cameras do not read them the other way around. */
 function QrCode({ url }: Readonly<{ url: string }>) {
@@ -127,24 +128,30 @@ function OwnLink() {
       <ShareLink label="Tu link" url={url} message={friendMessage(url)} />
       <div className="flex flex-col items-center gap-1 border-t border-line pt-3">
         <RenewLink />
-        <p className="text-center text-body-sm text-pretty text-ink-muted">
-          ¿Ya comparten un Plan? También puedes tocar su nombre en los miembros del Plan.
-        </p>
       </div>
     </div>
   );
 }
 
-/** One's own link and QR code, to be added by somebody. */
+/** Who to add: people of one's Plans, or anybody with one's own link and QR code. */
 export function FriendLinkSheet({ open, onOpenChange }: Readonly<LayerState>) {
+  // Asked for with the screen, so that they are there when the sheet opens.
+  const { data: suggestions = [] } = useQuery(friendSuggestionsQuery);
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title="Agregar amigos"
-      description="Quien abra tu link te puede mandar una solicitud. Tú decides si la aceptas."
+      description={
+        suggestions.length > 0
+          ? "Agrega a quien ya conoces de tus Planes, o comparte tu link."
+          : "Quien abra tu link te puede mandar una solicitud. Tú decides si la aceptas."
+      }
     >
-      <OwnLink />
+      <div className="flex flex-col gap-5">
+        <FriendSuggestions people={suggestions} />
+        <OwnLink />
+      </div>
     </Sheet>
   );
 }

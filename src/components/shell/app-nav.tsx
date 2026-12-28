@@ -1,15 +1,16 @@
 "use client";
 
-import { Bell, Layers, Settings } from "lucide-react";
+import { Layers, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
+import { CountBadge } from "@/components/ui/count-badge";
 import { cx } from "@/lib/cx";
-import { countLabel } from "@/lib/notifications/notifications";
+import { FRIENDS_PATH } from "@/lib/friends/friend-link";
 
 export const NAV_ITEMS = [
   { href: "/planes", label: "Planes", icon: Layers },
-  { href: "/notificaciones", label: "Avisos", icon: Bell },
+  { href: FRIENDS_PATH, label: "Amigos", icon: Users },
   { href: "/ajustes", label: "Ajustes", icon: Settings },
 ] as const;
 
@@ -22,8 +23,8 @@ type AppNavProps = {
   current?: string;
   /** Where "Planes" goes when it is not /planes, e.g. the sample Plans of the design catalog. */
   plansHref?: string;
-  /** How many notices wait in Avisos. */
-  unread?: number;
+  /** How many people wait for an answer in Amigos. */
+  requests?: number;
 };
 
 /**
@@ -31,7 +32,7 @@ type AppNavProps = {
  * Layout). One <nav> for both, so screen readers find a single landmark. The current section is marked
  * with aria-current, a bubble that slides to it and bolder text, never by color alone.
  */
-export function AppNav({ current, plansHref, unread = 0 }: Readonly<AppNavProps>) {
+export function AppNav({ current, plansHref, requests = 0 }: Readonly<AppNavProps>) {
   const pathname = usePathname();
   const active = current ?? pathname;
   const currentIndex = NAV_ITEMS.findIndex(({ href }) => isCurrentSection(active, href));
@@ -50,7 +51,7 @@ export function AppNav({ current, plansHref, unread = 0 }: Readonly<AppNavProps>
       >
         {NAV_ITEMS.map(({ href, label, icon: Icon }, index) => {
           const isCurrent = index === currentIndex;
-          const waiting = href === "/notificaciones" && unread > 0 ? unread : 0;
+          const waiting = href === FRIENDS_PATH ? requests : 0;
           return (
             <li key={href} className="relative">
               <Link
@@ -58,7 +59,7 @@ export function AppNav({ current, plansHref, unread = 0 }: Readonly<AppNavProps>
                 aria-current={isCurrent ? "page" : undefined}
                 aria-label={
                   waiting > 0
-                    ? `${label}, ${waiting === 1 ? "1 nuevo" : `${waiting} nuevos`}`
+                    ? `${label}, ${waiting === 1 ? "1 solicitud" : `${waiting} solicitudes`}`
                     : undefined
                 }
                 className={cx(
@@ -68,15 +69,7 @@ export function AppNav({ current, plansHref, unread = 0 }: Readonly<AppNavProps>
               >
                 <span className="relative flex">
                   <Icon aria-hidden />
-                  {waiting > 0 ? (
-                    // The number is drawn, not written: the visible label stays "Avisos", the start of
-                    // the link's name, for those who say it to their phone (WCAG 2.5.3).
-                    <span
-                      aria-hidden
-                      data-count={countLabel(waiting)}
-                      className="yq-pop-in absolute -top-1.5 left-3 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] leading-none font-bold text-on-danger tabular-nums ring-2 ring-surface before:content-[attr(data-count)]"
-                    />
-                  ) : null}
+                  <CountBadge count={waiting} />
                 </span>
                 {label}
               </Link>
