@@ -81,7 +81,7 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 | Dónde | Qué tiene |
 |---|---|
 | `/amigos` | Solicitudes por contestar, amigos, solicitudes que mandaste y, abajo, recibir solicitudes y a quién bloqueaste. Es una de las tres secciones de la barra de abajo, que dice cuántas solicitudes esperan ◆ |
-| **Agregar** (hoja) ◆ | Arriba, **Personas de tus Planes**: cuatro y "Ver a las N personas", cada una con de qué Plan la conoces y **Agregar**, que luego dice "Solicitud enviada" con **Cancelar**. Abajo, tu código QR y tu link, para mandarlo por WhatsApp, copiarlo o compartirlo, y **Cambiar mi link**. Va en una hoja para que la lista de amigos quede arriba |
+| **Agregar** (hoja) ◆ | Arriba, **Personas de tus Planes**: cuatro y "Ver a las N personas" (hasta 50), que las enseña en una lista que se desliza por dentro, sin empujar el código QR ni el link. Cada una con de qué Plan la conoces y **Agregar**, que luego dice "Solicitud enviada" con **Cancelar**. Abajo, tu código QR y tu link, para mandarlo por WhatsApp, copiarlo o compartirlo, y **Cambiar mi link**. Va en una hoja para que la lista de amigos quede arriba |
 | `/amigo/<clave>` | De quién es el link y **Agregar a mis amigos**. Si no has entrado, primero pide crear tu cuenta o entrar, y te regresa aquí |
 | Una persona (hoja) | Su perfil y lo que se puede hacer: agregar, aceptar, quitar o bloquear. Se abre desde Amigos, desde los círculos de un Plan y desde sus miembros. Alguien sin cuenta no tiene perfil: dice cómo puede entrar |
 | Plan → **Invitar** | Tres caminos: **Invitar a tus amigos**, **Crear un link** y **Agregar a alguien sin cuenta**. En el primero, cada persona tiene su botón **Invitar**, y luego dice "Invitación enviada" con **Cancelar** |

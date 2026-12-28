@@ -15,6 +15,7 @@ function browser({
   agent = PHONE,
   touch = 5,
   push = true,
+  standalone = false,
   permission = "default" as NotificationPermission,
   publicKey = KEY,
 } = {}) {
@@ -23,6 +24,7 @@ function browser({
   const navigator = {
     userAgent: agent,
     maxTouchPoints: touch,
+    standalone,
     ...(push && { serviceWorker: {} }),
   } as unknown as Navigator;
   return { window, navigator, publicKey };
@@ -40,6 +42,13 @@ describe("whether push can be turned on here", () => {
   it("needs the Home Screen on an iPhone or iPad", () => {
     expect(pushSupport(browser({ agent: IPHONE, push: false }))).toBe("needs_home_screen");
     expect(pushSupport(browser({ agent: IPAD, touch: 5, push: false }))).toBe("needs_home_screen");
+  });
+
+  it("needs a newer iOS where the app already runs from the Home Screen", () => {
+    expect(pushSupport(browser({ agent: IPHONE, push: false, standalone: true }))).toBe(
+      "needs_update",
+    );
+    expect(pushSupport(browser({ agent: IPHONE, standalone: true }))).toBe("ready");
   });
 
   it("is not there in a browser without Web Push", () => {

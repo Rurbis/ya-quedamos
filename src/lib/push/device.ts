@@ -22,6 +22,8 @@ export type PushSupport =
   | "not_ready"
   /** iPhone and iPad only push to web apps on the Home Screen. */
   | "needs_home_screen"
+  /** Opened from the Home Screen, and still without push: iOS before 16.4. */
+  | "needs_update"
   /** The browser has no Web Push. */
   | "unsupported"
   /** The person blocked notifications for the site. */
@@ -38,7 +40,8 @@ export function pushSupport({ window, navigator, publicKey }: Browser): PushSupp
   const hasPush =
     "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (!hasPush) {
-    return isAppleTouch(navigator) ? "needs_home_screen" : "unsupported";
+    if (!isAppleTouch(navigator)) return "unsupported";
+    return navigator.standalone ? "needs_update" : "needs_home_screen";
   }
   return window.Notification.permission === "denied" ? "blocked" : "ready";
 }

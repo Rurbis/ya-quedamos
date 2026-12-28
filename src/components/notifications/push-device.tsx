@@ -26,7 +26,9 @@ const TITLE = "Avisos en este dispositivo";
 const UNAVAILABLE: Record<Exclude<PushSupport, "ready">, string> = {
   not_ready: "Todavía no están listos. Mientras, te avisamos aquí en la app.",
   needs_home_screen:
-    "En iPhone y iPad llegan solo con Ya Quedamos en tu pantalla de inicio. Mientras, te avisamos aquí en la app.",
+    "En iPhone y iPad solo se activan si abres Ya Quedamos desde su ícono, no en el navegador. Si ya lo tienes en tu pantalla de inicio, ábrelo, entra a Ajustes y actívalos ahí.",
+  needs_update:
+    "Tu iPhone o iPad necesita iOS 16.4 o más nuevo para recibirlos. Mientras, te avisamos aquí en la app.",
   unsupported:
     "Este navegador no puede recibirlos. Prueba con Chrome, Edge, Firefox o Safari al día.",
   blocked:
@@ -131,7 +133,7 @@ export function PushDeviceRow() {
             <InstallApp>
               {(start) => (
                 <Button variant="quiet" size="sm" className="-ml-4" onClick={start}>
-                  Cómo agregarla
+                  Cómo agregar el ícono
                 </Button>
               )}
             </InstallApp>
