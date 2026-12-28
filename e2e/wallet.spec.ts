@@ -38,17 +38,19 @@ const whole = async (page: Page) =>
 /** The page stops moving: the cards are where they will stay. */
 async function rest(page: Page) {
   let last = "";
+  let still = 0;
   await expect
     .poll(
       async () => {
         const now = JSON.stringify(await seen(page));
-        const still = now === last;
+        still = now === last ? still + 1 : 0;
         last = now;
         return still;
       },
-      { intervals: [250] },
+      { intervals: [200] },
     )
-    .toBe(true);
+    // Twice: on a busy computer they can still be about to settle.
+    .toBe(2);
 }
 
 /** Scrolls until a card is the whole one, a little off so that it has to settle. */

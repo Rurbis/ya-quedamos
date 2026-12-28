@@ -308,6 +308,7 @@ for (const colorScheme of THEMES) {
 
       await page.getByRole("button", { name: "Agregar", exact: true }).click();
       await expect(sheet.getByRole("img", { name: "Código QR de tu link" })).toBeVisible();
+      await expect(sheet.getByRole("button", { name: /^Agregar a María/ })).toBeVisible();
       await expectNoViolations(page, "dialog[open]");
       await page.keyboard.press("Escape");
       await expect(sheet).toBeHidden();

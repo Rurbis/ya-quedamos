@@ -14,6 +14,11 @@ test.beforeEach(async ({ page }) => {
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
 const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+/** Who is waiting for an answer of this person. */
+async function loadRequests({ client }: Device) {
+  const rows = await callDatabase(client.rpc("my_friend_requests"));
+  return { received: rows.filter(({ is_mine }) => !is_mine).map(({ name }) => name) };
+}
 const sheetOf = (page: Page) => page.locator("dialog.yq-sheet[open]");
 
 /** The phone of somebody else, open next to the one of the test. */
@@ -33,8 +38,8 @@ test("two people become friends with a link, without reloading", async ({
   const [ana, beto] = await Promise.all([createPerson("Ana"), createPerson("Beto")]);
   await ana.enter(context);
   await page.goto("/planes");
-  await button(page, "Tu perfil").click();
-  await page.getByRole("link", { name: "Amigos" }).click();
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await nav.getByRole("link", { name: "Amigos" }).click();
   await expect(page.getByText("Aquí van tus amigos")).toBeVisible();
   await button(page, "Agregar amigos").click();
   await expect(page.getByRole("img", { name: "Código QR de tu link" })).toBeVisible();
@@ -50,8 +55,10 @@ test("two people become friends with a link, without reloading", async ({
 
   // Neither of them reloads from here on.
   await expect(region(page, "Solicitudes")).toContainText("Beto");
+  await expect(nav.getByRole("link", { name: "Amigos, 1 solicitud" })).toBeVisible();
   await button(page, "Aceptar a Beto").click();
   await expect(region(page, "Tus amigos")).toContainText("Son amigos desde hoy");
+  await expect(nav.getByRole("link", { name: "Amigos", exact: true })).toBeVisible();
   await expect(region(page, "Solicitudes")).toBeHidden();
   await expect(heading(betosPage, "Ya son amigos")).toBeVisible();
 
@@ -264,4 +271,77 @@ test("blocking somebody ends the friendship and what they send does not arrive",
   await expect(region(page, "Personas que bloqueaste")).toBeHidden();
   await askFriend(beto, ana);
   await expect(region(page, "Solicitudes")).toContainText("Beto");
+});
+
+test("the circles of a Plan open the profile of each person", async ({ page, context }) => {
+  const [ana, luis] = await Promise.all([createPerson("Ana"), createPerson("Luis")]);
+  const id = await newPlan(ana, { name: "Depa", emoji: "🏠" });
+  await joinPlan(ana, luis, id);
+  for (const name of ["Tío Juan", "Sofía", "Beto", "Dani", "Eva"]) {
+    await callDatabase(ana.client.rpc("add_pending_member", { plan_id: id, name }));
+  }
+  await luis.enter(context);
+  await page.goto(`/planes/${id}`);
+  const circles = page.getByRole("list", { name: "Miembros del Plan" });
+  await circles.getByRole("button", { name: /^Ana/ }).click();
+  await expect(sheetOf(page).getByRole("link", { name: /Depa/ })).toBeVisible();
+  await sheetOf(page).getByRole("button", { name: "Agregar a mis amigos" }).click();
+  await expect(sheetOf(page).getByRole("button", { name: "Cancelar solicitud" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(circles.getByRole("button", { name: /^Ana/ })).toBeFocused();
+
+  // One's own is only a picture, and somebody without an account has no profile.
+  await expect(circles.getByRole("img", { name: "Luis" })).toBeVisible();
+  await expect(circles.getByRole("button", { name: /^Luis/ })).toHaveCount(0);
+  await circles.getByRole("button", { name: /^Tío Juan/ }).click();
+  await expect(sheetOf(page).getByText(/sin cuenta, así que no tiene perfil/)).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Those that did not fit show with a tap, and the focus goes on from there.
+  await expect(circles.getByRole("listitem")).toHaveCount(6);
+  await circles.getByRole("button", { name: "+2, ver a todos" }).click();
+  await expect(circles.getByRole("listitem")).toHaveCount(7);
+  await expect(circles.getByRole("button", { name: /^Dani/ })).toBeFocused();
+});
+
+test("adding friends suggests who shares a Plan, also after leaving it", async ({
+  page,
+  context,
+}) => {
+  const [ana, luis, sofia, beto] = await Promise.all(
+    ["Ana", "Luis", "Sofía", "Beto"].map((name) => createPerson(name)),
+  );
+  if (!ana || !luis || !sofia || !beto) return;
+  const depa = await newPlan(ana, { name: "Depa", emoji: "🏠" });
+  const trip = await newPlan(ana, { name: "Playa" });
+  await joinPlan(ana, luis, depa);
+  await joinPlan(ana, luis, trip);
+  await joinPlan(ana, sofia, trip);
+  await joinPlan(ana, beto, trip);
+  await callDatabase(beto.client.rpc("leave_plan", { plan_id: trip }));
+  await becomeFriends(ana, sofia);
+
+  await ana.enter(context);
+  await page.goto("/amigos");
+  await button(page, "Agregar").click();
+  const people = sheetOf(page).getByRole("region", { name: "Personas de tus Planes" });
+  await expect(people.getByRole("listitem")).toHaveCount(2);
+  await expect(people.getByRole("listitem").first()).toContainText("Playa y 1 Plan más");
+  await expect(people.getByRole("listitem").last()).toContainText("Beto");
+
+  // The same button asks and takes it back, so the focus of the keyboard stays.
+  await people.getByRole("button", { name: "Agregar a Luis" }).press("Enter");
+  await expect(people.getByText("Solicitud enviada")).toBeVisible();
+  const takeBack = people.getByRole("button", { name: "Cancelar la solicitud a Luis" });
+  await expect(takeBack).toBeFocused();
+  await takeBack.press("Enter");
+  await expect(people.getByRole("button", { name: "Agregar a Luis" })).toBeVisible();
+
+  // Who had already asked waits in Solicitudes instead.
+  await askFriend(luis, ana);
+  await expect(people.getByText("Luis")).toBeHidden();
+  await people.getByRole("button", { name: "Agregar a Beto" }).click();
+  await expect(people.getByText("Solicitud enviada")).toBeVisible();
+  const { received } = await loadRequests(beto);
+  expect(received).toEqual(["Ana"]);
 });

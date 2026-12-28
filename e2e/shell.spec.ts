@@ -15,18 +15,62 @@ test.describe("on a 360 px phone", () => {
     await openScreen("/planes");
     const nav = page.getByRole("navigation", { name: "Principal" });
 
-    await expect(nav.getByRole("link")).toHaveText(["Planes", "Avisos", "Ajustes"]);
+    await expect(nav.getByRole("link")).toHaveText(["Planes", "Amigos", "Ajustes"]);
     await expect(nav.getByRole("link", { name: "Planes" })).toHaveAttribute("aria-current", "page");
     // 16 px from the side and from the bottom edge, with room for the + button.
     expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 256, y: 740 - 16 - 62 });
 
-    await nav.getByRole("link", { name: "Avisos" }).click();
-    await expect(page).toHaveURL(/\/notificaciones$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Avisos" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
+    await nav.getByRole("link", { name: "Amigos" }).click();
+    await expect(page).toHaveURL(/\/amigos$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Amigos" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Amigos" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Planes" })).not.toHaveAttribute("aria-current");
     // Where there is nothing to add, it takes the whole width.
     expect(await nav.boundingBox()).toMatchObject({ x: 16, width: 328 });
+  });
+
+  test("the bell is at the top of every screen, also after scrolling", async ({
+    page,
+    openScreen,
+  }) => {
+    const bell = page.getByRole("link", { name: /^Avisos/ });
+    for (const path of [
+      "/planes",
+      "/planes?ver=papelera",
+      "/planes/nuevo",
+      "/planes/[plan]",
+      "/planes/[plan]/actividad",
+      "/planes/[plan]/graficas",
+      "/planes/[plan]/ajustes",
+      "/amigos",
+      "/ajustes",
+    ] as const) {
+      await openScreen(path);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(bell, path).toBeInViewport({ ratio: 1 });
+      const box = await bell.boundingBox();
+      expect(box?.y, path).toBeLessThan(16);
+      expect(box?.x, path).toBeGreaterThan(180);
+    }
+  });
+
+  test("Avisos goes back to where the person was", async ({ page, openScreen }) => {
+    await openScreen("/planes/[plan]?ver=saldos");
+    const plan = page.url();
+    await page.getByRole("link", { name: /^Avisos/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Avisos" })).toBeVisible();
+    // Pressing the bell again does not lose the way back.
+    await page.getByRole("link", { name: /^Avisos/ }).click();
+    await page.getByRole("link", { name: "Regresar a tu Plan" }).click();
+    await expect(page).toHaveURL(plan);
+    await expect(page.getByRole("tab", { name: "Saldos" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    // Opened by itself, such as from a notification of the phone, it goes to the Plans.
+    await openScreen("/notificaciones");
+    await expect(page.getByRole("link", { name: "Regresar a tus Planes" })).toBeVisible();
   });
 
   test("no screen scrolls sideways", async ({ page, openScreen }) => {
