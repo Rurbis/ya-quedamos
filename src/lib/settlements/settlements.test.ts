@@ -111,11 +111,19 @@ describe("loadAccount", () => {
     expect(await loadAccount(client, "plan", "luis", 10)).toEqual({
       hasMore: false,
       lines: [
-        { kind: "settlement", id: "p", day: "2026-12-19", otherId: "ana", netMinor: 300 },
+        {
+          kind: "settlement",
+          id: "p",
+          day: "2026-12-19",
+          at: "2026-12-19T18:00:00Z",
+          otherId: "ana",
+          netMinor: 300,
+        },
         {
           kind: "expense",
           id: "e",
           day: "2026-12-18",
+          at: "2026-12-19T18:00:00Z",
           description: "Tacos",
           category: "food",
           paidMinor: 0,

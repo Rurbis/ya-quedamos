@@ -22,6 +22,7 @@ import {
   SPLIT_NAMES,
   canChange,
   crowdOf,
+  describeCovered,
   formatPercent,
   nameGroup,
   nameOf,
@@ -30,6 +31,7 @@ import {
 import {
   deleteExpense,
   restoreExpense,
+  stakeOf,
   type Expense,
   type SplitMethod,
 } from "@/lib/expenses/expenses";
@@ -89,7 +91,14 @@ function People({ title, children }: Readonly<{ title: string; children: ReactNo
   );
 }
 
-function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense }>) {
+type FactsProps = {
+  plan: Plan;
+  expense: Expense;
+  /** How much of it the payments of whoever looks at it already cover. */
+  coveredMinor?: number;
+};
+
+function ExpenseFacts({ plan, expense, coveredMinor = 0 }: Readonly<FactsProps>) {
   const { currency, members } = plan;
   const { category, spentOn, payers, split, items, method, notes, deletedAt, deletedById } =
     expense;
@@ -97,6 +106,7 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
     items.length > 0 ? listExtras(expense.extras, sumItems(items), expense.amountMinor) : [];
   const photos = usePhotoUrls(members.map(({ photoPath }) => photoPath));
   const crowd = crowdOf(plan);
+  const covered = describeCovered(stakeOf(expense, crowd.me), coveredMinor, currency);
 
   // In order of arrival, as everywhere else: the database gives them in any order.
   const inOrder = <T extends { memberId: string }>(list: readonly T[]) =>
@@ -118,6 +128,7 @@ function ExpenseFacts({ plan, expense }: Readonly<{ plan: Plan; expense: Expense
           </p>
         </div>
       </div>
+      {covered ? <p className="text-body-sm text-ink">{covered}</p> : null}
       <People title={payers.length === 1 ? "Pagó" : "Pagaron"}>
         {inOrder(payers).map(({ member, item }) => (
           <ListRow
@@ -278,7 +289,8 @@ export function ExpenseDetailsSheet({
   onOpenChange,
   plan,
   expense,
-}: Readonly<LayerState & { plan: Plan; expense: Expense | undefined }>) {
+  coveredMinor,
+}: Readonly<LayerState & Omit<FactsProps, "expense"> & { expense: Expense | undefined }>) {
   const close = () => onOpenChange(false);
   const actions = expense ? (
     canChange(plan, expense) ? (
@@ -296,7 +308,7 @@ export function ExpenseDetailsSheet({
       footer={actions}
       readOnly
     >
-      {expense ? <ExpenseFacts plan={plan} expense={expense} /> : null}
+      {expense ? <ExpenseFacts plan={plan} expense={expense} coveredMinor={coveredMinor} /> : null}
     </Sheet>
   );
 }

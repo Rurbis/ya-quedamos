@@ -13,6 +13,9 @@ export const settlementsQuery = (planId: string, limit: number): Query<Settlemen
   load: () => loadSettlements(createClient(), planId, limit),
 });
 
+/** The database gives a thousand lines at most, and one of them is to know whether there are more. */
+export const MAX_ACCOUNT_LINES = 999;
+
 /** Where the balance of a member comes from. */
 export const accountQuery = (planId: string, memberId: string, limit: number): Query<Account> => ({
   key: `account:${planId}:${memberId}:${limit}`,

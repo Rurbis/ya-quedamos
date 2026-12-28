@@ -194,6 +194,8 @@ export function stakeOf({ payers, split }: Pick<Expense, "payers" | "split">, me
   };
 }
 
+export type Stake = ReturnType<typeof stakeOf>;
+
 // ── Changes ─────────────────────────────────────────────────────────────────────────────────────
 
 export type ExpenseDetails = {

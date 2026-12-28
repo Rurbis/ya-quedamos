@@ -125,6 +125,7 @@ describe("describeAccountLine", () => {
     kind: "expense" as const,
     id: "e",
     day: "2026-12-19",
+    at: "2026-12-19T18:00:00Z",
     description: "Tacos",
     category: "food" as const,
     paidMinor,
@@ -135,6 +136,7 @@ describe("describeAccountLine", () => {
     kind: "settlement" as const,
     id: "s",
     day: "2026-12-19",
+    at: "2026-12-19T18:00:00Z",
     otherId: "ana",
     netMinor,
   });

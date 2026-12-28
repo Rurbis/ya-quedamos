@@ -71,6 +71,9 @@ test("a payment counts when whoever received it confirms it, and the last one is
   await expect(balancesTab(page)).toHaveAttribute("aria-selected", "true");
   await expect(button(page, /Le pagaste a Ana/)).toContainText("Falta que Ana lo confirme");
   expect(await readBalances(ana, id)).toEqual([15_000, -15_000]);
+  await page.getByRole("tab", { name: "Gastos" }).click();
+  const expense = button(page, /Pagó Ana/);
+  await expect(expense).toContainText("debes$150.00");
 
   const anaContext = await browser.newContext();
   await ana.enter(anaContext);
@@ -89,6 +92,15 @@ test("a payment counts when whoever received it confirms it, and the last one is
   await party.getByRole("button", { name: "Listo" }).click();
   await expect(party).toBeHidden();
   expect(await readBalances(ana, id)).toEqual([0, 0]);
+
+  // The expense no longer says that somebody owes it, on either side.
+  await page.getByRole("dialog", { name: "¡Ya quedaron!" }).getByRole("button").click();
+  await expect(expense).toContainText("pagaste$150.00");
+  await expense.click();
+  await expect(page.getByText("Ya pagaste tu parte.")).toBeVisible();
+  await button(page, "Cerrar").click();
+  await expect(button(anaPage, /Pagaste tú/)).toContainText("te pagaron$150.00");
+  await balancesTab(page).click();
 
   // The way back leads to its new section.
   await anaPage.getByRole("link", { name: "Regresar a tus Planes" }).click();
@@ -115,6 +127,21 @@ test("a payment counts when whoever received it confirms it, and the last one is
   await expect(page.getByText("Nadie le debe nada a nadie.").first()).toBeVisible();
   await expect(button(page, "Archivar el Plan")).toBeHidden();
   await expect(page.getByRole("dialog", { name: "¡Ya quedaron!" })).toBeHidden();
+});
+
+test("a payment covers the oldest expenses first", async ({ page, context }) => {
+  const { ana, luis, id } = await anaAndLuis();
+  await newExpense(ana, id, { description: "Cena", amountMinor: 10_000 });
+  await newSettlement(ana, id, { from: 1, to: 0, amountMinor: 17_000 });
+  await luis.enter(context);
+  await page.goto(`/planes/${id}`);
+
+  await expect(button(page, /Cena/)).toContainText("debes$30.00de $50.00");
+  await expect(button(page, /Pagó Ana/).filter({ hasNotText: "Cena" })).toContainText(
+    "pagaste$150.00",
+  );
+  await button(page, /Cena/).click();
+  await expect(sheet(page, "Cena").getByText("Debes $30.00 de $50.00.")).toBeVisible();
 });
 
 test("a payment that did not arrive changes nothing", async ({ page, context }) => {

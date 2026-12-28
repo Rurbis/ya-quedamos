@@ -6,6 +6,7 @@ import {
   describePayers,
   describeProblem,
   describeSplit,
+  describeCovered,
   describeStake,
   formatPercent,
   listNames,
@@ -146,8 +147,8 @@ describe("what an expense means for you", () => {
     ],
   };
   const say = (memberId: string, of = expense) => {
-    const { netMinor, takesPart } = stakeOf(of, memberId);
-    return { netMinor, label: describeStake(netMinor, takesPart).label };
+    const stake = stakeOf(of, memberId);
+    return { netMinor: stake.netMinor, label: describeStake(stake).label };
   };
 
   it("is what you lent or what you owe", () => {
@@ -159,6 +160,44 @@ describe("what an expense means for you", () => {
   it("is nothing when you paid only for yourself", () => {
     const mine = { ...expense, split: [{ memberId: "me", amountMinor: 10_000, weight: 1 }] };
     expect(say("me", mine)).toEqual({ netMinor: 0, label: "a mano" });
+  });
+
+  it("says when it is paid, and how much is missing when only a part is", () => {
+    const owed = stakeOf(expense, "ana");
+    expect(describeStake(owed, 6_000)).toEqual({
+      label: "pagaste",
+      tone: "muted",
+      amountMinor: 6_000,
+      isPaid: true,
+    });
+    expect(describeStake(owed, 4_000)).toEqual({
+      label: "debes",
+      tone: "negative",
+      amountMinor: 2_000,
+      ofMinor: 6_000,
+    });
+
+    const lent = stakeOf(expense, "me");
+    expect(describeStake(lent, 6_000)).toMatchObject({ label: "te pagaron", amountMinor: 6_000 });
+    expect(describeStake(lent, 1_000)).toEqual({
+      label: "te deben",
+      tone: "positive",
+      amountMinor: 5_000,
+      ofMinor: 6_000,
+    });
+  });
+
+  it("says it in a sentence once there are payments", () => {
+    const tell = (memberId: string, coveredMinor: number) =>
+      describeCovered(stakeOf(expense, memberId), coveredMinor, "MXN");
+    expect(tell("ana", 0)).toBeNull();
+    expect(tell("luis", 0)).toBeNull();
+    expect(tell("ana", 6_000)).toBe("Ya pagaste tu parte.");
+    expect(tell("me", 6_000)).toBe("Ya te pagaron lo que prestaste.");
+    expect(tell("ana", 4_000)).toBe(
+      "Debes $20.00 de $60.00. Los pagos cubren primero los gastos más viejos.",
+    );
+    expect(tell("me", 1_000)).toContain("Te deben $50.00 de $60.00.");
   });
 });
 
