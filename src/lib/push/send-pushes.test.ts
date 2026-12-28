@@ -131,6 +131,14 @@ describe("the push message", () => {
     });
   });
 
+  it("goes without a Plan when it is about a friend", () => {
+    const request = { kind: "friend_request", plan_id: null, facts: { actor: "Ana" } };
+    expect(pushMessage(claimed(7, device, request))).toMatchObject({
+      title: "Ana te mandó una solicitud de amistad",
+      url: "/amigos",
+    });
+  });
+
   it("is not sent for a kind this version does not know", () => {
     expect(pushMessage(claimed(7, device, { kind: "something_new" }))).toBeNull();
     expect(pushMessage(claimed(7, device, { facts: { plan: 3 } }))).toBeNull();

@@ -6,12 +6,14 @@ import {
   countLabel,
   countUnread,
   describeNotice,
+  FRIEND_NOTICE_KINDS,
   loadNotices,
   markNoticesRead,
-  NOTICE_KINDS,
+  PLAN_NOTICE_KINDS,
   toNotice,
-  type Notice,
-  type NoticeFacts,
+  type FriendNotice,
+  type PlanNotice,
+  type PlanNoticeFacts,
 } from "./notifications";
 
 type Reply = { data?: unknown; count?: number | null; error: { message: string } | null };
@@ -37,7 +39,7 @@ function fakeSupabase(reply: Reply) {
 const PLAN = "11111111-1111-4111-8111-111111111111";
 const EXPENSE = "22222222-2222-4222-8222-222222222222";
 
-const facts = (more: Partial<NoticeFacts> = {}): NoticeFacts => ({
+const facts = (more: Partial<PlanNoticeFacts> = {}): PlanNoticeFacts => ({
   plan: "Depa",
   emoji: "🏠",
   currency: "MXN",
@@ -45,12 +47,22 @@ const facts = (more: Partial<NoticeFacts> = {}): NoticeFacts => ({
   ...more,
 });
 
-const notice = (kind: Notice["kind"], more: Partial<NoticeFacts> = {}): Notice => ({
+const notice = (kind: PlanNotice["kind"], more: Partial<PlanNoticeFacts> = {}): PlanNotice => ({
   id: 1,
   planId: PLAN,
   kind,
   entityId: EXPENSE,
   facts: facts(more),
+  createdAt: "2026-12-22T18:00:00Z",
+  readAt: null,
+});
+
+const friendNotice = (kind: FriendNotice["kind"], actor: string | null = "Ana"): FriendNotice => ({
+  id: 1,
+  planId: null,
+  kind,
+  entityId: EXPENSE,
+  facts: { actor },
   createdAt: "2026-12-22T18:00:00Z",
   readAt: null,
 });
@@ -65,15 +77,14 @@ const row = (kind: string, id = 1) => ({
   read_at: null,
 });
 
-describe("NOTICE_KINDS", () => {
+describe("the kinds of notices", () => {
   it("are the kinds the database writes", () => {
     // The last migration that says which ones there are.
-    const migration = readFileSync(
-      "supabase/migrations/20261228100000_join_accepted_notice.sql",
-      "utf8",
-    );
+    const migration = readFileSync("supabase/migrations/20270103100000_friends.sql", "utf8");
     const known = /notifications_kind_known check \(kind in \(([^)]*)\)/.exec(migration)?.[1] ?? "";
-    expect([...known.matchAll(/'([a-z_]+)'/g)].map(([, kind]) => kind)).toEqual([...NOTICE_KINDS]);
+    expect([...known.matchAll(/'([a-z_]+)'/g)].map(([, kind]) => kind).toSorted()).toEqual(
+      [...PLAN_NOTICE_KINDS, ...FRIEND_NOTICE_KINDS].toSorted(),
+    );
   });
 });
 
@@ -88,6 +99,16 @@ describe("toNotice", () => {
       createdAt: "2026-12-22T18:00:00Z",
       readAt: null,
     });
+  });
+
+  it("reads one that is not about any Plan", () => {
+    expect(
+      toNotice({ ...row("friend_request"), plan_id: null, facts: { actor: "Ana" } }),
+    ).toMatchObject({ planId: null, kind: "friend_request", facts: { actor: "Ana" } });
+  });
+
+  it("leaves out one about a Plan that does not say which", () => {
+    expect(toNotice({ ...row("expense_added"), plan_id: null })).toBeNull();
   });
 
   it("leaves out a kind this version does not know yet", () => {
@@ -198,6 +219,35 @@ describe("describeNotice", () => {
     });
   });
 
+  it("whoever is invited answers in Planes, and whoever invited goes to the Plan", () => {
+    expect(describeNotice(notice("plan_invite", { actor: "Luis" }))).toEqual({
+      topic: "request",
+      title: "Luis te invitó a un Plan",
+      detail: "🏠 Depa · Contesta en Planes",
+      href: "/planes",
+    });
+    expect(describeNotice(notice("invite_accepted", { actor: "Ana" }))).toEqual({
+      topic: "request",
+      title: "Ana aceptó tu invitación",
+      detail: "🏠 Depa",
+      href: `/planes/${PLAN}`,
+    });
+  });
+
+  it("friend requests lead to Amigos", () => {
+    expect(describeNotice(friendNotice("friend_request"))).toEqual({
+      topic: "friend",
+      title: "Ana te mandó una solicitud de amistad",
+      detail: "Contéstala en Amigos",
+      href: "/amigos",
+    });
+    expect(describeNotice(friendNotice("friend_accepted", null))).toMatchObject({
+      topic: "friend",
+      title: "Alguien aceptó tu solicitud de amistad",
+      href: "/amigos",
+    });
+  });
+
   it("a payment to confirm says whether it was for you", () => {
     const yours = notice("payment_to_confirm", {
       from: "Luis",
@@ -255,7 +305,7 @@ describe("describeNotice", () => {
   });
 
   it("has words for every kind the database writes", () => {
-    for (const kind of NOTICE_KINDS) {
+    for (const kind of PLAN_NOTICE_KINDS) {
       expect(describeNotice(notice(kind)).title).not.toBe("");
     }
   });
