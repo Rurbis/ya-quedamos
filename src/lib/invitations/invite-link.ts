@@ -9,6 +9,9 @@ export function readInviteToken(pathname: string): string | null {
   return `/${screen}` === PATH && TOKEN.test(token) ? token : null;
 }
 
+/** How a link ends: what the list of links shows of it (the column `ending`). */
+export const endingOf = (url: string) => url.slice(-6);
+
 /** Whether somebody signing in came from an invitation, to tell them why. */
 export const isInvitePath = (path: string) => path.startsWith(`${PATH}/`);
 

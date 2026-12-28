@@ -72,7 +72,15 @@ const planRow = {
     memberRow("ana", { role: "admin", balance_minor: 500 }),
     memberRow("luis", { balance_minor: -500 }),
   ],
-  join_requests: [{ id: "request", name: "Sofía", photo: null, was_member: true }],
+  join_requests: [
+    {
+      id: "request",
+      name: "Sofía",
+      photo: null,
+      was_member: true,
+      link: { name: null, ending: "x7Kq2f", max_people: 5, is_full: false },
+    },
+  ],
   pending_settlements: [
     {
       id: "payment",
@@ -117,7 +125,13 @@ describe("loadPlans", () => {
     });
     expect(plan?.members.map(({ id }) => id)).toEqual(["ana", "luis"]);
     expect(plan?.joinRequests).toEqual([
-      { id: "request", name: "Sofía", photoPath: null, wasMember: true },
+      {
+        id: "request",
+        name: "Sofía",
+        photoPath: null,
+        wasMember: true,
+        link: { name: null, ending: "x7Kq2f", maxPeople: 5, isFull: false },
+      },
     ]);
   });
 

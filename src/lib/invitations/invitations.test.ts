@@ -13,6 +13,7 @@ import {
   revokeInvite,
 } from "./invitations";
 import {
+  endingOf,
   inviteMessage,
   invitePath,
   isInvitePath,
@@ -36,14 +37,41 @@ function fakeSupabase(data: unknown = null, error: unknown = null) {
 describe("the links of a Plan", () => {
   it("are made for some days and come back once", async () => {
     const { client, calls } = fakeSupabase(TOKEN);
-    await expect(createInvite(client, "plan", 7)).resolves.toBe(TOKEN);
-    expect(calls).toEqual([["create_invite", { plan_id: "plan", days: 7 }]]);
+    const simple = { days: 7, name: null, maxPeople: null } as const;
+    await expect(createInvite(client, "plan", simple)).resolves.toBe(TOKEN);
+    await createInvite(client, "plan", { days: 1, name: "La playa", maxPeople: 10 });
+    expect(calls).toEqual([
+      ["create_invite", { plan_id: "plan", days: 7 }],
+      ["create_invite", { plan_id: "plan", days: 1, name: "La playa", max_people: 10 }],
+    ]);
   });
 
   it("are listed without their token", async () => {
-    const { client } = fakeSupabase([{ id: "1", created_by: "Ana", expires_at: "2026-12-26" }]);
+    const { client } = fakeSupabase([
+      {
+        id: "1",
+        name: null,
+        ending: endingOf(TOKEN),
+        creator_id: "ana",
+        created_by: "Ana",
+        created_at: "2026-12-19",
+        expires_at: "2026-12-26",
+        people: 2,
+        max_people: 5,
+      },
+    ]);
     await expect(loadInvites(client, "plan")).resolves.toEqual([
-      { id: "1", createdBy: "Ana", expiresAt: "2026-12-26" },
+      {
+        id: "1",
+        name: null,
+        ending: "-AbCdE",
+        creatorId: "ana",
+        createdBy: "Ana",
+        createdAt: "2026-12-19",
+        expiresAt: "2026-12-26",
+        people: 2,
+        maxPeople: 5,
+      },
     ]);
   });
 });

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(84);
+select plan(103);
 
 -- The end-to-end tests leave Plans in the same database. The rollback brings them back.
 delete from public.plans;
@@ -164,7 +164,7 @@ insert into storage.objects (bucket_id, name) values
 set local role authenticated;
 select pg_temp.act_as('luis');
 select results_eq(
-  $$ select join_requests #- '{0,id}' from public.my_plans() $$,
+  $$ select join_requests #- '{0,id}' #- '{0,link}' from public.my_plans() $$,
   $$ values (jsonb_build_array(jsonb_build_object(
     'name', 'Beto', 'photo', 'dddddddd-0000-4000-8000-000000000004/11111111-2222-4333-8444-555555555555.jpg',
     'was_member', false))) $$,
@@ -319,6 +319,99 @@ do $$ begin
 end $$;
 select is_empty($$ select * from public.open_invite(pg_temp.token('luis')) $$, 'nor those of somebody who is out');
 
+-- ── Telling them apart, and how many people come in ────────────────────────────────────────────
+insert into links select 'two', public.create_invite(pg_temp.the_plan(), 7, 'La playa', 2);
+select results_eq(
+  $$ select name, ending = right(pg_temp.token('two'), 6), creator_id = pg_temp.member('Ana'), created_by,
+       created_at = now(), people, max_people
+     from public.list_invites(pg_temp.the_plan()) $$,
+  $$ values ('La playa', true, true, 'Ana', true, 0, 2) $$, 'a link has a name, its ending and a limit'
+);
+select throws_ok(
+  $$ select public.create_invite(pg_temp.the_plan(), 7, null, 0) $$, 'invite_limit_out_of_range', 'at least for one'
+);
+select throws_ok(
+  $$ select public.create_invite(pg_temp.the_plan(), 7, null, 51) $$, 'invite_limit_out_of_range',
+  'and for as many as fit in a Plan'
+);
+select throws_ok(
+  $$ select public.create_invite(pg_temp.the_plan(), 7, '  La playa') $$, '23514', null, 'its name is a clean one'
+);
+reset role;
+-- Beto and Dani were in and left; Nora and Omar are new.
+update public.plan_members set status = 'left'
+  where plan_id = pg_temp.the_plan() and display_name in ('Beto', 'Dani', 'Tío Juan') and user_id is not null;
+insert into auth.users (id, email) values
+  ('ffffffff-0000-4000-8000-000000000006', 'nora@example.com'),
+  ('ffffffff-0000-4000-8000-000000000007', 'omar@example.com');
+update public.profiles set display_name = 'Nora' where id = 'ffffffff-0000-4000-8000-000000000006';
+update public.profiles set display_name = 'Omar' where id = 'ffffffff-0000-4000-8000-000000000007';
+create function pg_temp.act_as_new(place text) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object(
+    'role', 'authenticated', 'sub', 'ffffffff-0000-4000-8000-00000000000' || place)::text, true)
+$$;
+grant execute on function pg_temp.act_as_new(text) to authenticated;
+set local role authenticated;
+select pg_temp.act_as_new('6');
+select ok(public.request_to_join(pg_temp.token('two')), 'Nora asks to come in');
+select pg_temp.act_as('luis');
+select ok(public.request_to_join(pg_temp.token('two')), 'and so does Luis, who is out');
+select pg_temp.act_as('ana');
+do $$ begin
+  perform public.reject_join_request(pg_temp.the_plan(), pg_temp.request('Luis'));
+end $$;
+select is(
+  (select people from public.list_invites(pg_temp.the_plan())), 0, 'asking or being turned away does not use it up'
+);
+do $$ begin perform public.approve_join_request(pg_temp.the_plan(), pg_temp.request('Nora')); end $$;
+select is((select people from public.list_invites(pg_temp.the_plan())), 1, 'coming in does');
+
+select pg_temp.act_as('beto');
+select ok(public.request_to_join(pg_temp.token('two')), 'Beto asks while there is room');
+select pg_temp.act_as_new('7');
+select ok(public.request_to_join(pg_temp.token('two')), 'and so does Omar');
+select pg_temp.act_as('ana');
+do $$ begin perform public.approve_join_request(pg_temp.the_plan(), pg_temp.request('Beto')); end $$;
+select is_empty('select * from public.list_invites(pg_temp.the_plan())', 'a full link is not on the list');
+select results_eq(
+  $$ select request ->> 'name', request -> 'link' ->> 'name', request -> 'link' ->> 'ending' = right(pg_temp.token('two'), 6),
+       (request -> 'link' ->> 'max_people')::integer, (request -> 'link' ->> 'is_full')::boolean
+     from public.my_plans(pg_temp.the_plan()), jsonb_array_elements(join_requests) as request $$,
+  $$ values ('Omar', 'La playa', true, 2, true) $$, 'an admin sees which link somebody used, and that it is full'
+);
+select pg_temp.act_as('dani');
+select is_empty($$ select * from public.open_invite(pg_temp.token('two')) $$, 'it opens nothing for somebody new');
+select ok(not public.request_to_join(pg_temp.token('two')), 'who cannot ask with it either');
+select pg_temp.act_as_new('6');
+select results_eq(
+  $$ select state, plan_id from public.open_invite(pg_temp.token('two')) $$,
+  $$ values ('member', pg_temp.the_plan()) $$, 'whoever it let in still finds the Plan with it'
+);
+select pg_temp.act_as_new('7');
+select is(
+  (select state from public.open_invite(pg_temp.token('two'))), 'pending', 'and whoever waits, their request'
+);
+select pg_temp.act_as('luis');
+select is(
+  (select state from public.open_invite(pg_temp.token('two'))), 'rejected', 'and whoever was turned away, the answer'
+);
+select pg_temp.act_as('ana');
+select lives_ok(
+  $$ select public.approve_join_request(pg_temp.the_plan(), pg_temp.request('Omar')) $$,
+  'an admin can still let in whoever asked before'
+);
+select results_eq(
+  $$ select changes from public.activity_log where action = 'invite.created' and changes ? 'name' $$,
+  $$ values ('{"days": 7, "name": "La playa", "max_people": 2}'::jsonb) $$, 'the history names the link'
+);
+reset role;
+delete from auth.users where email in ('nora@example.com', 'omar@example.com');
+update public.plan_members set status = 'left'
+  where plan_id = pg_temp.the_plan() and display_name = 'Beto' and user_id is not null;
+update public.plan_invites set revoked_at = now() where name = 'La playa';
+delete from private.invite_misses;
+set local role authenticated;
+
 -- ── Limits ──────────────────────────────────────────────────────────────────────────────────────
 select lives_ok(
   $$ select public.create_invite(pg_temp.the_plan(), 1) from generate_series(1, 10) $$, 'a Plan has ten links at once'
@@ -345,7 +438,7 @@ select pg_temp.act_as('ana');
 select results_eq(
   $$ select action, count(*) from public.activity_log where entity_type <> 'plan' and action not like 'member.%'
      group by action order by action $$,
-  $$ values ('invite.created', 13::bigint), ('invite.revoked', 1) $$, 'the history tells which links were made'
+  $$ values ('invite.created', 14::bigint), ('invite.revoked', 1) $$, 'the history tells which links were made'
 );
 select is_empty(
   $$ select 1 from public.activity_log where action like '%reject%' or action like 'request.%' $$,

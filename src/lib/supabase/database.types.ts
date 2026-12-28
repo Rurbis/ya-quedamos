@@ -547,8 +547,11 @@ export type Database = {
         Row: {
           created_at: string;
           created_by_member_id: string;
+          ending: string | null;
           expires_at: string;
           id: string;
+          max_people: number | null;
+          name: string | null;
           plan_id: string;
           revoked_at: string | null;
           token_hash: string;
@@ -557,8 +560,11 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by_member_id: string;
+          ending?: string | null;
           expires_at: string;
           id?: string;
+          max_people?: number | null;
+          name?: string | null;
           plan_id: string;
           revoked_at?: string | null;
           token_hash: string;
@@ -566,8 +572,11 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by_member_id?: string;
+          ending?: string | null;
           expires_at?: string;
           id?: string;
+          max_people?: number | null;
+          name?: string | null;
           plan_id?: string;
           revoked_at?: string | null;
           token_hash?: string;
@@ -964,7 +973,10 @@ export type Database = {
         };
         Returns: undefined;
       };
-      create_invite: { Args: { days: number; plan_id: string }; Returns: string };
+      create_invite: {
+        Args: { days: number; max_people?: number; name?: string; plan_id: string };
+        Returns: string;
+      };
       create_plan: { Args: { currency: string; emoji: string; name: string }; Returns: string };
       delete_expense: { Args: { expense_id: string; plan_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -1027,9 +1039,15 @@ export type Database = {
       list_invites: {
         Args: { plan_id: string };
         Returns: {
+          created_at: string;
           created_by: string;
+          creator_id: string;
+          ending: string;
           expires_at: string;
           id: string;
+          max_people: number;
+          name: string;
+          people: number;
         }[];
       };
       mark_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
