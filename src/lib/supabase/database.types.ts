@@ -364,6 +364,110 @@ export type Database = {
           },
         ];
       };
+      friend_requests: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          from_id: string;
+          id: string;
+          status: string;
+          to_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          from_id: string;
+          id?: string;
+          status?: string;
+          to_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          from_id?: string;
+          id?: string;
+          status?: string;
+          to_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "friend_requests_from_id_fkey";
+            columns: ["from_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "friend_requests_to_id_fkey";
+            columns: ["to_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      friend_settings: {
+        Row: {
+          code: string;
+          person_id: string;
+          takes_requests: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string;
+          person_id: string;
+          takes_requests?: boolean;
+        };
+        Update: {
+          code?: string;
+          person_id?: string;
+          takes_requests?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "friend_settings_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      friendships: {
+        Row: {
+          created_at: string;
+          person_a: string;
+          person_b: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          person_a: string;
+          person_b: string;
+        };
+        Update: {
+          created_at?: string;
+          person_a?: string;
+          person_b?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "friendships_person_a_fkey";
+            columns: ["person_a"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "friendships_person_b_fkey";
+            columns: ["person_b"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       join_requests: {
         Row: {
           created_at: string;
@@ -493,7 +597,7 @@ export type Database = {
           id: number;
           in_bell: boolean;
           kind: string;
-          plan_id: string;
+          plan_id: string | null;
           push_claimed_at: string | null;
           push_state: string;
           read_at: string | null;
@@ -507,7 +611,7 @@ export type Database = {
           id?: never;
           in_bell: boolean;
           kind: string;
-          plan_id: string;
+          plan_id?: string | null;
           push_claimed_at?: string | null;
           push_state: string;
           read_at?: string | null;
@@ -520,7 +624,7 @@ export type Database = {
           id?: never;
           in_bell?: boolean;
           kind?: string;
-          plan_id?: string;
+          plan_id?: string | null;
           push_claimed_at?: string | null;
           push_state?: string;
           read_at?: string | null;
@@ -591,6 +695,72 @@ export type Database = {
           },
           {
             foreignKeyName: "plan_invites_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plan_member_invites: {
+        Row: {
+          claimed_member_id: string | null;
+          created_at: string;
+          created_by_member_id: string;
+          decided_at: string | null;
+          expires_at: string;
+          id: string;
+          person_id: string;
+          plan_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_member_id?: string | null;
+          created_at?: string;
+          created_by_member_id: string;
+          decided_at?: string | null;
+          expires_at?: string;
+          id?: string;
+          person_id: string;
+          plan_id: string;
+          status?: string;
+        };
+        Update: {
+          claimed_member_id?: string | null;
+          created_at?: string;
+          created_by_member_id?: string;
+          decided_at?: string | null;
+          expires_at?: string;
+          id?: string;
+          person_id?: string;
+          plan_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plan_member_invites_claimed_in_plan";
+            columns: ["plan_id", "claimed_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "plan_member_invites_creator_in_plan";
+            columns: ["plan_id", "created_by_member_id"];
+            isOneToOne: false;
+            referencedRelation: "plan_members";
+            referencedColumns: ["plan_id", "id"];
+          },
+          {
+            foreignKeyName: "plan_member_invites_person_id_fkey";
+            columns: ["person_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plan_member_invites_plan_id_fkey";
             columns: ["plan_id"];
             isOneToOne: false;
             referencedRelation: "plans";
@@ -923,6 +1093,40 @@ export type Database = {
           },
         ];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey";
+            columns: ["blocked_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey";
+            columns: ["blocker_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -930,6 +1134,8 @@ export type Database = {
     Functions: {
       add_pending_member: { Args: { name: string; plan_id: string }; Returns: string };
       am_i_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      answer_friend_request: { Args: { accept: boolean; request_id: string }; Returns: undefined };
+      answer_plan_invite: { Args: { accept: boolean; invite_id: string }; Returns: string };
       answer_settlement: {
         Args: { arrived: boolean; plan_id: string; settlement_id: string };
         Returns: undefined;
@@ -939,7 +1145,12 @@ export type Database = {
         Returns: undefined;
       };
       archive_plan: { Args: { plan_id: string }; Returns: undefined };
+      ask_by_friend_code: { Args: { friend_code: string }; Returns: boolean };
+      ask_to_be_friends: { Args: { person_id: string }; Returns: string };
+      block_person: { Args: { person_id: string }; Returns: undefined };
+      cancel_friend_request: { Args: { request_id: string }; Returns: undefined };
       cancel_join_request: { Args: { request_id: string }; Returns: undefined };
+      cancel_person_invite: { Args: { invite_id: string; plan_id: string }; Returns: undefined };
       cancel_settlement: { Args: { plan_id: string; settlement_id: string }; Returns: undefined };
       claim_alert_email: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_pushes: {
@@ -1035,6 +1246,10 @@ export type Database = {
       };
       forget_old_notifications: { Args: Record<PropertyKey, never>; Returns: number };
       forget_push_subscription: { Args: { endpoint?: string }; Returns: undefined };
+      invite_person: {
+        Args: { claimed_member_id?: string; person_id: string; plan_id: string };
+        Returns: string;
+      };
       leave_plan: { Args: { plan_id: string }; Returns: undefined };
       list_invites: {
         Args: { plan_id: string };
@@ -1066,6 +1281,42 @@ export type Database = {
           part_minor: number;
         }[];
       };
+      my_blocks: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          blocked_at: string;
+          id: string;
+          name: string;
+        }[];
+      };
+      my_friend_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          is_mine: boolean;
+          name: string;
+          person_id: string;
+          photo_path: string;
+          plans_in_common: number;
+        }[];
+      };
+      my_friend_settings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          takes_requests: boolean;
+        }[];
+      };
+      my_friends: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          friends_since: string;
+          id: string;
+          name: string;
+          photo_path: string;
+        }[];
+      };
       my_join_requests: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1073,6 +1324,19 @@ export type Database = {
           id: string;
           plan_name: string;
           requested_at: string;
+        }[];
+      };
+      my_plan_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          claims: string;
+          created_at: string;
+          emoji: string;
+          id: string;
+          invited_by: string;
+          photo_path: string;
+          plan_name: string;
+          was_member: boolean;
         }[];
       };
       my_plans: {
@@ -1102,6 +1366,14 @@ export type Database = {
           remaining: number;
         }[];
       };
+      open_friend_code: {
+        Args: { friend_code: string };
+        Returns: {
+          name: string;
+          photo_path: string;
+          state: string;
+        }[];
+      };
       open_invite: {
         Args: { token: string };
         Returns: {
@@ -1115,6 +1387,30 @@ export type Database = {
       pause_recurring_expense: {
         Args: { plan_id: string; recurring_id: string };
         Returns: undefined;
+      };
+      people_to_invite: {
+        Args: { plan_id: string };
+        Returns: {
+          id: string;
+          invite_id: string;
+          is_friend: boolean;
+          name: string;
+          photo_path: string;
+          state: string;
+          was_member: boolean;
+        }[];
+      };
+      person_profile: {
+        Args: { person_id: string };
+        Returns: {
+          friends_since: string;
+          name: string;
+          photo_path: string;
+          plans: Json;
+          request_id: string;
+          state: string;
+          takes_requests: boolean;
+        }[];
       };
       platform_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       record_daily_run: { Args: { report: Json }; Returns: undefined };
@@ -1134,11 +1430,13 @@ export type Database = {
         Returns: undefined;
       };
       remind_debt: { Args: { member_id: string; plan_id: string }; Returns: string };
+      remove_friend: { Args: { person_id: string }; Returns: undefined };
       remove_member: { Args: { member_id: string; plan_id: string }; Returns: undefined };
       rename_pending_member: {
         Args: { member_id: string; name: string; plan_id: string };
         Returns: undefined;
       };
+      renew_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       reopen_plan: { Args: { plan_id: string }; Returns: undefined };
       request_to_join: { Args: { token: string }; Returns: boolean };
       resolve_platform_alert: { Args: { alert_id: number }; Returns: undefined };
@@ -1172,7 +1470,9 @@ export type Database = {
         Args: { member_id: string; plan_id: string; role: string };
         Returns: undefined;
       };
+      set_takes_requests: { Args: { takes: boolean }; Returns: undefined };
       start_receipt_scan: { Args: { plan_id: string }; Returns: string };
+      unblock_person: { Args: { person_id: string }; Returns: undefined };
       update_expense: {
         Args: {
           amount_minor: number;
