@@ -17,6 +17,7 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 **No incluye:**
 - Avisar al admin o a quien pidió unirse con la campanita, push o correo: `notifications`. Desde ese módulo, a quien aceptan le llega un aviso y la pantalla de la invitación cambia sola.
 - Invitar por correo desde la app: gastaría los 100 correos diarios gratis.
+- Invitar sin mandar un link: [SPEC-friends.md](SPEC-friends.md). Ahí decide la persona invitada.
 
 ## 3. Decisiones del módulo
 
@@ -44,7 +45,8 @@ Que invitar a alguien sea mandar un mensaje de WhatsApp, y que aun así nadie en
 
 | Dónde | Qué tiene |
 |---|---|
-| `/planes/<id>`, "Invitar" | Cuánto dura, nombre y máximo de personas (los dos opcionales), "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos y "Agregar a alguien sin cuenta" |
+| `/planes/<id>`, "Invitar" | Tres caminos: "Invitar a tus amigos" ([SPEC-friends.md](SPEC-friends.md)), "Crear un link" y "Agregar a alguien sin cuenta". Desde cada uno se regresa con "Otras formas de invitar" |
+| "Crear un link" | Cuánto dura, nombre y máximo de personas (los dos opcionales), "Crear link" y luego WhatsApp, copiar o compartir. Abajo, los links activos |
 | `/planes/<id>`, solicitudes | Solo para admins y solo si hay. Hasta arriba, a la vista sin deslizar: "Luis quiere unirse" y **Contestar**, que abre quién es, Aceptar o Rechazar. En los ajustes del Plan está la lista completa, "Quieren unirse" |
 | `/unirse/<clave>` | La invitación. Si no has entrado, primero te pide crear tu cuenta o entrar y te regresa aquí. Mientras esperas, cambia sola cuando te aceptan |
 | `/planes`, "En espera" | Los Planes donde pediste unirte, con la opción de cancelar |

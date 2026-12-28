@@ -4,7 +4,7 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: los gastos dicen si ya los pagaste (10.21 a 10.23), los links de invitación se distinguen y pueden tener un máximo de personas (8.20 a 8.23), y las notificaciones del celular se encienden con un solo comando (14.17).
+- **Última actualización:** 27 de diciembre de 2026: amigos e invitar a un Plan sin mandar link (toda la sección 18, nueva). También los gastos dicen si ya los pagaste (10.21 a 10.23), los links de invitación se distinguen y pueden tener un máximo de personas (8.20 a 8.23), y las notificaciones del celular se encienden con un solo comando (14.17).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
@@ -16,9 +16,10 @@ Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura
 |---|---|---|
 | 1 | Los gastos dicen si ya los pagaste | 10.21 a 10.23 |
 | 2 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
-| 3 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
-| 4 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 3 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
+| 4 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
+| 5 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 6 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
 
 ## Antes de empezar
@@ -26,7 +27,7 @@ Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura
 - A la versión de desarrollo entra **cualquiera que tenga la dirección** y una cuenta de Google. Compártela solo con quien te ayude a probar.
 - Ten a la mano una foto cualquiera en el celular.
 - Para la sección 5 necesitas dos dispositivos, por ejemplo tu celular y tu computadora.
-- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16 y la 17, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora.
+- Para la sección 8, y partes de la 9, la 10, la 11, la 12, la 13, la 14, la 15, la 16, la 17 y la 18, necesitas otra persona, o una segunda cuenta tuya de Google abierta en la computadora.
 - Las secciones con número siguen el orden de la app. Las que tienen letra son repasos generales.
 - La sección Z borra tu cuenta. Déjala para el final: después puedes volver a crearla.
 
@@ -149,7 +150,7 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 
 "Tú" eres quien creó el Plan. "La otra persona" usa otra cuenta, en otro dispositivo.
 
-- [ ] **8.1** En tu Plan agrega a alguien sin cuenta con el nombre "Tío Juan" (como en 7.6). Luego toca **Invitar**. **Debe pasar:** puedes elegir 1, 7 o 30 días, y está marcado 7.
+- [ ] **8.1** En tu Plan agrega a alguien sin cuenta con el nombre "Tío Juan" (como en 7.6). Luego toca **Invitar** y **Crear un link**. **Debe pasar:** puedes elegir 1, 7 o 30 días, y está marcado 7.
 - [ ] **8.2** Toca **Crear link**. **Debe pasar:** aparece el link con los botones **Mandar por WhatsApp** y **Copiar** (en celular también **Compartir**). Abajo, en "Links activos", dice cómo termina, que lo creaste tú, cuándo vence y que nadie ha entrado.
 - [ ] **8.3** Toca **Mandar por WhatsApp**. **Debe pasar:** se abre WhatsApp con el mensaje ya escrito, para elegir a quién. Mándaselo a la otra persona.
 - [ ] **8.4** Regresa y toca **Copiar** y, en celular, **Compartir**. **Debe pasar:** el primero avisa "Link copiado"; el segundo abre el menú de tu celular.
@@ -162,14 +163,14 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.11** Mira la pantalla de la otra persona. **Debe pasar:** sin recargar, el Plan ya no está en espera, sino entre sus Planes, y en **Avisos** salió un 1: "(tu nombre) te aceptó en el Plan". Lo puede abrir, y no ve el botón **Invitar**, porque no es admin.
 - [ ] **8.12** En los ajustes del Plan, sácala. Pídele que abra el mismo link, lo solicite otra vez y se quede en "Listo, ya pediste unirte". **Debe pasar:** a ti te dice "Ya estuvo en este Plan". Al aceptarla recupera su lugar, y su pantalla cambia sola a "Ya estás en el Plan".
 - [ ] **8.13** Sácala otra vez y que vuelva a pedir. Ahora toca **Rechazar**. **Debe pasar:** al abrir el link, ve "No te aceptaron en el Plan".
-- [ ] **8.14** Toca **Invitar** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
+- [ ] **8.14** Toca **Invitar**, **Crear un link** y **Cancelar** en uno de los links activos. **Debe pasar:** desaparece de la lista, y quien lo abra ve "Este link ya no sirve".
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
 - [ ] **8.16** Con el mismo Plan abierto en los dos celulares, la otra persona agrega un gasto, lo edita y lo elimina. **Debe pasar:** en el tuyo cambia todo sin recargar, aunque tengas apagados los avisos de gastos en **Ajustes**.
 - [ ] **8.17** Cambia a otra app o bloquea tu celular un minuto. Mientras, la otra persona agrega un gasto. Regresa a Ya Quedamos. **Debe pasar:** el gasto aparece solo en un par de segundos, y lo siguiente que haga la otra persona también.
 
 **Distinguir los links y poner un máximo**
 
-- [ ] **8.20** Crea un link sin escribir nada más y otro con el **Nombre** "Grupo de la playa" y **Máximo de personas** 1. **Debe pasar:** en "Links activos" el segundo lleva su nombre y "Para 1 persona"; el primero dice "Termina en" y seis letras. Son las últimas del link: compáralas con las del que mandaste.
+- [ ] **8.20** Toca **Invitar** y **Crear un link**. Crea uno sin escribir nada más y otro con el **Nombre** "Grupo de la playa" y **Máximo de personas** 1. **Debe pasar:** en "Links activos" el segundo lleva su nombre y "Para 1 persona"; el primero dice "Termina en" y seis letras. Son las últimas del link: compáralas con las del que mandaste.
 - [ ] **8.21** En **Máximo de personas** escribe 80 y toca **Crear link**. **Debe pasar:** te pide un número del 1 al 50. Vacío es sin límite.
 - [ ] **8.22** La otra persona, que no esté en el Plan, pide entrar con "Grupo de la playa". Al contestarle, **debe decir** "Usó el link «Grupo de la playa»". Acéptala. **Debe pasar:** ese link ya no está en "Links activos", porque se llenó.
 - [ ] **8.23** Que ella abra otra vez el mismo link. **Debe pasar:** dice "Ya estás en el Plan" y la lleva. Si tienes una tercera cuenta, ábrelo con ella: dice "Este link ya no sirve".
@@ -435,7 +436,7 @@ Usa el Plan de la sección 9, con la otra persona dentro. Ella usa su celular o 
 
 **Elegir qué te avisamos**
 
-- [ ] **14.9** En **Ajustes** baja a **Avisos**. **Debe pasar:** dos tarjetas, **En la app** y **Como notificación**, cada una con **Gastos nuevos**, **Pagos**, **Recordatorios de pago** y **Solicitudes para unirse**, todos encendidos.
+- [ ] **14.9** En **Ajustes** baja a **Avisos**. **Debe pasar:** dos tarjetas, **En la app** y **Como notificación**, cada una con **Gastos nuevos**, **Pagos**, **Recordatorios de pago** y **Solicitudes e invitaciones**, todos encendidos.
 - [ ] **14.10** En **En la app** apaga **Gastos nuevos**. La otra persona agrega un gasto. **Debe pasar:** no aparece en Avisos. Recarga Ajustes: sigue apagado. Vuelve a encenderlo: el siguiente gasto sí llega.
 
 **Recordar un pago**
@@ -632,6 +633,46 @@ Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, av
 - [ ] **17.23 (yo)** Cambio el respaldo semanal al proyecto nuevo. **(tú)** pones en el repositorio privado el token de 17.16 en lugar del anterior, y repites 17.4.
 - [ ] **17.24 (tú)** Antes de invitar a nadie, repite en el dominio nuevo, con otra persona que nunca haya entrado: las secciones 1 a 5, 7 a 11 y 14, y los pasos 16.17 a 16.25. **Debe pasar:** todo igual que en la versión de prueba. Fíjate en los correos: llegan desde tu dominio, a cualquier dirección y no a spam.
 - [ ] **17.25 (tú)** Con todo eso bien, y con la revisión legal de 16.16, publica la pantalla de Google: en https://console.cloud.google.com/auth/audience toca **Publish app**. **Debe pasar:** el estado dice **In production**. Desde ese momento cualquiera puede crear su cuenta.
+
+## 18. Amigos
+
+"Tú" y "la otra persona" usan cada quien su cuenta, en su celular. Para empezar, que compartan un Plan (como en la sección 8). Aquí le decimos Luis a la otra persona.
+
+**Agregarse**
+
+- [ ] **18.1** En **Planes**, toca tu foto y luego **Amigos**. **Debe pasar:** se abre "Amigos" y dice "Aquí van tus amigos". También se llega desde **Ajustes**, en **Amigos**, debajo de tu foto.
+- [ ] **18.2** Abre el Plan que comparten y sus ajustes, y en "Miembros" toca a Luis. **Debe pasar:** se abre su perfil con su foto, los Planes que comparten y **Agregar a mis amigos**. No ves su correo ni cuánto debe. Si eres admin, ahí siguen **Hacer admin** y **Sacar del Plan**.
+- [ ] **18.3** Toca **Agregar a mis amigos**. **Debe pasar:** dice "Solicitud enviada" y el botón cambia a **Cancelar solicitud**.
+- [ ] **18.4** Mira el celular de Luis. **Debe pasar:** en **Avisos** salió "(tu nombre) te mandó una solicitud de amistad". Al tocarlo llega a **Amigos**, y ahí estás tú con **Aceptar** e **Ignorar**.
+- [ ] **18.5** Que toque **Aceptar**. **Debe pasar:** en los dos celulares, sin recargar, aparecen en "Tus amigos" con "Son amigos desde hoy", y a ti te llega un aviso.
+- [ ] **18.6** Toca a Luis en tu lista de amigos. **Debe pasar:** sale su perfil. En "Planes que comparten", toca uno: te lleva a ese Plan.
+
+**Tu link y tu código QR**
+
+- [ ] **18.7** Primero quita a Luis: en su perfil, **Quitar de mis amigos** y confirma. **Debe pasar:** desaparece de los dos celulares, y a él no le llega ningún aviso. Los Planes que comparten siguen igual.
+- [ ] **18.8** En **Amigos** toca **Agregar amigos**. **Debe pasar:** sale tu código QR, tu nombre y tu link, con **Mandar por WhatsApp**, **Copiar** y **Compartir**.
+- [ ] **18.9** Que Luis lea el código con la **cámara** de su celular. **Debe pasar:** se abre Ya Quedamos con "Agrega a (tu nombre)". Al tocar **Agregar a mis amigos** dice "Solicitud enviada".
+- [ ] **18.10** Acéptalo en tu celular. **Debe pasar:** su pantalla cambia sola a "Ya son amigos".
+- [ ] **18.11** Abre tú tu propio link. **Debe pasar:** dice "Este es tu link".
+- [ ] **18.12** En **Amigos** toca **Agregar** y **Cambiar mi link**, y confirma. **Debe pasar:** el link y el código cambian. El de antes ahora dice "Este link no sirve", y Luis sigue siendo tu amigo.
+- [ ] **18.13** Manda tu link nuevo a alguien sin cuenta y que lo abra. **Debe pasar:** ve "Te mandaron un link de amistad". Al crear su cuenta regresa sola a "Agrega a (tu nombre)".
+
+**Invitar a un Plan sin mandar link**
+
+- [ ] **18.14** Crea un Plan nuevo y toca **Invitar**. **Debe pasar:** hay tres caminos: **Invitar a tus amigos**, **Crear un link** y **Agregar a alguien sin cuenta**. En cualquiera, **Otras formas de invitar** te regresa.
+- [ ] **18.15** Toca **Invitar a tus amigos** y luego **Invitar** junto a Luis. **Debe pasar:** dice "Invitación enviada", con **Cancelar**. Si compartes otros Planes con gente que no es tu amiga, sale abajo, en "De tus otros Planes".
+- [ ] **18.16** Mira el celular de Luis, en **Planes**. **Debe pasar:** arriba, sin recargar, dice "(tu nombre) te invitó a (tu Plan)". Que lo toque: ve quién lo invita, qué Plan es, **Unirme** y **No, gracias**. También le llegó en **Avisos**.
+- [ ] **18.17** Que toque **Unirme**. **Debe pasar:** entra directo al Plan, sin esperar a que lo aceptes. A ti te llega el aviso, y en **Actividad** dice quién lo invitó.
+- [ ] **18.18** Crea otro Plan, agrega a "Tío Juan" sin cuenta e invita a Luis. **Debe pasar:** antes de mandarla te pregunta "¿Luis es alguien que ya agregaste?". Elige **Sí, es Tío Juan** y manda la invitación.
+- [ ] **18.19** Que Luis la abra. **Debe pasar:** le dice que se queda con el lugar de Tío Juan. Al unirse, en "Miembros" ya no está Tío Juan, sino él, y el número de miembros no cambió.
+- [ ] **18.20** Invítalo a un tercer Plan y que toque **No, gracias**. **Debe pasar:** la invitación se va y a ti no te llega aviso. En **Invitar a tus amigos** dice "Dijo que no hace poco", sin botón: se le puede volver a invitar en 7 días.
+- [ ] **18.21** Invítalo a otro Plan y, antes de que conteste, toca **Cancelar**. **Debe pasar:** la invitación desaparece también de su celular.
+- [ ] **18.22** En un Plan donde Luis **no** sea admin, que abra el Plan y sus ajustes. **Debe pasar:** no ve **Invitar**, pero sí puede tocar a los demás y ver su perfil.
+
+**No recibir nada**
+
+- [ ] **18.23** En **Amigos**, apaga **Recibir solicitudes de amistad**. **Debe pasar:** tu link dice "Este link no sirve" a quien lo abra. Enciéndelo otra vez: el mismo link vuelve a servir.
+- [ ] **18.24** En el perfil de Luis toca **Bloquear** y confirma. **Debe pasar:** deja de ser tu amigo y sale abajo, en "Personas que bloqueaste". Si te manda una solicitud o una invitación, no te llega, y a él no se le dice. El Plan que comparten sigue igual. Al final, toca **Desbloquear**.
 
 ## A. Cómo se ve
 

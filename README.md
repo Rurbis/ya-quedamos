@@ -28,13 +28,14 @@
 
 ## English
 
-> **Status:** the 14 modules are built and running on the development site. Sign-up is limited to invited people until the app has its own domain; the page, the sample Plans and the catalog are open to everybody.
+> **Status:** the 15 modules are built and running on the development site. Sign-up is limited to invited people until the app has its own domain; the page, the sample Plans and the catalog are open to everybody.
 
 Ya Quedamos ("we're settled" in Mexican Spanish) is a free, mobile-first web app (PWA) to split expenses between people. Create a **Plan** — a trip, a shared apartment, a party — invite your friends with a link the admin approves, log expenses by hand or by scanning the receipt with AI, and see who owes whom with the fewest transfers.
 
 ### Features
 
 - Plans with members, roles and invitations that require admin approval
+- Friends, added from a shared Plan, a link or a QR code, who are invited without sending a link
 - Five ways to split: equally, exact amounts, percentages, shares, and per receipt item
 - Expenses with one or more payers, categories, history and recurring expenses
 - Simplified balances and payments confirmed by the person who receives them
@@ -126,7 +127,7 @@ Violet and cream, with a paper receipt that changes its mood with what is left t
 
 - [Product specification](SPEC.md) (Spanish)
 - [Design system](DESIGN.md) (Spanish): colors, type, components and motion
-- Modules, in the order they were built (Spanish): [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md), [notifications](SPEC-notifications.md), [platform-admin](SPEC-platform-admin.md), [landing](SPEC-landing.md) and [launch](SPEC-launch.md)
+- Modules, in the order they were built (Spanish): [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md), [notifications](SPEC-notifications.md), [platform-admin](SPEC-platform-admin.md), [landing](SPEC-landing.md), [launch](SPEC-launch.md) and [friends](SPEC-friends.md)
 - [Manual testing guide](docs/guia-de-pruebas.md) (Spanish)
 - [Publishing and going to production](docs/produccion.md) (Spanish)
 - [Implementation plan](tasks/plan.md) (Spanish)
@@ -141,11 +142,12 @@ All rights reserved. The source is public for portfolio purposes only; see [LICE
 
 Ya Quedamos es una web app gratuita (PWA, pensada primero para celular) para dividir gastos entre personas. Crea un **Plan** (un viaje, la casa de roomies, una fiesta), invita a tus amigos con un link que el admin aprueba, registra gastos a mano o escaneando el ticket con IA, y ve quién le debe a quién con el menor número de transferencias.
 
-> **Estado:** los 14 módulos están construidos y corren en el sitio de desarrollo. Solo puede entrar gente invitada hasta que la app tenga su propio dominio; la [página principal](https://ya-quedamos-dev.rurbis.workers.dev), los [Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y el [catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno) están abiertos a cualquiera.
+> **Estado:** los 15 módulos están construidos y corren en el sitio de desarrollo. Solo puede entrar gente invitada hasta que la app tenga su propio dominio; la [página principal](https://ya-quedamos-dev.rurbis.workers.dev), los [Planes de ejemplo](https://ya-quedamos-dev.rurbis.workers.dev/diseno/planes) y el [catálogo de componentes](https://ya-quedamos-dev.rurbis.workers.dev/diseno) están abiertos a cualquiera.
 
 ### Funciones
 
 - Planes con miembros, roles e invitaciones que el admin aprueba
+- Amigos que se agregan desde un Plan en común, con un link o un código QR, y se invitan sin mandar links
 - Cinco formas de dividir: iguales, montos exactos, porcentajes, porciones y por artículo del ticket
 - Gastos con uno o varios pagadores, categorías, historial y gastos recurrentes
 - Saldos simplificados y pagos que confirma quien los recibe
@@ -215,7 +217,7 @@ Violeta y crema, con un ticket de papel que cambia de ánimo según lo que falta
 
 - [Especificación del producto](SPEC.md)
 - [Sistema de diseño](DESIGN.md): colores, letras, componentes y movimiento
-- Módulos, en el orden en que se construyeron: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md), [notifications](SPEC-notifications.md), [platform-admin](SPEC-platform-admin.md), [landing](SPEC-landing.md) y [launch](SPEC-launch.md)
+- Módulos, en el orden en que se construyeron: [foundation](SPEC-foundation.md), [design-system](SPEC-design-system.md), [identity](SPEC-identity.md), [plans](SPEC-plans.md), [invitations](SPEC-invitations.md), [ledger](SPEC-ledger.md), [balances](SPEC-balances.md), [receipts](SPEC-receipts.md), [insights](SPEC-insights.md), [recurring](SPEC-recurring.md), [notifications](SPEC-notifications.md), [platform-admin](SPEC-platform-admin.md), [landing](SPEC-landing.md), [launch](SPEC-launch.md) y [friends](SPEC-friends.md)
 - [Guía de pruebas manuales](docs/guia-de-pruebas.md)
 - [Publicar y abrir producción](docs/produccion.md)
 - [Plan de implementación](tasks/plan.md)

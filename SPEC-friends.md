@@ -39,7 +39,7 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 | Dejar de recibir solicitudes | Un interruptor en Amigos ◆. Viene encendido. Apagado, nadie puede mandar solicitudes: el link deja de servir y en los Planes en común dice que por ahora no recibe |
 | Quitar | Deja de ser amistad para los dos, sin avisar. Los Planes en común siguen igual |
 | Bloquear | Quita la amistad y las solicitudes entre los dos. Lo que la persona bloqueada mande después (solicitudes o invitaciones) no llega, y no se le dice ◆. En los Planes en común todo sigue igual: son las cuentas de todos |
-| Límites | 500 amigos, 20 solicitudes al día y 100 en espera por persona ◆ |
+| Límites | 500 amigos, 20 solicitudes al día (3 a la misma persona) y 100 en espera por persona ◆ |
 
 **El perfil**
 
@@ -62,7 +62,7 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 | Decir que no | No se le avisa al admin; lo ve en Invitar. Se le puede volver a invitar a los 7 días ◆ |
 | Quien ya estuvo en el Plan | Recupera su lugar |
 | Quien ya había pedido entrar con un link | Se le acepta su solicitud; no hace falta invitarle |
-| Límites | 50 personas invitadas a la vez por Plan ◆ |
+| Límites | 50 personas invitadas a la vez por Plan, y 3 invitaciones al día a la misma persona ◆ |
 | Actividad | Se anota quién invitó a quién y quién canceló. Que alguien dijo que no, no se anota |
 
 **Avisos nuevos** (en el grupo **Solicitudes e invitaciones** ◆, que antes era "Solicitudes para unirse"):
@@ -78,7 +78,8 @@ Que armar un Plan con la gente de siempre sean dos toques: eliges a tus amigos, 
 
 | Dónde | Qué tiene |
 |---|---|
-| `/amigos` | Solicitudes por contestar, amigos, solicitudes que mandaste, "Tu link y tu código QR" y, abajo, recibir solicitudes y a quién bloqueaste. Se llega desde el menú de tu foto y desde Ajustes |
+| `/amigos` | Solicitudes por contestar, amigos, solicitudes que mandaste y, abajo, recibir solicitudes y a quién bloqueaste. Se llega desde el menú de tu foto y desde Ajustes |
+| **Agregar** (hoja) ◆ | Tu código QR y tu link, para mandarlo por WhatsApp, copiarlo o compartirlo, y **Cambiar mi link**. Va en una hoja para que la lista de amigos quede arriba |
 | `/amigo/<clave>` | De quién es el link y **Agregar a mis amigos**. Si no has entrado, primero pide crear tu cuenta o entrar, y te regresa aquí |
 | Una persona (hoja) | Su perfil y lo que se puede hacer: agregar, aceptar, quitar o bloquear. Se abre desde Amigos y desde los miembros de un Plan |
 | Plan → **Invitar** | Tres caminos: **Invitar a tus amigos**, **Crear un link** y **Agregar a alguien sin cuenta**. En el primero, cada persona tiene su botón **Invitar**, y luego dice "Invitación enviada" con **Cancelar** |

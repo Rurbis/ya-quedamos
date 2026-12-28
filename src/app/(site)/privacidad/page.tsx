@@ -56,6 +56,11 @@ export default function PrivacyPage() {
             foto ya está en el Plan.
           </li>
           <li>
+            <strong className="font-semibold">Tus amigos:</strong> con quién te agregaste y desde
+            cuándo, las solicitudes y las invitaciones a Planes que mandas y recibes, a quién
+            bloqueaste, y el link con el que otras personas te pueden agregar.
+          </li>
+          <li>
             <strong className="font-semibold">Avisos:</strong> cuáles quieres recibir y, si los
             activas, la dirección que tu navegador crea para mandártelos.
           </li>
@@ -93,7 +98,14 @@ export default function PrivacyPage() {
         <p>
           Las personas del mismo Plan ven tu nombre, tu foto y todo lo que se anota en él. No ven tu
           correo ni tus otros Planes. Quien abre un link para unirse solo ve el nombre del Plan y
-          quién invita, hasta que alguien que lo administra lo acepta.
+          quién invita, hasta que alguien que lo administra lo acepta. Si te invitan a un Plan sin
+          link, su historial dice quién te invitó.
+        </p>
+        <p>
+          Tus amigos ven tu nombre, tu foto, desde cuándo son amigos y los Planes que tienen en
+          común. No ven tu correo, tus otros Planes ni cuánto debes. Quien abre tu link de amistad
+          ve tu nombre. Las personas a quienes mandas una solicitud o invitas a un Plan ven tu
+          nombre y tu foto. Si bloqueas a alguien no se lo decimos.
         </p>
         <p>
           Quien administra la plataforma ve cifras de uso, sin nombres ni gastos. Por ser quien
@@ -156,10 +168,14 @@ export default function PrivacyPage() {
           <li>La foto de un ticket que quitas se borra en uno o dos días.</li>
           <li>Los avisos dentro de la app, 60 días.</li>
           <li>
-            Al borrar tu cuenta se eliminan tu correo, tu nombre, tu foto y tus preferencias. En los
-            Planes compartidos quedas como «Usuario eliminado» y los gastos siguen ahí, porque
-            también son las cuentas de los demás. Si alguien te había agregado por tu nombre, ese
-            nombre puede seguir en el historial del Plan.
+            Tus amigos y a quién bloqueaste, hasta que los quites. Las solicitudes de amistad, 30
+            días; las invitaciones a un Plan, 60 días como máximo.
+          </li>
+          <li>
+            Al borrar tu cuenta se eliminan tu correo, tu nombre, tu foto, tus preferencias y tus
+            amigos. En los Planes compartidos quedas como «Usuario eliminado» y los gastos siguen
+            ahí, porque también son las cuentas de los demás. Si alguien te había agregado por tu
+            nombre o te invitó, ese nombre puede seguir en el historial del Plan.
           </li>
           <li>
             Las copias de respaldo, 90 días. Lo que borras deja de estar en ellas al terminar ese
