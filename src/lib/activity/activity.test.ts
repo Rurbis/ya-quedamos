@@ -188,6 +188,11 @@ describe("describeActivity", () => {
       "Tomó el lugar de Lucho",
     ]);
     expect(tell("member.joined", {}, "ana", "me").title).toBe("Entraste al Plan");
+    expect(tell("member.joined", { invited_by: "Ana", claimed: "Lucho" }, "luis", "luis")).toEqual({
+      topic: "member",
+      title: "Luis entró al Plan",
+      details: ["Por invitación de Ana", "Tomó el lugar de Lucho"],
+    });
     expect(tell("invite.created", { days: 7 }, "me")).toEqual({
       topic: "invite",
       title: "Creaste un link de invitación",
@@ -203,6 +208,20 @@ describe("describeActivity", () => {
     expect(tell("invite.revoked", { name: "La playa" }).title).toBe(
       "Ana canceló el link «La playa»",
     );
+  });
+
+  it("tells who was invited without a link", () => {
+    expect(tell("person.invited", { name: "Mariel", claimed: "Mar" }, "me")).toEqual({
+      topic: "invite",
+      title: "Invitaste a Mariel",
+      details: ["Para tomar el lugar de Mar"],
+    });
+    expect(tell("person.invited", { name: "Mariel" }).title).toBe("Ana invitó a Mariel");
+    expect(tell("person.uninvited", { name: "Mariel" })).toEqual({
+      topic: "invite",
+      title: "Ana canceló la invitación de Mariel",
+      details: [],
+    });
   });
 
   it("tells what happens to a payment, and between whom", () => {

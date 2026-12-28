@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     },
     // The same for the links to join a Plan: src/lib/invitations/invite-link.ts.
     { source: "/unirse/:token", destination: "/unirse" },
+    // And for the link of each person: src/lib/friends/friend-link.ts.
+    { source: "/amigo/:code", destination: "/amigo" },
   ],
   // Files in /_next/static and public/ skip this on Cloudflare: public/_headers covers those.
   headers: async () => [

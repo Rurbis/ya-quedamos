@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as z from "zod/mini";
+import { HOME_PATH } from "@/lib/auth/return-path";
+import { FRIENDS_PATH } from "@/lib/friends/friend-link";
 import { formatMoney } from "@/lib/money/format-money";
 import { planPath } from "@/lib/plans/plan-path";
 import { answer } from "@/lib/supabase/answer";
@@ -13,20 +15,24 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
 
-export const NOTICE_KINDS = [
+/** About something in a Plan. */
+export const PLAN_NOTICE_KINDS = [
   "expense_added",
   "recurring_added",
   "join_request",
   "join_accepted",
+  "plan_invite",
+  "invite_accepted",
   "payment_to_confirm",
   "payment_confirmed",
   "payment_rejected",
   "debt_reminder",
 ] as const;
-export type NoticeKind = (typeof NOTICE_KINDS)[number];
+/** About two people, whatever their Plans (SPEC-friends §3). */
+export const FRIEND_NOTICE_KINDS = ["friend_request", "friend_accepted"] as const;
 
 const name = z.nullable(z.optional(z.string()));
-const noticeFacts = z.object({
+const planFacts = z.object({
   plan: z.string(),
   emoji: z.string(),
   currency: z.string(),
@@ -37,45 +43,55 @@ const noticeFacts = z.object({
   to: name,
   yours: z.optional(z.boolean()),
 });
-export type NoticeFacts = z.infer<typeof noticeFacts>;
+const friendFacts = z.object({ actor: name });
+export type PlanNoticeFacts = z.infer<typeof planFacts>;
 
-export type Notice = {
-  id: number;
+type AnyNotice = { id: number; entityId: string; createdAt: string; readAt: string | null };
+export type PlanNotice = AnyNotice & {
   planId: string;
-  kind: NoticeKind;
-  entityId: string;
-  facts: NoticeFacts;
-  createdAt: string;
-  readAt: string | null;
+  kind: (typeof PLAN_NOTICE_KINDS)[number];
+  facts: PlanNoticeFacts;
 };
+export type FriendNotice = AnyNotice & {
+  planId: null;
+  kind: (typeof FRIEND_NOTICE_KINDS)[number];
+  facts: z.infer<typeof friendFacts>;
+};
+export type Notice = PlanNotice | FriendNotice;
 
 /** How many the bell shows. The daily task forgets those older than 60 days. */
 export const NOTICES_SHOWN = 50;
 
-const row = z.object({
+const anyRow = {
   id: z.int(),
-  plan_id: z.string(),
-  kind: z.enum(NOTICE_KINDS),
   entity_id: z.string(),
-  facts: noticeFacts,
   created_at: z.string(),
   read_at: z.nullable(z.string()),
-});
+};
+const row = z.union([
+  z.object({
+    ...anyRow,
+    plan_id: z.string(),
+    kind: z.enum(PLAN_NOTICE_KINDS),
+    facts: planFacts,
+  }),
+  z.object({
+    ...anyRow,
+    plan_id: z.null(),
+    kind: z.enum(FRIEND_NOTICE_KINDS),
+    facts: friendFacts,
+  }),
+]);
 
 /** Turns a row into a notice. Null for a kind this version of the app does not know yet. */
 export function toNotice(value: unknown): Notice | null {
   const parsed = row.safeParse(value);
   if (!parsed.success) return null;
-  const { id, plan_id, kind, entity_id, facts, created_at, read_at } = parsed.data;
-  return {
-    id,
-    planId: plan_id,
-    kind,
-    entityId: entity_id,
-    facts,
-    createdAt: created_at,
-    readAt: read_at,
-  };
+  const { id, entity_id, created_at, read_at, ...about } = parsed.data;
+  const notice = { id, entityId: entity_id, createdAt: created_at, readAt: read_at };
+  return about.plan_id === null
+    ? { ...notice, planId: null, kind: about.kind, facts: about.facts }
+    : { ...notice, planId: about.plan_id, kind: about.kind, facts: about.facts };
 }
 
 /** The person's latest notices, newest first. The database only gives them their own. */
@@ -110,7 +126,8 @@ export async function markNoticesRead(client: Client): Promise<boolean> {
 export const countLabel = (count: number): string => (count > 9 ? "9+" : String(count));
 
 /** What the notice is about, to pick its icon. */
-export type NoticeTopic = "expense" | "recurring" | "request" | "payment" | "rejected" | "reminder";
+export type NoticeTopic =
+  "expense" | "recurring" | "request" | "friend" | "payment" | "rejected" | "reminder";
 
 export type NoticeText = {
   topic: NoticeTopic;
@@ -124,8 +141,27 @@ export type NoticeText = {
 
 const SOMEBODY = "Alguien";
 
-/** Puts a notice into words, the same in the bell and in the push. */
-export function describeNotice({ kind, planId, entityId, facts }: Notice): NoticeText {
+function describeFriendNotice({ kind, facts }: FriendNotice): NoticeText {
+  const actor = facts.actor ?? SOMEBODY;
+  switch (kind) {
+    case "friend_request":
+      return {
+        topic: "friend",
+        title: `${actor} te mandó una solicitud de amistad`,
+        detail: "Contéstala en Amigos",
+        href: FRIENDS_PATH,
+      };
+    case "friend_accepted":
+      return {
+        topic: "friend",
+        title: `${actor} aceptó tu solicitud de amistad`,
+        detail: "Ya se pueden invitar a sus Planes",
+        href: FRIENDS_PATH,
+      };
+  }
+}
+
+function describePlanNotice({ kind, planId, entityId, facts }: PlanNotice): NoticeText {
   const actor = facts.actor ?? SOMEBODY;
   const from = facts.from ?? SOMEBODY;
   const plan = `${facts.emoji} ${facts.plan}`;
@@ -163,6 +199,21 @@ export function describeNotice({ kind, planId, entityId, facts }: Notice): Notic
         detail: plan,
         href: planPath(planId),
       };
+    case "plan_invite":
+      return {
+        topic: "request",
+        title: `${actor} te invitó a un Plan`,
+        detail: detail(plan, "Contesta en Planes"),
+        // They are not in the Plan yet: the invitation waits on top of theirs.
+        href: HOME_PATH,
+      };
+    case "invite_accepted":
+      return {
+        topic: "request",
+        title: `${actor} aceptó tu invitación`,
+        detail: plan,
+        href: planPath(planId),
+      };
     case "payment_to_confirm":
       return {
         topic: "payment",
@@ -197,3 +248,7 @@ export function describeNotice({ kind, planId, entityId, facts }: Notice): Notic
       };
   }
 }
+
+/** Puts a notice into words, the same in the bell and in the push. */
+export const describeNotice = (notice: Notice): NoticeText =>
+  notice.planId === null ? describeFriendNotice(notice) : describePlanNotice(notice);

@@ -42,9 +42,9 @@ const GROUPS: Record<NoticeGroup, { title: string; description: string }> = {
     description: "Cuando alguien te recuerda lo que le debes",
   },
   requests: {
-    title: "Solicitudes para unirse",
+    title: "Solicitudes e invitaciones",
     description:
-      "Cuando alguien pide entrar a un Plan donde eres admin, y cuando a ti te aceptan en uno",
+      "Cuando alguien te invita a un Plan, pide entrar a uno tuyo o te manda una solicitud de amistad",
   },
 };
 

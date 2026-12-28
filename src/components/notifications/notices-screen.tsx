@@ -9,6 +9,7 @@ import {
   Repeat,
   RotateCw,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@/components/data/use-query";
@@ -33,6 +34,7 @@ const ICONS: Readonly<Record<NoticeTopic, ReactNode>> = {
   expense: <Receipt />,
   recurring: <Repeat />,
   request: <UserPlus />,
+  friend: <Users />,
   payment: <HandCoins />,
   rejected: <CircleX />,
   reminder: <BellRing />,
@@ -121,7 +123,7 @@ function Notices() {
       <EmptyState
         icon={<Bell />}
         title="No tienes avisos"
-        description="Aquí verás cuando alguien agregue un gasto, te pague o te recuerde un pago, y quién quiere unirse a tus Planes."
+        description="Aquí verás cuando alguien agregue un gasto, te pague o te recuerde un pago, y quién te invita o quiere unirse a tus Planes."
         action={<TextLink href="/ajustes#avisos">Elegir qué avisos recibo</TextLink>}
       />
     );

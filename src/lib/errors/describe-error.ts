@@ -105,6 +105,25 @@ const BY_REFUSAL: Record<string, string> = {
   too_many_scans: "Van muchos intentos seguidos. Espera una hora o anota el gasto a mano.",
   too_many_scans_today:
     "Hoy ya leíste muchos tickets. Mañana puedes leer más, o anota este gasto a mano con la foto.",
+  person_not_found: "No encontramos a esa persona, o ya no comparten ningún Plan.",
+  that_is_you: "Ese link es tuyo. Mándalo a quien quieras agregar.",
+  person_blocked: "Bloqueaste a esa persona. Desbloquéala en Amigos y vuelve a intentarlo.",
+  takes_no_requests: "Por ahora esa persona no recibe solicitudes de amistad.",
+  friend_asked_too_often: "Ya le mandaste varias solicitudes hoy. Inténtalo mañana.",
+  too_many_friend_requests: "Mandaste muchas solicitudes. Espera a que contesten algunas.",
+  too_many_friends: "Ya se llegó a 500 amigos, el máximo.",
+  friend_request_not_found: "Esa solicitud ya no está: se contestó o la cancelaron.",
+  too_many_blocks: "Ya bloqueaste a muchas personas. Desbloquea a alguien para poder seguir.",
+  person_not_reachable: "Solo puedes invitar a tus amigos y a la gente de tus otros Planes.",
+  already_member: "Esa persona ya está en el Plan.",
+  has_asked: "Esa persona ya pidió entrar. Acepta su solicitud en los ajustes del Plan.",
+  declined_recently: "Dijo que no hace poco. Espera unos días para volver a invitarle.",
+  invited_too_often: "Ya le invitaste varias veces hoy. Inténtalo mañana.",
+  too_many_person_invites:
+    "Este Plan ya tiene 50 invitaciones sin contestar. Cancela alguna para mandar otra.",
+  place_promised:
+    "Ese lugar ya se lo ofreciste a otra persona. Cancela esa invitación o elige otro.",
+  person_invite_not_found: "Esa invitación ya no está: venció, la contestaron o la cancelaron.",
   // These come from /api/receipts/scan.
   session_expired: "Tu sesión se cerró. Vuelve a entrar para leer el ticket.",
   scan_busy: "La IA está muy ocupada en este momento. Inténtalo otra vez o anota el gasto a mano.",

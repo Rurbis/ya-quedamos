@@ -39,7 +39,8 @@ const claimedSchema = z.array(
     p256dh: z.string(),
     auth: z.string(),
     kind: z.string(),
-    plan_id: z.string(),
+    /** Null: about two people, not about a Plan. */
+    plan_id: z.nullable(z.string()),
     entity_id: z.string(),
     facts: z.unknown(),
   }),

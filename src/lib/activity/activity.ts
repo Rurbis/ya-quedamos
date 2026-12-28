@@ -255,12 +255,16 @@ export function describeActivity(
     case "member.deleted":
       return { topic: "member", title: "Alguien eliminó su cuenta", details: [] };
     case "member.joined": {
-      const { claimed } = z.object({ claimed: z.optional(text) }).parse(changes);
+      // Who came in invited did it by themselves: the admin had already chosen them.
+      const { claimed, invited_by } = z
+        .object({ claimed: z.optional(text), invited_by: z.optional(text) })
+        .parse(changes);
+      const how = isMe ? "Con tu visto bueno" : `Con el visto bueno de ${actor}`;
       return {
         topic: "member",
         title: entityId === crowd.me ? "Entraste al Plan" : `${other} entró al Plan`,
         details: [
-          isMe ? "Con tu visto bueno" : `Con el visto bueno de ${actor}`,
+          invited_by ? `Por invitación de ${invited_by}` : how,
           ...(claimed ? [`Tomó el lugar de ${claimed}`] : []),
         ],
       };
@@ -280,6 +284,19 @@ export function describeActivity(
     case "invite.revoked": {
       const { name } = z.object({ name: z.optional(text) }).parse(changes);
       return { topic: "invite", title: say("Cancelaste", "canceló", nameLink(name)), details: [] };
+    }
+
+    case "person.invited":
+    case "person.uninvited": {
+      const { name, claimed } = z.object({ name: text, claimed: z.optional(text) }).parse(changes);
+      return {
+        topic: "invite",
+        title:
+          action === "person.invited"
+            ? say("Invitaste", "invitó", `a ${name}`)
+            : say("Cancelaste", "canceló", `la invitación de ${name}`),
+        details: claimed ? [`Para tomar el lugar de ${claimed}`] : [],
+      };
     }
 
     case "expense.created":
