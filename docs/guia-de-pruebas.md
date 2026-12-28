@@ -4,19 +4,21 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 - **Dónde:** https://ya-quedamos-dev.rurbis.workers.dev, en tu celular. Al final hay una parte para la computadora.
 - **Cuánto toma:** alrededor de cinco horas. Puedes hacerla por partes; cada sección se prueba sola.
-- **Última actualización:** 27 de diciembre de 2026: al dividir por artículo ya se pueden escribir y cambiar el descuento, la propina y los impuestos (11.34 a 11.40), y al abrir un Plan desde su tarjeta los avisos ya no quedan tapados (8.8).
+- **Última actualización:** 27 de diciembre de 2026: los gastos dicen si ya los pagaste (10.21 a 10.23), los links de invitación se distinguen y pueden tener un máximo de personas (8.20 a 8.23), y las notificaciones del celular se encienden con un solo comando (14.17).
 
 **Si algo no sale como dice aquí**, anota el número del punto (por ejemplo, "3.4"), qué viste y en qué celular, y toma una captura. Con eso basta.
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 9, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40).
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Saldos y pagos, con los avisos de pago por confirmar y el texto después de "¡Ya quedaron!" | Sección 10 |
-| 2 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 3 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | Los gastos dicen si ya los pagaste | 10.21 a 10.23 |
+| 2 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
+| 3 | Encender las notificaciones del celular y probarlas | 14.16 a 14.31 |
+| 4 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 5 | Todo lo demás, en orden | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | La invitación en iPhone, con la persona a la que le salió en blanco | 8.18 y 8.19 |
 
 ## Antes de empezar
@@ -38,7 +40,7 @@ Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 9, la lectura 
 |---|---|---|
 | 1 | Tu panel de autor | 15.1 |
 | 2 | Leer tickets con IA | 11.1 a 11.3 |
-| 3 | Notificaciones en el celular | 14.17 a 14.20 |
+| 3 | Notificaciones en el celular | 14.17 |
 | 4 | Correos cuando algo falla | 15.18 y 15.19 |
 | 5 | Respaldo semanal | 17.1 a 17.4 |
 
@@ -148,7 +150,7 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 "Tú" eres quien creó el Plan. "La otra persona" usa otra cuenta, en otro dispositivo.
 
 - [ ] **8.1** En tu Plan agrega a alguien sin cuenta con el nombre "Tío Juan" (como en 7.6). Luego toca **Invitar**. **Debe pasar:** puedes elegir 1, 7 o 30 días, y está marcado 7.
-- [ ] **8.2** Toca **Crear link**. **Debe pasar:** aparece el link con los botones **Mandar por WhatsApp** y **Copiar** (en celular también **Compartir**). Abajo, en "Links activos", dice cuándo vence y que lo creaste tú.
+- [ ] **8.2** Toca **Crear link**. **Debe pasar:** aparece el link con los botones **Mandar por WhatsApp** y **Copiar** (en celular también **Compartir**). Abajo, en "Links activos", dice cómo termina, que lo creaste tú, cuándo vence y que nadie ha entrado.
 - [ ] **8.3** Toca **Mandar por WhatsApp**. **Debe pasar:** se abre WhatsApp con el mensaje ya escrito, para elegir a quién. Mándaselo a la otra persona.
 - [ ] **8.4** Regresa y toca **Copiar** y, en celular, **Compartir**. **Debe pasar:** el primero avisa "Link copiado"; el segundo abre el menú de tu celular.
 - [ ] **8.5** La otra persona abre el link sin haber entrado. **Debe pasar:** ve "Te invitaron a un Plan", con **Crear cuenta** marcada si nadie ha entrado en ese dispositivo. Al entrar (y elegir su nombre, si es nueva) regresa sola a la invitación.
@@ -164,6 +166,13 @@ Solo sale la primera vez. Si ya habías puesto tu nombre en una prueba anterior,
 - [ ] **8.15** Abre un link y bórrale unas letras del final. **Debe pasar:** el mismo mensaje, "Este link ya no sirve".
 - [ ] **8.16** Con el mismo Plan abierto en los dos celulares, la otra persona agrega un gasto, lo edita y lo elimina. **Debe pasar:** en el tuyo cambia todo sin recargar, aunque tengas apagados los avisos de gastos en **Ajustes**.
 - [ ] **8.17** Cambia a otra app o bloquea tu celular un minuto. Mientras, la otra persona agrega un gasto. Regresa a Ya Quedamos. **Debe pasar:** el gasto aparece solo en un par de segundos, y lo siguiente que haga la otra persona también.
+
+**Distinguir los links y poner un máximo**
+
+- [ ] **8.20** Crea un link sin escribir nada más y otro con el **Nombre** "Grupo de la playa" y **Máximo de personas** 1. **Debe pasar:** en "Links activos" el segundo lleva su nombre y "Para 1 persona"; el primero dice "Termina en" y seis letras. Son las últimas del link: compáralas con las del que mandaste.
+- [ ] **8.21** En **Máximo de personas** escribe 80 y toca **Crear link**. **Debe pasar:** te pide un número del 1 al 50. Vacío es sin límite.
+- [ ] **8.22** La otra persona, que no esté en el Plan, pide entrar con "Grupo de la playa". Al contestarle, **debe decir** "Usó el link «Grupo de la playa»". Acéptala. **Debe pasar:** ese link ya no está en "Links activos", porque se llenó.
+- [ ] **8.23** Que ella abra otra vez el mismo link. **Debe pasar:** dice "Ya estás en el Plan" y la lleva. Si tienes una tercera cuenta, ábrelo con ella: dice "Este link ya no sirve".
 
 **La invitación en un iPhone**
 
@@ -256,6 +265,12 @@ Usa el Plan de la sección 9, con gastos guardados. "La otra persona" es la de l
 - [ ] **10.18** Registra o confirma los pagos que faltan hasta el último. **Debe pasar:** el saldo gira hasta cero y sale la pantalla violeta "¡Ya quedaron!" con confeti. **Listo** la cierra.
 - [ ] **10.19** Sal del Plan con la flecha y vuelve a entrar. **Debe pasar:** al salir llegas a **Ya quedaron**, donde está ahora el Plan. Al entrar, la fiesta no se repite.
 - [ ] **10.20** Toca **Saldos** y **Archivar el Plan**. Confirma. **Debe pasar:** queda archivado, ya no hay botones abajo y los pagos se siguen viendo. Puedes reabrirlo.
+
+**Los gastos dicen si ya están pagados** (en un Plan nuevo con la otra persona)
+
+- [ ] **10.21** Ella paga un gasto de 300 entre los dos, y otro de 100. **Debe pasar:** en tu lista dicen "debes $150.00" y "debes $50.00". Regístrale un pago de $200.00 y que lo confirme. **Debe pasar:** los dos cambian a "pagaste", en gris y con una palomita. En su celular dicen "te pagaron".
+- [ ] **10.22** Ella agrega otro de 200 y tú le pagas solo $40.00; que lo confirme. **Debe pasar:** ese dice "debes $60.00 de $100.00". Al abrirlo, lo explica con palabras.
+- [ ] **10.23** Regístrale otro pago y que **no** lo confirme todavía. **Debe pasar:** el gasto sigue diciendo "debes": un pago cuenta hasta que lo confirman.
 
 ## 11. Tickets
 
@@ -433,16 +448,16 @@ Usa el Plan de la sección 9, con la otra persona dentro. Ella usa su celular o 
 
 **Notificaciones en el celular**
 
-Necesitan dos llaves que haces tú, una sola vez (abajo). **Mientras no estén:**
+Necesitan dos llaves que se ponen una sola vez, con un comando (abajo). **Mientras no estén:**
 
 - [ ] **14.16** En **Ajustes → Avisos → Como notificación**. **Debe pasar:** la primera fila, "Avisos en este dispositivo", dice "Todavía no están listos. Mientras, te avisamos aquí en la app." Todo lo demás funciona.
 
-**Preparar las llaves (una sola vez).** Nunca las pegues en el chat.
+**Preparar las llaves (una sola vez).**
 
-- [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm run vapid`. **Debe pasar:** salen dos líneas, la pública (`NEXT_PUBLIC_VAPID_PUBLIC_KEY=...`) y la privada (`VAPID_PRIVATE_KEY=...`). Guarda las dos en tu bloc de notas.
-- [ ] **14.18** En GitHub abre https://github.com/Rurbis/ya-quedamos/settings/environments, entra a **dev** y, en **Environment variables**, toca **Add environment variable**. Nombre: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`; valor: la pública, lo que va después del `=`. **Debe pasar:** sale en la lista. (Es pública: por eso va como variable y no como secreto.)
-- [ ] **14.19** En el panel de Cloudflare abre **Workers → ya-quedamos-dev → Settings → Variables and Secrets** y agrega una de tipo **Secret**: `VAPID_PRIVATE_KEY`, con la privada (lo que va después del `=`). Toca **Deploy**. **Debe pasar:** sale en la lista con su valor oculto.
-- [ ] **14.20** En GitHub abre **Actions → Deploy → Run workflow**, deja `main` y `dev`, y toca el botón verde **Run workflow**. **Debe pasar:** termina en verde en unos minutos.
+- [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm run vapid:dev`. **Debe pasar:** cuenta cuatro pasos y, en unos cuatro minutos, termina con "Listo. Abre Ajustes → Avisos…". Hace las llaves, guarda cada una en su lugar sin enseñártelas y vuelve a publicar la app: no hay nada que copiar.
+- [ ] **14.18** Escribe otra vez `npm run vapid:dev`. **Debe pasar:** dice "Las dos llaves ya estaban puestas. No cambié nada."
+
+Si algo falla, el comando dice en qué paso y lo puedes repetir.
 
 **Probarlas** (en un Android con Chrome; en la computadora funciona igual con Chrome, Edge o Firefox)
 
