@@ -328,7 +328,7 @@ Las tablas van en inglés, igual que el código. Los montos se guardan como `big
 | `profiles` | `id` (= `auth.users.id`), `display_name`, `avatar_path`, `theme` |
 | `plans` | `id`, `name`, `emoji`, `currency` (ISO 4217), `status` (active/archived/trashed), `created_by`, `last_activity_at`, `trashed_at`; sin gastos va a la papelera y se borra a los 30 días, con gastos se archiva |
 | `plan_members` | `id`, `plan_id`, `user_id` (nulo = miembro pendiente), `display_name`, `avatar_path`, `role` (admin/member), `status` (active/left/removed/deleted), `position` (orden de llegada, da el color) |
-| `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at` |
+| `plan_invites` | `id`, `plan_id`, `token_hash`, `created_by_member_id`, `created_at`, `expires_at`, `revoked_at`, `name`, `ending`, `max_people` |
 | `join_requests` | `id`, `plan_id`, `user_id`, `invite_id`, `status` (pending/approved/rejected/cancelled), `member_id` (el lugar que recibió), `decided_by_member_id`, `created_at`, `decided_at` |
 | `expenses` | `id`, `plan_id`, `description`, `amount_minor`, `spent_on`, `category`, `split_method`, `notes`, `version`, `created_by_member_id`, `deleted_at`, `deleted_by_member_id`, `receipt_path` (la foto del ticket), `recurring_id` (el gasto recurrente que lo anotó, si fue así) |
 | `expense_payers` | `plan_id`, `expense_id`, `member_id`, `amount_minor`; lo de todos los pagadores suma el total del gasto |
@@ -496,6 +496,7 @@ npm run eval:receipts               # precisión de la IA con tickets reales (ga
 npm run cpu                         # CPU del Worker publicado, durante un minuto
 npm run captures                    # capturas y video de la página principal
 npm run vapid                       # un par de llaves nuevas para los avisos push
+npm run vapid:dev                   # lo mismo, y las pone en la versión de desarrollo
 npx supabase migration new <nombre> # nueva migración SQL
 npx supabase db push                # aplicar migraciones al proyecto enlazado
 npx supabase test db                # pruebas de la base de datos (pgTAP, requiere Docker)
