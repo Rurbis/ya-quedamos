@@ -18,7 +18,7 @@ import { useQuery } from "@/components/data/use-query";
 import { ExpenseDetailsSheet } from "@/components/expenses/expense-details-sheet";
 import { PAGE_SIZE, activityQuery, trashQuery } from "@/components/expenses/expense-queries";
 import { usePlan } from "@/components/plan/plan-provider";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Amount } from "@/components/ui/amount";
 import { Button } from "@/components/ui/button";
 import { ListCard, ListRow, ListSection, RowIcon } from "@/components/ui/list";
@@ -190,7 +190,7 @@ export function ActivityScreen() {
   const [tab, setTab] = useState("all");
   return (
     <>
-      <TopBar back={{ href: planPath(id), label: name }} title="Actividad" />
+      <AppTopBar back={{ href: planPath(id), label: name }} title="Actividad" />
       <div className="flex flex-col gap-4 px-4 pt-4">
         <p className="flex items-start gap-2 text-body-sm text-ink-muted">
           <History aria-hidden className="mt-0.5 size-4 shrink-0" />

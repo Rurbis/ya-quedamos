@@ -6,6 +6,7 @@ import { useState } from "react";
 import { PlanCard } from "@/components/plan/plan-card";
 import { SummaryCard } from "@/components/plan/summary-card";
 import { AddMenu } from "@/components/shell/add-menu";
+import { BellLink } from "@/components/shell/bell-link";
 import { MenuItem } from "@/components/ui/menu";
 import { TopBar } from "@/components/shell/top-bar";
 import { Avatar } from "@/components/ui/avatar";
@@ -45,7 +46,14 @@ export function PlansScreen() {
 
   return (
     <>
-      <TopBar actions={<Avatar {...YOU} />} />
+      <TopBar
+        actions={
+          <>
+            <BellLink />
+            <Avatar {...YOU} />
+          </>
+        }
+      />
       <div className="px-4">
         <SummaryCard
           amountMinor={balance}

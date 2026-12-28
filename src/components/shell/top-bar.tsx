@@ -13,8 +13,9 @@ type TopBarProps = {
 };
 
 /**
- * Two shapes. With `back`, a compact bar that sticks to the top: back, the name in the middle and the
- * actions (the name goes under them when there is no room). Without it, a main section: the logo, and the name as a large title under it.
+ * Two shapes, and both stick to the top. With `back`, a compact bar: back, the name in the middle and
+ * the actions (the name goes under them when there is no room). Without it, a main section: the logo
+ * and the actions, and the name as a large title that scrolls with the screen.
  */
 export function TopBar({ title, back, actions }: TopBarProps) {
   if (back) {
@@ -39,12 +40,14 @@ export function TopBar({ title, back, actions }: TopBarProps) {
   }
 
   return (
-    <header className="px-4 pt-[env(safe-area-inset-top)]">
-      <div className="flex min-h-16 items-center justify-between md:min-h-20">
-        <LogoMark className="size-8 text-brand-ink" />
-        {actions ? <div className="flex items-center gap-1">{actions}</div> : null}
-      </div>
-      {title ? <h1 className="pt-2 text-display text-balance text-ink">{title}</h1> : null}
-    </header>
+    <>
+      <header className="yq-main-bar sticky top-0 z-20 bg-canvas px-4 pt-[env(safe-area-inset-top)]">
+        <div className="flex min-h-16 items-center justify-between md:min-h-20">
+          <LogoMark className="size-8 text-brand-ink" />
+          {actions ? <div className="flex items-center gap-1">{actions}</div> : null}
+        </div>
+      </header>
+      {title ? <h1 className="px-4 pt-2 text-display text-balance text-ink">{title}</h1> : null}
+    </>
   );
 }

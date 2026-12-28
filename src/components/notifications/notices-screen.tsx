@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@/components/data/use-query";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Button } from "@/components/ui/button";
 import { ListCard, ListRow, ListSection, RowIcon } from "@/components/ui/list";
 import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/screen-states";
@@ -27,6 +27,7 @@ import {
   type Notice,
   type NoticeTopic,
 } from "@/lib/notifications/notifications";
+import { wayBack } from "@/lib/notifications/way-back";
 import { createClient } from "@/lib/supabase/client";
 import { noticesQuery, unreadQuery } from "./notice-queries";
 
@@ -154,9 +155,10 @@ function Notices() {
 }
 
 export function NoticesScreen() {
+  const [back] = useState(wayBack);
   return (
     <>
-      <TopBar title="Avisos" />
+      <AppTopBar back={back} title="Avisos" />
       <div className="px-4 pt-4">
         <Notices />
       </div>

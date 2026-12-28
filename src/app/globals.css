@@ -272,6 +272,17 @@
     --after: 3rem;
   }
 
+  /*
+   * What the tabs show. A finger can slide it sideways to the next one: the browser keeps the scroll up
+   * and down, and all of it once the page was made bigger with two fingers (useSwipe).
+   */
+  .yq-panels {
+    touch-action: pan-y pinch-zoom;
+  }
+  .yq-panels[data-zoomed] {
+    touch-action: auto;
+  }
+
   /* Options that no longer fit side by side go one under the other, and the thumb slides down. */
   @container (width < 15rem) {
     .yq-slide-stack {
@@ -403,7 +414,8 @@
    * (--start), empty there, so that the first card can also reach the middle of the screen.
    */
   .yq-wallet {
-    --top: calc(0.5rem + env(safe-area-inset-top));
+    /* Under the top bar, which stays on the screen. */
+    --top: calc(4rem + env(safe-area-inset-top));
     --stage: calc(100svh - var(--top) - 6.5rem - env(safe-area-inset-bottom));
     --start: min(calc((var(--stage) - var(--card)) / 2), var(--above));
     height: calc(var(--stage) + var(--way));
@@ -446,8 +458,8 @@
 
   @media (width >= 48rem) {
     .yq-wallet {
-      --top: 1rem;
-      --stage: calc(100svh - 2rem);
+      --top: 5rem;
+      --stage: calc(100svh - 6rem);
     }
   }
 
@@ -542,13 +554,23 @@
     transform-origin: bottom right;
   }
 
+  /* Content fades out under the bar of the main sections, as it does behind the floating one. */
+  .yq-main-bar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0.5rem;
+    background: linear-gradient(var(--yq-canvas), transparent);
+    pointer-events: none;
+  }
+
   /*
-   * Under the photo of the top bar. Placed on the page and not on the window, so it stays with the
-   * photo when the page scrolls. --yq-rail is what the side navigation takes on wide screens.
+   * Under the photo of the top bar, which stays on the screen. --yq-rail is what the side navigation
+   * takes on wide screens.
    */
   .yq-account-menu {
     --yq-rail: 0rem;
-    position: absolute;
+    position: fixed;
     inset: calc(4rem + env(safe-area-inset-top))
       calc(max(0px, (100% - var(--yq-rail) - 40rem) / 2) + 1rem) auto auto;
     margin: 0;

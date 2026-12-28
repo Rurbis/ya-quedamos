@@ -23,12 +23,12 @@ const GAP = 0.75;
 /** How far the page scrolls to go from one card to the next: the middle one follows the finger. */
 const STEP = CARD_HEIGHT + GAP;
 /**
- * How much there is at least above the list in "Tus Planes". On tall screens that is not enough for the
- * first card to start in the middle, so it starts higher.
+ * How much there is at least between the top bar and the list in "Tus Planes". On tall screens that is
+ * not enough for the first card to start in the middle, so it starts higher.
  */
-const ABOVE = 22;
-/** What the card holder leaves free: the floating bar on phones, and a margin on wide screens. */
-const AROUND = { phone: 7, wide: 2 };
+const ABOVE = 18.5;
+/** What the card holder leaves free: the top bar, and the floating one or a margin on wide screens. */
+const AROUND = { phone: 10.5, wide: 6 };
 /** A finger needs this much of a card to open it. With less, a tap brings it to the middle. */
 const FINGER = 2.75;
 /** Its name needs this much. With less it would show cut, so the card shows only its color. */
@@ -48,7 +48,7 @@ function walletQuery(count: number): string {
 
 type PlanStackProps = Readonly<{
   plans: readonly Plan[];
-  /** What there is at least between the top of the screen and the list, in rem. */
+  /** What there is at least between the top bar and the list, in rem. */
   above?: number;
 }>;
 

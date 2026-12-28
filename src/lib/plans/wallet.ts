@@ -7,8 +7,11 @@
  * go does it rest on one (settleOn).
  */
 
-/** How much of a covered card shows, from the nearest to the farthest. Past these, nothing. */
-const PEEKS = [1, 0.86, 0.7, 0.54, 0.38, 0.25, 0.15, 0.08] as const;
+/**
+ * How much of a covered card shows, from the nearest to the farthest. Past these, nothing. On a common
+ * phone (664 px between the bars of its browser) the nearest one still has the 44 px of a finger.
+ */
+const PEEKS = [1, 0.82, 0.64, 0.46, 0.31, 0.19, 0.11, 0.06] as const;
 const ALL_PEEKS = PEEKS.reduce((total, part) => total + part, 0);
 
 /** How many cards on each side of the middle one are worth drawing. */

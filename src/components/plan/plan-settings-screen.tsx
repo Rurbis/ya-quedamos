@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { JoinRequests } from "@/components/invitations/join-requests";
 import { PlanRecurring } from "@/components/recurring/plan-recurring";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { IconButton } from "@/components/ui/button";
 import { ConfirmDialog, Sheet } from "@/components/ui/dialog";
 import { ListCard, ListRow, RowIcon } from "@/components/ui/list";
@@ -213,7 +213,7 @@ export function PlanSettingsScreen() {
   const { id, name } = usePlan();
   return (
     <>
-      <TopBar back={{ href: planPath(id), label: name }} title="Ajustes del Plan" />
+      <AppTopBar back={{ href: planPath(id), label: name }} title="Ajustes del Plan" />
       <div className="flex flex-col gap-8 px-4 pt-5">
         <div className="flex flex-col gap-3.5">
           <ReadOnlyNotice />

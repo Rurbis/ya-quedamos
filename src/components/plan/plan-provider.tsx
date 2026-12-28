@@ -4,7 +4,7 @@ import { RotateCw } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "@/components/data/use-query";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState, ErrorState, ListSkeleton, Skeleton } from "@/components/ui/screen-states";
 import { queryCache } from "@/lib/data/query-cache";
@@ -27,7 +27,7 @@ const BACK = { href: "/planes", label: "tus Planes" };
 function PlanNotFound() {
   return (
     <>
-      <TopBar back={BACK} title="Plan" />
+      <AppTopBar back={BACK} title="Plan" />
       <div className="px-4 pt-4">
         <EmptyState
           ticket="calm"
@@ -43,7 +43,7 @@ function PlanNotFound() {
 function PlanLoading() {
   return (
     <>
-      <TopBar back={BACK} />
+      <AppTopBar back={BACK} />
       <div className="flex flex-col gap-3.5 px-4 pt-4">
         <Skeleton className="h-57 rounded-lg" />
         <ListSkeleton label="Cargando el Plan" />
@@ -61,7 +61,7 @@ function LoadedPlan({ planId, children }: Readonly<{ planId: string; children: R
   if (error === undefined) return <PlanLoading />;
   return (
     <>
-      <TopBar back={BACK} title="Plan" />
+      <AppTopBar back={BACK} title="Plan" />
       <ErrorState
         title="No pudimos abrir el Plan"
         description={describeError(error)}

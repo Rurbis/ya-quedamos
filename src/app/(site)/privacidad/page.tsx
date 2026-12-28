@@ -103,7 +103,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           Tus amigos ven tu nombre, tu foto, desde cuándo son amigos y los Planes que tienen en
-          común. No ven tu correo, tus otros Planes ni cuánto debes. Quien abre tu link de amistad
+          común. No ven tu correo, tus otros Planes ni cuánto debes. A quien te ve en uno de sus
+          Planes le sugerimos agregarte, mientras recibas solicitudes. Quien abre tu link de amistad
           ve tu nombre. Las personas a quienes mandas una solicitud o invitas a un Plan ven tu
           nombre y tu foto. Si bloqueas a alguien no se lo decimos.
         </p>

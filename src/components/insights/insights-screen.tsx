@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { allExpensesQuery } from "@/components/expenses/expense-queries";
 import { usePlan } from "@/components/plan/plan-provider";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/segmented-control";
 import { EmptyState, ErrorState, ListSkeleton, Skeleton } from "@/components/ui/screen-states";
@@ -162,7 +162,7 @@ export function InsightsScreen() {
   const { id, name } = usePlan();
   return (
     <>
-      <TopBar back={{ href: planPath(id), label: name }} title="Gráficas" />
+      <AppTopBar back={{ href: planPath(id), label: name }} title="Gráficas" />
       <div className="flex flex-col gap-5 px-4 pt-4 pb-8 [--chip-bleed:1rem]">
         <Charts />
       </div>

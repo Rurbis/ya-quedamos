@@ -7,6 +7,7 @@ import { BalanceCard } from "@/components/plan/balance-card";
 import { planMood } from "@/components/plan/plan-balance";
 import { PlanTravel } from "@/components/plan/plan-travel";
 import { ActionDock } from "@/components/shell/action-dock";
+import { BellLink } from "@/components/shell/bell-link";
 import { TopBar } from "@/components/shell/top-bar";
 import { RowAmount } from "@/components/ui/amount";
 import { Avatar } from "@/components/ui/avatar";
@@ -189,11 +190,14 @@ export function PlanScreen() {
         back={{ href: "/diseno/planes", label: "tus Planes" }}
         title="Viaje a la playa"
         actions={
-          <IconButton
-            label="Opciones del Plan"
-            icon={<EllipsisVertical aria-hidden />}
-            onClick={() => toast("Aquí irán las opciones del Plan")}
-          />
+          <>
+            <BellLink />
+            <IconButton
+              label="Opciones del Plan"
+              icon={<EllipsisVertical aria-hidden />}
+              onClick={() => toast("Aquí irán las opciones del Plan")}
+            />
+          </>
         }
       />
       <PlanTravel id="playa" part="ticket">

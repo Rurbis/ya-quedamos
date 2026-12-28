@@ -4,6 +4,7 @@ import {
   loadFriendRequests,
   loadFriends,
   loadFriendSettings,
+  loadFriendSuggestions,
   loadPerson,
   openFriendCode,
   type BlockedPerson,
@@ -11,6 +12,7 @@ import {
   type FriendCard,
   type FriendRequests,
   type FriendSettings,
+  type FriendSuggestion,
   type PersonProfile,
 } from "@/lib/friends/friends";
 import { drawQr, type QrDrawing } from "@/lib/friends/qr";
@@ -24,6 +26,11 @@ export const friendsQuery: Query<Friend[]> = {
 export const friendRequestsQuery: Query<FriendRequests> = {
   key: "friend-requests",
   load: () => loadFriendRequests(createClient()),
+};
+
+export const friendSuggestionsQuery: Query<FriendSuggestion[]> = {
+  key: "friend-suggestions",
+  load: () => loadFriendSuggestions(createClient()),
 };
 
 export const friendSettingsQuery: Query<FriendSettings> = {

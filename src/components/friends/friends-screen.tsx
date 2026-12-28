@@ -4,7 +4,7 @@ import { ChevronRight, RotateCw, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { usePhotoUrls } from "@/components/profile/profile-photo";
-import { TopBar } from "@/components/shell/top-bar";
+import { AppTopBar } from "@/components/shell/app-top-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
@@ -14,7 +14,6 @@ import { Section } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toaster";
 import { useTask } from "@/components/ui/use-task";
-import { HOME_PATH } from "@/lib/auth/return-path";
 import { queryCache } from "@/lib/data/query-cache";
 import { describeError } from "@/lib/errors/describe-error";
 import { countPlansInCommon, describeSince, personColor } from "@/lib/friends/describe-friends";
@@ -332,7 +331,7 @@ export function FriendsScreen() {
   const { show, sheet } = usePersonSheet();
   return (
     <>
-      <TopBar title="Amigos" back={{ href: HOME_PATH, label: "Planes" }} />
+      <AppTopBar title="Amigos" />
       <div className="flex flex-col gap-8 px-4 pt-5">
         <Requests onShow={show} />
         <Friends onShow={show} onAdd={() => setAdding(true)} />

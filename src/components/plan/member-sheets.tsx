@@ -3,6 +3,7 @@
 import { Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { PersonProfile } from "@/components/friends/person-profile";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
@@ -212,6 +213,25 @@ function ActionList({
   );
 }
 
+/** Somebody without a profile to show: they have no account, or they deleted it. */
+function NoProfile({ member }: Readonly<{ member: Member }>) {
+  return (
+    <div className="flex items-center gap-3.5">
+      <Avatar
+        size="lg"
+        name={member.name}
+        colorIndex={member.position}
+        pending={member.status === "active"}
+      />
+      <p className="min-w-0 flex-1 text-body text-pretty text-ink">
+        {member.status === "active"
+          ? "Está en el Plan sin cuenta, así que no tiene perfil. Si un admin le manda un link, al entrar se puede quedar con este lugar y sus gastos."
+          : "Eliminó su cuenta. Sus gastos se quedan para que las cuentas no cambien."}
+      </p>
+    </div>
+  );
+}
+
 /** Who a member is, and what an admin can do with them. Open while there is a member. */
 export function MemberSheet({
   member,
@@ -243,7 +263,10 @@ export function MemberSheet({
             <ActionList member={member} onDone={close} onStep={setStep} />
           </PersonProfile>
         ) : (
-          <ActionList member={member} onDone={close} onStep={setStep} />
+          <div className="flex flex-col gap-4">
+            {member.id === plan.me.id ? null : <NoProfile member={member} />}
+            <ActionList member={member} onDone={close} onStep={setStep} />
+          </div>
         )
       ) : step === "rename" ? (
         <NameForm
