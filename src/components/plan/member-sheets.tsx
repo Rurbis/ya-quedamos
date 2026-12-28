@@ -2,6 +2,7 @@
 
 import { Pencil, ShieldCheck, ShieldOff, UserMinus } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
+import { PersonProfile } from "@/components/friends/person-profile";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
@@ -10,7 +11,7 @@ import { ListRow, RowIcon } from "@/components/ui/list";
 import { toast } from "@/components/ui/toaster";
 import { useTask } from "@/components/ui/use-task";
 import { queryCache } from "@/lib/data/query-cache";
-import { memberActions } from "@/lib/plans/member-actions";
+import { isSomebodyElse, memberActions } from "@/lib/plans/member-actions";
 import {
   addPendingMember,
   removeMember,
@@ -143,6 +144,7 @@ function ActionList({
   const plan = usePlan();
   const actions = memberActions(plan, member);
   const task = useTask();
+  if (actions.length === 0) return null;
 
   function changeRole(role: Member["role"]) {
     if (task.busy) return;
@@ -210,12 +212,12 @@ function ActionList({
   );
 }
 
-/** What an admin can do with a member. Open while there is a member. */
+/** Who a member is, and what an admin can do with them. Open while there is a member. */
 export function MemberSheet({
   member,
   onClose,
 }: Readonly<{ member: Member | undefined; onClose: () => void }>) {
-  const { id } = usePlan();
+  const plan = usePlan();
   const [step, setStep] = useState<"actions" | "rename" | "remove">("actions");
 
   function close() {
@@ -232,13 +234,23 @@ export function MemberSheet({
   return (
     <Sheet open={member !== undefined} onOpenChange={close} title={titles[step]}>
       {member === undefined ? null : step === "actions" ? (
-        <ActionList member={member} onDone={close} onStep={setStep} />
+        isSomebodyElse(plan, member) && member.userId !== null ? (
+          <PersonProfile
+            person={{ id: member.userId, name: member.name }}
+            colorIndex={member.position}
+            onGone={close}
+          >
+            <ActionList member={member} onDone={close} onStep={setStep} />
+          </PersonProfile>
+        ) : (
+          <ActionList member={member} onDone={close} onStep={setStep} />
+        )
       ) : step === "rename" ? (
         <NameForm
           initialName={member.name}
           submitLabel="Guardar"
           onSave={async (name) => {
-            await renamePendingMember(createClient(), id, member.id, name);
+            await renamePendingMember(createClient(), plan.id, member.id, name);
             await queryCache.refresh();
             close();
             toast("Nombre guardado");

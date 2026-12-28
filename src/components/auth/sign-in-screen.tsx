@@ -11,6 +11,7 @@ import { parseEmail } from "@/lib/auth/credentials";
 import { rememberDoor, SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/auth/entry-path";
 import { rememberMethod } from "@/lib/auth/last-method";
 import { rememberReturnPath, withReturnPath } from "@/lib/auth/return-path";
+import { isFriendPath } from "@/lib/friends/friend-link";
 import { isInvitePath } from "@/lib/invitations/invite-link";
 import { createClient } from "@/lib/supabase/client";
 import { StepHeader } from "./auth-parts";
@@ -29,8 +30,16 @@ const DOORS = [
   { value: SIGN_UP_PATH, label: "Crear cuenta" },
 ];
 
-function describeScreen(isNew: boolean, isInvited: boolean) {
-  if (isInvited) {
+function describeScreen(isNew: boolean, returnPath: string) {
+  if (isFriendPath(returnPath)) {
+    return {
+      title: "Te mandaron un link de amistad",
+      text: isNew
+        ? "Crea tu cuenta para ver de quién es. Es gratis."
+        : "Entra para ver de quién es.",
+    };
+  }
+  if (isInvitePath(returnPath)) {
     return {
       title: "Te invitaron a un Plan",
       text: isNew
@@ -118,7 +127,7 @@ function StartStep({
   const ready = useReady();
   const lastMethod = useLastMethod();
   const wasLast = (method: typeof lastMethod) => !isNew && lastMethod === method;
-  const { title, text } = describeScreen(isNew, isInvitePath(returnPath));
+  const { title, text } = describeScreen(isNew, returnPath);
   useEarlyText(emailInput, onEmailChange);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {

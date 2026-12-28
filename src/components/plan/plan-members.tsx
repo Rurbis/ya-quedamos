@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ListCard, ListRow } from "@/components/ui/list";
 import { Section } from "@/components/ui/section";
-import { describeMember, memberActions } from "@/lib/plans/member-actions";
+import { describeMember, isSomebodyElse, memberActions } from "@/lib/plans/member-actions";
 import { MAX_MEMBERS, currentMembers, type Member } from "@/lib/plans/plans";
 import { MemberSheet } from "./member-sheets";
 import { usePlan } from "./plan-provider";
@@ -59,7 +59,8 @@ export function PlanMembers() {
       <ListCard>
         <ul className="divide-y divide-line">
           {members.map((member) => {
-            const canManage = memberActions(plan, member).length > 0;
+            // Everybody can see who the others are; an admin can also manage them.
+            const opens = isSomebodyElse(plan, member) || memberActions(plan, member).length > 0;
             return (
               <ListRow
                 key={member.id}
@@ -67,11 +68,11 @@ export function PlanMembers() {
                 title={member.name}
                 description={describeMember(plan, member)}
                 trailing={
-                  canManage ? (
+                  opens ? (
                     <ChevronRight aria-hidden className="size-5 text-ink-muted max-xs:hidden" />
                   ) : null
                 }
-                onSelect={canManage ? () => setChosenId(member.id) : undefined}
+                onSelect={opens ? () => setChosenId(member.id) : undefined}
               />
             );
           })}

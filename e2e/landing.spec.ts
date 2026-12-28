@@ -294,6 +294,8 @@ test.describe("search engines and shared links", () => {
       "/crear-cuenta",
       "/planes",
       "/unirse",
+      "/amigo",
+      "/amigos",
       "/diseno",
       "/admin",
       "/no-existe",
@@ -306,7 +308,7 @@ test.describe("search engines and shared links", () => {
     expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
   });
 
-  for (const path of ["/", "/unirse/abc"]) {
+  for (const path of ["/", "/unirse/abc", "/amigo/abc"]) {
     test(`sharing ${path} shows a title, a text and a picture`, async ({ request }) => {
       const html = await (await request.get(path)).text();
       expect(html).toMatch(/<meta property="og:title" content="[^"]*Ya Quedamos/);

@@ -19,6 +19,10 @@ export function memberActions(
   return [member.role === "admin" ? "demote" : "promote", "remove"];
 }
 
+/** Whether it is another person with an account: then they have a profile, and can be a friend. */
+export const isSomebodyElse = ({ me }: Pick<Plan, "me">, { id, userId }: Member): boolean =>
+  userId !== null && id !== me.id;
+
 /** What a member is in the Plan, in one line. */
 export function describeMember(
   { me, createdBy }: Pick<Plan, "me" | "createdBy">,

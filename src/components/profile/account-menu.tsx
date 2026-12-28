@@ -1,16 +1,17 @@
 "use client";
 
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, Users } from "lucide-react";
 import { useId, useState, type ToggleEvent } from "react";
 import { useAccount } from "@/components/auth/account-provider";
 import { MenuItem, MenuLink } from "@/components/ui/menu";
 import { OneLine } from "@/components/ui/one-line";
+import { FRIENDS_PATH } from "@/lib/friends/friend-link";
 import { ProfilePhoto } from "./profile-photo";
 import { SignOutSheet } from "./sign-out-sheet";
 
 /**
- * The person's photo at the top right and what it opens: whose account this is, Ajustes and signing
- * out. A native popover, as the "+" menu (AddMenu).
+ * The person's photo at the top right and what it opens: whose account this is, Amigos, Ajustes and
+ * signing out. A native popover, as the "+" menu (AddMenu).
  */
 export function AccountMenu() {
   const { email, profile } = useAccount().account;
@@ -47,6 +48,9 @@ export function AccountMenu() {
           </p>
         </div>
         <ul className="flex flex-col gap-0.5">
+          <MenuLink icon={<Users />} href={FRIENDS_PATH}>
+            Amigos
+          </MenuLink>
           <MenuLink icon={<Settings />} href="/ajustes">
             Ajustes
           </MenuLink>

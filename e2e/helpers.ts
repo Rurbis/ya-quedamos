@@ -2,6 +2,7 @@ import { test as base, expect, type BrowserContext, type Page } from "@playwrigh
 import { SPLASH_STORAGE_KEY } from "../src/lib/splash/splash";
 import { createPerson, type Device } from "./accounts";
 import { makeAuthor } from "./database";
+import { askFriend, becomeFriends, friendCode, invitePerson } from "./friends";
 import {
   callDatabase,
   daysAgo,
@@ -41,6 +42,10 @@ const SCREEN_VIEWERS = {
   // [invite] is a link to a Plan of somebody else (see sampleInvite).
   "/unirse/[invite]": "member",
   "/unirse/cortado": "member",
+  // [friend] is the link of somebody who is not a friend yet (see sampleFriends).
+  "/amigo/[friend]": "member",
+  "/amigo/cortado": "member",
+  "/amigos": "member",
   "/notificaciones": "member",
   "/ajustes": "member",
   "/admin": "author",
@@ -71,6 +76,12 @@ type WorkerFixtures = {
   startingPlans: { alone: string; together: string };
   /** Id of the member's Plan with the latest news. They have three more open, one settled, one archived and two in the trash. */
   samplePlan: string;
+  /**
+   * What the link of somebody the member does not know carries. The member has two friends, one of them
+   * invited to their sample Plan; one request to answer, one sent, one person blocked and one
+   * invitation to a Plan.
+   */
+  sampleFriends: string;
   /** Token of a link that the member has not used. They wait to be let into another Plan. */
   sampleInvite: string;
 };
@@ -181,6 +192,32 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
+  sampleFriends: [
+    async ({ member, samplePlan }, provide) => {
+      const [friend, other, asks, asked, gone, stranger] = await Promise.all(
+        [
+          "Emiliano Fernández de la Garza",
+          "Renata",
+          "Regina Montes de Oca",
+          "Matías",
+          "Bruno",
+          "Valentina",
+        ].map((name) => createPerson(name)),
+      );
+      if (!friend || !other || !asks || !asked || !gone || !stranger) return;
+      await becomeFriends(member, friend);
+      await becomeFriends(member, other);
+      await askFriend(asks, member);
+      await askFriend(member, asked);
+      await becomeFriends(member, gone);
+      await callDatabase(member.client.rpc("block_person", { person_id: gone.userId }));
+      await invitePerson(member, samplePlan, friend);
+      const theirs = await newPlan(friend, { name: "Fin de semana en Tepoztlán", emoji: "⛰️" });
+      await invitePerson(friend, theirs, member);
+      await provide(await friendCode(stranger));
+    },
+    { scope: "worker" },
+  ],
   sampleInvite: [
     async ({ member }, provide) => {
       const friend = await createPerson("Ximena");
@@ -194,7 +231,17 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     { scope: "worker" },
   ],
   openScreen: async (
-    { page, context, member, newcomer, author, samplePlan, startingPlans, sampleInvite },
+    {
+      page,
+      context,
+      member,
+      newcomer,
+      author,
+      samplePlan,
+      startingPlans,
+      sampleFriends,
+      sampleInvite,
+    },
     provide,
   ) => {
     await provide(async (path) => {
@@ -208,6 +255,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           .replace("[plan]", samplePlan)
           .replace("[alone]", startingPlans.alone)
           .replace("[together]", startingPlans.together)
+          .replace("[friend]", sampleFriends)
           .replace("[invite]", sampleInvite),
       );
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

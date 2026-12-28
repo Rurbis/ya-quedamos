@@ -2,15 +2,13 @@
 
 import { RotateCw } from "lucide-react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 import { useAccount } from "@/components/auth/account-provider";
-import { StepHeader } from "@/components/auth/auth-parts";
+import { Outcome } from "@/components/auth/auth-parts";
 import { useQuery } from "@/components/data/use-query";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { ErrorState, ListSkeleton } from "@/components/ui/screen-states";
 import { useTask } from "@/components/ui/use-task";
-import { HOME_PATH } from "@/lib/auth/return-path";
 import { queryCache } from "@/lib/data/query-cache";
 import { describeError } from "@/lib/errors/describe-error";
 import { requestToJoin, type Invitation } from "@/lib/invitations/invitations";
@@ -18,23 +16,6 @@ import { readInviteToken } from "@/lib/invitations/invite-link";
 import { planPath } from "@/lib/plans/plan-path";
 import { createClient } from "@/lib/supabase/client";
 import { invitationQuery } from "./invitation-queries";
-
-function Outcome({
-  title,
-  children,
-  action,
-}: Readonly<{ title: string; children: ReactNode; action?: ReactNode }>) {
-  return (
-    <div className="flex flex-col gap-5">
-      <StepHeader title={title}>{children}</StepHeader>
-      {action ?? (
-        <ButtonLink href={HOME_PATH} block>
-          Ir a tus Planes
-        </ButtonLink>
-      )}
-    </div>
-  );
-}
 
 /** The same words whatever the reason: they must not tell whether the Plan exists. */
 function DeadLink() {

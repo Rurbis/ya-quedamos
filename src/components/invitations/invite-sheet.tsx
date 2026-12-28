@@ -1,17 +1,18 @@
 "use client";
 
-import { Copy, Link2, MessageCircle, Share2, UserPlus } from "lucide-react";
-import { useRef, useState, type SubmitEvent } from "react";
+import { ChevronLeft, Link2, UserPlus, Users } from "lucide-react";
+import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { useQuery } from "@/components/data/use-query";
 import { AddMemberForm } from "@/components/plan/member-sheets";
 import { usePlan } from "@/components/plan/plan-provider";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/form-error";
 import { ListRow, RowIcon } from "@/components/ui/list";
 import { OneLine } from "@/components/ui/one-line";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ShareLink } from "@/components/ui/share-link";
 import { toast } from "@/components/ui/toaster";
 import type { LayerState } from "@/components/ui/use-modal-dialog";
 import { useTask } from "@/components/ui/use-task";
@@ -30,10 +31,11 @@ import {
   type Invite,
   type InviteDays,
 } from "@/lib/invitations/invitations";
-import { endingOf, inviteMessage, invitePath, whatsAppUrl } from "@/lib/invitations/invite-link";
+import { endingOf, inviteMessage, invitePath } from "@/lib/invitations/invite-link";
 import { cleanDisplayName, findNameProblem, MAX_NAME_LENGTH } from "@/lib/profile/display-name";
 import { createClient } from "@/lib/supabase/client";
 import { invitesQuery } from "./invitation-queries";
+import { PeopleToInvite } from "./people-to-invite";
 
 const DURATIONS = INVITE_DAYS.map((days) => ({
   value: String(days),
@@ -121,56 +123,13 @@ function NewLink({ onCreated }: Readonly<{ onCreated: (url: string) => void }>) 
 /** The only time the link shows: the database keeps no copy of it. */
 function ReadyLink({ url }: Readonly<{ url: string }>) {
   const { name } = usePlan();
-  const message = inviteMessage(name, url);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      toast("Link copiado");
-    } catch {
-      toast("No se pudo copiar. Mantén presionado el link para copiarlo.");
-    }
-  }
-
-  async function share() {
-    try {
-      await navigator.share({ text: message });
-    } catch (error) {
-      // Closing the menu without choosing is not a failure.
-      if (error instanceof Error && error.name === "AbortError") return;
-      toast("No se pudo abrir el menú para compartir. Copia el link.");
-    }
-  }
-
   return (
-    <div className="flex flex-col gap-3">
-      <TextField
-        label="Tu link está listo"
-        help="Mándalo ahora: por seguridad, no lo volvemos a mostrar."
-        readOnly
-        value={url}
-        onFocus={(event) => event.currentTarget.select()}
-      />
-      <ButtonLink
-        block
-        href={whatsAppUrl(message)}
-        target="_blank"
-        rel="noopener noreferrer"
-        icon={<MessageCircle aria-hidden />}
-      >
-        Mandar por WhatsApp
-      </ButtonLink>
-      <div className="grid gap-2.5 xs:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]">
-        <Button variant="secondary" icon={<Copy aria-hidden />} onClick={() => void copy()}>
-          Copiar
-        </Button>
-        {"share" in navigator ? (
-          <Button variant="secondary" icon={<Share2 aria-hidden />} onClick={() => void share()}>
-            Compartir
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    <ShareLink
+      label="Tu link está listo"
+      help="Mándalo ahora: por seguridad, no lo volvemos a mostrar."
+      url={url}
+      message={inviteMessage(name, url)}
+    />
   );
 }
 
@@ -239,7 +198,7 @@ function ActiveLinks({ onRevoked }: Readonly<RevokedProps>) {
   );
 }
 
-function InviteStep({ onAddByHand }: Readonly<{ onAddByHand: () => void }>) {
+function LinkStep() {
   const [url, setUrl] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-5">
@@ -249,28 +208,61 @@ function InviteStep({ onAddByHand }: Readonly<{ onAddByHand: () => void }>) {
           setUrl((current) => (current && endingOf(current) === ending ? null : current))
         }
       />
-      <ul className="border-t border-line">
-        <ListRow
-          leading={
-            <RowIcon>
-              <UserPlus />
-            </RowIcon>
-          }
-          title="Agregar a alguien sin cuenta"
-          description="Para dividir con quien no usa la app"
-          onSelect={onAddByHand}
-        />
-      </ul>
     </div>
+  );
+}
+
+type Way = "people" | "link" | "add";
+const WAYS: Record<
+  Way,
+  { icon: ReactNode; option: string; hint: string; title: string; description: string }
+> = {
+  people: {
+    icon: <Users />,
+    option: "Invitar a tus amigos",
+    hint: "Les llega la invitación y entran al aceptarla",
+    title: "Invitar a tus amigos",
+    description: "Les llega un aviso. Al aceptar, entran directo al Plan.",
+  },
+  link: {
+    icon: <Link2 />,
+    option: "Crear un link",
+    hint: "Para mandarlo por WhatsApp o donde quieras",
+    title: "Invitar con un link",
+    description: "Nadie entra hasta que un admin lo acepte.",
+  },
+  add: {
+    icon: <UserPlus />,
+    option: "Agregar a alguien sin cuenta",
+    hint: "Para dividir con quien no usa la app",
+    title: "Agregar a alguien",
+    description:
+      "Para quien no tiene cuenta, o todavía no. Podrás dividir gastos con esa persona desde ya.",
+  },
+};
+
+function Ways({ onChoose }: Readonly<{ onChoose: (way: Way) => void }>) {
+  return (
+    <ul className="divide-y divide-line">
+      {(["people", "link", "add"] as const).map((way) => (
+        <ListRow
+          key={way}
+          leading={<RowIcon>{WAYS[way].icon}</RowIcon>}
+          title={WAYS[way].option}
+          description={WAYS[way].hint}
+          onSelect={() => onChoose(way)}
+        />
+      ))}
+    </ul>
   );
 }
 
 /** Every way to bring people into the Plan. For admins. */
 export function InviteSheet({ open, onOpenChange }: Readonly<LayerState>) {
-  const [step, setStep] = useState<"invite" | "add">("invite");
+  const [way, setWay] = useState<Way | null>(null);
 
   function close() {
-    setStep("invite");
+    setWay(null);
     onOpenChange(false);
   }
 
@@ -278,20 +270,30 @@ export function InviteSheet({ open, onOpenChange }: Readonly<LayerState>) {
     <Sheet
       open={open}
       onOpenChange={close}
-      title={step === "invite" ? "Invitar" : "Agregar a alguien"}
-      description={
-        step === "invite"
-          ? "Manda un link a tus amigos. Nadie entra hasta que un admin lo acepte."
-          : "Para quien no tiene cuenta, o todavía no. Podrás dividir gastos con esa persona desde ya."
-      }
+      title={way ? WAYS[way].title : "Invitar"}
+      description={way ? WAYS[way].description : undefined}
     >
-      {open ? (
-        step === "invite" ? (
-          <InviteStep onAddByHand={() => setStep("add")} />
-        ) : (
-          <AddMemberForm onDone={close} />
-        )
-      ) : null}
+      {!open ? null : way === null ? (
+        <Ways onChoose={setWay} />
+      ) : (
+        <div className="flex flex-col gap-5">
+          {way === "people" ? (
+            <PeopleToInvite onUseLink={() => setWay("link")} />
+          ) : way === "link" ? (
+            <LinkStep />
+          ) : (
+            <AddMemberForm onDone={close} />
+          )}
+          <Button
+            variant="quiet"
+            block
+            icon={<ChevronLeft aria-hidden />}
+            onClick={() => setWay(null)}
+          >
+            Otras formas de invitar
+          </Button>
+        </div>
+      )}
     </Sheet>
   );
 }

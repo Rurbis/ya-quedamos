@@ -26,6 +26,7 @@ test("an invited friend gets in, in the place that was waiting for them", async 
   // Ana makes the link.
   await button(page, "Invitar").click();
   const sheet = page.locator("dialog[open]");
+  await sheet.getByRole("button", { name: /Crear un link/ }).click();
   await expect(sheet.getByRole("radio", { name: "7 días" })).toBeChecked();
   await sheet.getByText("30 días").click();
   await sheet.getByRole("button", { name: "Crear link" }).click();
@@ -111,6 +112,7 @@ test("a link that does not work says the same whatever the reason", async ({ pag
   await ana.enter(context);
   await page.goto(`/planes/${planId}/ajustes`);
   await button(page, "Invitar").click();
+  await page.getByRole("button", { name: /Crear un link/ }).click();
   await page.getByRole("button", { name: /^Cancelar el link/ }).click();
   await expect(page.getByText("Ese link ya no sirve")).toBeVisible();
   await expect(page.getByRole("region", { name: "Links activos" })).toBeHidden();
@@ -164,6 +166,7 @@ test("two links of the same day are told apart, and one stops when it is full", 
   await page.goto(`/planes/${planId}/ajustes`);
   await button(page, "Invitar").click();
   const sheet = page.locator("dialog[open]");
+  await sheet.getByRole("button", { name: /Crear un link/ }).click();
 
   await sheet.getByLabel("Nombre (opcional)").fill("  Grupo de la   cena ");
   await sheet.getByLabel("Máximo de personas (opcional)").fill("80");
