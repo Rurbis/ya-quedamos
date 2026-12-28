@@ -49,6 +49,42 @@ export async function loadFriendRequests(client: Client): Promise<FriendRequests
   return { received: read(false), sent: read(true) };
 }
 
+export type FriendSuggestion = {
+  id: string;
+  name: string;
+  photoPath: string | null;
+  plansInCommon: number;
+  /** The Plan with the latest news of those where both appear. */
+  lastPlan: string;
+  /** The request that waits, once they were asked. */
+  requestId: string | null;
+};
+
+const suggestionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  photo_path: z.nullable(z.string()),
+  plans_in_common: z.number(),
+  last_plan: z.string(),
+  request_id: z.nullable(z.string()),
+});
+
+/** People of one's own Plans who are not friends yet, first those one shares more with. */
+export async function loadFriendSuggestions(client: Client): Promise<FriendSuggestion[]> {
+  const rows = await answer(client.rpc("friend_suggestions"));
+  return rows.map((row) => {
+    const read = suggestionSchema.parse(row);
+    return {
+      id: read.id,
+      name: read.name,
+      photoPath: read.photo_path,
+      plansInCommon: read.plans_in_common,
+      lastPlan: read.last_plan,
+      requestId: read.request_id,
+    };
+  });
+}
+
 /** What somebody is to whoever looks. "blocked": by whoever looks; the other way is never told. */
 const personState = z.enum(["none", "sent", "received", "friends", "blocked"]);
 export type PersonState = z.infer<typeof personState>;

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
-import { countPlansInCommon, describeSince } from "./describe-friends";
+import { countPlansInCommon, describeSince, describeWhere } from "./describe-friends";
 import { friendMessage, friendPath, isFriendPath, readFriendCode } from "./friend-link";
 import {
   answerFriendRequest,
@@ -13,6 +13,7 @@ import {
   loadFriendRequests,
   loadFriends,
   loadFriendSettings,
+  loadFriendSuggestions,
   loadPerson,
   openFriendCode,
   removeFriend,
@@ -55,6 +56,30 @@ describe("friends", () => {
       { id: "1", personId: "ana", name: "Ana", photoPath: null, plansInCommon: 1 },
     ]);
     expect(sent.map(({ name }) => name)).toEqual(["Luis"]);
+  });
+
+  it("suggests people with where they are known from", async () => {
+    const { client, calls } = fakeSupabase([
+      {
+        id: "ana",
+        name: "Ana",
+        photo_path: "ana/1.jpg",
+        plans_in_common: 2,
+        last_plan: "Depa",
+        request_id: null,
+      },
+    ]);
+    await expect(loadFriendSuggestions(client)).resolves.toEqual([
+      {
+        id: "ana",
+        name: "Ana",
+        photoPath: "ana/1.jpg",
+        plansInCommon: 2,
+        lastPlan: "Depa",
+        requestId: null,
+      },
+    ]);
+    expect(calls).toEqual([["friend_suggestions"]]);
   });
 
   it("passes on what each action needs", async () => {
@@ -177,4 +202,11 @@ describe("the words", () => {
       "Comparten 2 Planes",
     ]);
   });
+});
+
+it("says where somebody is known from", () => {
+  const from = (plansInCommon: number) => describeWhere({ lastPlan: "Depa", plansInCommon });
+  expect(from(1)).toBe("Depa");
+  expect(from(2)).toBe("Depa y 1 Plan más");
+  expect(from(4)).toBe("Depa y 3 Planes más");
 });
