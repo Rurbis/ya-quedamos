@@ -460,8 +460,8 @@ Necesitan dos llaves que se ponen una sola vez, con un comando (abajo). **Mientr
 
 **Preparar las llaves (una sola vez).**
 
-- [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm run vapid:dev`. **Debe pasar:** cuenta cuatro pasos y, en unos cuatro minutos, termina con "Listo. Abre Ajustes → Avisos…". Hace las llaves, guarda cada una en su lugar sin enseñártelas y vuelve a publicar la app: no hay nada que copiar.
-- [ ] **14.18** Escribe otra vez `npm run vapid:dev`. **Debe pasar:** dice "Las dos llaves ya estaban puestas. No cambié nada."
+- [ ] **14.17** En la computadora abre PowerShell en la carpeta `ya-quedamos` y escribe `npm.cmd run vapid:dev`. **Debe pasar:** cuenta cuatro pasos y, en unos cuatro minutos, termina con "Listo. Abre Ajustes → Avisos…". Hace las llaves, guarda cada una en su lugar sin enseñártelas y vuelve a publicar la app: no hay nada que copiar.
+- [ ] **14.18** Escribe otra vez `npm.cmd run vapid:dev`. **Debe pasar:** dice "Las dos llaves ya estaban puestas. No cambié nada."
 
 Si algo falla, el comando dice en qué paso y lo puedes repetir.
 
@@ -627,7 +627,7 @@ Mientras no haya dominio no hay nada que hacer aquí. El día que lo compres, av
 - [ ] **17.12 (yo)** Doy de alta el dominio en https://resend.com/domains y pongo sus registros en Cloudflare. **(tú)** creas una llave con permiso **Sending access** y la pegas en Supabase, en **Authentication → Emails → SMTP Settings**. **Debe pasar:** el dominio sale como **Verified**.
 - [ ] **17.13 (yo)** En Google Cloud agrego la dirección del proyecto nuevo al cliente de acceso. **(tú)** pones el ID y el secreto del cliente en Supabase, en **Authentication → Providers → Google**.
 - [ ] **17.14 (yo)** Pongo en Supabase los ajustes de acceso y las plantillas de correo, iguales a los de hoy.
-- [ ] **17.15 (tú)** Genera otras llaves para las notificaciones con `npm run vapid`, como en 14.17. Las de desarrollo no se reutilizan.
+- [ ] **17.15 (tú)** Genera otras llaves para las notificaciones con `npm.cmd run vapid`, como en 14.17. Las de desarrollo no se reutilizan.
 - [ ] **17.16 (tú)** Haz otro token de Supabase como en 17.1, pero del proyecto `ya-quedamos`. Ponlo en https://github.com/Rurbis/ya-quedamos/settings/environments, dentro de **production**, en **Environment secrets**, con el nombre `SUPABASE_ACCESS_TOKEN`.
 - [ ] **17.17 (yo)** Pongo ahí mismo, en **Environment variables**, las direcciones y llaves públicas. **(tú)** me dices qué correo y qué domicilio van en el aviso de privacidad (16.15): sin ellos la app se niega a publicarse.
 - [ ] **17.18 (tú)** En https://dash.cloudflare.com/profile/api-tokens abre el token que usa GitHub, toca **Edit** y agrégale **Zone → Workers Routes → Edit**, solo para el dominio nuevo. **Debe pasar:** se guarda sin cambiar el token.
