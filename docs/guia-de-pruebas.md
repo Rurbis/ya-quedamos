@@ -10,14 +10,13 @@ Todo lo que hay que probar a mano en Ya Quedamos, paso a paso. No hace falta sab
 
 ## Lo que falta por probar
 
-Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40), las notificaciones (14.16 a 14.27) y las sugerencias (18.25 a 18.28).
+Al 27 de diciembre de 2026. Ya están aprobadas las secciones 1 a 10, la lectura de tickets, los borradores, los tickets repetidos y los descuentos (11.25 a 11.40), los links con nombre y máximo (8.20 a 8.23), las notificaciones (14.16 a 14.27) y las sugerencias (18.25 a 18.28).
 
 | Orden | Qué | Puntos |
 |---|---|---|
-| 1 | Links de invitación con nombre y máximo de personas | 8.20 a 8.23 |
-| 2 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
-| 3 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
-| 4 | Todo lo demás, en orden. De la 14 faltan 14.1 a 14.15 y 14.28 a 14.30 | Secciones 12 a 17, A, B, C, D y, al final, Z |
+| 1 | Amigos e invitar sin mandar link | 18.1 a 18.24 |
+| 2 | Tickets: dividir por artículo, anotar a mano y las fotos | 11.9 a 11.24 |
+| 3 | Todo lo demás, en orden. De la 14 faltan 14.1 a 14.15 y 14.28 a 14.30 | Secciones 12 a 17, A, B, C, D y, al final, Z |
 | Cuando se pueda | En iPhone: entrar desde el ícono y activar ahí los avisos. La pantalla en blanco (8.18) ya no volvió a salir | 8.19 y 14.31 |
 
 ## Antes de empezar
